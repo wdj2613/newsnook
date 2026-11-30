@@ -22,7 +22,7 @@ import { legacyBuiltinPresetName, migrateLegacyCategoryLayout } from './taxonomy
 
 export const MIGRATE_LAYOUT_PRESET_ID = 'user-migrated-layout'
 export const USER_DEFAULT_LAYOUT_ID = 'user-default-layout'
-export const PRESETS_SCHEMA_VERSION = 2
+export const PRESETS_SCHEMA_VERSION = 3
 
 export const BUILTIN_DEFAULT_ID = 'builtin-v2-cn'
 export const BUILTIN_CHINA_ID = BUILTIN_DEFAULT_ID
@@ -270,10 +270,14 @@ export function mixThemeOverlap(
 
 function builtinPresetFromCategories(
   id: string,
-  name: string,
-  description: string,
-  visible: CategoryId[],
+  _name: string,
+  _description: string,
+  _visible: CategoryId[],
 ): LayoutPreset {
+  // 精简版：不再有场景预设的概念，所有内置布局统一为「我的订阅 / 全部」。
+  const name = '我的订阅'
+  const description = '展示你手动添加的 RSS 订阅源与分组'
+  const visible: CategoryId[] = [FOLLOWS_ENABLED_SOURCES]
   const categorySources = Object.fromEntries(
     visible.map((categoryId) => [categoryId, pickKnown(...(findCategory(categoryId).sourceIds ?? []))]),
   )

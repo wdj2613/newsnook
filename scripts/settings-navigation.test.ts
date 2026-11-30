@@ -33,7 +33,7 @@ assert.match(hardwareBack, /setSettingsRoute\(settingsBackRoute\(settingsRoute\)
 const categorySection = app.slice(app.indexOf('<CategorySettingsScreen'), app.indexOf('const renderTab'))
 assert.match(categorySection, /onBack=\{\(\) => setSettingsRoute\(settingsBackRoute\(settingsRoute\)\)\}/)
 for (const entry of ['onEditSources', 'onEditCategory', 'onNewCategory', 'onOpenChannels']) {
-  assert.match(categorySection, new RegExp(`${entry}=\\{[^\\n]*returnTo: settingsRoute\\.returnTo`))
+  assert.match(categorySection, new RegExp(`${entry}=\\{[^\\n]*returnTo: 'me'`))
 }
 assert.match(app, /onInspect=\{\(id\) => openSourceFeed\(id, settingsRoute\)\}/)
 console.log('Settings navigation: category origins, nested round trips, parent routes and Android/header wiring passed')

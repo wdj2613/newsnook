@@ -18,7 +18,6 @@ import { useAccount } from './features/account/useAccount'
 import { syncRouteFromAppUrl } from './features/sync/nativeNotification'
 import { checkWatchedSources } from './features/sourceWatch/runtime'
 import { supportsNativeSourceWatch } from './features/sourceWatch/eligibility'
-import { WatchBanner } from './features/sourceWatch/WatchBanner'
 import { muteWatchBannersForNotificationOpen } from './features/sourceWatch/announcements'
 import { loadWatchState, markWatchArticleRead, updateWatchArticlePreview } from './features/sourceWatch/store'
 import { useWatchUnreadCount } from './features/sourceWatch/useWatchUnreadCount'
@@ -28,8 +27,6 @@ import { useCloudSync } from './features/sync/useCloudSync'
 import { SyncToast } from './components/SyncToast'
 import { useFeeds } from './hooks/useFeeds'
 import { usePreferences } from './hooks/usePreferences'
-import { sanitizeForPersistence } from './features/account/secretStore'
-import { saveSubscriptionState } from './lib/storage'
 import { usePresets } from './hooks/usePresets'
 import {
   bodyCacheStats,
@@ -46,13 +43,6 @@ import { useLaterArticles } from './hooks/useLaterArticles'
 import { log } from './lib/logger'
 import { scheduleAfterPaint, scheduleIdleWork } from './lib/idleWork'
 import { startCatalogMaintenance } from './features/rssCatalog/maintenance'
-import {
-  buildReadingProfile,
-  collectReadArticles,
-  rankRecommendations,
-  recommendationReadiness,
-  scopeSignalsToSources,
-} from './lib/recommend'
 import { withArticlePreviewImage } from './lib/articlePreview'
 import {
   isAndroidBrowser,
@@ -108,7 +98,7 @@ import {
 import { resolveAiFeatureConfig } from './features/translation/aiConfig'
 import { readAloudEngineLabel } from './features/readAloud/config'
 import { FAVORITES_CATEGORY_ID, RECOMMEND_CATEGORY_ID, type CategoryId } from './sources/categories'
-import { applySnapshotToPrefs, removeSourcesFromPresets } from './sources/presets'
+import { applySnapshotToPrefs } from './sources/presets'
 import {
   FOLLOWS_ENABLED_SOURCES,
   isAggregateCategoryId,
@@ -124,7 +114,6 @@ import {
   deleteCustomCategory,
   deleteCustomSource,
   deleteCustomSources,
-  recommendationScopeSourceIds,
   renameCategory,
   removeCategorySource,
   resetCategoryLayout,
@@ -140,7 +129,6 @@ import {
   setHomeFeedLayout,
   setPrestoreEnabled,
   setPrestorePerSourceLimit,
-  setRecommendEnabled,
   setWifiOnlyAutoLoadMedia,
   selectThemeScheme,
   setCustomSchemeColors,
@@ -155,11 +143,10 @@ import {
   updateTypography,
   visibleCategories,
   withFavoriteCategory,
-  withRecommendCategory,
   type TypographyPrefs,
 } from './sources/preferences'
-import { SITES, SOURCES, findSite, findSource, makeCustomSourceId } from './sources/registry'
-import { findSubscriptionDuplicate, replaceCustomSourceInstance, setCustomSourcePaused, setCustomSourcesPaused } from './features/feedDiscovery/subscriptionActions'
+import { SITES, SOURCES, findSite, findSource } from './sources/registry'
+import { setCustomSourcesPaused } from './features/feedDiscovery/subscriptionActions'
 import { lazyScreen } from './lib/lazyScreen'
 import { settingsBackRoute, type SettingsRoute } from './lib/settingsNavigation'
 
@@ -209,7 +196,6 @@ const GlobalReadAloudBar = lazy(() =>
   })),
 )
 
-const FeedStoreScreen = lazyScreen(() => import('./screens/settings/FeedStoreScreen').then((module) => ({ default: module.FeedStoreScreen })))
 
 const ReaderScreen = lazyScreen(() =>
   import('./screens/ReaderScreen').then((module) => ({
@@ -234,7 +220,7 @@ const LinuxDoWorkspace = lazy(() =>
 const navigationScreens = [
   // Reader is the first destination from the feed. Warm its module graph before
   // settings screens so the first article tap never waits behind idle imports.
-  ReaderScreen, FeedStoreScreen, MeScreen, AppearanceScreen, TypographyScreen,
+  ReaderScreen, MeScreen, AppearanceScreen, TypographyScreen,
   CategorySettingsScreen, CustomSourcesScreen, LaterScreen, HistoryScreen,
   LocalSearchScreen, PresetListScreen, CategorySourcesScreen, CategoryEditScreen,
   CustomSchemeScreen, StorageScreen, TranslationScreen, ReadAloudScreen,
@@ -406,7 +392,7 @@ export default function App() {
   const appUpdate = useAppUpdate({ settingsOpen: settingsRoute != null })
   const watchUnreadCount = useWatchUnreadCount()
   const [focusReturnRoute, setFocusReturnRoute] = useState<SettingsRoute | null>(null)
-  const [enabledIds, setEnabledIds] = useState<string[]>(() => loadEnabledSources() ?? DEFAULT_ENABLED)
+  const [enabledIds, setEnabledIds] = useState<string[]>(() => (loadEnabledSources() ?? DEFAULT_ENABLED).filter((id) => prefs.customSources?.some((source) => source.id === id)))
   useEffect(() => {
     if (!startupReady) return
     const sources = allRegisteredSources(prefs)
@@ -634,35 +620,9 @@ export default function App() {
    * 推荐候选池：严格取当前预设启用的全部信源（可见分类并集，综合贡献频道启用列表）。
    * 以内容 key 记忆 Set，避免无关偏好变化（如排版）触发就绪判定与画像重算。
    */
-  const recommendScopeKey = useMemo(
-    () => recommendationScopeSourceIds(prefs, enabledIds).join('|'),
-    [prefs, enabledIds],
-  )
-  const recommendScope = useMemo(
-    () => new Set(recommendScopeKey ? recommendScopeKey.split('|') : []),
-    [recommendScopeKey],
-  )
-
-  /**
-   * 推荐就绪进度：阈值收在 lib/recommend 内，这里拿到「已读 X / 需 Y」
-   * 供设置页解释推荐栏何时出现；计数达阈值即停，开销有界。
-   */
-  const recommendReadiness = useMemo(
-    () => recommendationReadiness({ readIds, laterArticles: later }, recommendScope),
-    [readIds, later, recommendScope],
-  )
-  /** 推荐分类是否亮起：设置开关开启且预设内阅读达标，二者缺一不亮 */
-  const recommendEnabled = prefs.recommendEnabled !== false
-  const recommendReady = recommendEnabled && recommendReadiness.ready
-
-  /** 首页轨道：推荐亮起时插到最前；默认选中与回退永远落在第一个普通分类 */
   const categories = useMemo(
-    () =>
-      withFavoriteCategory(
-        withRecommendCategory(regularCategories, recommendReady),
-        prefs.favoriteSourceIds,
-      ),
-    [regularCategories, recommendReady, prefs.favoriteSourceIds],
+    () => withFavoriteCategory(regularCategories, prefs.favoriteSourceIds),
+    [regularCategories, prefs.favoriteSourceIds],
   )
 
   // 当前分类失效（被隐藏 / 推荐熄灭 / 首次进入不可见）时退回第一个普通分类，绝不自动落到推荐
@@ -891,18 +851,7 @@ export default function App() {
     return sortArticles([...byId.values()])
   }, [fetchedArticles, prestore.snapshot.articles])
 
-  /**
-   * 推荐栏内的刷新（下拉或顶栏按钮）即「重算推荐」：除了拉新候选，
-   * 还基于最新已读 / 稍后读信号重建画像并立即重排。画像本身不落盘，
-   * 每次都是即时计算，因此没有需要单独「重置」的隐藏状态。
-   */
-  const [recommendProfileSeq, setRecommendProfileSeq] = useState(0)
-  const runRefresh = useCallback(() => {
-    if (categoryId === RECOMMEND_CATEGORY_ID) {
-      setRecommendProfileSeq((seq) => seq + 1)
-    }
-    return refresh(listScopeIds)
-  }, [refresh, listScopeIds, categoryId])
+  const runRefresh = useCallback(() => refresh(listScopeIds), [refresh, listScopeIds])
 
   // 进入分类 / 信源集合变化时，预拉该分类已开启的源（受 autoRefreshOnCategorySwitch 开关控制）
   const bootstrapKey = automaticFetchIds.join('|')
@@ -938,48 +887,12 @@ export default function App() {
   const availableArticlesRef = useRef(availableArticles)
   availableArticlesRef.current = availableArticles
 
-  /**
-   * 本地推荐画像：进入「推荐」分类时从本机信号（已读 id × 各池元数据 join、
-   * 稍后读、正文缓存阅读历史）构建一次，并裁剪到当前预设的候选池——
-   * 各预设画像互不串味。停留期间的下拉刷新 / 顶栏刷新经 recommendProfileSeq
-   * 触发重建（重算推荐），单次已读不重算（避免读完返回列表跳动）。
-   * 信号全部经 ref 读取，避免每次已读变化都重排。
-   */
-  const recommendProfile = useMemo(() => {
-    if (categoryId !== RECOMMEND_CATEGORY_ID) return null
-    void recommendProfileSeq
-    const laterNow = laterRef.current
-    const historyArticles = listCachedArticles(60).map((entry) => entry.article)
-    return buildReadingProfile(
-      scopeSignalsToSources(
-        {
-          readArticles: collectReadArticles(readIdsRef.current, [
-            laterNow,
-            historyArticles,
-            availableArticlesRef.current,
-          ]),
-          laterArticles: laterNow,
-        },
-        recommendScope,
-      ),
-    )
-  }, [categoryId, recommendScope, recommendProfileSeq, laterRef])
-
-  /** 推荐结果：排除已读与稍后读（稍后读有专页），冷启动退化为按时间 */
-  const recommendedArticles = useMemo(() => {
-    if (!recommendProfile) return null
-    const excludeIds = new Set(readIdsRef.current)
-    for (const item of laterRef.current) excludeIds.add(item.id)
-    return rankRecommendations(articles, recommendProfile, { excludeIds })
-  }, [articles, recommendProfile, laterRef])
-
   /** 单源筛选时保持数组引用稳定：每次渲染现算会让列表翻译等依赖 articles 的 effect 反复中止重启 */
   const displayedArticles = useMemo(() => {
-    const base = recommendedArticles ?? articles
     return categoryFilterSourceId
-      ? base.filter((item) => item.sourceId === categoryFilterSourceId)
-      : base
-  }, [articles, recommendedArticles, categoryFilterSourceId])
+      ? articles.filter((item) => item.sourceId === categoryFilterSourceId)
+      : articles
+  }, [articles, categoryFilterSourceId])
 
   const articlesForCategory = useCallback(
     (id: CategoryId) => {
@@ -1675,101 +1588,6 @@ export default function App() {
       )
     }
 
-    if (settingsRoute.name === 'feed-store') {
-      return (
-        <FeedStoreScreen
-          prefs={prefs}
-          currentCategoryId={categoryId}
-          currentPresetId={presets.state.activePresetId}
-          currentPresetName={presets.activePreset?.name ?? '当前预设'}
-          enabledIds={enabledIds}
-          onSubscribe={(source, targetCatId, addToMix, expectedPresetId) => {
-            if (presets.state.activePresetId !== expectedPresetId) {
-              return { ok: false, message: '场景预设已变化，请重新选择订阅分类。' }
-            }
-            let nextPrefs = addCustomSource(prefs, source, targetCatId).nextPrefs
-            if (targetCatId && nextPrefs.hiddenCategoryIds.includes(targetCatId)) nextPrefs = toggleCategoryVisible(nextPrefs, targetCatId)
-            const sourceId = makeCustomSourceId(source.url)
-            const nextEnabled = addToMix && !enabledIds.includes(sourceId) ? [...enabledIds, sourceId] : enabledIds
-            try {
-              saveSubscriptionState(sanitizeForPersistence(nextPrefs), nextEnabled)
-            } catch {
-              return { ok: false, message: '订阅保存失败，请检查本机存储空间后重试。' }
-            }
-            replacePreferences(nextPrefs)
-            setEnabledIds(nextEnabled)
-            return { ok: true }
-          }}
-          onSubscribeMany={(drafts, targetCatId, addToMix, expectedPresetId) => {
-            if (presets.state.activePresetId !== expectedPresetId) {
-              return { ok: false, message: '场景预设已变化，请重新选择订阅分类。' }
-            }
-            if (!drafts.length || drafts.length > 8) return { ok: false, message: '单次最多添加 8 个频道。' }
-            let nextPrefs = prefs
-            const nextEnabled = [...enabledIds]
-            let added = 0
-            for (const draft of drafts) {
-              const existing = findSubscriptionDuplicate(nextPrefs, { url: draft.url, discovery: draft.discovery })
-              if (existing) continue
-              const outcome = addCustomSource(nextPrefs, draft, targetCatId)
-              nextPrefs = outcome.nextPrefs
-              if (addToMix && !nextEnabled.includes(outcome.newSourceId)) nextEnabled.push(outcome.newSourceId)
-              added++
-            }
-            if (!added) return { ok: false, message: '所选频道已经订阅，无需重复添加。' }
-            if (targetCatId && nextPrefs.hiddenCategoryIds.includes(targetCatId)) nextPrefs = toggleCategoryVisible(nextPrefs, targetCatId)
-            try {
-              saveSubscriptionState(sanitizeForPersistence(nextPrefs), nextEnabled)
-            } catch {
-              return { ok: false, message: '订阅保存失败，请检查本机存储空间后重试。' }
-            }
-            replacePreferences(nextPrefs)
-            setEnabledIds(nextEnabled)
-            return { ok: true }
-          }}
-          onAddBuiltinToCategory={(sourceId, targetCatId, expectedPresetId, addToMix = false) => {
-            if (presets.state.activePresetId !== expectedPresetId) {
-              return { ok: false, message: '场景预设已变化，请重新选择分类。' }
-            }
-            const ids = sourceIdsForCategoryWithPrefs(targetCatId, prefs, enabledIds)
-            let nextPrefs = targetCatId === FOLLOWS_ENABLED_SOURCES || ids.includes(sourceId) ? prefs : toggleCategorySource(prefs, targetCatId, sourceId)
-            if (nextPrefs.hiddenCategoryIds.includes(targetCatId)) nextPrefs = toggleCategoryVisible(nextPrefs, targetCatId)
-            const nextEnabled = (targetCatId === FOLLOWS_ENABLED_SOURCES || addToMix) && !enabledIds.includes(sourceId) ? [...enabledIds, sourceId] : enabledIds
-            try { saveSubscriptionState(sanitizeForPersistence(nextPrefs), nextEnabled) } catch { return { ok: false, message: '订阅保存失败，请检查本机存储空间后重试。' } }
-            replacePreferences(nextPrefs)
-            setEnabledIds(nextEnabled)
-            return { ok: true }
-          }}
-          onUpdateRssHubInstances={(instances) => update((previous) => ({ ...previous, rsshubInstances: instances }))}
-          onPause={(sourceId, paused) => {
-            const nextPrefs = setCustomSourcePaused(prefs, sourceId, paused)
-            try { saveSubscriptionState(sanitizeForPersistence(nextPrefs), enabledIds) } catch { return { ok: false, message: '订阅保存失败，请检查本机存储空间后重试。' } }
-            replacePreferences(nextPrefs)
-            return { ok: true }
-          }}
-          onUpdateSubscription={(sourceId, url, discovery) => {
-            if (!prefs.customSources?.some((source) => source.id === sourceId)) return { ok: false, message: '该订阅已被删除。' }
-            const nextPrefs = replaceCustomSourceInstance(prefs, sourceId, url, discovery)
-            try { saveSubscriptionState(sanitizeForPersistence(nextPrefs), enabledIds) } catch { return { ok: false, message: '订阅保存失败，请检查本机存储空间后重试。' } }
-            replacePreferences(nextPrefs)
-            return { ok: true }
-          }}
-          onDelete={(sourceId) => {
-            const nextPrefs = deleteCustomSource(prefs, sourceId)
-            const nextEnabled = enabledIds.filter((id) => id !== sourceId)
-            const nextPresets = removeSourcesFromPresets(presets.state, [sourceId])
-            try { saveSubscriptionState(sanitizeForPersistence(nextPrefs), nextEnabled, nextPresets) } catch { return { ok: false, message: '删除保存失败，请检查本机存储空间后重试。' } }
-            replacePreferences(nextPrefs)
-            setEnabledIds(nextEnabled)
-            presets.replaceFromSync(nextPresets)
-            return { ok: true }
-          }}
-          onOpenSource={(sourceId) => openSourceFeed(sourceId, settingsRoute)}
-          onBack={() => setSettingsRoute(settingsRoute.returnTo ? { name: settingsRoute.returnTo } : null)}
-        />
-      )
-    }
-
     if (settingsRoute.name === 'custom-sources') {
       return (
         <CustomSourcesScreen
@@ -1803,7 +1621,6 @@ export default function App() {
           onBatchImport={(sources, categories) =>
             update((prev) => batchImportSourcesAndCategories(prev, sources, categories))
           }
-          onOpenFeedStore={() => setSettingsRoute({ name: 'feed-store', returnTo: 'custom-sources' })}
           onBack={() => setSettingsRoute(null)}
         />
       )
@@ -1948,24 +1765,16 @@ export default function App() {
       <CategorySettingsScreen
         prefs={prefs}
         enabledCount={enabledIds.length}
-        presetLabel={presets.activePreset?.name}
-        restoreFactory={Boolean(presets.activePreset?.builtin)}
-        recommend={{
-          enabled: recommendEnabled,
-          ready: recommendReadiness.ready,
-          scopedDocs: recommendReadiness.scopedDocs,
-          requiredDocs: recommendReadiness.requiredDocs,
-          onChange: (enabled) => update((prev) => setRecommendEnabled(prev, enabled)),
-        }}
+        restoreFactory={false}
         onReorder={(order) => update((prev) => setCategoryOrder(prev, order))}
         onToggleVisible={(id) => update((prev) => toggleCategoryVisible(prev, id))}
         onToggleAutoRefresh={(enabled) =>
           update((prev) => setAutoRefreshOnCategorySwitch(prev, enabled))
         }
-        onEditSources={(id) => setSettingsRoute({ name: 'category-sources', categoryId: id, returnTo: settingsRoute.returnTo })}
-        onEditCategory={(id) => setSettingsRoute({ name: 'category-edit', categoryId: id, returnTo: settingsRoute.returnTo })}
-        onNewCategory={() => setSettingsRoute({ name: 'category-edit', returnTo: settingsRoute.returnTo })}
-        onOpenChannels={() => setSettingsRoute({ name: 'channels', returnTo: settingsRoute.returnTo })}
+        onEditSources={(id) => setSettingsRoute({ name: 'category-sources', categoryId: id, returnTo: 'me' })}
+        onEditCategory={(id) => setSettingsRoute({ name: 'category-edit', categoryId: id, returnTo: 'me' })}
+        onNewCategory={() => setSettingsRoute({ name: 'category-edit', returnTo: 'me' })}
+        onOpenChannels={() => setSettingsRoute({ name: 'channels', returnTo: 'me' })}
         onResetLayout={(opts) => {
           if (presets.activePreset?.builtin) {
             presets.restoreFactory()
@@ -2022,7 +1831,6 @@ export default function App() {
           categoriesSummary={`${regularCategories.length} 个启用分类 · ${
             prefs.autoRefreshOnCategorySwitch !== false ? '切换自动刷新开启' : '切换自动刷新已关闭'
           }`}
-          presetsSummary={`${presets.activePreset?.name ?? '未选择'} · ${regularCategories.length} 分类 · ${enabledIds.length} 源`}
           typographySummary={typographySummary}
           appearanceSummary={appearanceSummary}
           translationSummary={translationSummary}
@@ -2040,11 +1848,7 @@ export default function App() {
           onOpenHistory={() => setSettingsRoute({ name: 'history' })}
           onOpenLocalSearch={() => setSettingsRoute({ name: 'local-search' })}
           onOpenCustomSources={() => setSettingsRoute({ name: 'custom-sources' })}
-          onOpenFeedStore={() => setSettingsRoute({ name: 'feed-store' })}
           onOpenCategories={() => setSettingsRoute({ name: 'categories', returnTo: 'me' })}
-          onOpenPresets={() => setSettingsRoute({ name: 'presets' })}
-          onOpenSourceWatch={() => setSettingsRoute({ name: 'source-watch' })}
-          watchUnreadCount={watchUnreadCount}
           onOpenTypographySettings={() => setSettingsRoute({ name: 'typography' })}
           onOpenAppearanceSettings={() => setSettingsRoute({ name: 'appearance' })}
           onOpenTranslationSettings={() => setSettingsRoute({ name: 'translation' })}
@@ -2192,7 +1996,6 @@ export default function App() {
           onToggleTheme={() => {
             update((prev) => setThemeMode(prev, resolvedTheme === 'dark' ? 'light' : 'dark'))
           }}
-          presetSwitcher={presetSwitcherConfig}
           onNavigateHome={() => {
             setTab('today')
             setSettingsRoute(null)
@@ -2213,10 +2016,6 @@ export default function App() {
           渐进增强为 content-visibility:hidden。两条路径都保留 React DOM/状态，并让下层长列表
           退出主题预览的渲染热路径；现代内核额外保留布局盒与滚动状态。
         */}
-        {startupReady && <WatchBanner onOpen={openArticle} onOpenInbox={() => {
-          setSettingsRoute({ name: 'source-watch' })
-          window.dispatchEvent(new Event('newsnook:source-watch-open-inbox'))
-        }} />}
         <main
           className={`relative flex min-h-0 flex-1 flex-col overflow-hidden bg-ink${
             showSchemeOnboarding ? ' content-parked' : ''
@@ -2287,7 +2086,6 @@ export default function App() {
                     setTab(key)
                   }}
                   onTodayDoubleTap={() => setTodayPullRefreshSeq((seq) => seq + 1)}
-                  presetSwitcher={presetSwitcherConfig}
                 />
               )}
 

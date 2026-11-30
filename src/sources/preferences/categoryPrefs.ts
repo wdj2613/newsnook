@@ -261,7 +261,14 @@ export function sourceIdsForCategoryWithPrefs(
   if (categoryId === RECOMMEND_CATEGORY_ID) {
     return recommendationScopeSourceIds(prefs, enabledIds)
   }
-  if (categoryId === FOLLOWS_ENABLED_SOURCES) return enabledIds
+  if (categoryId === FOLLOWS_ENABLED_SOURCES) {
+    // 「全部」聚合页展示所有手动添加的 RSS 源，不依赖旧的「综合频道」启用表。
+    const ids = [...enabledIds]
+    for (const source of prefs.customSources ?? []) {
+      if (!ids.includes(source.id)) ids.push(source.id)
+    }
+    return ids
+  }
   return categorySourceIds(categoryId, prefs)
 }
 

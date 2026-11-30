@@ -18,7 +18,6 @@ import {
   Plus,
   Rss,
   Search,
-  Store,
   Trash2,
   Upload,
   X,
@@ -85,7 +84,6 @@ interface Props {
   onAddCustomSourcesToCategory: (sourceIds: string[], categoryId: CategoryId) => void
   onSetCustomSourcesPaused: (sourceIds: string[], paused: boolean) => void
   onBatchImport: (sources: NewsSource[], categories?: NewsCategory[]) => void
-  onOpenFeedStore: () => void
   onBack: () => void
 }
 
@@ -99,7 +97,6 @@ export function CustomSourcesScreen({
   onAddCustomSourcesToCategory,
   onSetCustomSourcesPaused,
   onBatchImport,
-  onOpenFeedStore,
   onBack,
 }: Props) {
   const customSources = prefs.customSources ?? EMPTY_CUSTOM_SOURCES
@@ -709,14 +706,6 @@ export function CustomSourcesScreen({
           </button>
         ) : (
           <div className="flex items-center gap-2">
-            <button
-              type="button"
-              onClick={onOpenFeedStore}
-              className="flex items-center gap-1 shrink-0 rounded-full border border-haze px-3 py-1.5 font-mono text-[10px] text-paper-muted transition-colors hover:text-paper"
-            >
-              <Store size={12} strokeWidth={1.8} />
-              订阅商店
-            </button>
             <button
               type="button"
               onClick={openAddModal}
