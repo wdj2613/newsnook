@@ -46,13 +46,27 @@ final class DisplayRefreshPolicy {
         return highest > HIGH_REFRESH_THRESHOLD_HZ ? highest : 0f;
     }
 
+    /**
+     * Obtaining a Display requires a visual Context. Some contexts (notably
+     * Robolectric's mock Activity in unit tests, and detached/recycled contexts
+     * on device) are not associated with a display and throw. A refresh-rate
+     * preference is best-effort: never let it crash Activity creation.
+     */
+    private static Display resolveDisplay(Activity activity) {
+        try {
+            return Build.VERSION.SDK_INT >= Build.VERSION_CODES.R
+                    ? activity.getDisplay() : activity.getWindowManager().getDefaultDisplay();
+        } catch (RuntimeException ignored) {
+            return null;
+        }
+    }
+
     static void configureWindow(Activity activity) {
         if (activity == null) return;
         Window window = activity.getWindow();
         if (window == null) return;
         WindowManager.LayoutParams params = window.getAttributes();
-        Display display = Build.VERSION.SDK_INT >= Build.VERSION_CODES.R
-                ? activity.getDisplay() : activity.getWindowManager().getDefaultDisplay();
+        Display display = resolveDisplay(activity);
         float requested = preferredRate(display);
         if (requested <= 0f || params.preferredDisplayModeId != 0) return;
         if (Math.abs(params.preferredRefreshRate - requested) < RATE_TOLERANCE_HZ) return;
@@ -71,7 +85,7 @@ final class DisplayRefreshPolicy {
         Activity activity = (Activity) context;
         // An individual ViewGroup's vote does not automatically reach its
         // children. Apply this to each visible WebView, not only the decor.
-        Display display = activity.getDisplay();
+        Display display = resolveDisplay(activity);
         float requested = preferredRate(display);
         if (requested <= 0f) return;
         // An unattached View often reports Float.NaN, not a numeric default.
