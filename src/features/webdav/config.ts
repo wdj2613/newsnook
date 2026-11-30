@@ -12,7 +12,13 @@
 
 import { Capacitor } from '@capacitor/core'
 
+import { readRaw, writeRawOrThrow } from '../../lib/storage'
 import { SecureStoreNative, isSecureStoreAvailable } from '../account/native'
+import {
+  DEFAULT_SYNC_SCOPES,
+  normalizeSyncScopes,
+  type SyncScope,
+} from './scopes'
 
 /** 坚果云 WebDAV 默认入口；用户可改成任意标准 WebDAV 服务 */
 export const DEFAULT_WEBDAV_URL = 'https://dav.jianguoyun.com/dav/newsnook/'
@@ -23,6 +29,35 @@ const JIANGUOYUN_SYNC_DIR = 'newsnook'
 
 /** 同步文件落在 WebDAV 根目录下的这个文件名 */
 export const WEBDAV_FILENAME = 'newsnook-sync.json'
+
+const SCOPES_KEY = 'webdav.scopes'
+const DEVICE_NAME_KEY = 'webdav.deviceName'
+
+/** 用户勾选的同步范围；非法/缺失时回落到默认三类。 */
+export function readSyncScopes(): SyncScope[] {
+  const raw = readRaw(SCOPES_KEY)
+  if (!raw) return [...DEFAULT_SYNC_SCOPES]
+  try {
+    return normalizeSyncScopes(JSON.parse(raw))
+  } catch {
+    return [...DEFAULT_SYNC_SCOPES]
+  }
+}
+
+export function saveSyncScopes(scopes: SyncScope[]): void {
+  writeRawOrThrow(SCOPES_KEY, JSON.stringify(normalizeSyncScopes(scopes)))
+}
+
+/** 用户自定义的设备备注（可选），写进同步文件用于冲突提示。 */
+export function readDeviceName(): string | undefined {
+  const raw = readRaw(DEVICE_NAME_KEY)
+  const name = raw?.trim()
+  return name ? name.slice(0, 40) : undefined
+}
+
+export function saveDeviceName(name: string): void {
+  writeRawOrThrow(DEVICE_NAME_KEY, name.trim().slice(0, 40))
+}
 
 const CRED_KEYS = {
   url: 'webdav.url',

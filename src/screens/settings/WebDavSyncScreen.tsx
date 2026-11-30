@@ -22,13 +22,25 @@ import {
 import { ConfirmDialog } from '../../components/ConfirmDialog'
 import { SettingsButton } from '../../components/SettingsButton'
 import { SettingsHint, SettingsSection, SettingsShell } from '../../components/SettingsShell'
+import { ToggleSwitch } from '../../components/ToggleSwitch'
 import { testConnection } from '../../features/webdav/client'
 import {
   DEFAULT_WEBDAV_URL,
   clearCredentials,
   readCredentials,
+  readDeviceName,
+  readSyncScopes,
   saveCredentials,
+  saveDeviceName,
+  saveSyncScopes,
 } from '../../features/webdav/config'
+import {
+  SYNC_SCOPES,
+  SYNC_SCOPE_HINTS,
+  SYNC_SCOPE_LABELS,
+  describeSyncScopes,
+  type SyncScope,
+} from '../../features/webdav/scopes'
 import { useWebDavSync } from '../../features/webdav/useWebDavSync'
 import { relativeTime } from '../../lib/relativeTime'
 
@@ -38,6 +50,7 @@ function Field({
   value,
   placeholder,
   onChange,
+  onBlur,
   suffix,
 }: {
   label: string
@@ -45,6 +58,7 @@ function Field({
   value: string
   placeholder?: string
   onChange: (value: string) => void
+  onBlur?: () => void
   suffix?: ReactNode
 }) {
   return (
@@ -61,6 +75,7 @@ function Field({
           autoCapitalize="none"
           autoCorrect="off"
           onChange={(event: ChangeEvent<HTMLInputElement>) => onChange(event.target.value)}
+          onBlur={onBlur}
           className="min-w-0 flex-1 bg-transparent py-2.5 text-[13px] text-paper outline-none placeholder:text-paper-faint/65"
         />
         {suffix}
@@ -78,12 +93,27 @@ export function WebDavSyncScreen({ onBack }: { onBack: () => void }) {
   const [formMessage, setFormMessage] = useState('')
   const [busy, setBusy] = useState(false)
   const [confirmClear, setConfirmClear] = useState(false)
+  const [scopes, setScopes] = useState<SyncScope[]>(readSyncScopes)
+  const [deviceName, setDeviceName] = useState('')
 
   useEffect(() => {
     void readCredentials().then((creds) => {
       if (creds?.url) setUrl(creds.url)
       if (creds?.username) setUsername(creds.username)
       if (creds?.password) setPassword(creds.password)
+    })
+    setDeviceName(readDeviceName() ?? '')
+  }, [])
+
+  const toggleScope = useCallback((scope: SyncScope) => {
+    setScopes((current) => {
+      const next = current.includes(scope)
+        ? current.filter((item) => item !== scope)
+        : SYNC_SCOPES.filter((item) => item === scope || current.includes(item))
+      // 至少保留一项，否则同步没有意义且会与 normalize 的默认值打架
+      if (!next.length) return current
+      saveSyncScopes(next)
+      return next
     })
   }, [])
 
@@ -177,6 +207,41 @@ export function WebDavSyncScreen({ onBack }: { onBack: () => void }) {
         </SettingsHint>
       </SettingsSection>
 
+      <SettingsSection title="同步范围">
+        <div className="page-x space-y-3 py-4">
+          <ul className="divide-y divide-haze/40">
+            {SYNC_SCOPES.map((scope) => (
+              <li key={scope} className="flex items-center gap-3 py-2.5">
+                <div className="min-w-0 flex-1">
+                  <p className="text-[13px] text-paper">{SYNC_SCOPE_LABELS[scope]}</p>
+                  <p className="mt-0.5 text-[11.5px] leading-relaxed text-paper-faint">
+                    {SYNC_SCOPE_HINTS[scope]}
+                  </p>
+                </div>
+                <ToggleSwitch
+                  checked={scopes.includes(scope)}
+                  label={SYNC_SCOPE_LABELS[scope]}
+                  onChange={() => toggleScope(scope)}
+                />
+              </li>
+            ))}
+          </ul>
+          <Field
+            label="设备备注（可选）"
+            value={deviceName}
+            placeholder="例如：主力手机"
+            onChange={setDeviceName}
+            onBlur={() => saveDeviceName(deviceName)}
+          />
+          <p className="text-[11px] leading-relaxed text-paper-faint">
+            只同步勾选的分类；未勾选的分区不会被云端覆盖，也不会被本机上传。更改范围后下次同步生效。
+          </p>
+        </div>
+        <SettingsHint>
+          默认同步「订阅与分组 / 应用设置 / 场景预设」。稍后读、已读与阅读位置属于阅读痕迹，默认留在本机；需要跨设备续读时再打开。墨水屏模式等设备本地开关始终不上传。
+        </SettingsHint>
+      </SettingsSection>
+
       <SettingsSection title="同步">
         <div className="page-x space-y-3 py-4">
           <SettingsButton
@@ -210,7 +275,7 @@ export function WebDavSyncScreen({ onBack }: { onBack: () => void }) {
         <SettingsSection title="发现冲突">
           <div className="page-x space-y-3 py-4">
             <p className="text-[12px] leading-relaxed text-paper-muted">
-              本地与云端都有改动，请保留其中一份。选择后另一份将被覆盖；覆盖前建议先导出本地备份留底。
+              本地与云端都有改动，请保留其中一份。选择只影响「{describeSyncScopes(state.conflict.scopes)}」；覆盖前建议先导出本地备份留底。
             </p>
             <div className="rounded-xl border border-haze bg-ink px-3.5 py-3 text-[12px] leading-relaxed text-paper-muted">
               <p className="mb-1 font-medium text-paper">云端数据</p>
