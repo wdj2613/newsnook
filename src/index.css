@@ -26,18 +26,8 @@
 @import './styles/reader/progressive-images.css';
 @import './styles/changelog.css';
 @import './styles/accessibility.css';
-@import './styles/zhihu.css';
-@import './styles/linuxdo/shell.css';
-@import './styles/linuxdo/typography.css';
-@import './styles/linuxdo/content-cards.css';
-@import './styles/linuxdo/feedback.css';
-@import './styles/linuxdo/composer.css';
-@import './styles/linuxdo/primitives.css';
-@import './styles/linuxdo/threaded.css';
 
-@import './styles/settings-paper.css';
-
-/* Browser and reading-history styles load with their lazy screens. */
+/* 不二主题方案随时可被 data-scheme 切换，留在首屏样式里。 */
 @import './styles/buer.css';
 
 @import './styles/themes-extended.css';

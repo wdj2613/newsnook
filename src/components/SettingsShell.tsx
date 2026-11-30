@@ -1,6 +1,7 @@
 import { useCallback, useRef, type ReactNode } from 'react'
 import { ArrowLeft } from 'lucide-react'
 
+import '../styles/settings-paper.css'
 import { useEdgeSwipeBack } from '../hooks/useEdgeSwipeBack'
 import { useReducedMotion } from '../hooks/useReducedMotion'
 import { haptics } from '../lib/haptics'

@@ -5,6 +5,14 @@ import { createLinuxDoPrivateMessagesCache, applyPrivateMessageReadProgress } fr
 import { ArrowLeft, Bell, CheckCircle2, ChevronDown, Compass, Flame, History, ListFilter, Loader2, MessageCircle, Plus, RefreshCcw, Search, Trophy, UserRound, X } from 'lucide-react'
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type MutableRefObject } from 'react'
 
+import '../../../styles/linuxdo/shell.css'
+import '../../../styles/linuxdo/typography.css'
+import '../../../styles/linuxdo/content-cards.css'
+import '../../../styles/linuxdo/feedback.css'
+import '../../../styles/linuxdo/composer.css'
+import '../../../styles/linuxdo/primitives.css'
+import '../../../styles/linuxdo/threaded.css'
+
 import { HomeRefreshButton } from '../../../components/HomeRefreshButton'
 import { PresetSwitcher, type PresetSwitcherProps } from '../../../components/PresetSwitcher'
 import { LinuxDoBoostComposer, LinuxDoComposer, LinuxDoTopicView } from './ThreadViews'
