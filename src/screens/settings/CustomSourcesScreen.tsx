@@ -24,6 +24,7 @@ import {
 } from 'lucide-react'
 
 import { ConfirmDialog, OptionPickerDialog, type OptionPickerItem } from '../../components/ConfirmDialog'
+import { SettingsButton } from '../../components/SettingsButton'
 import { SettingsSection, SettingsShell } from '../../components/SettingsShell'
 import { fetchAbsoluteText } from '../../lib/http'
 import {
@@ -697,23 +698,14 @@ export function CustomSourcesScreen({
       onBack={selectionMode ? exitSelectionMode : onBack}
       action={
         selectionMode ? (
-          <button
-            type="button"
-            onClick={exitSelectionMode}
-            className="shrink-0 rounded-full border border-haze px-3.5 py-1.5 font-mono text-[10.5px] tracking-[0.1em] text-paper-muted transition-colors hover:text-paper"
-          >
+          <SettingsButton size="sm" onClick={exitSelectionMode}>
             完成
-          </button>
+          </SettingsButton>
         ) : (
           <div className="flex items-center gap-2">
-            <button
-              type="button"
-              onClick={openAddModal}
-              className="flex items-center gap-1 shrink-0 rounded-full border border-cinnabar bg-cinnabar/20 px-3.5 py-1.5 font-mono text-[10.5px] font-medium tracking-[0.1em] text-cinnabar-soft transition-colors hover:bg-cinnabar/30"
-            >
-              <Plus size={13} strokeWidth={2.4} />
+            <SettingsButton size="sm" variant="primary" icon={<Plus size={13} strokeWidth={2.4} />} onClick={openAddModal}>
               添加订阅
-            </button>
+            </SettingsButton>
           </div>
         )
       }
@@ -845,25 +837,23 @@ export function CustomSourcesScreen({
                 </span>
               )}
 
-              <button
-                type="button"
+              <SettingsButton
+                size="sm"
+                icon={<Filter size={12} />}
                 onClick={() => setFilterPickerOpen(true)}
-                className="flex shrink-0 items-center gap-1.5 rounded-full border border-haze bg-paper/5 px-3 py-2 font-mono text-[10.5px] text-paper-muted transition-colors hover:border-cinnabar/40 hover:text-paper"
                 aria-label="按分类筛选订阅"
               >
-                <Filter size={12} />
                 {categoryFilterLabel}
-              </button>
+              </SettingsButton>
 
               {!selectionMode && customSources.length > 1 && (
-                <button
-                  type="button"
+                <SettingsButton
+                  size="sm"
+                  icon={<Check size={12} strokeWidth={2.2} />}
                   onClick={enterSelectionMode}
-                  className="flex shrink-0 items-center gap-1.5 rounded-full border border-haze bg-paper/5 px-3 py-2 font-mono text-[10.5px] text-paper-muted transition-colors hover:border-cinnabar/40 hover:text-paper"
                 >
-                  <Check size={12} strokeWidth={2.2} />
                   批量管理
-                </button>
+                </SettingsButton>
               )}
             </div>
 
@@ -879,27 +869,22 @@ export function CustomSourcesScreen({
                       已选 <strong className="font-semibold text-paper">{selectedSourceCount}</strong> /{' '}
                       {customSources.length}
                     </span>
-                    <button
-                      type="button"
-                      disabled={filteredSourceIds.length === 0}
-                      onClick={toggleAllFilteredSources}
-                      className="shrink-0 rounded-full border border-haze px-2.5 py-1.5 font-mono text-[10px] text-paper-muted transition-colors hover:text-paper disabled:opacity-35"
-                    >
+                    <SettingsButton size="sm" disabled={filteredSourceIds.length === 0} onClick={toggleAllFilteredSources}>
                       {allFilteredSelected
                         ? '取消全选'
                         : searchQuery.trim() || categoryFilter !== 'all'
                           ? `全选结果 ${filteredSourceIds.length}`
                           : '全选'}
-                    </button>
-                    <button
-                      type="button"
+                    </SettingsButton>
+                    <SettingsButton
+                      size="sm"
+                      variant="danger"
                       disabled={selectedSourceCount === 0}
+                      icon={<Trash2 size={12} />}
                       onClick={() => setConfirmBatchDelete(true)}
-                      className="flex shrink-0 items-center gap-1 rounded-full border border-rose-500/35 bg-rose-500/5 px-2.5 py-1.5 font-mono text-[10px] text-rose-400 transition-colors hover:bg-rose-500/10 disabled:opacity-35"
                     >
-                      <Trash2 size={12} />
                       删除
-                    </button>
+                    </SettingsButton>
                   </div>
                   <div className="mt-2 grid grid-cols-2 gap-1.5 sm:grid-cols-4">
                     <button
@@ -1085,13 +1070,9 @@ export function CustomSourcesScreen({
               <h2 className="font-display text-[18px] font-medium text-paper">
                 {editingSourceId ? '编辑自定义订阅' : '添加订阅源'}
               </h2>
-              <button
-                type="button"
-                onClick={resetForm}
-                className="rounded-full border border-haze px-3 py-1 font-mono text-[11px] text-paper-faint hover:text-paper"
-              >
+              <SettingsButton size="sm" onClick={resetForm}>
                 取消
-              </button>
+              </SettingsButton>
             </div>
 
             <form onSubmit={handleSaveSource} className="space-y-4 pt-4">
@@ -1244,21 +1225,15 @@ export function CustomSourcesScreen({
               )}
 
               <div className="flex items-center justify-end gap-3 pt-4 border-t border-haze">
-                <button
-                  type="button"
-                  onClick={resetForm}
-                  className="rounded-full border border-haze px-4 py-2 font-mono text-[12px] text-paper-faint hover:text-paper"
-                >
-                  取消
-                </button>
-                <button
+                <SettingsButton onClick={resetForm}>取消</SettingsButton>
+                <SettingsButton
                   type="submit"
+                  variant="primary"
                   disabled={!inputUrl.trim()}
-                  className="flex items-center gap-1.5 rounded-full border border-cinnabar bg-cinnabar/25 px-5 py-2 font-mono text-[12px] font-medium text-cinnabar-soft hover:bg-cinnabar/35 disabled:opacity-40"
+                  icon={<Check size={14} />}
                 >
-                  <Check size={14} />
                   {editingSourceId ? '保存修改' : '确认添加'}
-                </button>
+                </SettingsButton>
               </div>
             </form>
           </div>
@@ -1377,30 +1352,19 @@ export function CustomSourcesScreen({
             )}
 
             <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-haze pt-4">
-              <button
-                type="button"
-                onClick={() => setOpmlDraftText(OPML_STARTER_TEMPLATE)}
-                className="rounded-full border border-haze px-3.5 py-2 font-mono text-[11px] text-paper-faint hover:text-paper"
-              >
+              <SettingsButton size="sm" onClick={() => setOpmlDraftText(OPML_STARTER_TEMPLATE)}>
                 重置为骨架
-              </button>
+              </SettingsButton>
               <div className="flex items-center gap-2">
-                <button
-                  type="button"
-                  onClick={() => setShowOpmlTextEditor(false)}
-                  className="rounded-full border border-haze px-4 py-2 font-mono text-[12px] text-paper-faint hover:text-paper"
-                >
-                  取消
-                </button>
-                <button
-                  type="button"
+                <SettingsButton onClick={() => setShowOpmlTextEditor(false)}>取消</SettingsButton>
+                <SettingsButton
+                  variant="primary"
                   disabled={importing || !opmlDraftText.trim()}
                   onClick={() => void parseOpmlText(opmlDraftText)}
-                  className="flex items-center gap-1.5 rounded-full border border-cinnabar bg-cinnabar/25 px-5 py-2 font-mono text-[12px] font-medium text-cinnabar-soft hover:bg-cinnabar/35 disabled:opacity-40"
+                  icon={importing ? <Loader2 size={14} className="animate-spin" /> : <Check size={14} />}
                 >
-                  {importing ? <Loader2 size={14} className="animate-spin" /> : <Check size={14} />}
                   解析并预览
-                </button>
+                </SettingsButton>
               </div>
             </div>
           </div>
@@ -1424,13 +1388,9 @@ export function CustomSourcesScreen({
                   {opmlResult.title}
                 </p>
               </div>
-              <button
-                type="button"
-                onClick={() => setOpmlResult(null)}
-                className="rounded-full border border-haze px-3 py-1 font-mono text-[11px] text-paper-faint hover:text-paper"
-              >
+              <SettingsButton size="sm" onClick={() => setOpmlResult(null)}>
                 取消
-              </button>
+              </SettingsButton>
             </div>
 
             <div className="space-y-4 py-4">
@@ -1496,21 +1456,14 @@ export function CustomSourcesScreen({
             </div>
 
             <div className="flex items-center justify-end gap-3 pt-4 border-t border-haze">
-              <button
-                type="button"
-                onClick={() => setOpmlResult(null)}
-                className="rounded-full border border-haze px-4 py-2 font-mono text-[12px] text-paper-faint hover:text-paper"
-              >
-                取消
-              </button>
-              <button
-                type="button"
+              <SettingsButton onClick={() => setOpmlResult(null)}>取消</SettingsButton>
+              <SettingsButton
+                variant="primary"
                 onClick={handleConfirmOpmlImport}
-                className="flex items-center gap-1.5 rounded-full border border-cinnabar bg-cinnabar/25 px-5 py-2 font-mono text-[12px] font-medium text-cinnabar-soft hover:bg-cinnabar/35"
+                icon={<ArrowDownToLine size={14} />}
               >
-                <ArrowDownToLine size={14} />
                 导入全部 ({opmlResult.sources.length})
-              </button>
+              </SettingsButton>
             </div>
           </div>
         </div>
@@ -1528,13 +1481,9 @@ export function CustomSourcesScreen({
           >
             <div className="flex items-center justify-between border-b border-haze pb-4">
               <h2 className="font-display text-[18px] font-medium text-paper">导出 OPML 订阅</h2>
-              <button
-                type="button"
-                onClick={() => setShowExportModal(false)}
-                className="rounded-full border border-haze px-3 py-1 font-mono text-[11px] text-paper-faint hover:text-paper"
-              >
+              <SettingsButton size="sm" onClick={() => setShowExportModal(false)}>
                 取消
-              </button>
+              </SettingsButton>
             </div>
 
             <div className="space-y-3 py-5">
@@ -1576,21 +1525,14 @@ export function CustomSourcesScreen({
             </div>
 
             <div className="flex items-center justify-end gap-3 pt-4 border-t border-haze">
-              <button
-                type="button"
-                onClick={() => setShowExportModal(false)}
-                className="rounded-full border border-haze px-4 py-2 font-mono text-[12px] text-paper-faint hover:text-paper"
-              >
-                取消
-              </button>
-              <button
-                type="button"
+              <SettingsButton onClick={() => setShowExportModal(false)}>取消</SettingsButton>
+              <SettingsButton
+                variant="primary"
                 onClick={handleExportOpml}
-                className="flex items-center gap-1.5 rounded-full border border-cinnabar bg-cinnabar/25 px-5 py-2 font-mono text-[12px] font-medium text-cinnabar-soft hover:bg-cinnabar/35"
+                icon={<Download size={14} />}
               >
-                <Download size={14} />
                 下载 OPML 文件
-              </button>
+              </SettingsButton>
             </div>
           </div>
         </div>

@@ -35,10 +35,6 @@ export function SettingsShell({ title, caption, toolbar, className, action, foot
     reduced,
   })
 
-  const animationStyle = reduced
-    ? undefined
-    : 'settings-in 180ms var(--ease-ink)'
-
   return (
     <div
       className={`paper-settings-shell absolute inset-0 z-30 flex flex-col overflow-hidden bg-ink ${className ?? ""}`}
@@ -46,10 +42,7 @@ export function SettingsShell({ title, caption, toolbar, className, action, foot
         paddingBottom: 'var(--sab)',
       }}
     >
-      <style>{`
-        @keyframes settings-in { from { transform: translate3d(12px, 0, 0) } to { transform: translate3d(0, 0, 0) } }
-      `}</style>
-      <div ref={containerRef} className="flex min-h-0 flex-1 flex-col" style={{ animation: animationStyle }}>
+      <div ref={containerRef} className="paper-settings-shell-body flex min-h-0 flex-1 flex-col">
         <header className="paper-settings-shell-header shrink-0 bg-ink/90 backdrop-blur-md">
           <div className="paper-settings-shell-header-inner page-x lg:px-8 max-w-4xl mx-auto w-full">
             <div className="flex items-start gap-2">

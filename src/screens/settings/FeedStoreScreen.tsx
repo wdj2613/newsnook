@@ -913,18 +913,13 @@ export function FeedStoreScreen({ prefs, currentCategoryId, currentPresetId, cur
             </section>
 
             <div className="pt-1">
-              <button
-                type="button"
-                disabled={!canSubscribe}
-                onClick={() => subscribe()}
-                className="min-h-11 w-full rounded-full bg-cinnabar text-[13.5px] font-medium text-white transition-opacity disabled:opacity-30"
-              >
+              <SettingsButton block variant="primary" disabled={!canSubscribe} onClick={() => subscribe()}>
                 订阅
-              </button>
+              </SettingsButton>
               {canForceAdd ? (
-                <button type="button" onClick={() => subscribe(true)} className="mt-2 min-h-10 w-full text-[12px] text-paper-muted transition-colors hover:text-paper">
+                <SettingsButton block size="sm" className="mt-2" onClick={() => subscribe(true)}>
                   仍添加，稍后重试
-                </button>
+                </SettingsButton>
               ) : null}
             </div>
           </div>

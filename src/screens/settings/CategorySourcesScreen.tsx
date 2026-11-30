@@ -1,5 +1,6 @@
 import { useMemo } from 'react'
 
+import { SettingsButton } from '../../components/SettingsButton'
 import { SettingsHint, SettingsShell } from '../../components/SettingsShell'
 import { SourcePicker } from '../../components/SourcePicker'
 import type { CategoryId } from '../../sources/categories'
@@ -65,13 +66,9 @@ export function CategorySourcesScreen({
       onBack={onBack}
       action={
         customized ? (
-          <button
-            type="button"
-            onClick={() => onReset(categoryId)}
-            className="shrink-0 rounded-full border border-haze px-3 py-1.5 font-mono text-[10px] tracking-[0.12em] text-paper-muted transition-colors hover:border-paper/40 hover:text-paper"
-          >
+          <SettingsButton size="sm" onClick={() => onReset(categoryId)}>
             恢复默认
-          </button>
+          </SettingsButton>
         ) : undefined
       }
     >

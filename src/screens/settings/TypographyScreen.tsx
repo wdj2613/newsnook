@@ -1,4 +1,5 @@
 import { SegmentedControl } from '../../components/SegmentedControl'
+import { SettingsButton } from '../../components/SettingsButton'
 import { ToggleSwitch } from '../../components/ToggleSwitch'
 import { SettingsSection, SettingsShell } from '../../components/SettingsShell'
 import {
@@ -36,13 +37,9 @@ export function TypographyScreen({ prefs, onChange, onReset, onBack }: Props) {
       }`}
       onBack={onBack}
       action={
-        <button
-          type="button"
-          onClick={onReset}
-          className="shrink-0 rounded-full border border-haze px-3 py-1.5 font-mono text-[10px] tracking-[0.12em] text-paper-muted"
-        >
+        <SettingsButton size="sm" onClick={onReset}>
           恢复默认
-        </button>
+        </SettingsButton>
       }
     >
       <div className="page-x pt-5">

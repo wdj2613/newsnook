@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { ChevronRight, GripVertical, Plus, RotateCcw } from 'lucide-react'
 
+import { SettingsButton } from '../../components/SettingsButton'
 import { SettingsHint, SettingsShell } from '../../components/SettingsShell'
 import { ToggleSwitch } from '../../components/ToggleSwitch'
 import { useReducedMotion } from '../../hooks/useReducedMotion'
@@ -521,16 +522,15 @@ export function CategorySettingsScreen({
       }
       onBack={onBack}
       action={
-        <button
-          type="button"
+        <SettingsButton
+          size="sm"
           onClick={() => {
             setRemoveCustomOnReset(false)
             setShowResetConfirm(true)
           }}
-          className="shrink-0 rounded-full border border-haze px-2.5 py-1.5 font-mono text-[10px] tracking-[0.1em] text-paper-muted transition-colors hover:text-paper"
         >
           恢复默认
-        </button>
+        </SettingsButton>
       }
     >
       <div className="page-x pt-4">
@@ -746,23 +746,16 @@ export function CategorySettingsScreen({
             )}
 
             <div className="mt-5 flex items-center justify-end gap-2.5">
-              <button
-                type="button"
-                onClick={() => setShowResetConfirm(false)}
-                className="rounded-full border border-haze bg-transparent px-4 py-1.5 font-mono text-[11px] text-paper-muted transition-colors hover:text-paper"
-              >
-                取消
-              </button>
-              <button
-                type="button"
+              <SettingsButton onClick={() => setShowResetConfirm(false)}>取消</SettingsButton>
+              <SettingsButton
+                variant="danger"
                 onClick={() => {
                   setShowResetConfirm(false)
                   onResetLayout({ removeCustom: removeCustomOnReset })
                 }}
-                className="rounded-full border border-cinnabar/70 bg-cinnabar/15 px-4 py-1.5 font-mono text-[11px] font-medium text-cinnabar-soft transition-colors hover:bg-cinnabar/25"
               >
                 确认重置
-              </button>
+              </SettingsButton>
             </div>
           </div>
         </div>

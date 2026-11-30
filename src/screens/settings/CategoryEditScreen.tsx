@@ -133,14 +133,14 @@ export function CategoryEditScreen({
       }
       onBack={onBack}
       action={
-        <button
-          type="button"
+        <SettingsButton
+          size="sm"
+          variant="primary"
           disabled={!isValid}
           onClick={() => handleSubmit()}
-          className="shrink-0 rounded-full border border-cinnabar bg-cinnabar/20 px-4 py-1.5 font-mono text-[11px] font-medium tracking-[0.12em] text-cinnabar-soft transition-all duration-150 hover:bg-cinnabar/30 disabled:border-haze disabled:bg-transparent disabled:text-paper-faint/50"
         >
           {isEditing ? '保存' : '创建'}
-        </button>
+        </SettingsButton>
       }
     >
       {/* 首页 Tab 即时预览 */}

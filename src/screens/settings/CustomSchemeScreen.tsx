@@ -2,6 +2,7 @@ import { useEffect, useId, useMemo, useState } from 'react'
 import { RotateCcw, Wand2 } from 'lucide-react'
 
 import { SegmentedControl } from '../../components/SegmentedControl'
+import { SettingsButton } from '../../components/SettingsButton'
 import { SettingsSection, SettingsShell } from '../../components/SettingsShell'
 import {
   DEFAULT_CUSTOM_SCHEME,
@@ -237,18 +238,18 @@ export function CustomSchemeScreen({ customScheme, resolved, onChange, onBack }:
               <p className="text-[12px] leading-relaxed text-paper-muted">
                 强调色与底色对比度 {accentRatio.toFixed(1)}:1 偏低，链接可能看不清。
               </p>
-              <button
-                type="button"
+              <SettingsButton
+                size="sm"
+                variant="primary"
+                icon={<Wand2 size={13} strokeWidth={1.8} aria-hidden />}
                 onClick={() =>
                   patch({
                     accent: ensureAccentContrast(colors.ink, colors.accent).accent,
                   })
                 }
-                className="flex shrink-0 items-center gap-1.5 rounded-full border border-cinnabar/50 bg-cinnabar/12 px-3 py-1.5 font-mono text-[11px] text-cinnabar-soft transition-colors hover:border-cinnabar/70 hover:bg-cinnabar/18"
               >
-                <Wand2 size={13} strokeWidth={1.8} aria-hidden />
                 自动修正
-              </button>
+              </SettingsButton>
             </div>
           </div>
         )}
@@ -256,14 +257,9 @@ export function CustomSchemeScreen({ customScheme, resolved, onChange, onBack }:
 
       <SettingsSection title="重置">
         <div className="page-x">
-          <button
-            type="button"
-            onClick={() => onChange(mode, { ...DEFAULT_CUSTOM_SCHEME[mode] })}
-            className="flex items-center gap-2 rounded-full border border-haze px-3.5 py-1.5 font-mono text-[11px] text-paper-muted transition-colors hover:border-cinnabar/50 hover:text-paper"
-          >
-            <RotateCcw size={13} strokeWidth={1.8} aria-hidden />
+          <SettingsButton icon={<RotateCcw size={13} strokeWidth={1.8} aria-hidden />} onClick={() => onChange(mode, { ...DEFAULT_CUSTOM_SCHEME[mode] })}>
             本档恢复墨问配色
-          </button>
+          </SettingsButton>
         </div>
       </SettingsSection>
     </SettingsShell>
