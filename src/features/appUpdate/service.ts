@@ -60,7 +60,7 @@ export function isAppUpdateSupported(): boolean {
   return Capacitor.getPlatform() === 'android' && Capacitor.isPluginAvailable('AppUpdate')
 }
 
-/** 本项目只发布单一 cloud 变体，不再有 local / 变体切换。 */
+/** 本项目只发布单一版本，不再有变体切换。 */
 export function resolvePackageFlavor(): PackageFlavor {
   return 'cloud'
 }
@@ -149,7 +149,7 @@ export function selectEligibleUpdateResult(
   }
 }
 
-/** 单一 cloud 变体无需按 ABI 选包。 */
+/** 单一版本无需按 ABI 选包。 */
 export async function resolveSupportedAbis(
   _flavor: PackageFlavor,
 ): Promise<AndroidAbi[]> {

@@ -24,7 +24,6 @@ jobs:
       YOUWEN_KEYSTORE_PASSWORD: ${{ secrets.YOUWEN_KEYSTORE_PASSWORD }}
       YOUWEN_KEY_ALIAS: ${{ secrets.YOUWEN_KEY_ALIAS }}
       YOUWEN_KEY_PASSWORD: ${{ secrets.YOUWEN_KEY_PASSWORD }}
-      VITE_CLOUD_BASE_URL: ${{ vars.VITE_CLOUD_BASE_URL }}
 
     steps:
       - name: Checkout tagged commit
@@ -154,7 +153,7 @@ jobs:
           fi
 
           APKS=(
-            "artifacts/android/newsnook-${VERSION}-cloud-release.apk"
+            "artifacts/android/newsnook-${VERSION}-release.apk"
           )
           for APK in "${APKS[@]}"; do
             if [ ! -f "$APK" ]; then
@@ -196,5 +195,5 @@ jobs:
           generate_release_notes: true
           fail_on_unmatched_files: true
           files: |
-            artifacts/android/newsnook-*-cloud-release.apk
-            artifacts/android/newsnook-*-cloud-release.aab
+            artifacts/android/newsnook-*-release.apk
+            artifacts/android/newsnook-*-release.aab

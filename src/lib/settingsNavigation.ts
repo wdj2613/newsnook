@@ -22,7 +22,7 @@ export type SettingsRoute =
   | { name: 'later' }
   | { name: 'history' }
   | { name: 'local-search' }
-  | { name: 'account-sync' }
+  | { name: 'webdav-sync' }
   | { name: 'about' }
   | { name: 'changelog' }
   | { name: 'licenses' }

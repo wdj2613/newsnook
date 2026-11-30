@@ -2,6 +2,15 @@
 
 本项目「有所闻X」的版本记录。发布说明以 [本仓库 Releases](https://github.com/wdj2613/newsnook/releases) 为准。
 
+## v0.1.2
+
+- 移除登录同步，改为 WebDAV 整包同步：默认支持坚果云，凭据只存本机 Keystore
+- 多设备冲突改为手动选择保留本地或云端数据
+- 彻底移除 cloud 变体命名与自建同步后端，只保留单一版本
+- 包名保持 `com.yousuo.newsnook`，产物文件名不再带 cloud 后缀
+
+**完整对比**：[v0.1.1...v0.1.2](https://github.com/wdj2613/newsnook/compare/v0.1.1...v0.1.2)
+
 ## v0.1.1
 
 - 品牌更名为「有所闻X」，Android 启动器名称同步更新

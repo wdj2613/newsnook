@@ -1,5 +1,8 @@
 # NewsNook Android 启动架构对照与收敛
 
+> **已废弃章节**：本分支已移除 cloud/local 变体、离线翻译（ML Kit / Bergamot）、登录同步与自建云后端，改为单一版本 + WebDAV 同步。以下涉及上述能力的描述为历史记录，不再适用；现行构建见 [`android-build.md`](./android-build.md)。
+
+
 本轮在既有 beta 工作区继续实施，起点为 `f88f9dfa` 加 10 月 21 日已存在的全部未提交改动。实验、失败记录、源码快照、原始 JSON、日志和 Perfetto 保存在 `node_modules/.cache/newsnook/startup-lab-20261022/`。
 
 ## 结论与边界

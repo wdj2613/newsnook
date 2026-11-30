@@ -20,6 +20,5 @@ jobs:
       - run: npm run test:prestore
       - run: npm run test:config-backup
       - run: npm run test:sync-projection
-      - run: npm run test:cloud-contracts
       - run: npm run lint
       - run: npm run build

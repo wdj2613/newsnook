@@ -3,7 +3,6 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { shareTokenFromAppUrl } from '../src/lib/appDeepLink'
-import { syncRouteFromAppUrl } from '../src/features/sync/nativeNotification'
 import { openBrowserWithUrl, type BrowserOpenDetail } from '../src/features/browser/browserOpen'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
@@ -77,7 +76,7 @@ assert.ok(
     lastHandledUrl = trimmed
     lastHandledAt = now
 
-    if (syncRouteFromAppUrl(trimmed)) {
+    if (trimmed.toLowerCase().startsWith('newsnook://sync/')) {
       actions.push({ kind: 'sync', url: trimmed })
       return true
     }

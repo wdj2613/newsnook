@@ -58,9 +58,9 @@ jobs:
       - run: npm run lint
       - run: npm run build
       - run: npx cap sync android
-      - name: Native behavior and cloud debug build
+      - name: Native behavior and debug build
         working-directory: android
-        run: ./gradlew :app:testCloudDebugUnitTest :app:assembleCloudDebug --no-daemon
+        run: ./gradlew :app:testDebugUnitTest :app:assembleDebug --no-daemon
       - name: Native test results
         if: always()
         uses: actions/upload-artifact@v4
@@ -110,7 +110,7 @@ jobs:
       - run: npx cap sync android
       - name: Compile the app and instrumented tests
         working-directory: android
-        run: ./gradlew :app:assembleCloudDebug :app:assembleCloudDebugAndroidTest --no-daemon
+        run: ./gradlew :app:assembleDebug :app:assembleDebugAndroidTest --no-daemon
       # AGENTS.md: connectedAndroidTest may uninstall its target. This job uses only
       # a new AVD on an ephemeral GitHub-hosted runner, with no restored device data.
       - name: Run the selected Agent classes on a fresh AVD
@@ -126,7 +126,7 @@ jobs:
           disable-linux-hw-accel: false
           disable-animations: true
           working-directory: android
-          script: ./gradlew :app:connectedCloudDebugAndroidTest "-Pandroid.testInstrumentationRunnerArguments.class=${{ matrix.test-classes }}" --no-daemon --stacktrace
+          script: ./gradlew :app:connectedDebugAndroidTest "-Pandroid.testInstrumentationRunnerArguments.class=${{ matrix.test-classes }}" --no-daemon --stacktrace
       - name: Instrumented test results
         if: always()
         uses: actions/upload-artifact@v4

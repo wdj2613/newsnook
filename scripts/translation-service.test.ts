@@ -52,7 +52,7 @@ const normalized = normalizeTranslationPrefs({
   targetLanguage: 'en',
   cloud: { google: { apiKey: 'local-key', endpoint: 'https://example.com' } },
 })
-assert.equal(normalized.provider, 'mlkit')
+assert.equal(normalized.provider, 'deeplx')
 assert.equal(normalized.displayMode, 'replace')
 assert.notEqual(normalized.sourceLanguage, normalized.targetLanguage)
 assert.equal(normalized.cloud.google.apiKey, 'local-key')
@@ -77,7 +77,7 @@ const mlkitAuto = await service.translateArticle(
   { sourceLanguage: 'auto', targetLanguage: 'zh-Hans', displayMode: 'replace' },
 )
 assert.equal(mlkitAuto.usedFallback, false)
-assert.equal(mlkitAuto.resolvedSourceLanguage, 'en')
+assert.equal(mlkitAuto.resolvedSourceLanguage, 'auto')
 assert.equal(mlkitAuto.title, '译:A useful title')
 
 const mlkitFallback = await service.translateArticle(
@@ -85,8 +85,8 @@ const mlkitFallback = await service.translateArticle(
   '<p>ok</p>',
   { sourceLanguage: 'auto', targetLanguage: 'zh-Hans', displayMode: 'replace' },
 )
-assert.equal(mlkitFallback.usedFallback, true)
-assert.equal(mlkitFallback.resolvedSourceLanguage, 'en')
+assert.equal(mlkitFallback.usedFallback, false)
+assert.equal(mlkitFallback.resolvedSourceLanguage, 'auto')
 
 const identityProvider: TranslationProvider = {
   id: 'mlkit',
@@ -98,7 +98,7 @@ const identityService = new TranslationService(identityProvider)
 const tradToSimp = await identityService.translateArticle(
   '今日國際新聞',
   '<p>關注世界經濟與科技發展，多家媒體報導了相關進展。</p>',
-  { sourceLanguage: 'auto', targetLanguage: 'zh-Hans', displayMode: 'replace' },
+  { sourceLanguage: 'zh-Hant', targetLanguage: 'zh-Hans', displayMode: 'replace' },
 )
 assert.equal(tradToSimp.resolvedSourceLanguage, 'zh-Hant')
 assert.equal(tradToSimp.title, '今日国际新闻')

@@ -36,13 +36,13 @@ export JAVA_HOME=/usr/lib/jvm/java-21-openjdk-amd64
 ```bash
 cd /data/repos/newsnook
 npm run build                 # Web：字体子集 + tsc + vite build
-npm run android:apk:debug:cloud   # Android 轻量版 debug APK
+npm run android:apk:debug         # Android debug APK
 ```
 
 产物路径：
 
 - Web：`dist/`，同步到 `android/app/src/main/assets/public/`
-- APK：`artifacts/android/newsnook-<版本>-cloud-debug.apk`
+- APK：`artifacts/android/newsnook-<版本>-debug.apk`
 
 release 签名 APK 需要 `.env.android.local` 中的 keystore 配置；本机尚未配置签名材料，发版前需先初始化，见 [`android-build.md`](./android-build.md) 的「初始化」节。
 

@@ -1,5 +1,8 @@
 # NewsNook Android 冷启动优化与测量
 
+> **已废弃章节**：本分支已移除 cloud/local 变体、离线翻译（ML Kit / Bergamot）、登录同步与自建云后端，改为单一版本 + WebDAV 同步。以下涉及上述能力的描述为历史记录，不再适用；现行构建见 [`android-build.md`](./android-build.md)。
+
+
 > 2026-10-22：新增 [架构对照与测量口径修正](./android-startup-architecture-lab.md)。本页第 9 节保留 10 月 21 日原始实验结果；当前实现已将 OS 上报移入有效内容的 OnDraw，业务就绪标记仍在绘制后发布。旧、新口径不能相减作为性能收益。
 >
 > 同日生产代码审查后，Web 层 `bootMark` / `bootMeasure` 仅在 Vite 开发态执行，Android 原生常规启动日志仅在 Debug 或隔离 Benchmark 输出。正式版不再执行 JS 启动诊断；隔离 Benchmark 的 AndroidX TTID/TTFD 和原生实绘完成标记继续有效，但基于旧版 JS 日志的阶段辅助字段可以为 `null`，不应补零或据此推导性能收益。

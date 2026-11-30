@@ -24,13 +24,11 @@ import {
   SECRET_FIELDS,
   applySecrets,
   collectSecrets,
-  projectLocalState,
   stripSecrets,
   translationSecretKey,
-} from '../src/features/sync/projection'
+} from '../src/features/account/secretFields'
 import { loadPreferences, savePreferences } from '../src/lib/storage'
 import { DEFAULT_PREFERENCES, normalizePreferences, type Preferences } from '../src/sources/preferences'
-import { buildFreshInstallPresetsState } from '../src/sources/presets'
 
 class MemoryStorage implements Storage {
   private readonly values = new Map<string, string>()
@@ -193,26 +191,12 @@ function reset(): void {
   assert.deepEqual(getRuntimeSecrets(), {})
 }
 
-// --- 同步投影不受影响 --------------------------------------------------------
-
+// --- 备份 / WebDAV 整包序列化前密钥被净化 ---------------------------------
 {
   const prefs = prefsWithSecrets()
-  const projection = projectLocalState({
-    prefs,
-    enabledIds: [],
-    presets: buildFreshInstallPresetsState(),
-  })
-
-  const translationSetting = projection['setting:translation']
-  assert.ok(translationSetting)
-  assert.equal(
-    JSON.stringify(translationSetting.payload).includes(OPENAI_KEY),
-    false,
-    '普通设置实体里没有密钥',
-  )
-  assert.deepEqual(projection[`secret:${translationSecretKey('openai')}`]?.payload, {
-    value: OPENAI_KEY,
-  })
+  const stripped = stripSecrets(prefs)
+  assert.equal(JSON.stringify(stripped).includes(OPENAI_KEY), false, '序列化数据里没有明文密钥')
+  assert.deepEqual(collectSecrets(prefs)[translationSecretKey('openai')], OPENAI_KEY, '密钥被单独收集')
 }
 
 // --- Web：行为完全不变 -------------------------------------------------------

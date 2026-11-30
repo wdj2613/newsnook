@@ -26,8 +26,6 @@ jobs:
       YOUWEN_KEYSTORE_PASSWORD: ${{ secrets.YOUWEN_KEYSTORE_PASSWORD }}
       YOUWEN_KEY_ALIAS: ${{ secrets.YOUWEN_KEY_ALIAS }}
       YOUWEN_KEY_PASSWORD: ${{ secrets.YOUWEN_KEY_PASSWORD }}
-      # Optional; unset → client falls back to DEFAULT_CLOUD_BASE_URL placeholder
-      VITE_CLOUD_BASE_URL: ${{ vars.VITE_CLOUD_BASE_URL }}
 
     steps:
       - name: Checkout

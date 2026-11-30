@@ -13,18 +13,13 @@ import { OpenInAppBanner } from './components/OpenInAppBanner'
 import { DesktopSidebar } from './components/DesktopSidebar'
 import { TabBar, type TabKey } from './components/TabBar'
 import { SchemeOnboardingPrompt } from './components/SchemeOnboardingPrompt'
-import { SyncOnboardingPrompt } from './features/account/SyncOnboardingPrompt'
-import { useAccount } from './features/account/useAccount'
-import { syncRouteFromAppUrl } from './features/sync/nativeNotification'
 import { checkWatchedSources } from './features/sourceWatch/runtime'
 import { supportsNativeSourceWatch } from './features/sourceWatch/eligibility'
 import { muteWatchBannersForNotificationOpen } from './features/sourceWatch/announcements'
 import { loadWatchState, markWatchArticleRead, updateWatchArticlePreview } from './features/sourceWatch/store'
 import { useWatchUnreadCount } from './features/sourceWatch/useWatchUnreadCount'
 import { importNativeWatchEvents, syncNativeWatchRules } from './features/sourceWatch/native'
-import { toastForSyncEvent, syncStatusCaption, type SyncToastModel } from './features/sync/notifier'
-import { useCloudSync } from './features/sync/useCloudSync'
-import { SyncToast } from './components/SyncToast'
+import { isWebDavSupported } from './features/webdav/config'
 import { useFeeds } from './hooks/useFeeds'
 import { usePreferences } from './hooks/usePreferences'
 import { usePresets } from './hooks/usePresets'
@@ -57,14 +52,11 @@ import {
   type SharePayload,
 } from './lib/shareLink'
 import {
-  hasSeenProductTour,
   hasSeenSchemeOnboarding,
-  hasSeenSyncOnboarding,
   listCacheStats,
   loadEnabledSources,
   loadIdSet,
   markSchemeOnboardingSeen,
-  markSyncOnboardingSeen,
   saveEnabledSources,
   saveIdSet,
 } from './lib/storage'
@@ -153,7 +145,7 @@ const SiteScreen = lazyScreen(() => import('./screens/SiteScreen').then(module =
 const UpdateDialog = lazy(() => import('./features/appUpdate/UpdateDialog').then(module => ({ default: module.UpdateDialog })))
 
 const AboutScreen = lazyScreen(() => import('./screens/settings/AboutScreen').then(module => ({ default: module.AboutScreen })))
-const AccountSyncScreen = lazyScreen(() => import('./screens/settings/AccountSyncScreen').then(module => ({ default: module.AccountSyncScreen })))
+const WebDavSyncScreen = lazyScreen(() => import('./screens/settings/WebDavSyncScreen').then(module => ({ default: module.WebDavSyncScreen })))
 const ChangelogScreen = lazyScreen(() => import('./screens/settings/ChangelogScreen').then(module => ({ default: module.ChangelogScreen })))
 const OpenSourceScreen = lazyScreen(() => import('./screens/settings/OpenSourceScreen').then(module => ({ default: module.OpenSourceScreen })))
 const AppearanceScreen = lazyScreen(() => import('./screens/settings/AppearanceScreen').then(module => ({ default: module.AppearanceScreen })))
@@ -218,7 +210,7 @@ const navigationScreens = [
   CategorySettingsScreen, CustomSourcesScreen, LaterScreen, HistoryScreen,
   LocalSearchScreen, PresetListScreen, CategorySourcesScreen, CategoryEditScreen,
   CustomSchemeScreen, StorageScreen, TranslationScreen, ReadAloudScreen,
-  AiSettingsScreen, ProxyScreen, AccountSyncScreen, AboutScreen,
+  AiSettingsScreen, ProxyScreen, WebDavSyncScreen, AboutScreen,
   ChangelogScreen, OpenSourceScreen, ChannelsScreen, SiteScreen,
 ]
 
@@ -307,7 +299,7 @@ function prefetchBody(task: BodyPrefetchTask): void {
 }
 
 export default function App() {
-  const { prefs, resolvedTheme, update, replaceFromSync: replacePreferences } = usePreferences()
+  const { prefs, resolvedTheme, update } = usePreferences()
   const [launchUrlReady, setLaunchUrlReady] = useState(() => !Capacitor.isNativePlatform())
   const [browserOpen, setBrowserOpen] = useState(false)
   useStartupBlocker(!launchUrlReady)
@@ -460,34 +452,6 @@ export default function App() {
     updatePrefs: update,
     setEnabledIds,
   })
-  /**
-   * 账户与云同步都是纯附加能力：未登录时 `useCloudSync` 不创建引擎、不发任何请求，
-   * 下面所有阅读、解析、缓存逻辑与它们完全解耦。
-   */
-  const account = useAccount()
-  const syncRuntime = useMemo(
-    () => ({ prefs, enabledIds, presets: presets.state }),
-    [prefs, enabledIds, presets.state],
-  )
-  const [syncToast, setSyncToast] = useState<SyncToastModel | null>(null)
-  const handleSyncEvent = useCallback((event: Parameters<typeof toastForSyncEvent>[0]) => {
-    const toast = toastForSyncEvent(event)
-    if (toast) setSyncToast(toast)
-  }, [])
-  const cloudSync = useCloudSync({
-    account: account.status === 'authenticated' ? account.adapter : null,
-    authenticated: account.status === 'authenticated',
-    runtime: syncRuntime,
-    replacePreferences,
-    replaceEnabledIds: setEnabledIds,
-    replacePresets: presets.replaceFromSync,
-    onEvent: handleSyncEvent,
-  })
-  const [syncOnboardingSeen, setSyncOnboardingSeen] = useState(() => hasSeenSyncOnboarding())
-  const dismissSyncOnboarding = useCallback(() => {
-    markSyncOnboardingSeen()
-    setSyncOnboardingSeen(true)
-  }, [])
   const [schemeOnboardingSeen, setSchemeOnboardingSeen] = useState(() => hasSeenSchemeOnboarding())
   const schemeOnboardingCloserRef = useRef<(() => boolean) | null>(null)
   const confirmSchemeOnboarding = useCallback(
@@ -504,7 +468,7 @@ export default function App() {
   }, [])
   const openAccountSync = useCallback(() => {
     setTab('me')
-    setSettingsRoute({ name: 'account-sync' })
+    setSettingsRoute({ name: 'webdav-sync' })
   }, [setSettingsRoute])
   /**
    * 冷启动深链 `/a/<token>`：本地解码后直接进阅读器（正文仍走 resolveBody 站内抽取）。
@@ -1081,8 +1045,8 @@ export default function App() {
         return
       }
 
-      // 1. 同步通知点开后落到「账户与同步」，不是分享深链
-      if (syncRouteFromAppUrl(trimmed)) {
+      // 1. 同步通知点开后落到「WebDAV 同步」，不是分享深链
+      if (trimmed.toLowerCase().startsWith('newsnook://sync/')) {
         openAccountSync()
         return
       }
@@ -1167,21 +1131,6 @@ export default function App() {
     mainSurfaceVisible && !activeSiteId && !settingsRoute &&
     tab === 'today' && !prestore.restored,
   )
-  /**
-   * 同步介绍只在功能引导之后、首页无遮挡时露一次面，且只对未登录用户。
-   * 它是可选加分项，不参与 driver.js 的引导流程，两个按钮都会记下「看过」。
-   */
-  const showSyncOnboarding =
-    !syncOnboardingSeen &&
-    schemeOnboardingSeen &&
-    account.status === 'anonymous' &&
-    hasSeenProductTour() &&
-    tab === 'today' &&
-    !reading &&
-    !settingsRoute &&
-    !focusSourceId &&
-    !deepLinkError
-
   const toggleSource = useCallback((id: string) => {
     setEnabledIds((prev) =>
       prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id],
@@ -1703,15 +1652,8 @@ export default function App() {
       )
     }
 
-    if (settingsRoute.name === 'account-sync') {
-      return (
-        <AccountSyncScreen
-          account={account}
-          sync={cloudSync}
-          runtime={syncRuntime}
-          onBack={() => setSettingsRoute(null)}
-        />
-      )
+    if (settingsRoute.name === 'webdav-sync') {
+      return <WebDavSyncScreen onBack={() => setSettingsRoute(null)} />
     }
 
     if (settingsRoute.name === 'about') {
@@ -1816,9 +1758,7 @@ export default function App() {
           aiSummary={aiSummary}
           proxySummary={proxySummary}
           storageSummary={storageSummary}
-          accountSummary={syncStatusCaption(cloudSync.status, {
-            authenticated: account.status === 'authenticated',
-          })}
+          accountSummary={isWebDavSupported() ? 'WebDAV 同步' : '同步（仅 Android）'}
           hasUpdate={appUpdate.hasUpdate}
           availableVersion={appUpdate.availableVersion}
           onBackToReading={readerReturnArticle ? restoreReaderFromSettings : undefined}
@@ -1835,7 +1775,7 @@ export default function App() {
           onOpenAiSettings={() => setSettingsRoute({ name: 'ai' })}
           onOpenProxySettings={() => setSettingsRoute({ name: 'proxy' })}
           onOpenStorageSettings={() => setSettingsRoute({ name: 'storage' })}
-          onOpenAccountSync={() => setSettingsRoute({ name: 'account-sync' })}
+          onOpenAccountSync={() => setSettingsRoute({ name: 'webdav-sync' })}
           onOpenAbout={() => setSettingsRoute({ name: 'about' })}
         />
       )
@@ -2146,22 +2086,6 @@ export default function App() {
         onConfirm={confirmSchemeOnboarding}
         onDismiss={dismissSchemeOnboarding}
         closeRef={schemeOnboardingCloserRef}
-      />
-
-      <SyncOnboardingPrompt
-        open={showSyncOnboarding}
-        onSignIn={() => {
-          dismissSyncOnboarding()
-          openAccountSync()
-        }}
-        onDismiss={dismissSyncOnboarding}
-      />
-
-      {/* 阅读器盖在最上层时不打扰，等回到列表再说 */}
-      <SyncToast
-        toast={reading ? null : syncToast}
-        onDismiss={() => setSyncToast(null)}
-        onAction={openAccountSync}
       />
 
 

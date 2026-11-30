@@ -46,4 +46,4 @@ jobs:
         run: npx cap sync android
       - name: Verify Android playback and lifecycle
         working-directory: android
-        run: bash gradlew :app:testCloudDebugUnitTest :app:compileLocalDebugJavaWithJavac --max-workers=2
+        run: bash gradlew :app:testDebugUnitTest :app:compileDebugJavaWithJavac --max-workers=2

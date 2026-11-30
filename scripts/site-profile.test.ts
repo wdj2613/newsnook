@@ -1,7 +1,3 @@
-import { projectLocalState } from '../src/features/sync/projection'
-import { applyRemoteRecords } from '../src/features/sync/merge'
-import { buildFreshInstallPresetsState } from '../src/sources/presets'
-import { subscriptionPayloadSchema } from '@newsnook/contracts'
 import assert from 'node:assert/strict'
 import { normalizeCatalogProfile, catalogProfileFor, normalizeFrameworkHint } from '../src/features/siteCatalog/profile'
 import { addCustomSource, updateCustomSource, normalizePreferences, DEFAULT_PREFERENCES } from '../src/sources/preferences'
@@ -23,21 +19,12 @@ const reprobed = updateCustomSource(prefs, added.newSourceId, { catalogProfile: 
 assert.equal(reprobed.customSources?.[0].catalogProfile?.engine, 'wordpress')
 console.log('site catalog configuration: ok')
 
-const local = { prefs, enabledIds: [added.newSourceId], presets: buildFreshInstallPresetsState() }
-const projected = Object.values(projectLocalState(local))
-const entity = projected.find((entity) => entity.entityId === added.newSourceId)!
-assert.deepEqual(subscriptionPayloadSchema.parse(entity.payload).catalogProfile, safe, 'cloud schema retains optional pure profile')
-const records = projected.map((entity, index) => ({ ...entity, revision: index + 1, deleted: false, updatedAt: 0 }))
-const remote = applyRemoteRecords({ ...local, prefs: DEFAULT_PREFERENCES, enabledIds: [] }, records)
-assert.deepEqual(remote.prefs.customSources?.find((source) => source.id === added.newSourceId)?.catalogProfile, safe, 'sync restores the profile using stable source id')
 
 const future = { ...safe, version: 2, extraFeature: { mode: 'future' } }
 const importedFuture = normalizePreferences({ ...prefs, customSources: [{ ...prefs.customSources![0], catalogProfile: future }] })
 assert.equal(importedFuture.customSources?.[0].catalogProfile, undefined)
 assert.deepEqual(importedFuture.customSources?.[0].catalogProfileOpaque, future)
 assert.deepEqual(normalizePreferences(JSON.parse(JSON.stringify(importedFuture))).customSources?.[0].catalogProfileOpaque, future, 'future data survives repeated restore')
-const futureEntity = Object.values(projectLocalState({ ...local, prefs: importedFuture })).find((entity) => entity.entityId === added.newSourceId)!
-assert.deepEqual(futureEntity.payload.catalogProfile, future)
 const malformed = { ...prefs.customSources![0], url: 'bad-url', catalogProfile: undefined }
 assert.deepEqual(normalizePreferences({ ...prefs, customSources: [malformed] }).customSources, [], 'invalid restored catalog URL cannot enter browser UI')
 assert.deepEqual(normalizePreferences({ ...prefs, customSources: [{ ...malformed, kind: 'web-video' }] }).customSources, [], 'legacy kind alias cannot bypass URL validation')

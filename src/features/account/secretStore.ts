@@ -25,7 +25,7 @@ import {
   collectSecrets,
   secretFieldsFor,
   stripSecrets,
-} from '../sync/projection'
+} from './secretFields'
 import { getSecureStore, secureSecretKey, type SecureStore } from './secureStore'
 
 let nativeOverride: boolean | null = null

@@ -9,7 +9,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/version-0.1.1-blue.svg?style=flat-square" alt="Version" />
+  <img src="https://img.shields.io/badge/version-0.1.2-blue.svg?style=flat-square" alt="Version" />
   <img src="https://img.shields.io/badge/license-AGPL--3.0--or--later-green.svg?style=flat-square" alt="License" />
   <img src="https://img.shields.io/badge/platform-Android%20%7C%20Web-orange.svg?style=flat-square" alt="Platform" />
   <img src="https://img.shields.io/badge/React-19-61dafb.svg?style=flat-square" alt="React 19" />
@@ -161,8 +161,6 @@
 - **严密的原生原地合成与校验**：
   - 基于当前安装 APK 的精确 SHA-256 寻址匹配补丁。
   - Android 原生 `AppUpdate` 插件在本地高效应用差分补丁并重新生成新版 APK，校验最终 SHA-256 无误后唤起系统安装器。
-- **双发布通道（Stable / Beta）**：支持在应用设置中自由切换正式稳定版与 Beta 尝鲜通道。
-- **跨变体平滑切换**：支持在应用内直接点击「切换到完整离线版」或「切换到轻量版」，自动拉取匹配架构包覆盖安装，数据完好保留。
 
 ### 6. 多源订阅、发现与场景预设
 
@@ -206,9 +204,6 @@
 
 ### 8. 多引擎翻译与双语对照
 
-- **原生离线端侧翻译（完整版专属）**：
-  - **Google ML Kit**：Android 系统级离线语言包，模型就地运行，完全无需联网。
-  - **Bergamot**：基于 Marian 离线神经网络模型（优化适配 `arm64-v8a`），极致隐私保护。
 - **云端与大语言模型翻译**：
   - 支持 Google Translate、Microsoft Azure Translator、DeepL (Free/Pro)、自建 DeepLX 服务。
   - 支持 OpenAI 兼容规范的大语言模型（可自定义 Base URL、API Key 与 Model）。
@@ -260,15 +255,15 @@
 - **随机 Salt 防缓存锁死**：每次分享附加微型随机 Salt，迫使各社交软件平台重新拉取最新抓取预览。
 - **应用唤醒深链**：支持 Android App Links 与自定义 Scheme（`newsnook://`），网页端附带「在有所闻 App 中打开」横幅，一键直达站内阅读器。
 
-### 13. 离线备份与可选云同步（NewsNook Cloud）
+### 13. 离线备份与 WebDAV 同步
 
 - **完全离线的本地备份**：
   - 支持将应用偏好、场景预设、自建源、启用状态、稍后读、已读标记及阅读位置导出为标准 JSON 备份文件。
   - 恢复时支持按分区勾选整段覆盖，全程本地文件操作，不依赖外部网络与云服务。
-- **可选自建云同步（NewsNook Cloud）**：
-  - **自愿开通**：不登录亦可完整畅享阅读器的所有核心功能。
-  - **同步边界明确**：仅同步订阅源、分类排序、场景预设、跨设备偏好与 API Key 密文；**坚决不同步**文章正文、缓存、已读记录、稍后读与阅读位置，保护设备隔离与个人隐私。
-  - **高可靠同步协议**：采用单调 Revision + 本地 Outbox 影子比对增量同步机制，服务端行级排他锁串行化并发冲突；支持「使用本机 / 使用云端 / 合并」仲裁并自动创建安全回滚快照。
+- **WebDAV 多设备同步（仅 Android）**：
+  - **自愿配置**：不配置亦可完整畅享阅读器的所有核心功能，也无需注册登录。
+  - **同步边界明确**：把订阅源、场景预设、偏好等打包成单个 JSON 文件上传到你的 WebDAV 目录（默认支持坚果云）；**坚决不同步**文章正文、缓存等大文件。凭据只存本机 Keystore。
+  - **冲突手动裁决**：两端都有改动时会列出各自的摘要，由你选择保留哪一份。
 
 <p align="center">
   <img src="docs/screenshots/me.jpg" alt="我的页面与离线存储" width="50%" />
@@ -294,17 +289,9 @@
 
 NewsNook 前端完全支持现代桌面与移动端浏览器访问，支持 PWA 安装与全屏阅读体验（生产环境由 Cloudflare Pages 提供边缘托管与反向代理）。
 
-### NewsNook Cloud（可选自建同步后端）
+### 多设备同步（WebDAV）
 
-若希望在多台设备间自动同步订阅与偏好设置，可通过 Docker Compose 自建同步后端：
-
-```bash
-cd cloud
-cp .env.example .env
-# 填写 DATABASE_URL、BETTER_AUTH_SECRET、NEWSNOOK_DATA_ENCRYPTION_KEY 等必要变量
-./deploy db migrate   # 运行 PostgreSQL 数据库迁移
-./deploy up           # 启动 Fastify 同步服务
-```
+在 Android 客户端「我的 → WebDAV 同步」里填入 WebDAV 服务器地址、用户名与应用密码即可同步订阅与偏好设置。默认预填坚果云地址（https://dav.jianguoyun.com/dav/），坚果云需在网页端生成「应用密码」。凭据只保存在本机 Keystore，同步数据以单个 JSON 文件存放在你的 WebDAV 目录；两端都有改动时会让你手动选择保留哪一份。
 
 ---
 
@@ -342,14 +329,11 @@ npm run dev
 | `npm run build` | 生产环境完整构建（编译 contracts、提取字体子集、tsc 校验、Vite 打包） |
 | `npm run lint` | 使用 oxlint 进行全项目高速代码静态检查 |
 | `npm run android:sync` | 编译前端静态资源并同步到 Android 原生工程 |
-| `npm run android:run` | 同步并启动 Android **轻量版**（Cloud 变体） |
-| `npm run android:run:local` | 同步并启动 Android **完整版**（Local 变体） |
-| `npm run bergamot:init` | 初始化拉取 Bergamot 原生离线模型与 JNI 资产 |
-| `npm run android:apk` | 构建签名的 Release APK（默认输出 cloud 与 local 两个变体） |
+| `npm run android:run` | 同步并启动 Android 客户端 |
+| `npm run android:apk` | 构建签名的 Release APK |
+| `npm run android:apk:debug` | 构建 Debug APK |
 | `npm run android:aab` | 构建签名的 Release AAB（用于 Google Play 上架） |
 | `npm run android:keystore:init` | 本机签名证书与环境文件初始化（仅初次配置执行一次） |
-| `npm run cloud:migrate` | 运行云端同步服务的数据库迁移 |
-| `npm run cloud:build` | 编译云端 Fastify 同步服务 |
 
 ### 核心自动化测试
 
@@ -404,23 +388,23 @@ flowchart TD
     Contracts["@newsnook/contracts 共享协议包"]
   end
 
-  subgraph Platform ["平台与运行时 (Runtime / Native / Cloud)"]
+  subgraph Platform ["平台与运行时 (Runtime / Native)"]
     direction TB
     WebRuntime["Web 运行时: Vite 代理 (Dev) / Cloudflare Functions (Prod)"]
     NativeRuntime["Android 运行时: Capacitor 8 + CapacitorHttp + 原生安全存储 + 媒体与更新插件"]
-    OptionalCloud["NewsNook Cloud (可选): Fastify + PostgreSQL + Better Auth"]
+    WebDavSync["WebDAV 同步: 坚果云 / 任意 WebDAV 服务"]
   end
 
   Presentation --> Domain
   Domain --> Data
   Data --> Platform
-  SyncFeature -.->|"仅同步订阅/配置/Secret"| OptionalCloud
+  SyncFeature -.->|"整包同步订阅/设置"| WebDavSync
 ```
 
 ### 关键架构约束
 
 1. **零外部状态库**：全应用状态由 `App.tsx` 顶级状态机与纯函数 Hooks 驱动，坚决不引入 Redux、Zustand 等复杂全局状态管理，保持代码透明、轻盈且易于维护。
-2. **客户端直连上游**：新闻列表与正文解析由客户端直连目标站点，没有中心化的正文转存中间件；即便 NewsNook Cloud 完全停机，客户端阅读体验丝毫不受影响。
+2. **客户端直连上游**：新闻列表与正文解析由客户端直连目标站点，没有中心化的正文转存中间件；即便 WebDAV 服务不可用，客户端阅读体验丝毫不受影响。
 3. **数据隔离与安全性**：
    - 存储统一前缀 `newsnook:`，正文缓存执行 3MB 容量预算控制，避免撑爆设备存储。
    - 敏感密钥（第三方 API Key、代理账密）在 Android 端强制存放于系统 Keystore 加密的 `SecureStore` 中，日志永不打印明文 Secret。

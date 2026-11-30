@@ -16,7 +16,7 @@ import { verifyApkPageAlignment } from './android-apk-pages.mjs'
 const projectRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const androidRoot = join(projectRoot, 'android')
 const format = process.argv[2]
-// 本项目只发布单一 cloud 变体（无 local / 无 flavor 维度）。
+// 本项目只发布单一版本（无 product flavor 维度）。
 const buildType = process.argv[3] ?? 'release'
 
 if (format !== 'apk' && format !== 'aab') {
@@ -66,7 +66,7 @@ if (format === 'aab') {
     'release',
     'app-release.aab',
   )
-  const destination = join(outputDirectory, `newsnook-${packageJson.version}-cloud-release.aab`)
+  const destination = join(outputDirectory, `newsnook-${packageJson.version}-release.aab`)
   copyAndVerifyAab(source, destination)
 } else {
   const apkDir = join(androidRoot, 'app', 'build', 'outputs', 'apk', buildType)
@@ -86,8 +86,8 @@ if (format === 'aab') {
   }
   copyAndVerifyApk(
     join(apkDir, element.outputFile),
-    join(outputDirectory, `newsnook-${packageJson.version}-cloud-${buildType}.apk`),
-    `cloud/${buildType}`,
+    join(outputDirectory, `newsnook-${packageJson.version}-${buildType}.apk`),
+    `apk/${buildType}`,
   )
 }
 

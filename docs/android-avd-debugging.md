@@ -1,5 +1,8 @@
 # Android AVD 实时调试指南
 
+> **已废弃章节**：本分支已移除 cloud/local 变体、离线翻译（ML Kit / Bergamot）、登录同步与自建云后端，改为单一版本 + WebDAV 同步。以下涉及上述能力的描述为历史记录，不再适用；现行构建见 [`android-build.md`](./android-build.md)。
+
+
 > 适用项目：News Nook（React + Vite + Capacitor 8 + Android）  
 > 主要环境：Windows PowerShell  
 > 更新日期：2026-08-19

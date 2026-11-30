@@ -1,5 +1,8 @@
 # News Nook 应用架构
 
+> **已废弃章节**：本分支已移除 cloud/local 变体、离线翻译（ML Kit / Bergamot）、登录同步与自建云后端，改为单一版本 + WebDAV 同步。以下涉及上述能力的描述为历史记录，不再适用；现行构建见 [`android-build.md`](./android-build.md)。
+
+
 > 日期：2026-08-27  
 > 范围：仓库根目录主工程（Vite + React + Capacitor Android）+ 可选 `cloud/` 同步服务  
 > 相关文档：[产品设计](./superpowers/specs/2026-07-31-newsnook-mobile-app-design.md)、[账户与云同步](./superpowers/specs/2026-08-27-account-cloud-sync-design.md)、[信源探测笔记](./news-sources.md)、[构建说明](./android-build.md)、[用户手册](./user-guide.md)、[本地推荐](./local-recommend.md)
