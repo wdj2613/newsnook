@@ -13,7 +13,7 @@ let tourService: typeof ProductTourModule | null = null
 const AUTO_START_DELAY_MS = 750
 
 interface Options {
-  /** 处于「速闻」首页且无遮挡层（阅读器 / 设置 / 聚焦源 / 彩蛋 / 深链报错）时为 true */
+  /** 处于「速闻」首页且无遮挡层（阅读器 / 设置 / 聚焦源 / 深链报错）时为 true */
   ready: boolean
   setTab: (tab: TourTab) => void
   /** 完成或跳过后回调（App 用它回到首页） */

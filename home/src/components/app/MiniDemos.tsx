@@ -1,5 +1,4 @@
 import { useState } from 'react'
-import { motion, useReducedMotion } from 'framer-motion'
 import {
   Bookmark,
   Flame,
@@ -767,40 +766,6 @@ export function TourDemo() {
       </div>
       <p className="mt-2 text-center font-mono text-[9.5px] text-paper-faint">
         昼读暖墨遮罩 · 夜读纯黑高亮 · 换新机或新手随时在「关于」重看
-      </p>
-    </Cell>
-  )
-}
-
-// 20. 纸鹤行彩蛋 (src/features/easterEgg)
-export function EasterEggDemo() {
-  const reduced = useReducedMotion()
-
-  return (
-    <Cell title="纸鹤行" badge="隐藏彩蛋" note="连点 5 次品牌">
-      <div className="flex flex-col items-center justify-center space-y-2 py-1">
-        <div className="flex items-end gap-2 text-cinnabar-soft">
-          {['◢', '◣', '◢', '◣', '◢'].map((c, i) => (
-            <motion.span
-              key={i}
-              className="text-[18px] font-bold"
-              animate={reduced ? undefined : { y: [0, -6, 0] }}
-              transition={
-                reduced
-                  ? undefined
-                  : { duration: 2.0, repeat: Infinity, delay: i * 0.25, ease: 'easeInOut' }
-              }
-            >
-              {c}
-            </motion.span>
-          ))}
-        </div>
-        <div className="font-mono text-[10px] text-paper-muted">
-          触发方式：1 秒内快速连点顶栏品牌字标 5 次
-        </div>
-      </div>
-      <p className="mt-2 text-center font-mono text-[9.5px] text-paper-faint">
-        全屏极简折纸飞行小游戏 · 感受宣纸墨色的宁静片刻
       </p>
     </Cell>
   )

@@ -43,7 +43,6 @@ assert.equal(
   false,
   '信源聚焦时不展示',
 )
-assert.equal(shouldShowSchemeOnboarding({ ...idle, eggOpen: true }), false, '彩蛋打开时不展示')
 assert.equal(
   shouldShowSchemeOnboarding({ ...idle, deepLinkError: true }),
   false,
