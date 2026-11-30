@@ -6,8 +6,8 @@ import { spawnSync } from 'node:child_process'
 import { setTimeout as sleep } from 'node:timers/promises'
 
 const adb = process.env.ADB || 'adb'
-const pkg = process.argv[2] || 'com.aizeek.newsnook.debug'
-const component = `${pkg}/com.aizeek.newsnook.MainActivity`
+const pkg = process.argv[2] || 'com.yousuo.newsnook.debug'
+const component = `${pkg}/com.yousuo.newsnook.MainActivity`
 function run(...args) {
   const result = spawnSync(adb, args, { encoding: 'utf8', timeout: 60000 })
   if (result.error || result.status !== 0) throw new Error(result.stderr || result.error?.message || args.join(' '))

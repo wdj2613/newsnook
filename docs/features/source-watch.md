@@ -166,12 +166,12 @@ not a failed request; HTTP errors are counted in failure diagnostics.
 
 On an API 34 Android emulator with the existing five user-selected native RSS
 watch rules (30-minute schedule), `adb shell cmd jobscheduler get-job-state
-com.aizeek.newsnook.debug 235347` initially reported no such job despite
+com.yousuo.newsnook.debug 235347` initially reported no such job despite
 valid persisted rules. Opening the updated Debug app recovered the job without
 changing any rules. The same command then reported the periodic job as active.
 
 A forced **real RSS poll** (`adb shell cmd jobscheduler run -f
-com.aizeek.newsnook.debug 235347`) returned 3 non-empty RSS feeds, detected 4
+com.yousuo.newsnook.debug 235347`) returned 3 non-empty RSS feeds, detected 4
 new 36kr articles and delivered 1 Android system notification titled
 "36 氪 · 4 篇新内容" with a genuine article headline. Verified via Android's
 notification shade and `dumpsys notification --noredact`. A repeat poll

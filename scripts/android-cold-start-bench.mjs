@@ -9,7 +9,7 @@ import { setTimeout as sleep } from 'node:timers/promises'
 import { readStartupMetrics, summarizeTimes } from './android-startup-metrics.mjs'
 
 const adb = process.env.ADB || 'adb'
-const pkg = process.argv[2] || 'com.aizeek.newsnook.debug'
+const pkg = process.argv[2] || 'com.yousuo.newsnook.debug'
 const iterations = Number(process.argv[3] || 10)
 if (!Number.isInteger(iterations) || iterations < 1 || iterations > 100) {
   throw new Error('runs must be an integer from 1 to 100')
@@ -25,7 +25,7 @@ const results = []
 for (let index = 0; index < iterations; index++) {
   run('shell', 'am', 'force-stop', pkg)
   run('logcat', '-c')
-  const am = run('shell', 'am', 'start', '-W', '-n', `${pkg}/com.aizeek.newsnook.MainActivity`)
+  const am = run('shell', 'am', 'start', '-W', '-n', `${pkg}/com.yousuo.newsnook.MainActivity`)
   let metrics
   for (let attempts = 0; attempts < 12; attempts++) {
     const output = run('logcat', '-d', '-s', 'ActivityTaskManager:I', 'NewsNookStartup:I', '*:S')

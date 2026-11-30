@@ -3,10 +3,10 @@ import { readFileSync } from 'node:fs'
 
 const bootstrap = readFileSync(new URL('../src/BootstrapRoot.tsx', import.meta.url), 'utf8')
 const readiness = readFileSync(new URL('../src/hooks/useStartupReadiness.ts', import.meta.url), 'utf8')
-const webChromeClient = readFileSync(new URL('../android/app/src/main/java/com/aizeek/newsnook/NewsNookWebChromeClient.java', import.meta.url), 'utf8')
-const mainActivity = readFileSync(new URL('../android/app/src/main/java/com/aizeek/newsnook/MainActivity.java', import.meta.url), 'utf8')
+const webChromeClient = readFileSync(new URL('../android/app/src/main/java/com/yousuo/newsnook/NewsNookWebChromeClient.java', import.meta.url), 'utf8')
+const mainActivity = readFileSync(new URL('../android/app/src/main/java/com/yousuo/newsnook/MainActivity.java', import.meta.url), 'utf8')
 const launchTheme = readFileSync(new URL('../android/app/src/main/res/values/styles.xml', import.meta.url), 'utf8')
-const application = readFileSync(new URL('../android/app/src/main/java/com/aizeek/newsnook/NewsNookApplication.java', import.meta.url), 'utf8')
+const application = readFileSync(new URL('../android/app/src/main/java/com/yousuo/newsnook/NewsNookApplication.java', import.meta.url), 'utf8')
 const productTourHook = readFileSync(new URL('../src/features/productTour/useProductTour.ts', import.meta.url), 'utf8')
 const floatingVideoProvider = readFileSync(new URL('../src/features/floatingVideo/FloatingVideoProvider.tsx', import.meta.url), 'utf8')
 const browserLauncher = readFileSync(new URL('../src/features/browser/BrowserLauncher.tsx', import.meta.url), 'utf8')

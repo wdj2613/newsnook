@@ -179,7 +179,7 @@ Pixel 6 Pro / Android 12（`emulator-5554`），安装当前 `1.9.2-beta.8` clou
 | `2026.11.03.2` | 3,494 | 加一条 W3C 地址，模拟器检测变化并真实下载；收尾发现末尾斜杠别名重复 |
 | `2026.11.03.3` | 3,494 | 将测试新增项替换为已验活 GitHub 官方状态 RSS，当时线上版本 |
 
-[首次发布 Action](https://github.com/t59688/newsnook/actions/runs/41661810310)、[第二版 Action](https://github.com/t59688/newsnook/actions/runs/41663864222)、[修正版 Action](https://github.com/t59688/newsnook/actions/runs/41664875598) 均成功。首次公开验证发现 CORS 缺失，修复后再次检查通过；配置修复过程中的失败任务没有覆盖有效目录。
+[首次发布 Action](https://github.com/wdj2613/newsnook/actions/runs/41661810310)、[第二版 Action](https://github.com/wdj2613/newsnook/actions/runs/41663864222)、[修正版 Action](https://github.com/wdj2613/newsnook/actions/runs/41664875598) 均成功。首次公开验证发现 CORS 缺失，修复后再次检查通过；配置修复过程中的失败任务没有覆盖有效目录。
 
 当时（2026-11-03）的快照 SHA-256：`49409f796128cab9eae11afcab583274f91fb748c14ac1980969daebff67c26a`，完整 UTF-8 字节数 817,862。manifest 为 60 秒缓存头，快照为一年 immutable，公开读取返回 `Access-Control-Allow-Origin: *`。当前 Cloudflare 返回 `CF-Cache-Status: DYNAMIC`，边缘 JSON 缓存规则仍是后续性能配置项；传输压缩已生效，更新正确性不依赖 CDN 命中。
 

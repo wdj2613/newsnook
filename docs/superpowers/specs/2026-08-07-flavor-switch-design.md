@@ -1,3 +1,5 @@
+> **已废弃标注**：本文档记录的是上游原始项目的历史方案——local 离线翻译变体（Bergamot/MlKit）、双 productFlavor、包名 `com.aizeek.newsnook`、CDN 双通道更新均已移除。本分支现为单一 `cloud` 轻量版，包名 `com.yousuo.newsnook`，更新指向自有 GitHub Releases。保留原文仅供追溯，请勿按此实施。
+
 # 关于页切换 cloud / local 安装包设计
 
 > 日期：2026-08-07  
@@ -73,7 +75,7 @@ fetchReleaseApkForChannel(
 >
 ```
 
-- URL：`https://api.github.com/repos/t59688/newsnook/releases/tags/v{version}`
+- URL：`https://api.github.com/repos/wdj2613/newsnook/releases/tags/v{version}`
 - 成功时 `release.channel` 为目标渠道；`version` 为当前版本（非「更新」）
 - `notes` 可截断或空串；切换确认主要靠对话框文案，不依赖更新日志
 

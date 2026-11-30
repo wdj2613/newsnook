@@ -75,6 +75,6 @@ BrowserImagesPanel 复用 ImageLightbox，实现缩放、前后张、缩略图�
 
 13:11、13:13、13:15 的失败尝试依次保留为 device-private-share-slow-ui-attempt.json、device-private-share-home-readiness-attempt.json、device-private-share-ax-timeout-attempt.json，不改写为成功。13:21 桌面真实触控诊断仍仅代表独立图片面板/灯箱；44 状态视觉矩阵使用 focus() + DOM click()，私密导出覆盖保存确认与取消。正式系统 chooser 验收依据最终 audit 包设备记录。
 
-验证范围包括确认、chooser 打开、取消、分层返回和退出清理。previewNodes 仅证明系统 content_preview_container 存在，不声称预览像素已解码或外部应用接收成功；全程未向外部目标发送。实现提交 24ec7b9 已推送并建立 PR #80，其[浏览器 CI 39036507402](https://github.com/t59688/newsnook/actions/runs/39036507402) 已完整成功；最终提交的远端状态见 [PR #80 Checks](https://github.com/t59688/newsnook/pull/80/checks)。基线 SIGILL 未定位、旧设备和实体机覆盖限制继续保留。
+验证范围包括确认、chooser 打开、取消、分层返回和退出清理。previewNodes 仅证明系统 content_preview_container 存在，不声称预览像素已解码或外部应用接收成功；全程未向外部目标发送。实现提交 24ec7b9 已推送并建立 PR #80，其[浏览器 CI 39036507402](https://github.com/wdj2613/newsnook/actions/runs/39036507402) 已完整成功；最终提交的远端状态见 [PR #80 Checks](https://github.com/wdj2613/newsnook/pull/80/checks)。基线 SIGILL 未定位、旧设备和实体机覆盖限制继续保留。
 
 随后 CI 暴露的两个既有问题已分别修正：b628dec 移除新闻源留下的过时数量断言改为 ID 完整覆盖与 WORLD 21，Cloud 三个目标通过；播放上下文采用独立注册序号、exact 优先，新增四项先红后绿，最后 13:37:52.885–13:38:20.138 的完整原生 164 项与 Local Debug Java 编译通过。JS/TS 修改范围为 32 个文件，其无诊断证据来自原 31 文件批次与 layout-presets 测试修改的单项 lint。详见验收记录 5.5。正式设备流程属于 24ec7b9 / b54ee814… 功能实施包，早于最后原生排序补丁，不表述为补丁后重跑全部设备流程。

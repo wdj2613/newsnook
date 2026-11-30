@@ -9,7 +9,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/version-1.9.3--beta.1-blue.svg?style=flat-square" alt="Version" />
+  <img src="https://img.shields.io/badge/version-0.1.1-blue.svg?style=flat-square" alt="Version" />
   <img src="https://img.shields.io/badge/license-AGPL--3.0--or--later-green.svg?style=flat-square" alt="License" />
   <img src="https://img.shields.io/badge/platform-Android%20%7C%20Web-orange.svg?style=flat-square" alt="Platform" />
   <img src="https://img.shields.io/badge/React-19-61dafb.svg?style=flat-square" alt="React 19" />
@@ -25,6 +25,14 @@
   <a href="#架构">架构</a> ·
   <a href="#贡献">贡献</a>
 </p>
+
+---
+
+## 关于本项目
+
+本项目「有所闻X」是 NewsNook 的独立精简分支：只保留手动添加 RSS 订阅源与自建分组，移除了内置源、订阅商店、站点工作区与品牌彩蛋；界面间距与边距统一采用黄金比例（φ≈1.618）刻度；应用内更新与更新日志均指向本仓库，不再提供更新通道与安装包类型切换。
+
+本项目基于上游原始项目 [NewsNook（有所闻）](https://github.com/t59688/newsnook) 构建，感谢上游作者的开源工作。除本节致谢外，项目代码与文档中的链接均指向本仓库 `https://github.com/wdj2613/newsnook`。
 
 ---
 
@@ -274,17 +282,10 @@
 
 ### Android 客户端
 
-前往 [GitHub Releases](https://github.com/t59688/newsnook/releases) 下载最新版本安装包。NewsNook 提供两个主要变体分支，**包名与签名完全相同**，可随时互相覆盖安装或在应用内一键切换：
-
-| 变体版本 | 产物形态与架构 | 实际安装包大小 (GitHub 最新实测) | 适用场景与特性说明 |
-|---|---|---|---|
-| **轻量版 (Cloud)** | 单一 Universal APK | **~6.06 MB** (AAB 约 6.99 MB) | 极致轻巧，低存储占用；支持在线翻译引擎（Google / Azure / DeepL / DeepLX）与 OpenAI 兼容大语言模型翻译 |
-| **完整版 (Local)** | 架构分包：`arm64-v8a` | **~32.9 MB** | 主流现代 64 位 Android 手机推荐。包含轻量版全部功能，额外内置 **Google ML Kit** 离线翻译与 **Bergamot** 离线神经网络引擎 |
-| **完整版 (Local)** | 架构分包：`armeabi-v7a` | **~18.6 MB** | 适用于老旧 32 位 ARM 设备，内置基础离线翻译库 |
-| **完整版 (Local)** | 全架构 Universal APK | **~77.0 MB** (AAB 约 66.8 MB) | 集成全平台 ABI 动态库，无需判断设备架构，适合通用离线备份分发 |
+前往 [GitHub Releases](https://github.com/wdj2613/newsnook/releases) 下载最新版本安装包。本分支只发布**单一稳定版本**，不再区分正式/内测更新通道，也不提供安装包类型切换。
 
 *安装步骤*：
-1. 从 Releases 页面下载适合设备架构的 APK 文件（绝大多数现代手机直接选择 `cloud-release.apk` 或 `local-arm64-v8a-release.apk`）。
+1. 从 Releases 页面下载最新的 APK 文件。
 2. 若系统提示，开启系统的「允许安装未知应用」权限。
 3. 点击安装并打开应用即可，无需注册登录。
 4. 后续更新可通过内置的**增量更新**功能自动拉取差分包进行原地升级。
@@ -321,7 +322,7 @@ cp .env.example .env
 
 ```bash
 # 1. 克隆仓库
-git clone https://github.com/t59688/newsnook.git
+git clone https://github.com/wdj2613/newsnook.git
 cd newsnook
 
 # 2. 安装项目依赖

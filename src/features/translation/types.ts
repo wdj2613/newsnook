@@ -1,8 +1,6 @@
-export type LocalTranslationProviderId = 'mlkit' | 'bergamot'
+export type TranslationProviderId = 'google' | 'azure' | 'deepl' | 'deeplx' | 'openai'
 
-export type CloudTranslationProviderId = 'google' | 'azure' | 'deepl' | 'deeplx' | 'openai'
-
-export type TranslationProviderId = LocalTranslationProviderId | CloudTranslationProviderId
+export type CloudTranslationProviderId = TranslationProviderId
 
 export type TranslationDisplayMode = 'compare' | 'replace'
 
@@ -16,7 +14,7 @@ export type TranslationLanguage =
   | 'de'
   | 'es'
 
-/** 原文语言：`auto` 表示自动检测（云端交给 API；本地先客户端识别）。 */
+/** 原文语言：`auto` 表示自动检测，由服务商识别。 */
 export type TranslationSourceLanguage = 'auto' | TranslationLanguage
 
 export interface CloudTranslationConfig {
@@ -127,11 +125,5 @@ export interface TranslateArticleOptions {
   signal?: AbortSignal
   onProgress?: (progress: TranslationProgress) => void
   onPartial?: (content: TranslatedArticleContent) => void
-}
-
-export function isLocalTranslationProviderId(
-  id: TranslationProviderId,
-): id is LocalTranslationProviderId {
-  return id === 'mlkit' || id === 'bergamot'
 }
 

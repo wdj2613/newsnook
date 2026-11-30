@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs'
 const workspace = readFileSync('src/features/linuxdo/ui/LinuxDoWorkspace.tsx', 'utf8')
 const action = readFileSync('src/features/linuxdo/ui/VerificationAction.tsx', 'utf8')
 const native = readFileSync('src/features/linuxdo/session/native.ts', 'utf8')
-const android = readFileSync('android/app/src/main/java/com/aizeek/newsnook/LinuxDoSessionPlugin.java', 'utf8')
+const android = readFileSync('android/app/src/main/java/com/yousuo/newsnook/LinuxDoSessionPlugin.java', 'utf8')
 
 assert.match(workspace, /data-linuxdo-feed-error[\s\S]*?<LinuxDoRequestError/,
   'errors above cached topics must render the shared verification surface')

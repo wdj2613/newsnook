@@ -6,11 +6,6 @@ import {
   sanitizeForPersistence,
   withRuntimeSecrets,
 } from '../features/account/secretStore'
-import {
-  isBergamotTranslationAvailable,
-  isLocalTranslationAvailable,
-} from '../features/translation/native'
-import { isLocalTranslationProviderId } from '../features/translation/types'
 import { setRuntimeProxyPrefs } from '../lib/http'
 import { setRuntimeRssHubInstances } from '../features/rsshub/fetch'
 import { setRuntimeWifiOnlyAutoLoadMedia } from '../lib/mediaLoadRuntime'
@@ -55,40 +50,11 @@ export interface PreferencesApi {
   replaceFromSync: (next: Preferences) => void
 }
 
-function resolveFallbackProvider(prefs: Preferences): Preferences['translation']['provider'] {
-  const { cloud } = prefs.translation
-  return cloud.deeplx.endpoint
-    ? 'deeplx'
-    : cloud.openai.apiKey && cloud.openai.model
-      ? 'openai'
-      : cloud.google.apiKey
-        ? 'google'
-        : cloud.azure.apiKey
-          ? 'azure'
-          : cloud.deepl.apiKey
-            ? 'deepl'
-            : 'deeplx'
-}
-
 export function usePreferences(): PreferencesApi {
-  const [prefs, setPrefs] = useState<Preferences>(() => {
+  const [prefs, setPrefs] = useState<Preferences>(() =>
     // 原生上 Secret 明文来自 Keystore（BootstrapRoot 已在挂载前回填），普通存储里是空串
-    const normalized = withRuntimeSecrets(normalizePreferences(loadPreferences()))
-    const provider = normalized.translation.provider
-    if (!isLocalTranslationProviderId(provider)) {
-      return normalized
-    }
-    if (provider === 'mlkit' && isLocalTranslationAvailable()) return normalized
-    if (provider === 'bergamot' && isBergamotTranslationAvailable()) return normalized
-
-    return {
-      ...normalized,
-      translation: {
-        ...normalized.translation,
-        provider: resolveFallbackProvider(normalized),
-      },
-    }
-  })
+    withRuntimeSecrets(normalizePreferences(loadPreferences())),
+  )
   const [resolvedTheme, setResolvedTheme] = useState<ResolvedTheme>(() => resolveTheme(prefs.theme))
   // 首屏主题已由 main.tsx 应用，这里只负责后续变更，避免启动时多一次过渡
   const themeApplied = useRef(false)

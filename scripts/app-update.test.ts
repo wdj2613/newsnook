@@ -23,10 +23,7 @@ import {
   releaseFromUpdateManifest,
   updateCheckFromManifest,
 } from '../src/features/appUpdate/cdn'
-import {
-  resolveOppositeFlavor,
-  selectEligibleUpdateResult,
-} from '../src/features/appUpdate/service'
+import { selectEligibleUpdateResult } from '../src/features/appUpdate/service'
 import { normalizeAppUpdatePrefs } from '../src/features/appUpdate/prefs'
 import {
   shouldAutoPrompt,
@@ -144,7 +141,7 @@ assert.deepEqual(
   },
 )
 
-assert.equal(releaseTagUrl('1.8.7-beta.2'), 'https://github.com/t59688/newsnook/releases/tag/v1.8.7-beta.2')
+assert.equal(releaseTagUrl('1.8.7-beta.2'), 'https://github.com/wdj2613/newsnook/releases/tag/v1.8.7-beta.2')
 const notes = truncateReleaseNotes('a\nb\nc\nd\ne\nf\ng\nh\ni\nj')
 assert.equal(notes.split('\n').length, 9)
 assert.ok(notes.endsWith('…'))
@@ -211,9 +208,11 @@ assert.match(updateDialogSource, /不再提醒此版本/)
 assert.match(updateHookSource, /dialogOrigin !== 'manual'/)
 assert.match(updateHookSource, /origin: 'auto'/)
 assert.match(updateHookSource, /origin: 'manual'/)
-assert.match(updateHookSource, /resolveSupportedAbis\(target\)/)
-assert.match(updateHookSource, /fetchReleaseApkForFlavor\(__APP_VERSION__, target, supportedAbis\)/)
-const notifierSource = readFileSync(new URL('../android/app/src/main/java/com/aizeek/newsnook/AppUpdateDownloadNotifier.java', import.meta.url), 'utf8')
+// 本分支只发布单一稳定流：不再提供更新通道与安装包类型切换。
+assert.match(updateHookSource, /RELEASE_TRACK = 'stable'/)
+assert.doesNotMatch(updateHookSource, /resolveSupportedAbis\(target\)/)
+assert.doesNotMatch(updateHookSource, /fetchReleaseApkForFlavor\(/)
+const notifierSource = readFileSync(new URL('../android/app/src/main/java/com/yousuo/newsnook/AppUpdateDownloadNotifier.java', import.meta.url), 'utf8')
 assert.match(notifierSource, /void assembling\(\)/)
 assert.match(notifierSource, /正在校验并合成安装包/)
 
@@ -383,8 +382,6 @@ console.log('✓ R2 channel manifests ok')
 
 console.log('--- app-update flavor switch / GitHub release semantics ---')
 
-assert.equal(resolveOppositeFlavor('cloud'), 'local')
-assert.equal(resolveOppositeFlavor('local'), 'cloud')
 
 const stablePayload = {
   tag_name: 'v1.8.7',
@@ -691,12 +688,12 @@ console.log('✓ strict channel isolation / prefs migration ok')
 console.log('--- app-update download notification ---')
 
 const appUpdatePluginSource = readFileSync(
-  new URL('../android/app/src/main/java/com/aizeek/newsnook/AppUpdatePlugin.java', import.meta.url),
+  new URL('../android/app/src/main/java/com/yousuo/newsnook/AppUpdatePlugin.java', import.meta.url),
   'utf8',
 )
 const appUpdateNotifierSource = readFileSync(
   new URL(
-    '../android/app/src/main/java/com/aizeek/newsnook/AppUpdateDownloadNotifier.java',
+    '../android/app/src/main/java/com/yousuo/newsnook/AppUpdateDownloadNotifier.java',
     import.meta.url,
   ),
   'utf8',

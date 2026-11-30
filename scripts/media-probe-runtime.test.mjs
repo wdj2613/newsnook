@@ -6,7 +6,7 @@ import { parseHTML } from 'linkedom'
 import ts from 'typescript'
 
 const java = readFileSync(
-  new URL('../android/app/src/main/java/com/aizeek/newsnook/MediaSnifferPlugin.java', import.meta.url),
+  new URL('../android/app/src/main/java/com/yousuo/newsnook/MediaSnifferPlugin.java', import.meta.url),
   'utf8',
 )
 

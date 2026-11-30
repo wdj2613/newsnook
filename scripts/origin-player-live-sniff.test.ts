@@ -177,7 +177,7 @@ assert.equal(withHls?.url, 'https://cdn.example/index.m3u8')
   const plugin = readFileSync(
     join(
       process.cwd(),
-      'android/app/src/main/java/com/aizeek/newsnook/MediaSnifferPlugin.java',
+      'android/app/src/main/java/com/yousuo/newsnook/MediaSnifferPlugin.java',
     ),
     'utf8',
   )

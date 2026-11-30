@@ -1,7 +1,5 @@
 import { Capacitor } from '@capacitor/core'
 
-import { isLocalTranslationAvailable } from '../translation/native'
-import { normalizeSupportedAbis } from './abi'
 import { shouldAutoPrompt, shouldFetchForAutoCheck } from './gate'
 import { fetchLatestRelease } from './github'
 import { androidVersionCode, compareSemver, isNewerVersion } from './semver'
@@ -62,18 +60,14 @@ export function isAppUpdateSupported(): boolean {
   return Capacitor.getPlatform() === 'android' && Capacitor.isPluginAvailable('AppUpdate')
 }
 
+/** 本项目只发布单一 cloud 变体，不再有 local / 变体切换。 */
 export function resolvePackageFlavor(): PackageFlavor {
-  return isLocalTranslationAvailable() ? 'local' : 'cloud'
+  return 'cloud'
 }
 
-export function resolveOppositeFlavor(
-  flavor: PackageFlavor = resolvePackageFlavor(),
-): PackageFlavor {
-  return flavor === 'local' ? 'cloud' : 'local'
-}
-
+/** 本项目只发布单一稳定流，不再提供正式/内测通道切换。 */
 export function resolveUpdateTrack(): UpdateTrack {
-  return loadAppUpdatePrefsNormalized().track
+  return 'stable'
 }
 
 export function getActiveDownloadId(): number | null {
@@ -155,16 +149,11 @@ export function selectEligibleUpdateResult(
   }
 }
 
+/** 单一 cloud 变体无需按 ABI 选包。 */
 export async function resolveSupportedAbis(
-  flavor: PackageFlavor,
+  _flavor: PackageFlavor,
 ): Promise<AndroidAbi[]> {
-  if (flavor !== 'local') return []
-  try {
-    return normalizeSupportedAbis((await AppUpdateNative.getSupportedAbis()).abis)
-  } catch {
-    // 旧原生壳或异常设备安全回退 universal local APK。
-    return []
-  }
+  return []
 }
 
 async function fetchEligibleUpdate(

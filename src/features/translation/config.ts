@@ -37,8 +37,6 @@ export const TRANSLATION_PROVIDERS: {
   label: string
   caption: string
 }[] = [
-  { id: 'mlkit', label: 'Android 本地翻译', caption: '语言包离线，无需密钥' },
-  { id: 'bergamot', label: 'Bergamot 离线翻译', caption: '按语对下载，完全离线' },
   { id: 'google', label: 'Google Translate', caption: 'Cloud Translation' },
   { id: 'azure', label: 'Microsoft Translator', caption: 'Azure Translator' },
   { id: 'deepl', label: 'DeepL', caption: 'Free / Pro API' },
@@ -74,7 +72,7 @@ const DEFAULT_CLOUD: TranslationPrefs['cloud'] = {
 }
 
 export const DEFAULT_TRANSLATION_PREFS: TranslationPrefs = {
-  provider: 'mlkit',
+  provider: 'deeplx',
   displayMode: 'replace',
   sourceLanguage: 'auto',
   targetLanguage: 'zh-Hans',

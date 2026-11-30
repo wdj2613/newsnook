@@ -94,7 +94,7 @@ function clearBridge() {
   )
 
   const activity = readFileSync(
-    join(process.cwd(), 'android/app/src/main/java/com/aizeek/newsnook/MainActivity.java'),
+    join(process.cwd(), 'android/app/src/main/java/com/yousuo/newsnook/MainActivity.java'),
     'utf8',
   )
   assert.match(
@@ -107,7 +107,7 @@ function clearBridge() {
   assert.match(activity, /void setVideoFullscreen\(boolean fullScreen\)/)
 
   const plugin = readFileSync(
-    join(process.cwd(), 'android/app/src/main/java/com/aizeek/newsnook/DeviceMediaControlsPlugin.java'),
+    join(process.cwd(), 'android/app/src/main/java/com/yousuo/newsnook/DeviceMediaControlsPlugin.java'),
     'utf8',
   )
   assert.match(plugin, /public void setVideoFullscreen\(PluginCall call\)/)

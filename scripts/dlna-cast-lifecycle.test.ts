@@ -5,8 +5,8 @@ import { join } from 'node:path'
 const root = process.cwd()
 const read = (path: string) => readFileSync(join(root, path), 'utf8')
 
-const plugin = read('android/app/src/main/java/com/aizeek/newsnook/DlnaCastPlugin.java')
-const service = read('android/app/src/main/java/com/aizeek/newsnook/DlnaCastForegroundService.java')
+const plugin = read('android/app/src/main/java/com/yousuo/newsnook/DlnaCastPlugin.java')
+const service = read('android/app/src/main/java/com/yousuo/newsnook/DlnaCastForegroundService.java')
 const manifest = read('android/app/src/main/AndroidManifest.xml')
 const player = read('src/components/InkVideoPlayer.tsx')
 const castControls = read('src/components/inkVideoPlayer/useCastControls.ts')

@@ -87,7 +87,7 @@ assert.equal(bili[0].feedUrl, 'https://rsshub.isrss.com/bilibili/user/dynamic/11
 assert.deepEqual(bili[0].parameters, { uid: '1161918898' })
 assert.equal(matchRssHubRadar('https://evilbilibili.com/1161918898', radar, enabled).length, 0)
 assert.equal(matchRssHubRadar('https://space.bilibili.com/1161918898/extra', radar, enabled).length, 0)
-assert.equal(matchRssHubRadar('https://github.com/t59688/newsnook/issues', radar, enabled)[0].routePath, '/github/issue/t59688/newsnook')
+assert.equal(matchRssHubRadar('https://github.com/wdj2613/newsnook/issues', radar, enabled)[0].routePath, '/github/issue/wdj2613/newsnook')
 assert.equal(matchRssHubRadar('https://movie.douban.com/coming', radar, enabled)[0].routePath, '/douban/movie/coming')
 const missing = matchRssHubRadar('https://music.163.com/user/event', radar, enabled)[0]
 assert.deepEqual(missing.missingParameters, ['id'])
@@ -206,10 +206,10 @@ assert.equal(twitterRetries.length, 4, 'Twitter retries more than two known publ
 resetRssHubHealthForTest()
 
 // Complete, pasted RSSHub URLs are recognized offline without a second Radar request.
-const pasted = await searchOnlineFeeds('https://rsshub.isrss.com/github/issue/t59688/newsnook?format=rss')
+const pasted = await searchOnlineFeeds('https://rsshub.isrss.com/github/issue/wdj2613/newsnook?format=rss')
 assert.equal(pasted.length, 1)
 assert.equal(pasted[0].type, 'rsshub')
-assert.equal(pasted[0].routePath, '/github/issue/t59688/newsnook?format=rss')
+assert.equal(pasted[0].routePath, '/github/issue/wdj2613/newsnook?format=rss')
 assert.equal(pasted[0].instanceId, 'isrss')
 
 const restored = normalizePreferences({

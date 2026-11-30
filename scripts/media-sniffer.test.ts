@@ -882,7 +882,7 @@ video/1080.m3u8`
 
 {
   const proxySource = readFileSync(
-    join(process.cwd(), 'android/app/src/main/java/com/aizeek/newsnook/LocalStreamProxy.java'),
+    join(process.cwd(), 'android/app/src/main/java/com/yousuo/newsnook/LocalStreamProxy.java'),
     'utf8',
   )
   assert.match(

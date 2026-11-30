@@ -2,12 +2,6 @@ import { Capacitor, CapacitorHttp } from '@capacitor/core'
 
 import { mapConcurrent as sharedMapConcurrent } from '../../lib/asyncPool'
 import {
-  BergamotTranslation,
-  isBergamotTranslationAvailable,
-  isLocalTranslationAvailable,
-  MlKitTranslation,
-} from './native'
-import {
   assertOpenAiConfig,
   cleanOpenAiTranslation,
   extractOpenAiChatContent,
@@ -29,26 +23,6 @@ const LANGUAGE_MAP: Record<
   TranslationProviderId,
   Record<TranslationLanguage, string>
 > = {
-  mlkit: {
-    en: 'en',
-    'zh-Hans': 'zh',
-    'zh-Hant': 'zh',
-    ja: 'ja',
-    ko: 'ko',
-    fr: 'fr',
-    de: 'de',
-    es: 'es',
-  },
-  bergamot: {
-    en: 'en',
-    'zh-Hans': 'zh',
-    'zh-Hant': 'zh',
-    ja: 'ja',
-    ko: 'ko',
-    fr: 'fr',
-    de: 'de',
-    es: 'es',
-  },
   google: {
     en: 'en',
     'zh-Hans': 'zh-CN',
@@ -105,16 +79,6 @@ function language(provider: TranslationProviderId, code: TranslationLanguage): s
   return LANGUAGE_MAP[provider][code]
 }
 
-function requireConcreteSource(
-  provider: TranslationProviderId,
-  sourceLanguage: TranslationSourceLanguage,
-): TranslationLanguage {
-  if (sourceLanguage === 'auto') {
-    throw new Error(`${provider} 需要具体原文语言，请先完成自动检测`)
-  }
-  return sourceLanguage
-}
-
 /** 云端 auto：省略原文语言字段，交给服务商识别。 */
 function cloudSourceLanguage(
   provider: CloudTranslationProviderId,
@@ -122,10 +86,6 @@ function cloudSourceLanguage(
 ): string | undefined {
   if (sourceLanguage === 'auto') return undefined
   return language(provider, sourceLanguage)
-}
-
-export function mlKitLanguage(code: TranslationLanguage): TranslationLanguage {
-  return language('mlkit', code) as TranslationLanguage
 }
 
 function assertCloudConfig(
@@ -432,62 +392,6 @@ async function inBatches(
   }
   await flush()
   return result
-}
-
-export class MlKitProvider implements TranslationProvider {
-  readonly id = 'mlkit' as const
-
-  async translate(request: TranslationRequest): Promise<string[]> {
-    if (!isLocalTranslationAvailable()) throw new Error('当前安装包不包含 ML Kit 本地翻译')
-    const sourceLanguage = requireConcreteSource(this.id, request.sourceLanguage)
-    const response = await inBatches(
-      request.texts,
-      DEFAULT_BATCH_ITEMS,
-      DEFAULT_BATCH_CHARS,
-      async (texts) =>
-        (
-          await MlKitTranslation.translate({
-            texts,
-            sourceLanguage: language(this.id, sourceLanguage) as TranslationLanguage,
-            targetLanguage: language(this.id, request.targetLanguage) as TranslationLanguage,
-          })
-        ).translations,
-      request.signal,
-      request.onBatch,
-    )
-    return response
-  }
-}
-
-export class BergamotProvider implements TranslationProvider {
-  readonly id = 'bergamot' as const
-
-  async translate(request: TranslationRequest): Promise<string[]> {
-    if (!isBergamotTranslationAvailable()) {
-      throw new Error('当前安装包不包含 Bergamot 离线翻译')
-    }
-    const engine = await BergamotTranslation.getEngineState()
-    if (!engine.engineReady) {
-      throw new Error(engine.engineError ?? 'Bergamot 引擎未就绪')
-    }
-    const sourceLanguage = requireConcreteSource(this.id, request.sourceLanguage)
-    const response = await inBatches(
-      request.texts,
-      4,
-      3000,
-      async (texts) =>
-        (
-          await BergamotTranslation.translate({
-            texts,
-            sourceLanguage: language(this.id, sourceLanguage) as TranslationLanguage,
-            targetLanguage: language(this.id, request.targetLanguage) as TranslationLanguage,
-          })
-        ).translations,
-      request.signal,
-      request.onBatch,
-    )
-    return response
-  }
 }
 
 abstract class CloudProvider implements TranslationProvider {
@@ -870,8 +774,6 @@ export function createTranslationProvider(
   providerId: TranslationProviderId,
   config?: CloudTranslationConfig,
 ): TranslationProvider {
-  if (providerId === 'mlkit') return new MlKitProvider()
-  if (providerId === 'bergamot') return new BergamotProvider()
   if (!config) throw new Error('翻译服务配置缺失')
   if (providerId === 'google') return new GoogleProvider(config)
   if (providerId === 'azure') return new AzureProvider(config)

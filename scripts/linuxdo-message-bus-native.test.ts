@@ -8,9 +8,9 @@ import { loadAndroidEnv } from './android-env.mjs'
 
 const env = loadAndroidEnv(process.cwd())
 const dir = mkdtempSync(join(tmpdir(), 'newsnook-message-bus-'))
-const source = resolve('android/app/src/main/java/com/aizeek/newsnook/LinuxDoMessageBusPolicy.java')
+const source = resolve('android/app/src/main/java/com/yousuo/newsnook/LinuxDoMessageBusPolicy.java')
 const test = join(dir, 'LinuxDoMessageBusPolicyTest.java')
-writeFileSync(test, `package com.aizeek.newsnook;
+writeFileSync(test, `package com.yousuo.newsnook;
 public class LinuxDoMessageBusPolicyTest {
   static void check(boolean condition) { if (!condition) throw new AssertionError(); }
   public static void main(String[] args) {
@@ -35,8 +35,8 @@ public class LinuxDoMessageBusPolicyTest {
 }`)
 const extension = process.platform === 'win32' ? '.exe' : ''
 execFileSync(join(env.JAVA_HOME, 'bin', 'javac' + extension), ['-d', dir, source, test], { env, stdio: 'pipe' })
-console.log(execFileSync(join(env.JAVA_HOME, 'bin', 'java' + extension), ['-cp', dir, 'com.aizeek.newsnook.LinuxDoMessageBusPolicyTest'], { env, encoding: 'utf8' }).trim())
-const plugin = readFileSync(resolve('android/app/src/main/java/com/aizeek/newsnook/LinuxDoSessionPlugin.java'), 'utf8')
+console.log(execFileSync(join(env.JAVA_HOME, 'bin', 'java' + extension), ['-cp', dir, 'com.yousuo.newsnook.LinuxDoMessageBusPolicyTest'], { env, encoding: 'utf8' }).trim())
+const plugin = readFileSync(resolve('android/app/src/main/java/com/yousuo/newsnook/LinuxDoSessionPlugin.java'), 'utf8')
 const poll = plugin.slice(plugin.indexOf('private void sendMessageBusPoll'), plugin.indexOf('private void performNativeRequest'))
 assert.doesNotMatch(poll, /\.header\("(?:Cookie|X-CSRF-Token|User-Api-Key)"/)
 assert.match(poll, /\.header\("X-Shared-Session-Key", sharedKey\)/)

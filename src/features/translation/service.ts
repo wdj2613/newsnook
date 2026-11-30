@@ -1,7 +1,6 @@
 import { resolveAiFeatureConfig } from './aiConfig'
 import { normalizeChineseVariant } from './chineseVariant'
 import { cleanOpenAiTranslation } from './openai'
-import { detectLanguage, sampleTextForDetection } from './detectLanguage'
 import { createTranslationProvider } from './providers'
 import type {
   TranslateArticleOptions,
@@ -9,10 +8,8 @@ import type {
   TranslationLanguage,
   TranslationPrefs,
   TranslationProvider,
-  TranslationProviderId,
   TranslationSourceLanguage,
 } from './types'
-import { isLocalTranslationProviderId } from './types'
 
 const SKIP_PARENTS = new Set(['CODE', 'PRE', 'SCRIPT', 'STYLE', 'NOSCRIPT', 'SVG'])
 const COMPARISON_BLOCK_SELECTOR =
@@ -43,17 +40,9 @@ function finalizeTranslatedText(text: string, targetLanguage: TranslationLanguag
 
 export function resolveSourceLanguage(
   sourceLanguage: TranslationSourceLanguage,
-  providerId: TranslationProviderId,
-  sample: string,
 ): { sourceLanguage: TranslationSourceLanguage; usedFallback: boolean } {
-  if (sourceLanguage !== 'auto') {
-    return { sourceLanguage, usedFallback: false }
-  }
-  if (!isLocalTranslationProviderId(providerId)) {
-    return { sourceLanguage: 'auto', usedFallback: false }
-  }
-  const detected = detectLanguage(sample)
-  return { sourceLanguage: detected.language, usedFallback: detected.usedFallback }
+  // 云端 provider 把 auto 交给服务商识别，无需客户端本地检测。
+  return { sourceLanguage, usedFallback: false }
 }
 
 export class TranslationService {
@@ -69,8 +58,7 @@ export class TranslationService {
     prefs: Pick<TranslationPrefs, 'sourceLanguage' | 'targetLanguage' | 'displayMode'>,
     options?: TranslateArticleOptions,
   ): Promise<TranslatedArticleContent> {
-    const sample = sampleTextForDetection(title, html)
-    const resolved = resolveSourceLanguage(prefs.sourceLanguage, this.provider.id, sample)
+    const resolved = resolveSourceLanguage(prefs.sourceLanguage)
     const resolvedPrefs = {
       ...prefs,
       sourceLanguage: resolved.sourceLanguage,
@@ -321,10 +309,8 @@ export class TranslationService {
 }
 
 export function createTranslationService(prefs: TranslationPrefs): TranslationService {
-  const config = isLocalTranslationProviderId(prefs.provider)
-    ? undefined
-    : prefs.provider === 'openai'
-      ? resolveAiFeatureConfig(prefs, 'translation')
-      : prefs.cloud[prefs.provider]
+  const config = prefs.provider === 'openai'
+    ? resolveAiFeatureConfig(prefs, 'translation')
+    : prefs.cloud[prefs.provider]
   return new TranslationService(createTranslationProvider(prefs.provider, config))
 }

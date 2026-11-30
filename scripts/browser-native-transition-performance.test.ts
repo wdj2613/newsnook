@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 
-const java = readFileSync(new URL('../android/app/src/main/java/com/aizeek/newsnook/BrowserHostPlugin.java', import.meta.url), 'utf8')
+const java = readFileSync(new URL('../android/app/src/main/java/com/yousuo/newsnook/BrowserHostPlugin.java', import.meta.url), 'utf8')
 const begin = java.indexOf('private void showTabContent(Tab tab, Tab previous)')
 const end = java.indexOf('private void layoutBackgroundAgent()', begin)
 const switchCode = java.slice(begin, end)

@@ -32,8 +32,8 @@ if (!serial || !devices.includes(serial)) throw Error('Connect one authorized An
 const adbArgs = sub => ['-s', serial, ...sub]
 const shell = (...commands) => run(adbArgs(['shell', ...commands])).trim()
 const sleep = ms => new Promise(resolve => setTimeout(resolve, ms))
-const packages = ['com.aizeek.newsnook.debug', 'com.aizeek.newsnook']
-const activityName = 'com.aizeek.newsnook.MainActivity'
+const packages = ['com.yousuo.newsnook.debug', 'com.yousuo.newsnook']
+const activityName = 'com.yousuo.newsnook.MainActivity'
 const packageInfo = pkg => {
   const data = shell('dumpsys', 'package', pkg)
   return {

@@ -3,7 +3,7 @@ apply plugin: 'org.jetbrains.kotlin.android'
 apply plugin: 'androidx.baselineprofile'
 
 android {
-    namespace 'com.aizeek.newsnook.profiletests'
+    namespace 'com.yousuo.newsnook.profiletests'
     compileSdk rootProject.ext.compileSdkVersion
     targetProjectPath ':app'
 
@@ -11,9 +11,6 @@ android {
         minSdk rootProject.ext.minSdkVersion
         targetSdk rootProject.ext.targetSdkVersion
         testInstrumentationRunner 'androidx.test.runner.AndroidJUnitRunner'
-        // Generate shared startup paths on the cloud flavor; the app plugin
-        // merges these rules into main so local also receives the core profile.
-        missingDimensionStrategy 'translation', 'cloud'
     }
 
     compileOptions {

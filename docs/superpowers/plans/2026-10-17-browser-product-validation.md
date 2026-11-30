@@ -1,3 +1,5 @@
+> **已废弃标注**：本文档记录的是上游原始项目的历史方案——local 离线翻译变体（Bergamot/MlKit）、双 productFlavor、包名 `com.aizeek.newsnook`、CDN 双通道更新均已移除。本分支现为单一 `cloud` 轻量版，包名 `com.yousuo.newsnook`，更新指向自有 GitHub Releases。保留原文仅供追溯，请勿按此实施。
+
 # NewsNook 浏览器产品与稳定性验收
 
 ## 结果

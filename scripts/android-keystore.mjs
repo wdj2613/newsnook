@@ -8,7 +8,7 @@ import { javaExecutable, loadAndroidEnv } from './android-env.mjs'
 
 const projectRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const signingDirectory = join(projectRoot, '.android-signing')
-const keystoreFile = join(signingDirectory, 'newsnook-release.jks')
+const keystoreFile = join(signingDirectory, 'youwen-release.jks')
 const envFile = join(projectRoot, '.env.android.local')
 
 if (existsSync(keystoreFile) || existsSync(envFile)) {
@@ -59,14 +59,14 @@ writeFileSync(
   envFile,
   [
     '# Generated locally. Never commit this file or the referenced keystore.',
-    `NEWSNOOK_KEYSTORE_FILE=${normalizedPath}`,
-    `NEWSNOOK_KEYSTORE_PASSWORD=${password}`,
-    `NEWSNOOK_KEY_ALIAS=${alias}`,
-    `NEWSNOOK_KEY_PASSWORD=${password}`,
+    `YOUWEN_KEYSTORE_FILE=${normalizedPath}`,
+    `YOUWEN_KEYSTORE_PASSWORD=${password}`,
+    `YOUWEN_KEY_ALIAS=${alias}`,
+    `YOUWEN_KEY_PASSWORD=${password}`,
     '',
   ].join('\n'),
   { encoding: 'utf8', flag: 'wx' },
 )
 
 console.log(`Release signing initialized at ${keystoreFile}`)
-console.log('Back up both .android-signing/newsnook-release.jks and .env.android.local securely.')
+console.log('Back up both .android-signing/youwen-release.jks and .env.android.local securely.')

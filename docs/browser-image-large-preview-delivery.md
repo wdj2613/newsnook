@@ -77,7 +77,7 @@ npm run test:webview-runtime-compat
 npm run build
 npx cap copy android
 cd android
-./gradlew.bat :app:testCloudDebugUnitTest --tests 'com.aizeek.newsnook.BrowserImageCaptureLifecycleTest' --offline
+./gradlew.bat :app:testCloudDebugUnitTest --tests 'com.yousuo.newsnook.BrowserImageCaptureLifecycleTest' --offline
 ./gradlew.bat :app:assembleCloudDebug --offline
 ```
 

@@ -4,7 +4,7 @@ import vm from 'node:vm'
 import {parseHTML} from 'linkedom'
 import {test} from 'node:test'
 import ts from 'typescript'
-const java=readFileSync(new URL('../android/app/src/main/java/com/aizeek/newsnook/CatalogSnapshotScript.java',import.meta.url),'utf8')
+const java=readFileSync(new URL('../android/app/src/main/java/com/yousuo/newsnook/CatalogSnapshotScript.java',import.meta.url),'utf8')
 const block=java.slice(java.indexOf('static final String PROBE ='))
 const script=[...block.matchAll(/"(?:\\.|[^"\\])*"/g)].map(match=>JSON.parse(match[0])).join('')
 function runtime(html){const {window}=parseHTML(html);Object.defineProperty(window,'location',{configurable:true,value:{href:'https://catalog.example/list'}});Object.defineProperty(window.document,'readyState',{configurable:true,value:'complete'});window.TextEncoder=TextEncoder;return {window,read:()=>JSON.parse(vm.runInNewContext(script,window))}}

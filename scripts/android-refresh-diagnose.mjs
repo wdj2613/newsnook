@@ -65,7 +65,7 @@ const miuiRate = shell('settings', 'get', 'secure', 'miui_refresh_rate')
 const peakRate = shell('settings', 'get', 'system', 'peak_refresh_rate')
 const activity = shell('dumpsys', 'activity', 'activities')
 const foreground = activity.match(/^\s*(?:topResumedActivity|mResumedActivity)[:=]\s*[^\n]*?\s([\w.]+)\//m)?.[1]
-const newsNookForeground = foreground === 'com.aizeek.newsnook' || foreground === 'com.aizeek.newsnook.debug'
+const newsNookForeground = foreground === 'com.yousuo.newsnook' || foreground === 'com.yousuo.newsnook.debug'
 const { renderRate, physicalRate, maximumRate, miuiMaxRate, votes } = readDisplayMetrics(display)
 
 console.log('NewsNook refresh-rate diagnostics (read-only)')

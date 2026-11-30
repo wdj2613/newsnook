@@ -34,7 +34,7 @@
 
 ## 3. 独立测试壳与预热矩阵
 
-`android/startuplab` 仅在 `-PnewsnookStartupLab=true` 时纳入 Gradle 工程，不是生产依赖。测试包名均位于 `com.aizeek.newsnook.startuplab.*`；完整应用只操作 `.benchmark`，不覆盖正式应用或用户原有 `.debug`。
+`android/startuplab` 仅在 `-PnewsnookStartupLab=true` 时纳入 Gradle 工程，不是生产依赖。测试包名均位于 `com.yousuo.newsnook.startuplab.*`；完整应用只操作 `.benchmark`，不覆盖正式应用或用户原有 `.debug`。
 
 测试壳分为 nativeui、webview、capacitor。WebView/Capacitor 各有 none、background、full 三种预热。background 使用 `setShouldRunUiThreadStartUpTasks(false)`，full 使用 true；都不等待回调，也不人为推迟实际 WebView 创建。每次测试等待真实绘制标记，然后实际点击 Open article 1 并核实 Article 1 opened。
 

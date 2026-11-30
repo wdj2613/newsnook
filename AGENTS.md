@@ -30,6 +30,8 @@
 
 **精简范围（相对上游）**：只保留手动添加 RSS 订阅源 + 用户自建分组；已移除内置源、内置分类体系、场景预设、订阅商店/发现、关注动态、推荐栏、站点工作区（知乎/Linux.do）与品牌彩蛋。首页「全部」聚合所有手动源，下方为「速闻 / 我的」两个居中 Tab，「我的」保留全部设置页与其他原有功能（浏览器、AI、翻译、同步等）。改代码前先确认不触碰这些已删除能力的残留引用。
 
+**自有化方向**：本分支独立演进、不与上游合入；应用更新与仓库链接只指向本仓库、单一稳定流；项目与文档不放推广公众号与原仓库地址（致谢除外）；界面间距遵循黄金比例。细节见 `docs/` 下对应模块文档。
+
 ## 3. 仓库地图
 
 ```text
@@ -237,6 +239,10 @@ Cloud 单机部署：[`docs/cloud-deploy.md`](./docs/cloud-deploy.md)（`cloud/d
 | 文档 | 用途 |
 |---|---|
 | [`README.md`](./README.md) | 产品说明与特性 |
+| [`docs/fork-customization.md`](./docs/fork-customization.md) | 本分支自有化定位、上游致谢与精简范围 |
+| [`docs/design-spacing.md`](./docs/design-spacing.md) | 黄金比例间距体系与用法 |
+| [`docs/release-channels.md`](./docs/release-channels.md) | 单一稳定流的发布与更新规范 |
+| [`docs/build-environment.md`](./docs/build-environment.md) | 本地编译环境、工具链版本与构建前设置 |
 | [`CONTRIBUTING.md`](./CONTRIBUTING.md) | 人类贡献与 PR 约定 |
 | [`docs/architecture.md`](./docs/architecture.md) | 分层、数据流、持久化、风险 |
 | [`docs/user-guide.md`](./docs/user-guide.md) | 用户操作手册 |

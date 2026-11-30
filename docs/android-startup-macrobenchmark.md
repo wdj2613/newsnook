@@ -84,7 +84,7 @@ Android 的 `StartupTimingMetric` 分别报告 TTID 与 TTFD：
 `StartupReady.kt` 等待以下三个条件同时成立：
 
 - 原生容器 resource ID：`android:id/content`
-- package：`com.aizeek.newsnook.benchmark`
+- package：`com.yousuo.newsnook.benchmark`
 - content description：`newsnook-first-frame-ready`
 
 标记放在原生容器，而不是 WebView 宿主节点。实测发现：命令行在启动后连接无障碍服务时可以读到宿主 ID/description；instrumentation 在启动前启用 WebView 无障碍服务后，WebView 改为提供虚拟 HTML 树，宿主 ID/description 会消失。失败时保存的完整树证明原生 `android:id/content` 仍稳定存在，因此仅调整标记的传递位置，真实 WebView 绘制完成条件保持不变。
@@ -118,10 +118,10 @@ Android 的 `StartupTimingMetric` 分别报告 TTID 与 TTFD：
 
 | 包 | 用途 |
 | --- | --- |
-| `com.aizeek.newsnook.benchmark` | 可覆盖安装的性能测量目标 |
-| `com.aizeek.newsnook.profiletests` | instrumentation runner |
-| `com.aizeek.newsnook.debug` | 用户原有调试应用，本轮不安装、不清理、不卸载 |
-| `com.aizeek.newsnook` | 正式应用，本轮不安装、不清理、不卸载 |
+| `com.yousuo.newsnook.benchmark` | 可覆盖安装的性能测量目标 |
+| `com.yousuo.newsnook.profiletests` | instrumentation runner |
+| `com.yousuo.newsnook.debug` | 用户原有调试应用，本轮不安装、不清理、不卸载 |
+| `com.yousuo.newsnook` | 正式应用，本轮不安装、不清理、不卸载 |
 
 有用户数据的设备遵守仓库 `AGENTS.md`：只用 `adb install -r`。不要运行 `adb uninstall`、`pm clear` 或可能由 UTP 卸载目标的 `connectedAndroidTest`。本文使用直接 instrumentation；不通过会启动设备管理流程的 Gradle 生成任务采集。
 
@@ -154,13 +154,13 @@ adb -s $deviceSerial install -r android/baselineprofile/build/outputs/apk/benchm
 确认目标应用通过正常 UI 处于约定的回访首页后，分别运行：
 
 ```powershell
-adb -s $deviceSerial shell am instrument -w -r -e class "com.aizeek.newsnook.benchmark.StartupBenchmark#startupNoProfile" -e androidx.benchmark.enabledRules Macrobenchmark -e androidx.benchmark.suppressErrors EMULATOR com.aizeek.newsnook.profiletests/androidx.test.runner.AndroidJUnitRunner | Set-Content -Encoding utf8 "$runDir/none.log"
-adb -s $deviceSerial pull /storage/emulated/0/Android/media/com.aizeek.newsnook.profiletests/com.aizeek.newsnook.profiletests-benchmarkData.json "$runDir/none.json"
-adb -s $deviceSerial pull /storage/emulated/0/Android/media/com.aizeek.newsnook.profiletests "$runDir/none-device-output"
+adb -s $deviceSerial shell am instrument -w -r -e class "com.yousuo.newsnook.benchmark.StartupBenchmark#startupNoProfile" -e androidx.benchmark.enabledRules Macrobenchmark -e androidx.benchmark.suppressErrors EMULATOR com.yousuo.newsnook.profiletests/androidx.test.runner.AndroidJUnitRunner | Set-Content -Encoding utf8 "$runDir/none.log"
+adb -s $deviceSerial pull /storage/emulated/0/Android/media/com.yousuo.newsnook.profiletests/com.yousuo.newsnook.profiletests-benchmarkData.json "$runDir/none.json"
+adb -s $deviceSerial pull /storage/emulated/0/Android/media/com.yousuo.newsnook.profiletests "$runDir/none-device-output"
 
-adb -s $deviceSerial shell am instrument -w -r -e class "com.aizeek.newsnook.benchmark.StartupBenchmark#startupWithProfile" -e androidx.benchmark.enabledRules Macrobenchmark -e androidx.benchmark.suppressErrors EMULATOR com.aizeek.newsnook.profiletests/androidx.test.runner.AndroidJUnitRunner | Set-Content -Encoding utf8 "$runDir/profile.log"
-adb -s $deviceSerial pull /storage/emulated/0/Android/media/com.aizeek.newsnook.profiletests/com.aizeek.newsnook.profiletests-benchmarkData.json "$runDir/profile.json"
-adb -s $deviceSerial pull /storage/emulated/0/Android/media/com.aizeek.newsnook.profiletests "$runDir/profile-device-output"
+adb -s $deviceSerial shell am instrument -w -r -e class "com.yousuo.newsnook.benchmark.StartupBenchmark#startupWithProfile" -e androidx.benchmark.enabledRules Macrobenchmark -e androidx.benchmark.suppressErrors EMULATOR com.yousuo.newsnook.profiletests/androidx.test.runner.AndroidJUnitRunner | Set-Content -Encoding utf8 "$runDir/profile.log"
+adb -s $deviceSerial pull /storage/emulated/0/Android/media/com.yousuo.newsnook.profiletests/com.yousuo.newsnook.profiletests-benchmarkData.json "$runDir/profile.json"
+adb -s $deviceSerial pull /storage/emulated/0/Android/media/com.yousuo.newsnook.profiletests "$runDir/profile-device-output"
 ```
 
 在物理设备上删除两条命令中的 `-e androidx.benchmark.suppressErrors EMULATOR`。两个方法各执行 12 轮：
@@ -195,8 +195,8 @@ adb -s $deviceSerial install -r android/baselineprofile/build/outputs/apk/nonMin
 
 ```powershell
 $profileRunStamp = Get-Date -Format "yyyyMMdd-HHmmss"
-$profileDeviceDir = "/sdcard/Android/media/com.aizeek.newsnook.profiletests/profile-$profileRunStamp"
-adb -s $deviceSerial shell am instrument -w -r -e class "com.aizeek.newsnook.benchmark.BaselineProfileGenerator#startup" -e androidx.benchmark.enabledRules BaselineProfile -e androidx.benchmark.suppressErrors EMULATOR -e androidx.benchmark.output.enable true -e additionalTestOutputDir $profileDeviceDir com.aizeek.newsnook.profiletests/androidx.test.runner.AndroidJUnitRunner | Set-Content -Encoding utf8 "$runDir/profile-generation.log"
+$profileDeviceDir = "/sdcard/Android/media/com.yousuo.newsnook.profiletests/profile-$profileRunStamp"
+adb -s $deviceSerial shell am instrument -w -r -e class "com.yousuo.newsnook.benchmark.BaselineProfileGenerator#startup" -e androidx.benchmark.enabledRules BaselineProfile -e androidx.benchmark.suppressErrors EMULATOR -e androidx.benchmark.output.enable true -e additionalTestOutputDir $profileDeviceDir com.yousuo.newsnook.profiletests/androidx.test.runner.AndroidJUnitRunner | Set-Content -Encoding utf8 "$runDir/profile-generation.log"
 ```
 
 物理设备同样移除 EMULATOR 参数。当前 generator 只采集一个冷启动关键流程（CUJ），设置 `includeInStartupProfile = true`、最多 10 轮、连续稳定 3 轮。它与计时测试等待同一个真实绘制标记，不把后续浏览和网络请求主动加进启动采集流程。

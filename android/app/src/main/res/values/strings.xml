@@ -2,6 +2,6 @@
 <resources>
     <string name="app_name">有所闻X</string>
     <string name="title_activity_main">有所闻X</string>
-    <string name="package_name">com.aizeek.newsnook</string>
-    <string name="custom_url_scheme">com.aizeek.newsnook</string>
+    <string name="package_name">com.yousuo.newsnook</string>
+    <string name="custom_url_scheme">com.yousuo.newsnook</string>
 </resources>

@@ -1,6 +1,6 @@
 # 悬浮播放与 PR #75 交付验收
 
-日期：2026-10-10。基线：`865916860b1704b2e4718eebb976ea4fd1c4e933`；对比 PR [#75](https://github.com/t59688/newsnook/pull/75) 的 `7066b060a9c3114d5cae10082a0e555dcde2be10`。
+日期：2026-10-10。基线：`865916860b1704b2e4718eebb976ea4fd1c4e933`；对比 PR [#75](https://github.com/wdj2613/newsnook/pull/75) 的 `7066b060a9c3114d5cae10082a0e555dcde2be10`。
 
 ## 已修复
 

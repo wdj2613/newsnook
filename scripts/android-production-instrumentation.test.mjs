@@ -4,9 +4,9 @@ import { readFileSync } from 'node:fs'
 const source = (path) => readFileSync(new URL('../' + path, import.meta.url), 'utf8')
 const perf = source('src/lib/startupPerf.ts')
 const bootstrap = source('src/BootstrapRoot.tsx')
-const activity = source('android/app/src/main/java/com/aizeek/newsnook/MainActivity.java')
-const application = source('android/app/src/main/java/com/aizeek/newsnook/NewsNookApplication.java')
-const chrome = source('android/app/src/main/java/com/aizeek/newsnook/NewsNookWebChromeClient.java')
+const activity = source('android/app/src/main/java/com/yousuo/newsnook/MainActivity.java')
+const application = source('android/app/src/main/java/com/yousuo/newsnook/NewsNookApplication.java')
+const chrome = source('android/app/src/main/java/com/yousuo/newsnook/NewsNookWebChromeClient.java')
 const manifest = source('android/app/src/main/AndroidManifest.xml')
 
 // Diagnostics must be absent from normal Vite production code, not merely hidden
@@ -41,8 +41,8 @@ for (const variant of ['benchmarkRelease', 'nonMinifiedRelease']) {
 
 // Pre-existing informational cast/network logging is useful in Debug only.
 // It must not expose local renderer identifiers or add cold-start logcat work in Release.
-const dlna = source('android/app/src/main/java/com/aizeek/newsnook/DlnaCastPlugin.java')
-const network = source('android/app/src/main/java/com/aizeek/newsnook/NewsNookNetworkPlugin.java')
+const dlna = source('android/app/src/main/java/com/yousuo/newsnook/DlnaCastPlugin.java')
+const network = source('android/app/src/main/java/com/yousuo/newsnook/NewsNookNetworkPlugin.java')
 const operationalLogs = [...dlna.matchAll(/Log\.(?:i|d)\(/g)].length
 const guardedLogs = [...dlna.matchAll(/if \(BuildConfig\.DEBUG\) Log\.(?:i|d)\(/g)].length
 assert.equal(guardedLogs, operationalLogs, 'DLNA information/debug logs must all be debug-only')

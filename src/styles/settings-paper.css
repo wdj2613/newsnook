@@ -120,9 +120,9 @@ html[data-theme='dark'][data-scheme='ink'] .paper-settings-shell {
   display: flex;
   align-items: center;
   width: 100%;
-  min-height: 60px;
-  gap: 10px;
-  padding: 11px 12px;
+  min-height: 62px;
+  gap: var(--gr-2);
+  padding: var(--gr-2) var(--gr-3);
   text-align: left;
   transition: background-color 150ms ease;
 }
@@ -238,11 +238,10 @@ html[data-theme='dark'][data-scheme='ink'] .paper-settings-shell {
   padding: 6px 0 32px;
 }
 .paper-settings-shell-scroll > div > .page-x {
-  padding-left: 16px;
-  padding-right: 16px;
+  padding-inline: var(--gr-3);
 }
 .paper-settings-section {
-  margin: 0 16px 16px;
+  margin: 0 var(--gr-3) var(--gr-3);
   border-radius: 0;
 }
 .paper-settings-section-heading {

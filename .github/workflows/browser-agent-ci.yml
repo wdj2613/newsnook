@@ -79,10 +79,10 @@ jobs:
         include:
           # API 28 covers the legacy isolated-service binding path.
           - api-level: 28
-            test-classes: com.aizeek.newsnook.BrowserAgentFilesVisualTest
+            test-classes: com.yousuo.newsnook.BrowserAgentFilesVisualTest
           # The WebView suite asserts its required provider capabilities before running.
           - api-level: 34
-            test-classes: com.aizeek.newsnook.BrowserAgentFilesVisualTest,com.aizeek.newsnook.BrowserAgentWebViewTest
+            test-classes: com.yousuo.newsnook.BrowserAgentFilesVisualTest,com.yousuo.newsnook.BrowserAgentWebViewTest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

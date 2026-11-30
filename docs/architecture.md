@@ -378,7 +378,7 @@ v2 明文（换行分隔，比 JSON 再省掉键名与引号）
 - **深链可刷新**：Workers 侧通过 `wrangler.jsonc` 的 `not_found_handling: single-page-application` 统一兜底，`/a/<token>` 和普通前端路径都能直接回到 SPA；同时 `run_worker_first: ["/api/*", "/a/*"]` 显式声明这两类路径**先进 worker**——SPA 模式默认按 `Sec-Fetch-Mode` 隐式分流，`compatibility_date` 一旦升到 2025-04-01 之后导航请求会完全绕过 worker，社交爬虫抓 `/a/*` 就只能拿到通用 `index.html`。开发态由 Vite 自带的 history fallback 兜底（base64url 不含 `.`，不会被当成静态文件）。关闭阅读器时 `clearShareLocation()` 把地址换回站点根（打开时不清，刷新仍能回到同一篇）。不要再额外放 `_redirects` 的 `/a/* → /index.html 200`，否则 Cloudflare 会把它判成回到同一 SPA 入口的死循环并拒绝部署。
 - **与「打开原文」的区别**：分享出去的主链接永远是站内 `/a/<token>`；出版社地址只是载荷里的一个字段，供正文抽取与用户主动「在浏览器核对原文」使用，任何情况下都不会把原站 URL 当成分享结果。
 - **UI 层次**：`ShareArticleSheet` 是 `z-50`，且分享卡片打开时 `ReaderScreen` 会收起跟贴悬浮胶囊与「已回到上次阅读位置」提示（两者都是 `z-40` 且在 DOM 里排在卡片之后，否则会压住卡片底部的「复制链接 / 分享」）。卡片里的链接是可点的 `<a target="_blank">`，方便自测深链。
-- **Android App 唤起**：`AndroidManifest.xml` 为 MainActivity 注册了两条 VIEW intent-filter——`https://news.aizeek.com/a/*`（App Links，带 `autoVerify`）与自定义 scheme `newsnook://a/<token>`。App 侧经 Capacitor `getLaunchUrl()`（冷启动）/ `appUrlOpen`（运行中）拿到 URL，由 `lib/appDeepLink.shareTokenFromAppUrl` 还原成同一个 token 直接进阅读器（同一 URL 去重，token 损坏弹既有中文提示）。网页落地页对 Android 浏览器出「在有所闻 App 中打开」引导条（`components/OpenInAppBanner`）：Chromium 系用 `intent://…;package=com.aizeek.newsnook;end`（**不带商店 fallback**，未安装时点击无事发生、继续网页阅读），其余浏览器退回 `newsnook://`；微信 / 企业微信内置浏览器禁止唤起第三方 App，引导条不出现；iOS 无对应 App，同样不出现。注意：`autoVerify` 的自动接管要等站点提供 `/.well-known/assetlinks.json`（含正式签名 SHA-256 指纹）后才生效，此前系统只把 App 列进「用应用打开」候选；指纹不入库，该文件需在部署侧补。
+- **Android App 唤起**：`AndroidManifest.xml` 为 MainActivity 注册了两条 VIEW intent-filter——`https://news.aizeek.com/a/*`（App Links，带 `autoVerify`）与自定义 scheme `newsnook://a/<token>`。App 侧经 Capacitor `getLaunchUrl()`（冷启动）/ `appUrlOpen`（运行中）拿到 URL，由 `lib/appDeepLink.shareTokenFromAppUrl` 还原成同一个 token 直接进阅读器（同一 URL 去重，token 损坏弹既有中文提示）。网页落地页对 Android 浏览器出「在有所闻 App 中打开」引导条（`components/OpenInAppBanner`）：Chromium 系用 `intent://…;package=com.yousuo.newsnook;end`（**不带商店 fallback**，未安装时点击无事发生、继续网页阅读），其余浏览器退回 `newsnook://`；微信 / 企业微信内置浏览器禁止唤起第三方 App，引导条不出现；iOS 无对应 App，同样不出现。注意：`autoVerify` 的自动接管要等站点提供 `/.well-known/assetlinks.json`（含正式签名 SHA-256 指纹）后才生效，此前系统只把 App 列进「用应用打开」候选；指纹不入库，该文件需在部署侧补。
 - **模块划分**：token 的编解码与 `SHARE_LINK_HOST` 单独放在 `lib/shareToken.ts`（纯函数，无 Capacitor / window 依赖），边缘 worker 也 import 同一份（见 8.6.2）；`lib/shareLink.ts` 只留浏览器侧的链接组装、深链识别与 Article 还原，并原样 re-export token API，调用方不受影响；`lib/appDeepLink.ts` 负责 App 唤起 URL 的拼装与还原，同样不带 Capacitor 依赖，测试走 `npm run test:app-deep-link`。
 
 #### 8.6.2 社交分享卡片（边缘 worker 动态 OG 标签）
@@ -576,7 +576,7 @@ Android 内置浏览器通过 AndroidX WebKit 文档开始注入机制运行本�
 
 权限边界：子 frame 仅允许 `@grant none` / `unsafeWindow` 这类 page-world、无原生 GM 能力的脚本。子 frame 的启动消息只用于执行状态统计；原生存储、网络请求、下载、菜单等 GM 操作仍仅接受主框架消息。带原生 GM grant 的脚本继续只在主框架执行。`@noframes` 从脚本源码元数据解析并随原生快照传递，旧安装项由源码重新解析得到默认值。
 
-关键实现：`src/features/browser/scripts.ts`、`android/app/src/main/assets/newsnook-userscript-runtime.js`、`android/app/src/main/java/com/aizeek/newsnook/UserscriptRuntime.java`。回归覆盖位于 `scripts/browser-userscripts.test.ts` 与 `UserscriptRuntimeLifecycleTest`。
+关键实现：`src/features/browser/scripts.ts`、`android/app/src/main/assets/newsnook-userscript-runtime.js`、`android/app/src/main/java/com/yousuo/newsnook/UserscriptRuntime.java`。回归覆盖位于 `scripts/browser-userscripts.test.ts` 与 `UserscriptRuntimeLifecycleTest`。
 
 ### 8.11 内置浏览器 Agent
 
@@ -685,13 +685,13 @@ npm run android:apk | android:aab
 
 | 配置 | 值 |
 |---|---|
-| `appId` | `com.aizeek.newsnook` |
+| `appId` | `com.yousuo.newsnook` |
 | `webDir` | `dist` |
 | `androidScheme` | `https` |
 | SDK | min 24 / compile & target 36 |
 | 版本 | `package.json` 的 `version`；Gradle `versionName` 同源，`versionCode = X*10000+Y*100+Z` |
 
-签名：本机 `.android-signing/` + `.env.android.local`（gitignore）；CI 注入 `NEWSNOOK_KEYSTORE_*`。详见 `docs/android-build.md`。
+签名：本机 `.android-signing/` + `.env.android.local`（gitignore）；CI 注入 `YOUWEN_KEYSTORE_*`。详见 `docs/android-build.md`。
 
 ## 13. 状态管理原则
 

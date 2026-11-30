@@ -1,7 +1,7 @@
 import type { CapacitorConfig } from '@capacitor/cli'
 
 const config: CapacitorConfig = {
-  appId: 'com.aizeek.newsnook',
+  appId: 'com.yousuo.newsnook',
   appName: 'News Nook',
   webDir: 'dist',
   server: {

@@ -1,14 +1,14 @@
 import assert from 'node:assert/strict'
 import { readStartupMetrics, summarizeTimes } from './android-startup-metrics.mjs'
 
-const pkg = 'com.aizeek.newsnook.debug'
+const pkg = 'com.yousuo.newsnook.debug'
 const output = `10-21 13:00:00.111 123 I NewsNookStartup: application-attachBaseContext elapsed=800000ms
 10-21 13:00:01.222 123 I NewsNookStartup: __NNSTART first-app-commit web=930ms elapsed=801111ms
 10-21 13:00:01.333 123 I NewsNookStartup: __NNSTART first-ui-frame web=1100ms elapsed=801222ms
-10-21 13:00:01.345 400 I ActivityTaskManager: Displayed ${pkg}/com.aizeek.newsnook.MainActivity for user 0: +2s345ms
-10-21 13:00:01.346 400 I ActivityTaskManager: Fully drawn ${pkg}/com.aizeek.newsnook.MainActivity: +2s350ms`
+10-21 13:00:01.345 400 I ActivityTaskManager: Displayed ${pkg}/com.yousuo.newsnook.MainActivity for user 0: +2s345ms
+10-21 13:00:01.346 400 I ActivityTaskManager: Fully drawn ${pkg}/com.yousuo.newsnook.MainActivity: +2s350ms`
 assert.deepEqual(readStartupMetrics(output, pkg), {ttidMs:2345,ttfdMs:2350,appCommitFromAttachMs:1111,frameFromAttachMs:1222})
-const releasePkg = 'com.aizeek.newsnook'
+const releasePkg = 'com.yousuo.newsnook'
 const releaseLog = `I/NewsNookStartup(20919): application-attachBaseContext elapsed=12968392ms
 I/NewsNookStartup(20919): __NNSTART first-app-commit web=643ms elapsed=12969220ms
 I/NewsNookStartup(20919): __NNSTART first-ui-frame web=760ms elapsed=12969689ms

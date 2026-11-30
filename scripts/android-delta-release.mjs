@@ -132,7 +132,7 @@ async function main() {
       || parseReleaseVersion(version).track !== track || !outputDirArg) {
     throw new Error('Usage: node scripts/android-delta-release.mjs <version> <beta|stable> <output-dir>')
   }
-  const repository = process.env.GITHUB_REPOSITORY ?? 't59688/newsnook'
+  const repository = process.env.GITHUB_REPOSITORY ?? 'wdj2613/newsnook'
   const outputDir = resolve(outputDirArg)
   const patchDir = join(outputDir, 'deltas')
   mkdirSync(patchDir, { recursive: true })

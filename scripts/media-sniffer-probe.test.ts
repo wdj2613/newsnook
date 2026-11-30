@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs'
 import { runInNewContext } from 'node:vm'
 import { parseHTML } from 'linkedom'
 
-const java = readFileSync('android/app/src/main/java/com/aizeek/newsnook/MediaSnifferPlugin.java', 'utf8')
+const java = readFileSync('android/app/src/main/java/com/yousuo/newsnook/MediaSnifferPlugin.java', 'utf8')
 const script = java.split('PROBE_SCRIPT_TEMPLATE = """')[1].split('""";')[0]
   .replace(/\\\\/g, '\\').replace('__NEWSNOOK_SESSION_NONCE__', 'fixture-nonce')
   .replace('__NEWSNOOK_MAX_BODY_TEXT__', '262144').replace('__NEWSNOOK_PASSIVE_MODE__', 'true')

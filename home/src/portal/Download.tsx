@@ -3,7 +3,7 @@ import { Reveal } from './Reveal'
 
 const CLOUD_APK = 'https://news-update.aizeek.com/newsnook/beta/latest-cloud.apk'
 const LOCAL_APK = 'https://news-update.aizeek.com/newsnook/beta/latest-local.apk'
-const RELEASES = 'https://github.com/t59688/newsnook/releases'
+const RELEASES = 'https://github.com/wdj2613/newsnook/releases'
 const WEB = 'https://news.aizeek.com'
 
 /** 门户尾章：安装选择按读者的需要排列，而不是三张等权功能卡。 */

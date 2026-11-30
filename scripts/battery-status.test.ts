@@ -28,7 +28,7 @@ Object.assign(globalThis, { React })
 
 {
   const java = readFileSync(
-    join(process.cwd(), 'android/app/src/main/java/com/aizeek/newsnook/DeviceMediaControlsPlugin.java'),
+    join(process.cwd(), 'android/app/src/main/java/com/yousuo/newsnook/DeviceMediaControlsPlugin.java'),
     'utf8',
   )
   assert.match(java, /public void getBattery\(PluginCall call\)/)

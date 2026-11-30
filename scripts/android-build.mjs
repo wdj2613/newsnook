@@ -16,18 +16,12 @@ import { verifyApkPageAlignment } from './android-apk-pages.mjs'
 const projectRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const androidRoot = join(projectRoot, 'android')
 const format = process.argv[2]
-const flavorArgument = process.argv[3] ?? 'all'
-const buildType = process.argv[4] ?? 'release'
-const supportedFlavors = ['cloud', 'local']
-const localAbis = ['arm64-v8a', 'armeabi-v7a', 'x86', 'x86_64']
+// 本项目只发布单一 cloud 变体（无 local / 无 flavor 维度）。
+const buildType = process.argv[3] ?? 'release'
 
 if (format !== 'apk' && format !== 'aab') {
-  throw new Error('Usage: node scripts/android-build.mjs <apk|aab> [cloud|local|all] [release|debug]')
+  throw new Error('Usage: node scripts/android-build.mjs <apk|aab> [release|debug]')
 }
-if (flavorArgument !== 'all' && !supportedFlavors.includes(flavorArgument)) {
-  throw new Error('Flavor must be cloud, local, or all.')
-}
-const flavors = flavorArgument === 'all' ? supportedFlavors : [flavorArgument]
 if (buildType !== 'release' && buildType !== 'debug') {
   throw new Error('Build type must be release or debug.')
 }
@@ -37,10 +31,10 @@ if (buildType === 'debug' && format !== 'apk') {
 
 const env = loadAndroidEnv(projectRoot)
 const requiredSigningVariables = [
-  'NEWSNOOK_KEYSTORE_FILE',
-  'NEWSNOOK_KEYSTORE_PASSWORD',
-  'NEWSNOOK_KEY_ALIAS',
-  'NEWSNOOK_KEY_PASSWORD',
+  'YOUWEN_KEYSTORE_FILE',
+  'YOUWEN_KEYSTORE_PASSWORD',
+  'YOUWEN_KEY_ALIAS',
+  'YOUWEN_KEY_PASSWORD',
 ]
 const missingSigningVariables = requiredSigningVariables.filter((key) => !env[key])
 if (buildType === 'release' && missingSigningVariables.length) {
@@ -48,126 +42,56 @@ if (buildType === 'release' && missingSigningVariables.length) {
     `Release signing is missing (${missingSigningVariables.join(', ')}). Run npm run android:keystore:init first.`,
   )
 }
-if (buildType === 'release' && !existsSync(env.NEWSNOOK_KEYSTORE_FILE)) {
-  throw new Error(`Release keystore not found: ${env.NEWSNOOK_KEYSTORE_FILE}`)
-}
-
-if (flavors.includes('local')) {
-  const bergamotCmake = join(
-    androidRoot,
-    'app',
-    'src',
-    'local',
-    'cpp',
-    'third_party',
-    'bergamot-translator',
-    'CMakeLists.txt',
-  )
-  if (!existsSync(bergamotCmake)) {
-    console.log('Local flavor requires bergamot-translator. Running bergamot:init…')
-    const initResult = spawnSync(
-      process.execPath,
-      [join(projectRoot, 'scripts', 'bergamot-init.mjs')],
-      { stdio: 'inherit' },
-    )
-    if (initResult.status !== 0) {
-      process.exit(initResult.status ?? 1)
-    }
-  }
+if (buildType === 'release' && !existsSync(env.YOUWEN_KEYSTORE_FILE)) {
+  throw new Error(`Release keystore not found: ${env.YOUWEN_KEYSTORE_FILE}`)
 }
 
 const gradleWrapperJar = join(androidRoot, 'gradle', 'wrapper', 'gradle-wrapper.jar')
-if (buildType === 'debug') {
-  runGradle(flavors.map((flavor) => `assemble${flavor[0].toUpperCase()}${flavor.slice(1)}Debug`))
-} else if (format === 'apk') {
-  // ABI split 是 APK 自托管分发能力。cloud 仍是单包；local 单独构建并显式开启 split，
-  // 避免全局 Gradle splits 误伤 cloud、debug 或 Play AAB。
-  if (flavors.includes('cloud')) {
-    runGradle(['assembleCloudRelease'])
-  }
-  if (flavors.includes('local')) {
-    runGradle(['assembleLocalRelease'], ['-PnewsnookLocalAbiSplits=true'])
-  }
-} else {
-  const tasks = flavors.map(
-    (flavor) => `bundle${flavor[0].toUpperCase()}${flavor.slice(1)}Release`,
-  )
-  runGradle(tasks)
-}
+const gradleTask =
+  format === 'aab' ? 'bundleRelease' : buildType === 'debug' ? 'assembleDebug' : 'assembleRelease'
+runGradle([gradleTask])
 
 const packageJson = JSON.parse(readFileSync(join(projectRoot, 'package.json'), 'utf8'))
 const outputDirectory = join(projectRoot, 'artifacts', 'android')
 mkdirSync(outputDirectory, { recursive: true })
 const apksignerJar = format === 'apk' ? findApksignerJar(env.ANDROID_HOME) : null
 
-for (const flavor of flavors) {
-  if (format === 'aab') {
-    const source = join(
-      androidRoot,
-      'app',
-      'build',
-      'outputs',
-      'bundle',
-      `${flavor}Release`,
-      `app-${flavor}-release.aab`,
-    )
-    const destination = join(
-      outputDirectory,
-      `newsnook-${packageJson.version}-${flavor}-release.aab`,
-    )
-    copyAndVerifyAab(source, destination, flavor)
-    continue
-  }
-
-  const apkDir = join(androidRoot, 'app', 'build', 'outputs', 'apk', flavor, buildType)
+if (format === 'aab') {
+  const source = join(
+    androidRoot,
+    'app',
+    'build',
+    'outputs',
+    'bundle',
+    'release',
+    'app-release.aab',
+  )
+  const destination = join(outputDirectory, `newsnook-${packageJson.version}-cloud-release.aab`)
+  copyAndVerifyAab(source, destination)
+} else {
+  const apkDir = join(androidRoot, 'app', 'build', 'outputs', 'apk', buildType)
   const metadataPath = join(apkDir, 'output-metadata.json')
   if (!existsSync(metadataPath)) {
     throw new Error(`Gradle completed but output metadata is missing: ${metadataPath}`)
   }
   const metadata = JSON.parse(readFileSync(metadataPath, 'utf8'))
-  const expectedApplicationId = `com.aizeek.newsnook${buildType === 'debug' ? '.debug' : ''}`
+  const expectedApplicationId = `com.yousuo.newsnook${buildType === 'debug' ? '.debug' : ''}`
   if (metadata.applicationId !== expectedApplicationId) {
     throw new Error(`Unexpected APK application ID: ${metadata.applicationId}; expected ${expectedApplicationId}`)
   }
   const elements = Array.isArray(metadata.elements) ? metadata.elements : []
-
-  if (flavor === 'cloud' || buildType === 'debug') {
-    const element = elements.find((item) => !Array.isArray(item.filters) || item.filters.length === 0)
-    if (!element?.outputFile) {
-      throw new Error(`${flavor} ${buildType} APK output metadata does not contain a universal APK.`)
-    }
-    copyAndVerifyApk(
-      join(apkDir, element.outputFile),
-      join(outputDirectory, `newsnook-${packageJson.version}-${flavor}-${buildType}.apk`),
-      `${flavor}/${buildType}`,
-    )
-    continue
+  const element = elements.find((item) => !Array.isArray(item.filters) || item.filters.length === 0)
+  if (!element?.outputFile) {
+    throw new Error(`${buildType} APK output metadata does not contain an universal APK.`)
   }
-
-  const seen = new Set()
-  for (const element of elements) {
-    if (!element?.outputFile) continue
-    const filters = Array.isArray(element.filters) ? element.filters : []
-    const abiFilter = filters.find((filter) => String(filter?.filterType).toUpperCase() === 'ABI')
-    const abi = typeof abiFilter?.value === 'string' ? abiFilter.value : null
-    const suffix = abi ? `local-${abi}` : 'local'
-    const label = abi ? `local/${abi}` : 'local/universal'
-    const destination = join(
-      outputDirectory,
-      `newsnook-${packageJson.version}-${suffix}-release.apk`,
-    )
-    copyAndVerifyApk(join(apkDir, element.outputFile), destination, label)
-    seen.add(abi ?? 'universal')
-  }
-
-  for (const abi of [...localAbis, 'universal']) {
-    if (!seen.has(abi)) {
-      throw new Error(`Local APK build is missing expected output: ${abi}`)
-    }
-  }
+  copyAndVerifyApk(
+    join(apkDir, element.outputFile),
+    join(outputDirectory, `newsnook-${packageJson.version}-cloud-${buildType}.apk`),
+    `cloud/${buildType}`,
+  )
 }
 
-function runGradle(tasks, extraArgs = []) {
+function runGradle(tasks) {
   const result = spawnSync(
     javaExecutable(env.JAVA_HOME),
     [
@@ -177,7 +101,6 @@ function runGradle(tasks, extraArgs = []) {
       '-jar',
       gradleWrapperJar,
       ...tasks,
-      ...extraArgs,
       '--no-daemon',
       '--console=plain',
       '--stacktrace',
@@ -207,7 +130,7 @@ function copyAndVerifyApk(source, destination, label) {
   console.log(`Android ${label} APK ready: ${destination} (${sizeMiB} MiB)`)
 }
 
-function copyAndVerifyAab(source, destination, flavor) {
+function copyAndVerifyAab(source, destination) {
   if (!existsSync(source)) {
     throw new Error(`Gradle completed but the expected artifact is missing: ${source}`)
   }
@@ -216,11 +139,11 @@ function copyAndVerifyAab(source, destination, flavor) {
     javaExecutable(env.JAVA_HOME, 'jarsigner'),
     ['-verify', '-certs', destination],
     env,
-    `${flavor} AAB signature verification failed`,
+    'AAB signature verification failed',
     true,
   )
   const sizeMiB = (statSync(destination).size / 1024 / 1024).toFixed(2)
-  console.log(`Android ${flavor} AAB ready: ${destination} (${sizeMiB} MiB)`)
+  console.log(`Android AAB ready: ${destination} (${sizeMiB} MiB)`)
 }
 
 function findApksignerJar(androidHome) {

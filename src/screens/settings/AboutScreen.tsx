@@ -1,11 +1,9 @@
 import { useState } from 'react'
 import {
-  BookOpen,
   Check,
   Compass,
   Copy,
   ExternalLink,
-  GitBranch,
   HardDrive,
   Languages,
   Layers,
@@ -28,17 +26,10 @@ interface Props {
   hasUpdate?: boolean
   availableVersion?: string
   onCheckUpdate?: () => void
-  updateTrack?: 'stable' | 'beta'
-  onOpenUpdateTrack?: () => void
   onOpenChangelog?: () => void
   onOpenLicenses?: () => void
   /** 重新播放功能引导（回到「速闻」页开播，不清「看过」标记） */
   onReplayTour?: () => void
-  flavorSwitchSupported?: boolean
-  currentFlavorLabel?: string
-  flavorSwitchTitle?: string
-  flavorSwitchCaption?: string
-  onSwitchFlavor?: () => void
 }
 
 const ABOUT_CONFIG = {
@@ -47,9 +38,7 @@ const ABOUT_CONFIG = {
   version: __APP_VERSION__,
   build: __APP_BUILD__,
   subtitle: '静态源新闻阅读客户端',
-  repoUrl: 'https://github.com/t59688/newsnook',
-  wechatArticleUrl: 'https://mp.weixin.qq.com/s/d8fJvLQ4o7wjr_4YBXGgqQ',
-  wechatArticleTitle: '[有所闻X]',
+  repoUrl: 'https://github.com/wdj2613/newsnook',
 }
 
 function GithubIcon({ size = 18, className = '' }: { size?: number; className?: string }) {
@@ -80,16 +69,9 @@ export function AboutScreen({
   hasUpdate = false,
   availableVersion: _availableVersion,
   onCheckUpdate,
-  updateTrack = 'stable',
-  onOpenUpdateTrack,
   onOpenChangelog,
   onOpenLicenses,
   onReplayTour,
-  flavorSwitchSupported = false,
-  currentFlavorLabel,
-  flavorSwitchTitle,
-  flavorSwitchCaption,
-  onSwitchFlavor,
 }: Props) {
   const [copiedRepo, setCopiedRepo] = useState(false)
 
@@ -110,13 +92,13 @@ export function AboutScreen({
       caption={`版本 ${ABOUT_CONFIG.version} · 构建 ${ABOUT_CONFIG.build}`}
       onBack={onBack}
     >
-      {/* 顶部概览卡片 */}
-      <div className="page-x pt-6 pb-4">
-        <div className="relative overflow-hidden rounded-2xl border border-haze bg-gradient-to-b from-ink-raised/70 to-ink p-6 text-center shadow-xs">
+      {/* 顶部概览卡片：内边距、标题与说明间距均按 φ 递进 */}
+      <div className="page-x gr-pt-5 gr-pb-3">
+        <div className="relative overflow-hidden rounded-2xl border border-haze bg-gradient-to-b from-ink-raised/70 to-ink gr-p-4 text-center shadow-xs">
           <BrandLogo
             resolvedTheme={resolvedTheme}
             size={96}
-            className="mx-auto mb-4 h-24 w-24"
+            className="mx-auto gr-mb-3 h-24 w-24"
           />
           <h2 className="font-display text-[20px] font-medium text-paper">
             {ABOUT_CONFIG.appName}
@@ -125,11 +107,11 @@ export function AboutScreen({
             </span>
           </h2>
 
-          <p className="mt-1 font-mono text-[11px] tracking-[0.12em] text-cinnabar">
+          <p className="gr-mt-2 font-mono text-[11px] tracking-[0.12em] text-cinnabar">
             {ABOUT_CONFIG.subtitle}
           </p>
 
-          <p className="mt-3 text-[12px] leading-relaxed text-paper-muted">
+          <p className="gr-mt-3 text-[12px] leading-relaxed text-paper-muted">
             客户端直接请求各媒体源站 RSS / JSON 并解析全文。阅读记录及偏好设置均保存在本地设备。
           </p>
         </div>
@@ -142,7 +124,7 @@ export function AboutScreen({
               <button
                 type="button"
                 onClick={() => onCheckUpdate?.()}
-                className="page-x flex w-full items-center gap-3.5 py-4 text-left"
+                className="page-x flex w-full items-center gr-gap-3 gr-py-3 text-left"
               >
                 <div className="relative flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-ink-raised/60 text-paper">
                   <RefreshCw size={18} strokeWidth={1.75} />
@@ -151,7 +133,7 @@ export function AboutScreen({
                   )}
                 </div>
                 <div className="min-w-0 flex-1">
-                  <div className="flex items-center gap-2">
+                  <div className="flex items-center gr-gap-2">
                     <span className="text-[14px] font-medium text-paper">检查更新</span>
                     {hasUpdate && (
                       <span className="inline-flex h-4 items-center justify-center rounded-full bg-cinnabar px-1.5 font-mono text-[9px] font-semibold leading-none text-white shadow-xs">
@@ -159,51 +141,8 @@ export function AboutScreen({
                       </span>
                     )}
                   </div>
-                  <p className="mt-0.5 truncate font-mono text-[11px] text-paper-faint">
+                  <p className="gr-mt-2 truncate font-mono text-[11px] text-paper-faint">
                     {updateCaption ?? `当前 v${ABOUT_CONFIG.version}`}
-                  </p>
-                </div>
-              </button>
-            </li>
-          ) : null}
-          {updateSupported && onOpenUpdateTrack ? (
-            <li className="transition-colors hover:bg-ink-raised/30 active:bg-ink-raised/50">
-              <button
-                type="button"
-                onClick={onOpenUpdateTrack}
-                className="page-x flex w-full items-center gap-3.5 py-4 text-left"
-              >
-                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-ink-raised/60 text-paper">
-                  <GitBranch size={18} strokeWidth={1.75} />
-                </div>
-                <div className="min-w-0 flex-1">
-                  <span className="text-[14px] font-medium text-paper">更新通道</span>
-                  <p className="mt-0.5 truncate font-mono text-[11px] text-paper-faint">
-                    {updateTrack === 'beta'
-                      ? '内测版 · 提前体验开发中的版本'
-                      : '正式版 · 稳定更新，推荐日常使用'}
-                  </p>
-                </div>
-              </button>
-            </li>
-          ) : null}
-          {flavorSwitchSupported ? (
-            <li className="transition-colors hover:bg-ink-raised/30 active:bg-ink-raised/50">
-              <button
-                type="button"
-                onClick={() => onSwitchFlavor?.()}
-                className="page-x flex w-full items-center gap-3.5 py-4 text-left"
-              >
-                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-ink-raised/60 text-paper">
-                  <Languages size={18} strokeWidth={1.75} />
-                </div>
-                <div className="min-w-0 flex-1">
-                  <span className="text-[14px] font-medium text-paper">
-                    {flavorSwitchTitle ?? '安装包类型'}
-                  </span>
-                  <p className="mt-0.5 truncate font-mono text-[11px] text-paper-faint">
-                    {flavorSwitchCaption ??
-                      `当前${currentFlavorLabel ?? '本版'} · 点按切换同版本安装包`}
                   </p>
                 </div>
               </button>
@@ -213,14 +152,14 @@ export function AboutScreen({
             <button
               type="button"
               onClick={() => onOpenChangelog?.()}
-              className="page-x flex w-full items-center gap-3.5 py-4 text-left"
+              className="page-x flex w-full items-center gr-gap-3 gr-py-3 text-left"
             >
               <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-ink-raised/60 text-paper">
                 <ScrollText size={18} strokeWidth={1.75} />
               </div>
               <div className="min-w-0 flex-1">
                 <span className="text-[14px] font-medium text-paper">更新日志</span>
-                <p className="mt-0.5 truncate font-mono text-[11px] text-paper-faint">
+                <p className="gr-mt-2 truncate font-mono text-[11px] text-paper-faint">
                   查看 v{ABOUT_CONFIG.version} 发布说明
                 </p>
               </div>
@@ -236,14 +175,14 @@ export function AboutScreen({
               <button
                 type="button"
                 onClick={onReplayTour}
-                className="page-x flex w-full items-center gap-3.5 py-4 text-left"
+                className="page-x flex w-full items-center gr-gap-3 gr-py-3 text-left"
               >
                 <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-ink-raised/60 text-paper">
                   <Compass size={18} strokeWidth={1.75} />
                 </div>
                 <div className="min-w-0 flex-1">
                   <span className="text-[14px] font-medium text-paper">重看功能引导</span>
-                  <p className="mt-0.5 truncate font-mono text-[11px] text-paper-faint">
+                  <p className="gr-mt-2 truncate font-mono text-[11px] text-paper-faint">
                     回到「速闻」页，重新过一遍常用功能
                   </p>
                 </div>
@@ -255,7 +194,7 @@ export function AboutScreen({
 
       <SettingsSection variant="plain" title="项目与文档">
         <ul className="divide-y divide-haze border-y border-haze bg-ink">
-          {/* 开源仓库 */}
+          {/* 自有开源仓库 */}
           <li className="transition-colors hover:bg-ink-raised/30 active:bg-ink-raised/50">
             <div
               role="button"
@@ -264,19 +203,19 @@ export function AboutScreen({
               onKeyDown={(e) => {
                 if (e.key === 'Enter' || e.key === ' ') openContentLink(ABOUT_CONFIG.repoUrl)
               }}
-              className="page-x flex w-full cursor-pointer items-center gap-3.5 py-4 text-left"
+              className="page-x flex w-full cursor-pointer items-center gr-gap-3 gr-py-3 text-left"
             >
               <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-ink-raised/60 text-paper">
                 <GithubIcon size={18} />
               </div>
               <div className="min-w-0 flex-1">
-                <div className="flex items-center gap-2">
+                <div className="flex items-center gr-gap-2">
                   <span className="text-[14px] font-medium text-paper">Github仓库</span>
                   <span className="inline-flex items-center rounded bg-ink-raised px-1.5 py-0.5 font-mono text-[9px] text-paper-muted">
                     GitHub
                   </span>
                 </div>
-                <p className="mt-0.5 truncate font-mono text-[11px] text-paper-faint">
+                <p className="gr-mt-2 truncate font-mono text-[11px] text-paper-faint">
                   {ABOUT_CONFIG.repoUrl.replace(/^https?:\/\//, '')}
                 </p>
               </div>
@@ -300,44 +239,19 @@ export function AboutScreen({
             </div>
           </li>
 
-          {/* 公众号 */}
-          <li className="transition-colors hover:bg-ink-raised/30 active:bg-ink-raised/50">
-            <button
-              type="button"
-              onClick={() => openContentLink(ABOUT_CONFIG.wechatArticleUrl)}
-              className="page-x flex w-full items-center gap-3.5 py-4 text-left"
-            >
-              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-ink-raised/60 text-paper">
-                <BookOpen size={18} strokeWidth={1.75} />
-              </div>
-              <div className="min-w-0 flex-1">
-                <div className="flex items-center gap-2">
-                  <span className="text-[14px] font-medium text-paper">公众号</span>
-                  <span className="inline-flex items-center rounded bg-cinnabar/10 px-1.5 py-0.5 font-mono text-[9px] text-cinnabar">
-                    专栏
-                  </span>
-                </div>
-                <p className="mt-0.5 truncate text-[11px] text-paper-faint">
-                  {ABOUT_CONFIG.wechatArticleTitle}
-                </p>
-              </div>
-              <ExternalLink size={14} strokeWidth={1.5} className="shrink-0 text-paper-faint" />
-            </button>
-          </li>
-
           {/* 开源许可 */}
           <li className="transition-colors hover:bg-ink-raised/30 active:bg-ink-raised/50">
             <button
               type="button"
               onClick={() => onOpenLicenses?.()}
-              className="page-x flex w-full items-center gap-3.5 py-4 text-left"
+              className="page-x flex w-full items-center gr-gap-3 gr-py-3 text-left"
             >
               <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-ink-raised/60 text-paper">
                 <Scale size={18} strokeWidth={1.75} />
               </div>
               <div className="min-w-0 flex-1">
                 <span className="text-[14px] font-medium text-paper">开源许可</span>
-                <p className="mt-0.5 truncate font-mono text-[11px] text-paper-faint">
+                <p className="gr-mt-2 truncate font-mono text-[11px] text-paper-faint">
                   AGPL 3.0 · 第三方组件清单
                 </p>
               </div>
@@ -346,49 +260,49 @@ export function AboutScreen({
         </ul>
       </SettingsSection>
 
-      {/* 架构与特性 */}
+      {/* 架构特性：卡片间距与内边距按 φ 递进 */}
       <SettingsSection variant="plain" title="架构特性">
-        <div className="page-x grid grid-cols-2 gap-2.5 pt-1">
-          <div className="rounded-xl border border-haze bg-ink/60 p-3.5">
-            <div className="flex items-center gap-1.5 text-cinnabar">
+        <div className="page-x grid grid-cols-2 gr-gap-2 pt-1">
+          <div className="rounded-xl border border-haze bg-ink/60 gr-p-3">
+            <div className="flex items-center gr-gap-2 text-cinnabar">
               <ShieldCheck size={15} strokeWidth={1.75} />
               <span className="font-mono text-[10px] tracking-wider">本地存储 / LOCAL</span>
             </div>
-            <p className="mt-1.5 font-display text-[13px] text-paper">数据本地化</p>
-            <p className="mt-1 text-[10.5px] leading-relaxed text-paper-faint">
+            <p className="gr-mt-2 font-display text-[13px] text-paper">数据本地化</p>
+            <p className="gr-mt-2 text-[10.5px] leading-relaxed text-paper-faint">
               历史、稍后读与配置只保存在本机。
             </p>
           </div>
 
-          <div className="rounded-xl border border-haze bg-ink/60 p-3.5">
-            <div className="flex items-center gap-1.5 text-cinnabar">
+          <div className="rounded-xl border border-haze bg-ink/60 gr-p-3">
+            <div className="flex items-center gr-gap-2 text-cinnabar">
               <HardDrive size={15} strokeWidth={1.75} />
               <span className="font-mono text-[10px] tracking-wider">离线优先 / OFFLINE</span>
             </div>
-            <p className="mt-1.5 font-display text-[13px] text-paper">离线正文</p>
-            <p className="mt-1 text-[10.5px] leading-relaxed text-paper-faint">
+            <p className="gr-mt-2 font-display text-[13px] text-paper">离线正文</p>
+            <p className="gr-mt-2 text-[10.5px] leading-relaxed text-paper-faint">
               打开过的文章可无网回看。
             </p>
           </div>
 
-          <div className="rounded-xl border border-haze bg-ink/60 p-3.5">
-            <div className="flex items-center gap-1.5 text-cinnabar">
+          <div className="rounded-xl border border-haze bg-ink/60 gr-p-3">
+            <div className="flex items-center gr-gap-2 text-cinnabar">
               <Layers size={15} strokeWidth={1.75} />
               <span className="font-mono text-[10px] tracking-wider">静态源表 / REGISTRY</span>
             </div>
-            <p className="mt-1.5 font-display text-[13px] text-paper">多源聚合</p>
-            <p className="mt-1 text-[10.5px] leading-relaxed text-paper-faint">
+            <p className="gr-mt-2 font-display text-[13px] text-paper">多源聚合</p>
+            <p className="gr-mt-2 text-[10.5px] leading-relaxed text-paper-faint">
               内置与自建源，按分类浏览。
             </p>
           </div>
 
-          <div className="rounded-xl border border-haze bg-ink/60 p-3.5">
-            <div className="flex items-center gap-1.5 text-cinnabar">
+          <div className="rounded-xl border border-haze bg-ink/60 gr-p-3">
+            <div className="flex items-center gr-gap-2 text-cinnabar">
               <Languages size={15} strokeWidth={1.75} />
               <span className="font-mono text-[10px] tracking-wider">双语翻译 / TRANSLATION</span>
             </div>
-            <p className="mt-1.5 font-display text-[13px] text-paper">双语翻译</p>
-            <p className="mt-1 text-[10.5px] leading-relaxed text-paper-faint">
+            <p className="gr-mt-2 font-display text-[13px] text-paper">双语翻译</p>
+            <p className="gr-mt-2 text-[10.5px] leading-relaxed text-paper-faint">
               本地或云端，对照阅读。
             </p>
           </div>
@@ -396,11 +310,11 @@ export function AboutScreen({
       </SettingsSection>
 
       {/* 底部版权信息 */}
-      <footer className="page-x pt-10 pb-4 text-center">
+      <footer className="page-x gr-pt-5 gr-pb-3 text-center">
         <p className="font-mono text-[10px] tracking-widest text-paper-faint">
-          NEWSNOOK
+          NEWSNOOK X
         </p>
-        <p className="mt-1 font-mono text-[9px] text-paper-faint/60">
+        <p className="gr-mt-2 font-mono text-[9px] text-paper-faint/60">
           Open Sourced under AGPL-3.0
         </p>
       </footer>

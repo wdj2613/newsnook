@@ -2,8 +2,8 @@ import { ArrowUpRight } from 'lucide-react'
 import { BrandLogo } from '../components/app/BrandLogo'
 
 const LINKS = [
-  { label: '项目源码', href: 'https://github.com/t59688/newsnook' },
-  { label: '使用指南', href: 'https://github.com/t59688/newsnook/blob/main/docs/user-guide.md' },
+  { label: '项目源码', href: 'https://github.com/wdj2613/newsnook' },
+  { label: '使用指南', href: 'https://github.com/wdj2613/newsnook/blob/main/docs/user-guide.md' },
   { label: '在线阅读', href: 'https://news.aizeek.com' },
 ]
 

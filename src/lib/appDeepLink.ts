@@ -21,7 +21,7 @@ import {
 } from './shareToken'
 
 /** 与 android/app/build.gradle 的 applicationId、capacitor.config.ts 的 appId 同源 */
-export const ANDROID_APP_ID = 'com.aizeek.newsnook'
+export const ANDROID_APP_ID = 'com.yousuo.newsnook'
 export const APP_LINK_SCHEME = 'newsnook'
 
 const SCHEME_SHARE_PREFIX = `${APP_LINK_SCHEME}:/${SHARE_PATH_PREFIX}`

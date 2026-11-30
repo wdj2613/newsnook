@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 
-const native = readFileSync(new URL('../android/app/src/main/java/com/aizeek/newsnook/BrowserHostPlugin.java', import.meta.url), 'utf8')
+const native = readFileSync(new URL('../android/app/src/main/java/com/yousuo/newsnook/BrowserHostPlugin.java', import.meta.url), 'utf8')
 const browser = readFileSync(new URL('../src/features/browser/nativeBrowser.ts', import.meta.url), 'utf8')
 const frame = native.slice(native.indexOf('private static final class ClippedBrowserFrame'), native.indexOf('private SiteDataClear siteDataClear'))
 const bridge = native.slice(native.indexOf('@PluginMethod public void setFloatingVideoBounds'), native.indexOf('@PluginMethod public void setBounds'))

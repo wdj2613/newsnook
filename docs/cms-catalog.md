@@ -69,7 +69,7 @@ Web 开发/生产代理可通过 `X-NewsNook-Upstream-Url` 返回实际上游地
 
 本次执行环境分别使用 Android Chrome 与桌面 Chrome UA 请求两个域名，均取得 HTTP 411 和“恭喜，站点创建成功！”默认页；添加普通浏览器 Accept、Accept-Language 或 Referer 后结果未变。将取得的页面交给当前目录解析器，两者均为 `generic / unsupported`，条目与分类为零，没有真实 CMS 或目录证据。
 
-GitHub Actions 的独立网络也返回相同 HTTP 411 与默认页标题，没有 generator、外部脚本或目录链接，见[临时诊断运行](https://github.com/t59688/newsnook/actions/runs/38050703945/job/114209068236)。取证完成后已移除临时实站请求，常规 CMS CI 不依赖目标网站。
+GitHub Actions 的独立网络也返回相同 HTTP 411 与默认页标题，没有 generator、外部脚本或目录链接，见[临时诊断运行](https://github.com/wdj2613/newsnook/actions/runs/38050703945/job/114209068236)。取证完成后已移除临时实站请求，常规 CMS CI 不依赖目标网站。
 
 PR #76 修正了原生探测与目录读取 UA 不一致、GET 重定向改写协议及 CI 缺少共享契约构建的问题。上述早期取证未取得真实目录，因此当时未完成实站验证。
 

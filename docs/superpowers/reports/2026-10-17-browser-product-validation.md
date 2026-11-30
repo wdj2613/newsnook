@@ -1,3 +1,5 @@
+> **已废弃标注**：本文档记录的是上游原始项目的历史方案——local 离线翻译变体（Bergamot/MlKit）、双 productFlavor、包名 `com.aizeek.newsnook`、CDN 双通道更新均已移除。本分支现为单一 `cloud` 轻量版，包名 `com.yousuo.newsnook`，更新指向自有 GitHub Releases。保留原文仅供追溯，请勿按此实施。
+
 # 浏览器产品验收记录
 
 日期：2026-10-17
@@ -19,7 +21,7 @@
 - 最终调试包的图片查看器、原生多标签站点清理及私密分享完整流程均已完成设备复验。分享通过依据为未开启私密 CDP 的正式 audit 包；早先失败尝试和开启私密 CDP 的独立诊断分别留证。全程没有向外部目标发送图片，系统预览容器出现不扩大为图片像素解码成功。
 - 当前 Android 17 x86_64、16KB 页大小、WebView 150 模拟器出现过主进程 `onTrimMemory` 路径上的 native `SIGILL`。准确基线 `6a9ab5f` 在同环境也复现同一 native 崩溃签名，说明新增私密功能不是必要条件；两轮触发级别不同，根因尚未定位、未修复。
 
-本记录依据工作区源码、测试输出、结构化取证及截图整理。测试结果按完成批次记录；后续代码修改需要有对应结果，不能直接沿用早先批次的通过状态。实现提交 `24ec7b9` 已推送并建立 PR #80，Draft 状态用于审阅；该提交的浏览器 CI 已完整成功。随后 CI 问题与最后本地回归见 5.5，最终提交的远端状态以 [PR #80 Checks](https://github.com/t59688/newsnook/pull/80/checks) 为准。
+本记录依据工作区源码、测试输出、结构化取证及截图整理。测试结果按完成批次记录；后续代码修改需要有对应结果，不能直接沿用早先批次的通过状态。实现提交 `24ec7b9` 已推送并建立 PR #80，Draft 状态用于审阅；该提交的浏览器 CI 已完整成功。随后 CI 问题与最后本地回归见 5.5，最终提交的远端状态以 [PR #80 Checks](https://github.com/wdj2613/newsnook/pull/80/checks) 为准。
 
 需求与边界见 [浏览器隐私、看图与完整体验设计](../specs/2026-10-17-browser-privacy-images-design.md) 和 [实施计划](../plans/2026-10-17-browser-privacy-images.md)。以下未特别标明的路径均相对仓库根目录；证据目录简称 `evidence/browser-privacy-images-20261017/`。
 
@@ -323,7 +325,7 @@ gradlew.bat :app:testCloudDebugUnitTest --console=plain
 
 ### 5.5 CI 暴露问题与最后回归
 
-实现提交 `24ec7b98101cad19db453fb0456754bade6f1cd3` 的[浏览器 CI 39036507402](https://github.com/t59688/newsnook/actions/runs/39036507402) 已于 13:29:43 UTC 完整成功并产出 APK。随后 Cloud / Video 检查暴露两处既有问题，本次完成了针对性修正和本地回归；最终分支最新提交的远端状态以 [PR #80 Checks](https://github.com/t59688/newsnook/pull/80/checks) 为准。
+实现提交 `24ec7b98101cad19db453fb0456754bade6f1cd3` 的[浏览器 CI 39036507402](https://github.com/wdj2613/newsnook/actions/runs/39036507402) 已于 13:29:43 UTC 完整成功并产出 APK。随后 Cloud / Video 检查暴露两处既有问题，本次完成了针对性修正和本地回归；最终分支最新提交的远端状态以 [PR #80 Checks](https://github.com/wdj2613/newsnook/pull/80/checks) 为准。
 
 **Cloud：新闻源断言落后于既有移除。** 提交 `b628dec0f45759f82dfc05386bf885eb76ce3122` 已移除 `cna-intl-zh`，内置非工作区源由 153 变为 152，但 `scripts/layout-presets.test.ts` 仍保留旧数量预期。本次仅修正测试：比较预设分配的完整源 ID 集合与 registry 的非工作区源，并保留唯一性检查；WORLD 预期数调整为 21。没有重新添加已移除的源或改变产品分类。
 
@@ -337,7 +339,7 @@ npm run test:webview-css-compat
 
 证据为 `D:/tmp/newsnook-cloud-regression.log` 与 `D:/tmp/newsnook-cloud-regression.exit`。JS/TS 修改范围因补充修改 `scripts/layout-presets.test.ts` 变为 **32 个文件**。这 32 个文件的 lint 证据分为两批：12:44 已检查的 31 个文件为零错误、零警告；主集成随后通过 Windows Node 执行 `node_modules/oxlint/bin/oxlint --deny-warnings scripts/layout-presets.test.ts`，工具成功且无诊断。新增单项依据主集成执行记录，未单独落盘日志；原 31 文件的 JSON 与全仓 26 条警告记录保持原批次口径。
 
-**Video：播放上下文顺序依赖墙钟和续租时间。** [Video CI 39036520580](https://github.com/t59688/newsnook/actions/runs/39036520580) 暴露的既有选择竞态涉及同一毫秒注册、同源回退以及旧上下文续租。修正限定于 `MediaSnifferPlugin.java` 与新增 `PlaybackContextOrderingTest.java`：独立注册序号决定同源回退的新旧顺序，精确请求 URL 优先；读取和续租只更新租期，显式重新注册才更新注册顺序。
+**Video：播放上下文顺序依赖墙钟和续租时间。** [Video CI 39036520580](https://github.com/wdj2613/newsnook/actions/runs/39036520580) 暴露的既有选择竞态涉及同一毫秒注册、同源回退以及旧上下文续租。修正限定于 `MediaSnifferPlugin.java` 与新增 `PlaybackContextOrderingTest.java`：独立注册序号决定同源回退的新旧顺序，精确请求 URL 优先；读取和续租只更新租期，显式重新注册才更新注册顺序。
 
 新增四项测试覆盖两个 URL 注册方向、默认与指定会话、exact 优先、旧上下文续租及同毫秒显式重注册。先得到真实错误 URL 选择的红灯，再完成目标和完整回归：
 
@@ -445,4 +447,4 @@ gradlew.bat --offline :app:testCloudDebugUnitTest :app:compileLocalDebugJavaWith
 
 私密分享已验证确认、系统 chooser 打开、取消、分层返回与退出清理，未向外部目标发送图片，也未将系统预览容器出现扩大为预览像素解码成功。此前失败尝试、桌面触控诊断及开启私密 CDP 的 Android 诊断包分别保留，最终通过依据为未开启私密 CDP 的原正式 audit 包。
 
-SIGILL 的当前分支与准确基线独立证据已归档：触发级别不同、顶部 PC/BuildId 签名相同，新增私密功能不是必要条件，根因仍未定位、未修复。API 28 和实体机覆盖限制保持明确。实现提交 `24ec7b9` 的浏览器 CI 已完整成功；其后的最终提交状态以 [PR #80 Checks](https://github.com/t59688/newsnook/pull/80/checks) 为准。正式设备证据对应 `24ec7b9` / `b54ee814…` 功能实施包，早于最后原生排序补丁，未宣称该补丁后重新执行全部设备流程。
+SIGILL 的当前分支与准确基线独立证据已归档：触发级别不同、顶部 PC/BuildId 签名相同，新增私密功能不是必要条件，根因仍未定位、未修复。API 28 和实体机覆盖限制保持明确。实现提交 `24ec7b9` 的浏览器 CI 已完整成功；其后的最终提交状态以 [PR #80 Checks](https://github.com/wdj2613/newsnook/pull/80/checks) 为准。正式设备证据对应 `24ec7b9` / `b54ee814…` 功能实施包，早于最后原生排序补丁，未宣称该补丁后重新执行全部设备流程。

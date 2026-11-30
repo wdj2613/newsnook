@@ -966,21 +966,21 @@ function testProviderSelectionAndAndroidContract(): void {
   const service = fs.readFileSync(
     path.join(
       process.cwd(),
-      'android/app/src/main/java/com/aizeek/newsnook/ReadAloudPlaybackService.java',
+      'android/app/src/main/java/com/yousuo/newsnook/ReadAloudPlaybackService.java',
     ),
     'utf8',
   )
   const mainActivity = fs.readFileSync(
     path.join(
       process.cwd(),
-      'android/app/src/main/java/com/aizeek/newsnook/MainActivity.java',
+      'android/app/src/main/java/com/yousuo/newsnook/MainActivity.java',
     ),
     'utf8',
   )
   const plugin = fs.readFileSync(
     path.join(
       process.cwd(),
-      'android/app/src/main/java/com/aizeek/newsnook/ReadAloudPlugin.java',
+      'android/app/src/main/java/com/yousuo/newsnook/ReadAloudPlugin.java',
     ),
     'utf8',
   )

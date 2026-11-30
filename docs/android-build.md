@@ -12,6 +12,10 @@ News Nook（有所闻）使用 React + Vite 构建 Web 应用，并通过 Capaci
 
 ## 环境要求
 
+本机实测版本、路径与构建前环境变量设置见 [`build-environment.md`](./build-environment.md)；换机器时按此复现。
+
+通用要求：
+
 - Node.js 22 或更高版本
 - Android SDK（API 36、Build Tools 36）
 - JDK 21（Android Studio 内置 JBR 也可以）
@@ -31,7 +35,7 @@ npm run android:keystore:init
 
 `android:keystore:init` 只允许执行一次，会在本机生成：
 
-- `.android-signing/newsnook-release.jks`
+- `.android-signing/youwen-release.jks`
 - `.env.android.local`
 
 二者均已被 Git 忽略。请立即将这两个文件一起备份到安全的密码管理或密钥托管系统。应用发布后，后续版本必须继续使用同一个签名密钥；丢失密钥可能导致无法更新已发布应用。
@@ -39,10 +43,10 @@ npm run android:keystore:init
 CI 环境不应运行初始化脚本，应从密钥系统注入以下变量，并将 keystore 恢复到构建机：
 
 ```text
-NEWSNOOK_KEYSTORE_FILE
-NEWSNOOK_KEYSTORE_PASSWORD
-NEWSNOOK_KEY_ALIAS
-NEWSNOOK_KEY_PASSWORD
+YOUWEN_KEYSTORE_FILE
+YOUWEN_KEYSTORE_PASSWORD
+YOUWEN_KEY_ALIAS
+YOUWEN_KEY_PASSWORD
 ```
 
 可选账户云同步的 API 地址由 Vite 在构建时写入前端包（`VITE_CLOUD_BASE_URL`）。正式发布请用环境变量注入，**不要**把真实地址写进仓库代码或注释。
@@ -189,7 +193,7 @@ npm run android:run
 npm run android:run:local
 ```
 
-两个命令均使用独立的调试包名 `com.aizeek.newsnook.debug`，桌面名称为「有所闻（调试）」；可与正式版 `com.aizeek.newsnook` 同时安装，本地设置与缓存各自独立。`cloudDebug` 与 `localDebug` 使用相同调试包名，切换时会互相覆盖。Release APK / AAB 的包名不变。
+两个命令均使用独立的调试包名 `com.yousuo.newsnook.debug`，桌面名称为「有所闻（调试）」；可与正式版 `com.yousuo.newsnook` 同时安装，本地设置与缓存各自独立。`cloudDebug` 与 `localDebug` 使用相同调试包名，切换时会互相覆盖。Release APK / AAB 的包名不变。
 
 Linux.do 楼中楼的 CSS 回归需要真实布局引擎，先在调试版打开一个 Linux.do 帖子。运行 `adb shell cat /proc/net/unix` 查找当前应用的 `webview_devtools_remote_<pid>`，用 `adb forward tcp:9223 localabstract:webview_devtools_remote_<pid>` 转发，再执行 `npm run test:linuxdo-threaded-layout`，验证连续卡片衔接、首尾圆角、组间距、八层回复宽度与紧凑操作栏。测试会临时切换到 320 / 390 / 426 / 768px 视口并创建隐藏布局样本，结束时删除样本、恢复视口；无需登录。自定义调试地址可通过 `NEWSNOOK_WEBVIEW_CDP_URL` 指定。普通行为测试仍用 `npm run test:linuxdo-threaded`，不依赖模拟器。
 
@@ -213,7 +217,7 @@ npm run android:open
 
 ## 发布前检查
 
-1. 确认包名 `com.aizeek.newsnook`。首次上架后不要修改。
+1. 确认包名 `com.yousuo.newsnook`。首次上架后不要修改。
 2. 根据目标通道更新版本：`main` 使用 `X.Y.Z`，`beta` 使用 `X.Y.Z-beta.N`；通过 npm 修改版本以同步 `package.json` / `package-lock.json`。
 3. 执行 `npm run test:app-update`、`npm run test:app-deep-link`、`npm run lint` 和 `npm run build`。
 4. 需要验证安装包时执行 `npm run android:apk` / `npm run android:aab`，并在至少一台真实 Android 设备上验证覆盖安装、启动、新闻加载、正文阅读、外链打开、返回键和持久化设置。

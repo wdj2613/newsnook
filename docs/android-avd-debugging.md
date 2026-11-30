@@ -20,7 +20,7 @@
 |---|---:|---|
 | `10.0.2.2` | 是，仅限官方 AVD | Android Emulator 访问开发电脑本机服务的固定特殊地址 |
 | `5173` | 项目约定 | 本文使用的 Vite 开发端口，可换成其他空闲端口 |
-| `com.aizeek.newsnook` | 是 | 本项目 Android 包名 |
+| `com.yousuo.newsnook` | 是 | 本项目 Android 包名 |
 | `cloud` / `local` | 是 | 本项目的两个 Android product flavor |
 | `Pixel_9_Pro` | 否 | 某台电脑上创建的 AVD 名称 |
 | `emulator-5554` | 否 | AVD 本次启动后由 ADB 动态分配的设备编号 |
@@ -119,7 +119,7 @@ const webViewDebuggingEnabled =
   process.env.NEWSNOOK_WEBVIEW_DEBUG === '1'
 
 const config: CapacitorConfig = {
-  appId: 'com.aizeek.newsnook',
+  appId: 'com.yousuo.newsnook',
   appName: 'News Nook',
   webDir: 'dist',
   server: {
@@ -229,7 +229,7 @@ node scripts/android-cap.mjs run android `
    ```
 
 3. 勾选 **Discover USB devices**；
-4. 找到 `com.aizeek.newsnook` 对应的 WebView；
+4. 找到 `com.yousuo.newsnook` 对应的 WebView；
 5. 点击 **inspect**。
 
 可以使用：
@@ -255,7 +255,7 @@ node scripts/android-cap.mjs run android `
 ```powershell
 adb devices
 
-adb -s emulator-5554 logcat --pid=$(adb -s emulator-5554 shell pidof -s com.aizeek.newsnook)
+adb -s emulator-5554 logcat --pid=$(adb -s emulator-5554 shell pidof -s com.yousuo.newsnook)
 ```
 
 `emulator-5554` 替换为 `adb devices` 输出的实际设备 ID；`pidof -s` 只返回单个进程 PID。
@@ -266,14 +266,14 @@ adb -s emulator-5554 logcat --pid=$(adb -s emulator-5554 shell pidof -s com.aize
 $adbPath = "$env:LOCALAPPDATA\Android\Sdk\platform-tools\adb.exe"
 & $adbPath devices -l
 
-$appProcessId = & $adbPath -s "设备 ID" shell pidof -s com.aizeek.newsnook
+$appProcessId = & $adbPath -s "设备 ID" shell pidof -s com.yousuo.newsnook
 & $adbPath -s "设备 ID" logcat --pid=$appProcessId -v color
 ```
 
 如果只有一个设备，可以省略 `-s`：
 
 ```powershell
-$appProcessId = & $adbPath shell pidof -s com.aizeek.newsnook
+$appProcessId = & $adbPath shell pidof -s com.yousuo.newsnook
 & $adbPath logcat --pid=$appProcessId -v color
 ```
 
@@ -307,7 +307,7 @@ node scripts/android-cap.mjs open android
 3. 在 Java/Kotlin 文件中设置断点；
 4. 点击 **Debug**；
 5. 如果应用已经运行，使用 **Run > Attach Debugger to Android Process**；
-6. 选择 `com.aizeek.newsnook`。
+6. 选择 `com.yousuo.newsnook`。
 
 前端 WebView 断点使用 Chrome DevTools；原生 Java/Kotlin 断点使用 Android Studio。两者可以同时连接。
 
@@ -432,7 +432,7 @@ node scripts/android-cap.mjs run android --list
 
 ```powershell
 # 跟踪应用日志（emulator-5554 换成实际设备 ID）
-adb -s emulator-5554 logcat --pid=$(adb -s emulator-5554 shell pidof -s com.aizeek.newsnook)
+adb -s emulator-5554 logcat --pid=$(adb -s emulator-5554 shell pidof -s com.yousuo.newsnook)
 ```
 
 ## 15. 官方参考

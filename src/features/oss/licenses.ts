@@ -10,7 +10,7 @@ export interface OssLicenseEntry {
 export const APP_LICENSE = {
   name: 'NewsNook（有所闻X）',
   license: 'AGPL-3.0',
-  url: 'https://github.com/t59688/newsnook/blob/main/LICENSE',
+  url: 'https://github.com/wdj2613/newsnook/blob/main/LICENSE',
   notice: 'Copyright 2026 t59688',
 } as const
 

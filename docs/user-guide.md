@@ -31,9 +31,9 @@
 
 ## 安装与启动
 
-发布包见 [Releases](https://github.com/t59688/newsnook/releases)。两个变体**包名与签名相同**，同一设备只需安装其中一个。
+发布包见 [Releases](https://github.com/wdj2613/newsnook/releases)。两个变体**包名与签名相同**，同一设备只需安装其中一个。
 
-| 变体 | 大约体积（以 [Releases](https://github.com/t59688/newsnook/releases) 实际 APK 为准） | 说明 |
+| 变体 | 大约体积（以 [Releases](https://github.com/wdj2613/newsnook/releases) 实际 APK 为准） | 说明 |
 | --- | --- | --- |
 | 轻量版（云端） | 约 2 MB | 不含本地翻译引擎；可使用云端翻译（Google / Azure / DeepL / DeepLX / AI） |
 | 完整版（local） | 约 60 MB | 含 Android 本地翻译（ML Kit）与 Bergamot；语言模型按需下载；Bergamot 当前仅支持 `arm64-v8a` |
@@ -690,7 +690,7 @@ Android 的第三方登录会跳到系统浏览器，完成后自动回到应用
 
 **如何反馈问题？**
 
-- 到 [GitHub Issues](https://github.com/t59688/newsnook/issues) 提交。尽量附上：Android 版本、应用版本、设备型号、信源名称、文章链接、截图或日志、复现步骤。
+- 到 [GitHub Issues](https://github.com/wdj2613/newsnook/issues) 提交。尽量附上：Android 版本、应用版本、设备型号、信源名称、文章链接、截图或日志、复现步骤。
 
 ## Linux.do 社区工作区
 

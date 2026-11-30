@@ -46,7 +46,7 @@ mock.module('@capacitor-community/media', { namedExports: {
 } })
 
 const { saveImageFileUri, shareImageFileUri } = await import('../src/lib/imageActions')
-const raw = 'file:///data/user/0/com.aizeek.newsnook/cache/browser-image-session/export-original.jpg'
+const raw = 'file:///data/user/0/com.yousuo.newsnook/cache/browser-image-session/export-original.jpg'
 const originalTimer = globalThis.setTimeout
 ;(globalThis as {setTimeout: typeof setTimeout}).setTimeout =
   ((callback: () => void) => { timers.push(callback); return 0 }) as typeof setTimeout
