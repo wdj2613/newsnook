@@ -1,4 +1,4 @@
-# AGENTS.md — NewsNook（有所闻）
+# AGENTS.md — 有所闻X（NewsNook）
 
 给 AI / 自动化助手的项目地图与工作规范。人类贡献流程见 [`CONTRIBUTING.md`](./CONTRIBUTING.md)；详细架构见 [`docs/architecture.md`](./docs/architecture.md)。
 
@@ -26,6 +26,10 @@
 
 版本号唯一源：`package.json` 的 `version`（Gradle `versionName` / `versionCode` 同源）。
 
+**本项目当前基线（精简版）**：品牌名「有所闻X」；版本 **0.1.1**，采用三段式 `主.次.补丁`——小版本递增第三位（`0.1.2`），大版本递增第二位（`0.2.0`）。改版本只改 `package.json`，Vite 注入 `__APP_VERSION__`、Android `versionName/versionCode` 自动派生，关于页随之同步。
+
+**精简范围（相对上游）**：只保留手动添加 RSS 订阅源 + 用户自建分组；已移除内置源、内置分类体系、场景预设、订阅商店/发现、关注动态、推荐栏、站点工作区（知乎/Linux.do）与品牌彩蛋。首页「全部」聚合所有手动源，下方为「速闻 / 我的」两个居中 Tab，「我的」保留全部设置页与其他原有功能（浏览器、AI、翻译、同步等）。改代码前先确认不触碰这些已删除能力的残留引用。
+
 ## 3. 仓库地图
 
 ```text
@@ -44,8 +48,7 @@ newsnook/
 │   │   ├── proxy/               # 智能分流 / 隧道 / 原生 HTTP
 │   │   ├── comments/            # 跟贴 Provider + 抽屉
 │   │   ├── appUpdate/           # GitHub Release 检测与应用内更新
-│   │   ├── zhihu/               # 独立知乎工作区 / Smart 推荐 / 协议能力矩阵
-│   │   └── easterEgg/           # 版本彩蛋（勿当成核心阅读路径）
+│   │   └── zhihu/               # 独立知乎工作区 / Smart 推荐 / 协议能力矩阵（工作区入口已移除，代码残留）
 │   └── lib/                     # http · parseFeed · resolveBody · storage · sanitize …
 ├── android/                     # Capacitor Android 工程（入库）
 ├── cloud/                       # 可选账户与同步 API（Fastify + PostgreSQL）
