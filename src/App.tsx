@@ -185,7 +185,22 @@ const GlobalReadAloudBar = lazy(() =>
 
 
 const ReaderScreen = lazyScreen(() =>
-  import('./screens/ReaderScreen').then((module) => ({
+  Promise.all([
+    import('./screens/ReaderScreen'),
+    // 阅读器与播放器样式只在真正进入阅读时加载，首屏不解析。
+    import('./styles/reader/typography.css'),
+    import('./styles/reader/translation.css'),
+    import('./styles/reader/surface.css'),
+    import('./styles/reader/images.css'),
+    import('./styles/reader/overflow.css'),
+    import('./styles/reader/content-elements.css'),
+    import('./styles/reader/image-motion.css'),
+    import('./styles/reader/progressive-images.css'),
+    import('./styles/player/chrome.css'),
+    import('./styles/player/floating.css'),
+    import('./styles/player/media.css'),
+    import('./styles/player/seek.css'),
+  ]).then(([module]) => ({
     default: module.ReaderScreen,
   })),
 )

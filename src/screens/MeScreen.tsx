@@ -21,7 +21,6 @@ import {
 
 import { useReducedMotion } from '../hooks/useReducedMotion'
 import { revealItems } from '../lib/motion'
-import '../styles/settings-paper.css'
 import type { Article } from '../lib/types'
 
 interface Props {
