@@ -95,4 +95,4 @@ npm run test:webview-css-compat
 npm run build
 ```
 
-浏览器实测：390×844 视口打开「我的 → 账户与同步」，逐个量测按钮 `getBoundingClientRect().right` 必须 ≤ 分组内容框 `right`，且按钮高度 ≥ 44px；再打开「我的 → 划词百科」确认是带返回箭头的二级页，而非底部弹窗。
+浏览器实测：390×844 视口打开「我的 → WebDAV 同步」，逐个量测按钮 `getBoundingClientRect().right` 必须 ≤ 分组内容框 `right`，且按钮高度 ≥ 44px；再打开「我的 → 划词百科」确认是带返回箭头的二级页，而非底部弹窗。

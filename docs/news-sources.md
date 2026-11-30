@@ -214,7 +214,7 @@ WebView 观察页面的网络、DOM、MSE 与 DRM 信号；接口或观察失败
 原文页里同样存在）。传输层实测：实例支持 gzip（2.9MB → 216KB wire）与
 `ETag`/`If-None-Match` → 304（条件请求接入为 follow-up），不支持 Range；
 名称检索可用实例目录 `/list/all`（77KB，名称 → feed hash 全量锚点）。完整比选
-过程见 `docs/superpowers/specs/2026-08-25-wechat-account-stream-research.md`。
+过程见 `docs/news-sources.md` 的微信流探测记录。
 
 直连正文路径（镜像列表条目 / 合集条目 / 旧文缓存被逐出时）：`resolveBody` 抓
 `mp.weixin.qq.com` 文章页，由 `extractWechatBodyHtml` 取 `#js_content`

@@ -1,22 +1,21 @@
 # News Nook 应用架构
 
-> **已废弃章节**：本分支已移除 cloud/local 变体、离线翻译（ML Kit / Bergamot）、登录同步与自建云后端，改为单一版本 + WebDAV 同步。以下涉及上述能力的描述为历史记录，不再适用；现行构建见 [`android-build.md`](./android-build.md)。
+> **范围**：单一 stable 版本（Android + Web），无 cloud/local 变体、无登录账户与自建同步后端；跨设备配置由可选 **WebDAV 分区同步** 提供，详见 [`sync-webdav.md`](./sync-webdav.md)。本文中标注「历史」的段落只用于解释取舍，不代表现行实现。
 
-
-> 日期：2026-08-27  
-> 范围：仓库根目录主工程（Vite + React + Capacitor Android）+ 可选 `cloud/` 同步服务  
-> 相关文档：[产品设计](./superpowers/specs/2026-07-31-newsnook-mobile-app-design.md)、[账户与云同步](./superpowers/specs/2026-08-27-account-cloud-sync-design.md)、[信源探测笔记](./news-sources.md)、[构建说明](./android-build.md)、[用户手册](./user-guide.md)、[本地推荐](./local-recommend.md)
+> 日期：2026-08-27（2026-12 更新同步章节）  
+> 范围：仓库根目录主工程（Vite + React + Capacitor Android）  
+> 相关文档：[信源探测笔记](./news-sources.md)、[构建说明](./android-build.md)、[用户手册](./user-guide.md)、[本地推荐](./local-recommend.md)、[性能基线](./performance.md)、[WebDAV 同步](./sync-webdav.md)
 
 ## 1. 一句话
 
-News Nook（有所闻）是**本地优先**的移动新闻阅读客户端：静态源注册表驱动，客户端直连上游 RSS/JSON，站内解析全文，经 Capacitor 打包为 Android APK。可选账户与云同步仅增强跨设备配置，不是阅读必经路径。
+News Nook（有所闻）是**本地优先**的移动新闻阅读客户端：静态源注册表驱动，客户端直连上游 RSS/JSON，站内解析全文，经 Capacitor 打包为 Android APK。可选的 WebDAV 同步只增强跨设备配置，不是阅读必经路径。
 
 ## 2. 目标与约束
 
 | 约束 | 含义 |
 |---|---|
-| Local-first | 未登录、断网、NewsNook Cloud 故障均不能阻止订阅浏览、正文解析与离线缓存阅读 |
-| 可选云同步 | 可同步订阅 / 分类排序启停 / 跨设备设置 / Secret；列表与正文仍由客户端直连上游；**不同步**正文、缓存、稍后读、已读、阅读位置 |
+| Local-first | 断网、WebDAV 不可用均不能阻止订阅浏览、正文解析与离线缓存阅读 |
+| 可选同步 | 可按勾选范围同步订阅 / 分组 / 跨设备设置 / 预设；列表与正文仍由客户端直连上游；正文与缓存永不同步 |
 | 站内全文 | 点开条目必须在 App 内呈现可读正文；「打开原文」只能是次要操作 |
 | 双运行时 | Web 端（开发态靠 Vite 代理，生产态靠 Cloudflare Pages Functions 边缘代理）；App 运行态靠 `CapacitorHttp` 与用户可选代理隧道 |
 | 本地持久化 | 偏好、稍后读、已读、场景预设、列表/正文缓存先落本机；云端是同步域投影，运行时真相仍在本地 |
@@ -25,17 +24,15 @@ News Nook（有所闻）是**本地优先**的移动新闻阅读客户端：静�
 
 ```text
 newsnook/
-├── src/                      # React 应用
+├── src/                      # React 应用（features/webdav 等按边界分包）
 ├── android/                  # Capacitor 原生工程（入库）
-├── cloud/                    # 可选账户与同步 API（Fastify + PostgreSQL）
-├── packages/contracts/       # 客户端与 cloud 共享的同步协议 / DTO
 ├── functions/                # 生产边缘：/api/* 反向代理 + /a/* 社交分享卡片
 ├── public/                   # favicon、品牌 SVG、字体
 ├── assets/                   # 启动图 / Android 图标源图
 ├── scripts/                  # 构建、探针与单元测试脚本
 ├── dist/                     # Vite 产物（capacitor webDir）
 ├── artifacts/                # 签名 APK/AAB（gitignore）
-├── docs/                     # 设计、架构、源探测、用户手册
+├── docs/                     # 架构、性能、同步、用户手册
 ├── package.json              # 版本号唯一源（Gradle versionName / versionCode 同源）
 ├── vite.config.ts
 └── capacitor.config.ts
@@ -49,7 +46,7 @@ newsnook/
 | 解析 | fast-xml-parser、@mozilla/readability、linkedom、DOMPurify |
 | 媒体 | hls.js（HLS）、dash.js（MPEG-DASH）、`features/mediaSniffer`（资源发现与媒体图） |
 | 原生 | Capacitor 8（App / Browser / Preferences / StatusBar / CapacitorHttp / Share）+ 可选 ML Kit / Bergamot 翻译 + DeviceMediaControls + VolumePageTurn + MediaSniffer + SecureStore（账户 Session / Secret） |
-| 云同步（可选） | Fastify + PostgreSQL + Better Auth；协议共享包 `@newsnook/contracts` |
+| 同步（可选） | 用户自己的 WebDAV 服务；单文件分区文档，无中心化后端 |
 | 构建 | Vite 8、oxlint、Gradle（minSdk 24 / targetSdk 36） |
 
 ## 5. 分层架构
@@ -64,8 +61,7 @@ newsnook/
 │  hooks/useFeeds · usePreferences · usePullToRefresh          │
 │  hooks/usePresets · usePagedReader                           │
 │  sources/registry · categories · preferences · presets       │
-│  features/account/       可选登录 / Session / 设备身份         │
-│  features/sync/          SyncEngine · Outbox · 合并与冲突      │
+│  features/webdav/        WebDAV 分区同步 · 范围 · 冲突裁决      │
 │  features/translation/   TranslationService + Provider 接口    │
 │  features/proxy/         智能分流 / 隧道 / 原生 HTTP 封装       │
 │  features/comments/      跟贴 Provider（网易/知乎/煎蛋等）      │
@@ -130,7 +126,7 @@ PresetSwitcher / 切换布局
 - `features/zhihu/protocol.ts` 是远端能力的权威 contract；API client 在 transport 之前执行强制能力闸门，UI 只做第二层可用性提示。`source-only` 只表示源码/脱敏语料证明“曾存在这种协议”，不等于线上已验证；有明确 endpoint 与完整本地实现的 source-only 操作可以受控尝试，由真实上游响应决定成功/失败，未知/缺少 endpoint 的写操作保持 blocked。写操作统一 `retry=never`，不得伪造成功。详见 [知乎协议矩阵](./zhihu-protocol.md)。
 - Android transport 仅接受知乎白名单 HTTPS 域 (`www.zhihu.com` / `api.zhihu.com`，以及被显式列入上传流程的受限域)，GET 才允许一次安全重试，写操作始终 `retry=never`。会话 generation 在请求前后校验，账号切换后旧响应不得提交。知乎凭据使用 `site.zhihu.*` SecureStore 命名空间；私信/评论输入与本机创作草稿使用账号隔离 IndexedDB，不进入 Preferences、配置备份、公共正文缓存或 Cloud Sync。
 - Android 已实现受控第一方 WebView 登录/验证码返回、多账号保存/切换/移除与 `/api/v4/me` 身份校验，但当前仓库没有授权实网会话，因此认证及所有账号私有远端能力仍保持 `source-only`，不能把“代码可执行”写成“线上已验证”。
-- 知乎“推荐”默认走 `feed/smart.ts` 的本地 Smart 协调层：匿名并行召回 Android topstory、Web topstory、热榜，登录后额外加入关注动态；公开摘要进入有 TTL/容量上限的 `newsnook:zhihu:smart-candidates:v1` 候选池，关注动态只驻留当前账号内存会话，禁止写入公共 localStorage。排序结合作者/内容类型亲和、新鲜度、讨论度与真实曝光疲劳，再做作者/问题/类型/来源多样性重排；稳定推荐会话只向尾部追加，已经展示的前缀不因补池重排。卡片达到可见阈值并停留后才记 impression；已登录会话以 best-effort 方式向知乎 `lastread/touch` 回传 `touch/read`，失败不得阻断阅读。完整设计见 [Smart Recommendation V2](./superpowers/specs/2026-09-18-zhihu-smart-recommendation-v2.md)。
+- 知乎“推荐”默认走 `feed/smart.ts` 的本地 Smart 协调层：匿名并行召回 Android topstory、Web topstory、热榜，登录后额外加入关注动态；公开摘要进入有 TTL/容量上限的 `newsnook:zhihu:smart-candidates:v1` 候选池，关注动态只驻留当前账号内存会话，禁止写入公共 localStorage。排序结合作者/内容类型亲和、新鲜度、讨论度与真实曝光疲劳，再做作者/问题/类型/来源多样性重排；稳定推荐会话只向尾部追加，已经展示的前缀不因补池重排。卡片达到可见阈值并停留后才记 impression；已登录会话以 best-effort 方式向知乎 `lastread/touch` 回传 `touch/read`，失败不得阻断阅读。
 - 旧 Web/Android/Mixed/Local 推荐路径保留为诊断与回归能力；Smart/Local 的个性化结果不进入不分账号的 `newsnook:zhihu:public-feed:v1:*` 公共 feed cache。正文桥接使用 `feedArticleId('zhihu-community', canonicalUrl)`，分享发出/接收必须保持同一 Article.id。
 
 ## 7. 源模型
@@ -174,9 +170,9 @@ PresetSwitcher / 切换布局
 
 ### 7.4 RSS 订阅商店
 
-`features/rssCatalog/` 提供与 Feedly/网址发现独立的本地 RSS 目录：按需加载内置种子，优先使用 `newsnook:rss-catalog` IndexedDB 中已验证的快照；关键词、专题和语言筛选全部在本机完成。首屏可用后的空闲维护与目录打开时检查 R2 固定 manifest，1 小时节流、失败一小时退避；只在哈希变化时下载完整快照。结构、字节大小、SHA-256、数量与日期全部验证且 IndexedDB 事务提交成功才切换。远端目录不是已订阅状态，不进入 Preferences、配置备份、Cloud Sync、正文或列表缓存。读取失败使用内置种子，更新失败保留旧版本。详细发布与部署约定见订阅商店文档。
+`features/rssCatalog/` 提供与 Feedly/网址发现独立的本地 RSS 目录：按需加载内置种子，优先使用 `newsnook:rss-catalog` IndexedDB 中已验证的快照；关键词、专题和语言筛选全部在本机完成。首屏可用后的空闲维护与目录打开时检查 R2 固定 manifest，1 小时节流、失败一小时退避；只在哈希变化时下载完整快照。结构、字节大小、SHA-256、数量与日期全部验证且 IndexedDB 事务提交成功才切换。远端目录不是已订阅状态，不进入 Preferences、配置备份、WebDAV 同步、正文或列表缓存。读取失败使用内置种子，更新失败保留旧版本。详细发布与部署约定见订阅商店文档。
 
-`features/feedDiscovery/onlineSearch.ts` 使用 Feedly 按关键词检索少量 Feed 地址；输入网址时，经 `siteDiscovery.ts` 直连目标网站发现，必要时调用 Feedsearch，同时按需读取 RSSHub Radar 官方规则进行网址→路由模板匹配。沿已有原生 HTTP / Web 代理路径联网，搜索不依赖登录或 NewsNook Cloud；订阅前用 `preview.ts` 实际验证。远端 Radar 规则仅在需要时下载、放入有界进程内缓存，不恢复先前离线 RSSHub/RSS-Bridge 全量目录快照。未订阅候选仅留页面/导航内存。订阅仍使用 `kind: 'feed'`，同时在 `discovery.generator = 'rsshub'` 保存逻辑路由与实例 ID；实例设置作为 Preferences 普通同步设置随可选云同步及本地备份保存。
+`features/feedDiscovery/onlineSearch.ts` 使用 Feedly 按关键词检索少量 Feed 地址；输入网址时，经 `siteDiscovery.ts` 直连目标网站发现，必要时调用 Feedsearch，同时按需读取 RSSHub Radar 官方规则进行网址→路由模板匹配。沿已有原生 HTTP / Web 代理路径联网，搜索不依赖登录或 NewsNook Cloud；订阅前用 `preview.ts` 实际验证。远端 Radar 规则仅在需要时下载、放入有界进程内缓存，不恢复先前离线 RSSHub/RSS-Bridge 全量目录快照。未订阅候选仅留页面/导航内存。订阅仍使用 `kind: 'feed'`，同时在 `discovery.generator = 'rsshub'` 保存逻辑路由与实例 ID；实例设置作为 Preferences 普通同步设置随可选 WebDAV 同步及本地备份保存。
 
 `features/rsshub/` 独立处理公开/自定义实例配置、静态 Radar 匹配、手动更换绑定和同信任组内的限次故障回退；不执行远端 JS 路由逻辑、不接受任意私网实例地址。`fetchSourceText` 复用现有 RSS 网络与缓存入口，URL 更换不更换 sourceId（保持阅读状态与预设引用），普通 RSS 刷新不触发 RSSHub 目录请求。
 
@@ -273,7 +269,7 @@ HTML / JSON / iframe 嵌入页 / Android 短生命周期 WebView
 
 HLS 自动恢复只有一个待执行任务，连续失败最多三次退避；实际播放连续推进十秒后恢复预算，暂停、等待与 seek 会打断该窗口。清单加载错误使用 `loadSource` 重新请求，分片网络错误使用 `startLoad`，媒体错误使用 `recoverMediaError`。终止与销毁取消恢复任务；手动重试重建当前引擎并保存进度、正常倍速与暂停意图。页面卸载后的会话仍可重试当前资源，来源重新探测仅在来源页仍存在时提供。
 
-完整设计与实现映射见 [`xiutan.md`](./xiutan.md#二十newsnook-当前实现)。
+完整设计与实现映射见 [`xiutan.md`](./sniffer.md)。
 
 ### 8.4 文章翻译
 
@@ -467,7 +463,7 @@ GET /a/<token>/og.png[?src=<上游首图>]   ← 卡片首图的同域端点（�
 - **校验与迁移**：`parseBackup` 检查 `format` / `version` / `data` 形状，逐分区做与运行态相同的 normalize；版本高于当前会拒绝导入，低版本走 `migrate` 补齐（当前仅 v1，新增字段一律「缺省即默认」以保持可逆）。
 - **范围**：只搬配置，不搬缓存——正文缓存、列表缓存、预存正文都可再生，稍后读只留元数据（`contentHtml` 被剥掉）。
 - **与 OPML 的分工**：`lib/opml.ts` 只覆盖自建订阅源，可与其它阅读器互通；备份是「有所闻」自有格式，覆盖偏好、预设、启用信源、稍后读、已读与阅读位置。
-- **与云同步的分工**：本地文件备份是离线/导出路径，不依赖账号；云同步是登录后的跨设备投影（V1 不含稍后读/已读/阅读位置）。两者可并存，互不替代。
+- **与 WebDAV 同步的分工**：本地文件备份是离线/导出路径，不依赖任何配置；WebDAV 同步是可选的跨设备投影，范围由用户勾选，默认不含稍后读/已读/阅读位置。两者可并存，互不替代。
 - **落地方式**：Android 写入 `Directory.Cache` 后交给系统分享面板；Web 走 Blob 下载。导入两端都用 `<input type="file">`。备份本身全程本地文件。
 - 恢复通过 `storage.writeRestoredKeys` 整段写回；该函数会等原生 Preferences 也落盘再 resolve（否则冷启动的 `hydrateNativeStorage` 会用旧值盖回来），随后由 UI 重载应用让内存态跟上。
 
@@ -491,75 +487,46 @@ GET /a/<token>/og.png[?src=<上游首图>]   ← 卡片首图的同域端点（�
 
 策略：小配置同步镜像到 Capacitor Preferences；大列表/正文只走 localStorage。启动顺序：`hydrateNativeStorage` + `applyNativeChrome` → 再 mount React。
 
-### 8.9 账户与云同步（可选）
+### 8.9 WebDAV 分区同步（可选）
 
-规格全文见 [账户与云同步设计](./superpowers/specs/2026-08-27-account-cloud-sync-design.md)；实现计划见 [账户与云同步计划](./superpowers/plans/2026-08-27-account-cloud-sync.md)。
+现行实现只有 WebDAV，没有账户、登录、Outbox 或自建云后端。维护者文档见 [`sync-webdav.md`](./sync-webdav.md)。
 
 **产品原则**
 
-- 登录可选；首次引导可跳过；设置页长期保留入口。
-- 所有用户操作先落本地；Sync Engine 经 Outbox 异步 push / delta pull。
-- 首次登录由用户显式选择：使用本机 / 使用云端 / 合并；覆盖前先做本地恢复快照。
-- 日常自动同步 +「立即同步」；普通冲突自动解决，高风险冲突进 Conflict Queue，不阻塞同账户其它实体。
-- 「全部应用」走 `POST /api/v1/sync/conflicts/resolve` 批量裁决（单次最多 200 条），不得对每条冲突各打一次 HTTP。
+- 可选：不配置也能完整使用；任何同步失败都只影响同步，不阻断阅读。
+- 所有操作先落本地；同步是本地状态在用户网盘上的投影，不是运行时真相。
+- 用户勾选同步范围；未勾选的分区既不上传也不被覆盖。
+- 首次接入已有云端文件时由用户显式选择以哪一份为基准，避免静默覆盖。
 
-**V1 同步域**
+**同步域**
 
-| 同步 | 不同步 |
-|---|---|
-| 订阅源、分类、排序、启停 | 文章正文、列表/正文缓存 |
-| 适合跨设备的应用设置、场景预设 | 稍后读、已读、阅读历史、阅读位置 |
-| 用户 Secret（第三方 AI Key、代理凭据等） | 设备本地项（如 `einkMode`、`wifiOnlyAutoLoadMedia`、`prestore`） |
+| scope | 内容 | 默认 |
+|---|---|---|
+| `subscriptions` | 自建源、自建分类、顺序与显隐、选源、启用状态 | 开 |
+| `settings` | 外观、排版、翻译、朗读、代理、RSSHub、预读 | 开 |
+| `presets` | 场景预设 | 开 |
+| `laterItems` | 稍后读（仅元数据） | 关 |
+| `readIds` | 已读 ID | 关 |
+| `readingPositions` | 阅读位置 | 关 |
 
-**协议要点**：结构化记录 + 每用户单调 `revision` + Outbox + Tombstone；不采用整包 JSON 覆盖、CRDT、Event Sourcing、WebSocket。实体 id 复用现有 source/category/setting key，不为同步另造 UUID 映射。
+**协议要点**：单文件 `newsnook-sync.json`，`format: newsnook-sync` / `version: 2`；`sections[scope] = { updatedAt, data }`。
+上传以云端文档为底只覆盖推送分区；逐分区比对本地哈希与云端时间戳，同一分区两边都改才报冲突。
+旧版 `newsnook-backup` 整包文件在读取时映射为分区。不引入 CRDT / Event Sourcing / WebSocket。
 
 **模块边界**
 
 ```text
-src/features/account/     authClient(Better Auth HTTP) · useAccount · secureStore/secretStore
-                          mobileCallback(newsnook://auth/callback) · screenModel
-src/features/sync/        projection → reconcile(影子 + Outbox) → SyncEngine(push/pull/apply)
-                          merge · runtimeAdapter/useCloudSync(接 React) · notifier · firstSync · devices
-cloud/                    Fastify + PostgreSQL + Better Auth
-packages/contracts/       共享协议与错误码（`./protocol` 子路径免 zod，供客户端引用）
+src/features/webdav/config.ts        凭据（Keystore）、同步范围、设备备注
+src/features/webdav/scopes.ts        分区定义、偏好字段拆分、按范围合并、稳定哈希
+src/features/webdav/syncDocument.ts  文档 v2 读写、旧整包兼容、分区应用与基线
+src/features/webdav/client.ts        WebDAV GET/PUT/MKCOL/试写探针
+src/features/webdav/useWebDavSync.ts 同步流程、冲突裁决、状态机
 ```
 
-**客户端数据流**：运行时真相仍是 `usePreferences` / `enabledIds` / `usePresets`。
-`projectLocalState` 把它们投影成同步实体并算指纹，`reconcileProjection` 与影子表比对生成 Outbox；
-push 成功后写回影子，delta pull 的记录经 apply journal 落地（崩溃后重放），
-再由 `runtimeAdapter` 写回 React 状态。应用远端记录时不产生反向 mutation，避免两台设备互相对推。
+**本地键**（`newsnook:` 前缀）：`webdavSyncBaseline`（分区哈希与云端时间戳）、`webdav.scopes`、`webdav.deviceName`。
+凭据不进 localStorage：地址/用户名/应用密码存 Keystore 支撑的 SecureStore。
 
-**同步触发**：启动（已登录）、本地投影指纹变化后 debounce 1.5s、回到前台、网络恢复、手动。
-无轮询、无 WebSocket。失败按指数退避 + 抖动重试，429 遵守 `Retry-After`，401/403 直接暂停并提示重新登录。
-
-**首次同步闸门**：`LocalSyncState.firstSyncCompleted` 为 false 时日常同步不会跑，
-必须先由用户在「账户与同步」里选 使用本机 / 使用云端 / 合并。选择前自动留一份
-「同步前配置」本机快照（`lib/backup.ts` 的 `captureSyncSafetySnapshot`，只含 preferences/presets/enabledSources），
-可整包回滚，不依赖服务端。
-
-**本地键**（均在 `newsnook:` 前缀下，见 `lib/storage.ts`）：`sync-state:v1`（设备 id、影子、Outbox、游标）、
-`sync-journal:v1`（apply 重放）、`sync-onboarding-seen`、`sync-safety-snapshot:v1`。
-Outbox 落盘前 Secret 载荷会被抹成 null，真正的值在 push 前一刻从活投影里取。
-
-**会话与 Secret**：Web 用 HttpOnly Cookie Session；Android 用 Keystore-backed SecureStore
-（`SecureStorePlugin.java`，AES/GCM，密钥不出 Keystore），长期 Session 与同步下来的 Secret 明文只存这里，
-不落普通 Preferences/localStorage。Android 社交登录走系统浏览器 → 一次性令牌深链 → 换 Session，
-长期 token 绝不出现在深链里。绑定第三方身份同理：App 先在 WebView 里换一枚一次性令牌，
-再由 Custom Tab 打开 `/api/v1/auth/mobile/link/:provider?ott=…` 发起 OAuth——
-OAuth state Cookie 必须写在真正接住回调的那个浏览器上，否则回调只会 `state_mismatch`；
-绑定完成后回跳 `newsnook://auth/callback?linked=<provider>`，会话不变，App 只刷新已绑定列表。
-业务 API 从 Session 推导 `userId`，从不信任客户端 payload 内的用户 id。
-Secret 上传但不做 E2EE；服务端 AES-256-GCM 加密（AAD 绑定 `userId:secretKey`），日志与推送摘要禁止明文。
-
-**服务端**：同一用户的并发 push 由 `sync_heads` 那一行的 `SELECT ... FOR UPDATE` 事务行锁串行化，
-整批在一个事务里应用，`sync_mutations` 记录 mutationId 实现幂等重试。没有 Redis / MQ / 分布式锁。
-设备是访问主体：每条同步路由都必须带 `x-newsnook-device`，`device_sessions` 记下「会话 ↔ 设备」，
-撤销设备会一并作废它手里的会话，换个 deviceId 也绕不过去。
-部署、迁移、备份与冒烟见 [云端部署运维](./cloud-deploy.md)。
-
-**通知分寸**：前台一律用应用内 `SyncToast`；Android 通知栏只留给首次同步完成、连续失败、待裁决冲突三类
-（`features/sync/notifier.ts` 的 `mapSyncEventToNotification` + `SyncNotificationPlugin.java`，
-单一 `newsnook-sync` 低优先级渠道、稳定通知 id）。例行后台同步成功不发任何通知，也不为同步在冷启动索要通知权限。
+**同步触发**：仅手动「立即同步」。没有后台轮询、自动上传或通知；这是 WebDAV 单文件模型的刻意取舍——避免多设备同时写同一文件。
 
 ### 8.10 划词百科
 
@@ -709,7 +676,7 @@ npm run android:apk | android:aab
 2. **Readability 空抽**：付费墙、强动态页可能抽不出正文；有重试，无破解。
 3. **防盗链 / 反爬**：UA 分源、图片 Referer、用户代理只能缓解，不能保证。
 4. **存储配额**：WebView localStorage 有限；正文预算约 3MB，列表禁止再缓存全文 HTML。
-5. **云能力边界**：NewsNook Cloud 只承载可选账户与配置同步，不做服务端正文抓取/清洗或统一反爬；扩展新源仍靠客户端适配。未登录与云故障必须可降级为纯本地使用。
+5. **同步边界**：WebDAV 同步只搬用户勾选的配置分区，不承担服务端正文抓取/清洗或反爬；扩展新源仍靠客户端适配。未配置或同步失败必须降级为纯本地使用。
 6. **跟贴与全文覆盖不均**：仅部分源有定制评论与正文路径；自建源体验弱于内置源。
 7. **Bergamot 平台限制**：当前仅 `arm64-v8a` 编入原生库；其余设备自动回退其它翻译引擎。
 8. **生产 Web 代理能力**：静态站无应用内 SOCKS/HTTP 隧道，国际源可用性依赖边缘 Functions。
@@ -727,7 +694,7 @@ npm run android:apk | android:aab
 | 正文缓存 | `src/lib/bodyCache.ts` |
 | 持久化 | `src/lib/storage.ts` |
 | 配置备份 | `src/lib/backup.ts` · `src/components/BackupPanel.tsx` |
-| 账户 / 云同步 | `src/features/account/` · `src/features/sync/` · `src/screens/settings/AccountSyncScreen.tsx` · `src/components/SyncToast.tsx` · `cloud/` · `packages/contracts/` · [部署](./cloud-deploy.md) · [设计](./superpowers/specs/2026-08-27-account-cloud-sync-design.md) |
+| WebDAV 同步 | `src/features/webdav/`（config · scopes · syncDocument · client · useWebDavSync） · `src/screens/settings/WebDavSyncScreen.tsx` · [设计](./sync-webdav.md) |
 | 阅读位置 | `src/lib/readingPosition.ts` |
 | 分享 | `src/lib/shareLink.ts` · `src/lib/shareToken.ts` · `src/lib/articleId.ts` · `src/lib/shareArticle.ts` · `src/components/ShareArticleSheet.tsx` · `functions/lib/shareCard.ts` |
 | 本地搜索 | `src/lib/localSearch.ts` · `src/screens/settings/LocalSearchScreen.tsx` |
@@ -736,15 +703,14 @@ npm run android:apk | android:aab
 | HTTP / 代理 | `src/lib/http.ts` · `src/features/proxy/` |
 | 翻译 | `src/features/translation/` |
 | 跟贴 | `src/features/comments/` |
-| 媒体嗅探 / 播放器 | `src/features/mediaSniffer/` · `src/components/InkVideoPlayer.tsx` · `docs/xiutan.md` |
+| 媒体嗅探 / 播放器 | `src/features/mediaSniffer/` · `src/components/InkVideoPlayer.tsx` · `docs/sniffer.md` |
 | 应用更新 | `src/features/appUpdate/` |
 | Vite 代理 | `vite.config.ts` |
 | CF 边缘代理 | `functions/` |
 | Capacitor | `capacitor.config.ts` |
 | 网络安全 | `android/app/src/main/res/xml/network_security_config.xml` |
 | APK 构建 | `scripts/android-build.mjs` |
-| 产品设计 | `docs/superpowers/specs/2026-07-31-newsnook-mobile-app-design.md` |
-| 墨水屏设计 | `docs/superpowers/specs/2026-08-11-eink-mode-design.md` |
+| 性能基线 | `docs/performance.md` |
 
 
 ## 网页目录与 CMS 适配（2026-10）

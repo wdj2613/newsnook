@@ -136,4 +136,4 @@ Android OkHttp 返回的 qiyunzl 页面：主页 38 条；榜单总页 40 条文
 - 模拟器独立 WebView 对受控异步目录验证：延迟渲染后识别 6 条、4 组筛选；重定向、取消、超时及视图清理通过。Chrome 使用实际 SiteScreen/样式的受控上游验证真实鼠标点击和 POST 参数，年份→地区→排序→中文搜索保持组合；412px/360px 无横向溢出。受控服务器、预览壳和截图脚本均未进入产品代码。
 - 本次对 qiyunzl 的 4 个外网页面请求均返回 `connection closed`，未取得新 HTML，因此不把旧记录或夹具结果算作本次实站通过。任意自定义 JS 协议、未暴露表单/链接和未验证主题仍需要实际证据；不会承诺任意站点静态解析百分之百成功。
 
-常规命令：`npm run test:cms-capabilities`，已包含在 `npm run test:site-catalog` 中。设计与实施记录：`docs/superpowers/specs/2026-10-28-cms-capability-engine.md`、`docs/superpowers/plans/2026-10-28-cms-capability-engine.md`。
+常规命令：`npm run test:cms-capabilities`，已包含在 `npm run test:site-catalog` 中。
