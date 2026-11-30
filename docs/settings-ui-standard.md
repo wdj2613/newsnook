@@ -9,8 +9,8 @@
 |---|---|---|
 | 设置相关 TSX 文件 | 25 | `src/screens/settings/*` + `MeScreen` |
 | 设置路由 | 24 | `SettingsRoute` 联合类型，全部走 `SettingsShell` |
-| `<button>` 原生按钮 | 171 | 老代码里圆角、高度、配色写法分散（9px/11px/12px 字号混用，`min-h` 仅少数声明） |
-| `SettingsButton` 标准按钮 | 13 | 本次新增，集中承载语义与尺寸 |
+| `<button>` 原生按钮 | 105 | 剩余为整行入口、卡片、图标按钮与历史/监控页自有设计；动作按钮已全部走统一组件 |
+| `SettingsButton` 标准按钮 | 75 | 四种语义 × 两种尺寸 + `iconOnly`，几何全部走 token |
 | `SettingsSection` 分组 | 47 | 统一表面：1px 描边、17px 圆角 |
 | `ToggleSwitch` | 12 | 开关属于控件，不是按钮 |
 | `SegmentedControl` | 6 | 分段选择，独立归档 |
@@ -50,12 +50,20 @@
 | `danger` | 删除、清空、覆盖 | 朱砂 22% 底 / 70% 描边；**不另用 rose 配色** |
 | `quiet` | 输入行内的图标按钮（显示密码等） | 无描边，hover 才显底色 |
 
-| 尺寸 | 高度 | 内边距 | 字号 | 适用 |
+| 尺寸 | 高度 | 左右内边距 | 字号 | 适用 |
 |---|---|---|---|---|
-| `md`（默认） | 44px | 0 16px | 12.5px | 页面主/次操作 |
-| `sm` | 36px，触屏设备升到 44px | 0 12px | 11px | 行内确认、紧凑工具条 |
+| `md`（默认） | 44px | 18px（`--settings-btn-pad-md`） | 12.5px | 页面主/次操作 |
+| `sm` | 36px，触屏设备升到 44px | 13px（`--settings-btn-pad-sm`） | 11px | 行内确认、紧凑工具条 |
 
-统一细节：胶囊圆角 `999px`、1px 描边、`max-width:100%`、标签 `overflow-wrap:anywhere`、禁用态 `opacity:.4`、聚焦可见朱砂 outline。颜色全部走主题 token（`--paper-*`、`--tone-cinnabar-rgb`），明暗和各配色方案自动适配。
+统一细节：胶囊圆角 `999px`、`1px` 描边（`--settings-btn-border` = 文字色 22% 透明，浅色下也看得见）、`max-width:100%`、标签 `overflow-wrap:anywhere`、禁用态 `opacity:.4`、聚焦可见朱砂 outline。颜色全部走主题 token（`--paper-*`、`--tone-cinnabar-rgb`），明暗和各配色方案自动适配。
+
+**几何硬规则（避免边距过大/过小）**
+
+- 高度、左右内边距、描边宽度只能引用 `--settings-btn-*` token；页面不得再用 `px-3` / `py-1` / `!px-0` 覆盖。
+- 纯图标按钮用 `iconOnly`：正方形、零横向内边距（`md` 44×44，`sm` 36×36，触屏 44×44）；必须自带 `aria-label`。
+- 并排按钮用 `.settings-btn-row`：按内容收拢、间距 10px、放不下自动换行；不得写 `w-full`。
+- 建议/筛选等轻量选项用 `.settings-chip`（32px 高、12px 内边距），不要临时拼 `rounded-full border px-2 py-1`。
+- 文字到左右边框的距离必须相等且等于内边距：不要用固定 `min-width` 把短标签拉开（宽度由内容决定）。
 
 不归为按钮的控件：`ToggleSwitch`（38×22 开关）、`SegmentedControl`（等分分段）、`OptionPickerDialog` 的列表项（整行列表，min-h 44+）、整行入口（`page-x w-full`，min-h 55+）。
 
@@ -63,8 +71,9 @@
 
 - 分组表面统一由 `SettingsSection` 提供：外层 `margin: var(--gr-3)`，内容 `border: 1px solid var(--paper-outline)`、`border-radius: 17px`。
 - 分组内容必须自己加 `page-x`（左右黄金间距）和 `py-4`（上下 21px），控件不得贴边。
-- 两个及以上按钮并排时放进 `.settings-btn-row`：`flex-wrap` + 子项 `flex:1 1 180px; min-width:0`。**禁止在外层 `flex` 行里给按钮写 `w-full`**——这正是 WebDAV 越界的根因。
+- 两个及以上按钮并排时放进 `.settings-btn-row`：`flex-wrap` + 子项 `flex:0 1 auto; min-width:44px`，按内容收拢。**禁止在外层 `flex` 行里给按钮写 `w-full`**——这正是 WebDAV 越界的根因。
 - 独占一行的按钮用 `block`（`display:flex; width:100%`），不要再手写 `w-full` + `flex`。
+- 图标按钮不要手写 `p-1.5` 描边：用 `iconOnly`，否则图标到边框的距离会随字号漂移。
 
 ## 5. 禁止项
 

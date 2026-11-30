@@ -3,7 +3,6 @@ import {
   Bot,
   BookOpen,
   Check,
-  ChevronRight,
   CopyPlus,
   Cpu,
   FlaskConical,
@@ -21,6 +20,7 @@ import {
 } from 'lucide-react'
 
 import { ConfirmDialog, PromptDialog } from '../../components/ConfirmDialog'
+import { SettingsButton } from '../../components/SettingsButton'
 import { SettingsHint, SettingsSection, SettingsShell } from '../../components/SettingsShell'
 import { CATEGORIES, type NewsCategory } from '../../sources/categories'
 import {
@@ -208,23 +208,13 @@ function ActivePresetHero({
 
           <div className="flex items-center gap-1.5">
             {onRestore && (
-              <button
-                type="button"
-                onClick={onRestore}
-                className="inline-flex items-center gap-1 rounded-full border border-haze bg-paper/5 px-2.5 py-1 font-mono text-[10px] tracking-[0.1em] text-paper-muted transition-colors hover:border-cinnabar/40 hover:text-paper"
-              >
-                <RotateCcw size={11.5} strokeWidth={1.7} />
+              <SettingsButton size="sm" icon={<RotateCcw size={12} strokeWidth={1.7} />} onClick={onRestore}>
                 恢复出厂
-              </button>
+              </SettingsButton>
             )}
-            <button
-              type="button"
-              onClick={onSaveAs}
-              className="inline-flex items-center gap-1 rounded-full border border-haze bg-paper/5 px-2.5 py-1 font-mono text-[10px] tracking-[0.1em] text-paper-muted transition-colors hover:border-cinnabar/40 hover:text-paper"
-            >
-              <CopyPlus size={11.5} strokeWidth={1.7} />
+            <SettingsButton size="sm" icon={<CopyPlus size={12} strokeWidth={1.7} />} onClick={onSaveAs}>
               另存为新预设
-            </button>
+            </SettingsButton>
           </div>
         </div>
 
@@ -263,15 +253,14 @@ function ActivePresetHero({
             <span>{summary.enabledSourcesCount} 个启用信源</span>
           </div>
 
-          <button
-            type="button"
+          <SettingsButton
+            size="sm"
+            variant="primary"
+            icon={<SlidersHorizontal size={13} strokeWidth={1.8} />}
             onClick={onEditLayout}
-            className="inline-flex items-center gap-1.5 rounded-full border border-cinnabar/60 bg-cinnabar/15 px-3.5 py-1.5 font-mono text-[11px] font-medium tracking-wide text-cinnabar-soft shadow-sm transition-all hover:bg-cinnabar/25 active:scale-[0.98]"
           >
-            <SlidersHorizontal size={12.5} strokeWidth={1.8} />
             调整分类与信源
-            <ChevronRight size={12} strokeWidth={1.8} />
-          </button>
+          </SettingsButton>
         </div>
       </div>
     </div>
@@ -369,43 +358,16 @@ function BuiltinPresetCard({
         {isCurrent ? (
           <div className="flex items-center gap-1.5">
             {onRestore && (
-              <button
-                type="button"
-                onClick={onRestore}
-                className="inline-flex items-center gap-1 rounded-full border border-haze bg-transparent px-2.5 py-1 font-mono text-[10px] tracking-wide text-paper-muted transition-colors hover:border-cinnabar/30 hover:text-paper"
-              >
-                <RotateCcw size={11} strokeWidth={1.7} />
-                出厂
-              </button>
+              <SettingsButton size="sm" variant="primary" icon={<RotateCcw size={12} strokeWidth={1.7} />} onClick={onRestore}>出厂</SettingsButton>
             )}
-            <button
-              type="button"
-              onClick={onCustomize}
-              className="inline-flex items-center gap-1 rounded-full border border-cinnabar/50 bg-cinnabar/10 px-2.5 py-1 font-mono text-[10px] tracking-wide text-cinnabar-soft transition-colors hover:bg-cinnabar/20"
-            >
-              <SlidersHorizontal size={11} strokeWidth={1.7} />
-              去编辑
-            </button>
+            <SettingsButton size="sm" variant="primary" icon={<SlidersHorizontal size={12} strokeWidth={1.7} />} onClick={onCustomize}>去编辑</SettingsButton>
           </div>
         ) : (
           <div className="flex items-center gap-1.5">
             {onRestore && (
-              <button
-                type="button"
-                onClick={onRestore}
-                className="inline-flex items-center gap-1 rounded-full border border-haze bg-transparent px-2.5 py-1 font-mono text-[10px] tracking-wide text-paper-muted transition-colors hover:border-cinnabar/30 hover:text-paper"
-              >
-                <RotateCcw size={11} strokeWidth={1.7} />
-                出厂
-              </button>
+              <SettingsButton size="sm" variant="primary" icon={<RotateCcw size={12} strokeWidth={1.7} />} onClick={onRestore}>出厂</SettingsButton>
             )}
-            <button
-              type="button"
-              onClick={onApply}
-              className="inline-flex items-center gap-1 rounded-full border border-haze bg-transparent px-3 py-1 font-mono text-[10px] tracking-wide text-paper transition-colors hover:border-cinnabar/50 hover:bg-cinnabar/10 hover:text-cinnabar"
-            >
-              应用此预设
-            </button>
+            <SettingsButton size="sm" variant="secondary" onClick={onApply}>应用此预设</SettingsButton>
           </div>
         )}
       </div>
@@ -502,54 +464,33 @@ function UserPresetCard({
 
         <div className="flex items-center gap-1.5">
           {isCurrent ? (
-            <button
-              type="button"
-              onClick={onEdit}
-              className="inline-flex items-center gap-1 rounded-full border border-cinnabar/50 bg-cinnabar/15 px-3 py-1 font-mono text-[10px] font-medium tracking-wide text-cinnabar-soft transition-colors hover:bg-cinnabar/25"
-            >
-              <SlidersHorizontal size={11} strokeWidth={1.7} />
-              编辑分类
-            </button>
+            <SettingsButton size="sm" variant="primary" icon={<SlidersHorizontal size={12} strokeWidth={1.7} />} onClick={onEdit}>编辑分类</SettingsButton>
           ) : (
             <>
-              <button
-                type="button"
-                onClick={onApply}
-                className="inline-flex items-center gap-1 rounded-full border border-haze bg-transparent px-3 py-1 font-mono text-[10px] tracking-wide text-paper transition-colors hover:border-cinnabar/50 hover:bg-cinnabar/10 hover:text-cinnabar"
-              >
-                应用
-              </button>
-              <button
-                type="button"
-                onClick={onEdit}
-                className="inline-flex items-center gap-1 rounded-full border border-haze bg-transparent px-2.5 py-1 font-mono text-[10px] tracking-wide text-paper-muted transition-colors hover:border-cinnabar/30 hover:text-paper"
-              >
-                <SlidersHorizontal size={11} strokeWidth={1.7} />
-                编辑
-              </button>
+              <SettingsButton size="sm" variant="secondary" onClick={onApply}>应用</SettingsButton>
+              <SettingsButton size="sm" variant="primary" icon={<SlidersHorizontal size={12} strokeWidth={1.7} />} onClick={onEdit}>编辑</SettingsButton>
             </>
           )}
 
-          <button
-            type="button"
-            onClick={onRename}
+          <SettingsButton
+            size="sm"
+            iconOnly
+            icon={<Pencil size={13} strokeWidth={1.6} />}
             title="重命名预设"
             aria-label="重命名预设"
-            className="flex h-6 w-6 items-center justify-center rounded-full border border-haze text-paper-faint transition-colors hover:border-paper-muted hover:text-paper"
-          >
-            <Pencil size={11} strokeWidth={1.6} />
-          </button>
+            onClick={onRename}
+          />
 
           {onDelete && (
-            <button
-              type="button"
-              onClick={onDelete}
+            <SettingsButton
+              size="sm"
+              iconOnly
+              variant="quiet"
+              icon={<Trash2 size={13} strokeWidth={1.6} />}
               title="删除预设"
               aria-label="删除预设"
-              className="flex h-6 w-6 items-center justify-center rounded-full border border-haze text-paper-faint transition-colors hover:border-cinnabar/40 hover:text-cinnabar"
-            >
-              <Trash2 size={11} strokeWidth={1.6} />
-            </button>
+              onClick={onDelete}
+            />
           )}
         </div>
       </div>
@@ -576,22 +517,8 @@ function PresetEmptyState({
           另存当前布局，或从空白开始搭一套。
         </p>
         <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
-          <button
-            type="button"
-            onClick={onCreateBlank}
-            className="inline-flex items-center gap-1.5 rounded-full border border-haze bg-transparent px-4 py-1.5 font-mono text-[11px] text-paper transition-colors hover:border-cinnabar/50 hover:text-cinnabar-soft"
-          >
-            <Plus size={13} strokeWidth={2} />
-            创建空白
-          </button>
-          <button
-            type="button"
-            onClick={onSaveAs}
-            className="inline-flex items-center gap-1.5 rounded-full border border-cinnabar/60 bg-cinnabar/15 px-4 py-1.5 font-mono text-[11px] font-medium text-cinnabar-soft transition-colors hover:bg-cinnabar/25"
-          >
-            <CopyPlus size={13} strokeWidth={2} />
-            另存当前
-          </button>
+          <SettingsButton size="sm" variant="primary" icon={<Plus size={12} strokeWidth={1.7} />} onClick={onCreateBlank}>创建空白</SettingsButton>
+          <SettingsButton size="sm" variant="primary" icon={<CopyPlus size={12} strokeWidth={1.7} />} onClick={onSaveAs}>另存当前</SettingsButton>
         </div>
       </div>
     </div>
@@ -627,14 +554,13 @@ export function PresetListScreen({
       caption={`当前「${activePreset?.name ?? '场景预设'}」`}
       onBack={onBack}
       action={
-        <button
-          type="button"
+        <SettingsButton
+          size="sm"
+          icon={<Plus size={13} strokeWidth={2} />}
           onClick={() => setDialog({ type: 'createBlank' })}
-          className="inline-flex shrink-0 items-center gap-1 rounded-full border border-haze bg-ink-raised/60 px-3 py-1.5 font-mono text-[10.5px] tracking-[0.08em] text-paper transition-colors hover:border-cinnabar/50 hover:text-cinnabar-soft"
         >
-          <Plus size={12.5} strokeWidth={2} />
           创建空白
-        </button>
+        </SettingsButton>
       }
     >
       <ActivePresetHero

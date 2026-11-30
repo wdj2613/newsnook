@@ -180,10 +180,11 @@ export function WebDavSyncScreen({ onBack }: { onBack: () => void }) {
               <SettingsButton
                 variant="quiet"
                 size="sm"
+                iconOnly
                 icon={showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
                 aria-label={showPassword ? '隐藏密码' : '显示密码'}
                 onClick={() => setShowPassword((v) => !v)}
-                className="ml-2 !min-h-11 !w-11 !px-0"
+                className="ml-2"
               />
             }
           />

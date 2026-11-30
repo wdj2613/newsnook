@@ -1,8 +1,9 @@
 import assert from 'node:assert/strict'
-import { readFileSync } from 'node:fs'
+import { readdirSync, readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 
 const read = (path: string) => readFileSync(resolve(path), 'utf8')
+const readDir = (path: string) => readdirSync(resolve(path))
 const button = read('src/components/SettingsButton.tsx')
 const css = read('src/styles/settings-paper.css')
 const webdav = read('src/screens/settings/WebDavSyncScreen.tsx')
@@ -16,12 +17,31 @@ for (const variant of ['primary', 'secondary', 'danger', 'quiet']) {
   assert.ok(button.includes(`'${variant}'`), `缺少按钮语义：${variant}`)
 }
 assert.match(button, /'md'\s*\|\s*'sm'/, '尺寸限定为 md / sm')
-assert.match(css, /\.settings-btn\s*\{[\s\S]*?min-height:\s*44px/, '基准触控高度 44px')
-assert.match(css, /\.settings-btn\s*\{[\s\S]*?border-radius:\s*999px/, '统一胶囊圆角')
+assert.match(button, /iconOnly/, '必须支持纯图标按钮')
+// 几何统一走 token：描边、左右内边距、高度成比例，避免各页 px-2/px-3/px-5 混用。
+assert.match(css, /--settings-btn-border-width:\s*1px/, '描边宽度必须走 token')
+assert.match(css, /--settings-btn-pad-md:\s*18px/, 'md 左右内边距必须走 token')
+assert.match(css, /--settings-btn-pad-sm:\s*13px/, 'sm 左右内边距必须走 token')
+assert.match(css, /--settings-btn-height-md:\s*44px/, '基准触控高度 44px')
+assert.match(css, /\.settings-btn\s*\{[\s\S]*?min-height:\s*var\(--settings-btn-height-md\)/, '高度必须引用 token')
+assert.match(css, /\.settings-btn\s*\{[\s\S]*?padding:\s*0 var\(--settings-btn-pad-md\)/, 'md 内边距必须引用 token')
+assert.match(css, /\.settings-btn--sm\s*\{[\s\S]*?padding:\s*0 var\(--settings-btn-pad-sm\)/, 'sm 内边距必须引用 token')
+assert.match(css, /\.settings-btn--icon\s*\{[\s\S]*?padding:\s*0;/, '图标按钮零横向内边距')
+assert.match(css, /border-radius:\s*999px/, '统一胶囊圆角')
 assert.match(css, /\.settings-btn-row[\s\S]*?flex-wrap:\s*wrap/, '并排按钮容器必须可换行')
-assert.match(css, /\.settings-btn-row\s*>\s*\.settings-btn[\s\S]*?flex:\s*1\s+1\s+180px/, '并排按钮等分且不越界')
+assert.match(css, /\.settings-btn-row\s*>\s*\.settings-btn[\s\S]*?flex:\s*0\s+1\s+auto/, '宽屏按钮按内容收拢')
 assert.doesNotMatch(css, /\.paper-settings-shell\s+button\s*\{[^}]*min-height\s*:/s, '禁止后代选择器兜底（旧 WebView 约束）')
 assert.doesNotMatch(css, /color-mix\(/, '禁止 color-mix（旧 WebView 会错误转换）')
+
+// 页面不得再用 !px- / !w- 之类覆盖组件几何。
+for (const file of readDir('src/screens/settings').filter((name) => name.endsWith('.tsx'))) {
+  const source = read(`src/screens/settings/${file}`)
+  assert.doesNotMatch(
+    source,
+    /<SettingsButton[\s\S]{0,400}?className="[^"]*(!px-|!py-|!w-|!min-h-)/,
+    `${file} 不得用 className 覆盖 SettingsButton 的内边距或尺寸`,
+  )
+}
 
 // 网络同步页：所有按钮走统一组件，分组补齐内边距，并排容器不再用 w-full 撑破边框。
 assert.doesNotMatch(webdav, /<button\b/, '网络同步页不得残留原生 button')

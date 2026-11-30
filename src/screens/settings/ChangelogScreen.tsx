@@ -3,6 +3,7 @@ import { ExternalLink } from 'lucide-react'
 import { openContentLink } from '../../features/browser/browserOpen'
 
 import { MarkdownBody } from '../../components/MarkdownBody'
+import { SettingsButton } from '../../components/SettingsButton'
 import { SettingsHint, SettingsShell } from '../../components/SettingsShell'
 import { fetchReleaseNotes, releaseTagUrl } from '../../features/appUpdate/github'
 
@@ -58,8 +59,8 @@ export function ChangelogScreen({ onBack }: Props) {
         {state.status === 'error' ? (
           <div className="space-y-3">
             <p className="text-[13px] leading-relaxed text-paper-muted">{state.message}</p>
-            <button
-              type="button"
+            <SettingsButton
+              size="sm"
               onClick={() => {
                 setState({ status: 'loading' })
                 void fetchReleaseNotes(version).then((result) => {
@@ -74,10 +75,9 @@ export function ChangelogScreen({ onBack }: Props) {
                   setState({ status: 'error', message: result.message })
                 })
               }}
-              className="rounded-full border border-haze px-3 py-1.5 font-mono text-[11px] text-paper-muted transition-colors hover:text-paper"
             >
               重试
-            </button>
+            </SettingsButton>
           </div>
         ) : null}
       </div>

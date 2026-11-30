@@ -8,6 +8,8 @@ interface Props extends ButtonHTMLAttributes<HTMLButtonElement> {
   size?: SettingsButtonSize
   /** 独占一行时使用；并排按钮请放进 .settings-btn-row，不要自己叠加 w-full。 */
   block?: boolean
+  /** 纯图标按钮：正方形、零横向内边距；必须自行提供 aria-label。 */
+  iconOnly?: boolean
   icon?: ReactNode
   children?: ReactNode
 }
@@ -20,6 +22,7 @@ export function SettingsButton({
   variant = 'secondary',
   size = 'md',
   block = false,
+  iconOnly = false,
   icon,
   className = '',
   children,
@@ -35,11 +38,12 @@ export function SettingsButton({
         `settings-btn--${variant}`,
         `settings-btn--${size}`,
         block ? 'settings-btn--block' : '',
+        iconOnly ? 'settings-btn--icon' : '',
         className,
       ].filter(Boolean).join(' ')}
     >
       {icon ? <span className="settings-btn-icon" aria-hidden="true">{icon}</span> : null}
-      <span className="settings-btn-label">{children}</span>
+      {children != null ? <span className="settings-btn-label">{children}</span> : null}
     </button>
   )
 }

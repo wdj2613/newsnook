@@ -227,17 +227,16 @@ export function TranslationScreen({ prefs, onChange, onBack, onOpenAiSettings }:
                 重置所有已缓存的标题译文
               </span>
             </div>
-            <button
-              type="button"
+            <SettingsButton
+              size="sm"
               onClick={() => {
                 clearFeedTranslations()
                 setClearedFeedCache(true)
                 setTimeout(() => setClearedFeedCache(false), 2000)
               }}
-              className="rounded-full border border-haze bg-paper/5 px-3 py-1 text-[11.5px] text-paper-muted hover:border-paper-faint hover:text-paper transition-colors"
             >
               {clearedFeedCache ? '已清空缓存' : '立即清空'}
-            </button>
+            </SettingsButton>
           </div>
         </div>
       </SettingsSection>

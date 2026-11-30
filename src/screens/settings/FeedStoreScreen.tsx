@@ -472,15 +472,15 @@ export function FeedStoreScreen({ prefs, currentCategoryId, currentPresetId, cur
               </button>
             ) : null}
             {tab === 'discover' ? (
-              <button
-                type="button"
+              <SettingsButton
+                size="sm"
+                variant="primary"
+                icon={searching ? <Loader2 size={13} className="animate-spin" /> : null}
                 onClick={() => void search()}
                 disabled={searching || !query.trim() || (discoveryMode === 'website' && !isWebsiteUrl(query))}
-                className="inline-flex min-h-9 shrink-0 items-center gap-1.5 rounded-full bg-cinnabar px-4 text-[12px] font-medium text-white shadow-xs transition-all active:scale-95 disabled:opacity-35 disabled:active:scale-100"
               >
-                {searching ? <Loader2 size={13} className="animate-spin" /> : null}
                 {searching ? '查找中…' : discoveryMode === 'website' ? '查找订阅' : '搜索 RSS'}
-              </button>
+              </SettingsButton>
             ) : null}
           </div>
 
@@ -504,12 +504,12 @@ export function FeedStoreScreen({ prefs, currentCategoryId, currentPresetId, cur
                   <span className="text-[10.5px] text-paper-faint">试一试</span>
                   {discoveryMode === 'website' ? WEBSITE_EXAMPLES.map((example) => (
                     <button key={example.value} type="button" onClick={() => changeQuery(example.value)}
-                      className="min-h-8 rounded-full border border-haze/80 bg-ink-raised/50 px-3 text-[11.5px] text-paper-muted transition-colors hover:border-cinnabar/35 hover:text-cinnabar-soft">
+                      className="settings-chip">
                       {example.label}
                     </button>
                   )) : KEYWORD_EXAMPLES.map((example) => (
                     <button key={example} type="button" onClick={() => changeQuery(example)}
-                      className="min-h-8 rounded-full border border-haze/80 bg-ink-raised/50 px-3 text-[11.5px] text-paper-muted transition-colors hover:border-cinnabar/35 hover:text-cinnabar-soft">
+                      className="settings-chip">
                       {example}
                     </button>
                   ))}
@@ -544,9 +544,9 @@ export function FeedStoreScreen({ prefs, currentCategoryId, currentPresetId, cur
         <div role="status" className="flex items-center gap-3 rounded-2xl border border-haze bg-ink-raised/80 px-4 py-3.5 shadow-[var(--shadow-lift)]">
           <CheckCircle2 size={16} strokeWidth={1.8} className="shrink-0 text-cinnabar-soft" />
           <span className="min-w-0 flex-1 text-[12.5px] text-paper-muted">订阅已保存</span>
-          <button type="button" onClick={() => onOpenSource(savedId)} className="min-h-9 rounded-full border border-cinnabar/35 bg-cinnabar/10 px-3 text-[11.5px] text-cinnabar-soft transition-colors hover:bg-cinnabar/16">
+          <SettingsButton size="sm" variant="primary" onClick={() => onOpenSource(savedId)}>
             查看订阅
-          </button>
+          </SettingsButton>
           <button type="button" onClick={() => { setSavedId(null); setTab('discover') }} className="min-h-9 px-1 text-[11.5px] text-cinnabar transition-opacity hover:opacity-80">
             继续发现
           </button>
@@ -695,11 +695,14 @@ export function FeedStoreScreen({ prefs, currentCategoryId, currentPresetId, cur
                       </span>
                     </button>
                     {source.discovery?.generator === 'rsshub' && source.discovery.routeKey ? (
-                      <button type="button" onClick={() => { setError(null); setRebindSource(source) }}
+                      <SettingsButton
+                        size="sm"
+                        className="shrink-0"
                         aria-label={'更换 ' + source.name + ' 的 RSSHub 服务'}
-                        className="min-h-9 shrink-0 rounded-full border border-haze px-2.5 text-[10.5px] text-paper-muted transition-colors hover:border-cinnabar/30 hover:text-cinnabar-soft">
+                        onClick={() => { setError(null); setRebindSource(source) }}
+                      >
                         服务
-                      </button>
+                      </SettingsButton>
                     ) : null}
                     {!members.length ? (
                       <button

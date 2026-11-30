@@ -3,6 +3,7 @@ import { ChevronDown, Cloud, FileText, ListTree, RefreshCw, Trash2 } from 'lucid
 
 import { BackupPanel } from '../../components/BackupPanel'
 import { ConfirmDialog, OptionPickerDialog, type OptionPickerItem } from '../../components/ConfirmDialog'
+import { SettingsButton } from '../../components/SettingsButton'
 import { SettingsHint, SettingsSection, SettingsShell } from '../../components/SettingsShell'
 import { ToggleSwitch } from '../../components/ToggleSwitch'
 import { clearBodyCache, type BodyCacheStats } from '../../lib/bodyCache'
@@ -147,15 +148,15 @@ function PrestoreControls({ prestore }: { prestore: PrestoreStorageState }) {
               <span className={`min-w-0 flex-1 font-mono text-[10px] ${prestore.error ? 'text-cinnabar-soft' : 'text-paper-faint'}`}>
                 {prestore.error ?? progressText}
               </span>
-              <button
-                type="button"
-                onClick={prestore.onSync}
+              <SettingsButton
+                size="sm"
+                className="shrink-0"
                 disabled={prestore.syncing || prestore.sourceCount === 0}
-                className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-haze px-3 py-1.5 text-[11px] text-paper-muted disabled:opacity-35"
+                icon={<RefreshCw size={12} strokeWidth={1.6} className={prestore.syncing ? 'animate-spin' : ''} />}
+                onClick={prestore.onSync}
               >
-                <RefreshCw size={12} strokeWidth={1.6} className={prestore.syncing ? 'animate-spin' : ''} />
                 {prestore.syncing ? '预存中' : '立即补齐'}
-              </button>
+              </SettingsButton>
             </div>
           )}
         </div>
@@ -242,15 +243,15 @@ export function StorageScreen({ laterCount: _laterCount, usage, prestore, onCach
       </SettingsSection>
 
       <div className="page-x pt-6">
-        <button
-          type="button"
+        <SettingsButton
+          block
+          variant="danger"
           disabled={usage.bodies.count === 0 && usage.lists.count === 0 && prestore.stats.articleCount === 0}
+          icon={<Trash2 size={14} strokeWidth={1.6} />}
           onClick={() => setConfirmClearAll(true)}
-          className="flex w-full items-center justify-center gap-2 rounded-full border border-haze py-3 text-[12.5px] text-paper-muted disabled:opacity-30"
         >
-          <Trash2 size={14} strokeWidth={1.6} />
           清除全部可管理缓存
-        </button>
+        </SettingsButton>
       </div>
 
       <ConfirmDialog

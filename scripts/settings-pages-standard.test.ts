@@ -68,4 +68,12 @@ for (const file of screens) {
   assert.doesNotMatch(source, adHoc, `${file} 仍存在散装胶囊按钮，请改用 SettingsButton`)
 }
 
+// 5. 更严格：任何带描边的胶囊按钮都必须走统一组件（History / SourceWatch 使用自有 CSS 除外）
+for (const file of screens) {
+  if (file === 'HistoryScreen.tsx' || file === 'SourceWatchScreen.tsx') continue
+  const source = read(`${dir}/${file}`)
+  const loose = /<button[^>]{0,300}?className="[^"]*rounded-full[^"]*border-[a-z]/
+  assert.doesNotMatch(source, loose, `${file} 仍有手写描边胶囊按钮`)
+}
+
 console.log(`settings-pages-standard: ${screens.length} pages use one shell, one entry animation and shared buttons OK`)

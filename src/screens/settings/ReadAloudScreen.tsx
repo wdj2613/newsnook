@@ -18,6 +18,7 @@ import {
   SettingsSection,
   SettingsShell,
 } from '../../components/SettingsShell'
+import { SettingsButton } from '../../components/SettingsButton'
 import { ToggleSwitch } from '../../components/ToggleSwitch'
 import {
   DEFAULT_READ_ALOUD_PREFS,
@@ -453,14 +454,12 @@ export function ReadAloudScreen({
                 </div>
               )}
 
-              <button
-                type="button"
+              <SettingsButton
+                icon={<ServerCog size={14} strokeWidth={1.7} />}
                 onClick={onOpenAiSettings}
-                className="inline-flex min-h-10 items-center gap-2 rounded-xl border border-haze bg-ink-raised px-3.5 text-[12px] text-paper-muted hover:text-paper"
               >
-                <ServerCog size={14} strokeWidth={1.7} />
                 管理 AI Provider 与 TTS 能力
-              </button>
+              </SettingsButton>
 
               <p className="flex items-start gap-2 rounded-xl bg-ink-raised/70 p-3 text-[10.5px] leading-relaxed text-paper-faint">
                 <AudioLines size={14} className="mt-0.5 shrink-0 text-cinnabar-soft" />

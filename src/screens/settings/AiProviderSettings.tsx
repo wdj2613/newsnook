@@ -274,15 +274,15 @@ export function AiProviderSettings({ prefs, onChange }: Props) {
                       className={`shrink-0 text-paper-faint transition-transform ${expanded ? 'rotate-180' : ''}`}
                     />
                   </button>
-                  <button
-                    type="button"
+                  <SettingsButton
+                    size="sm"
+                    iconOnly
+                    variant="quiet"
                     disabled={prefs.ai.providers.length <= 1}
                     aria-label={`删除 ${displayName}`}
+                    icon={<Trash2 size={15} strokeWidth={1.7} />}
                     onClick={() => setPendingDeleteProviderId(provider.id)}
-                    className="flex size-9 shrink-0 items-center justify-center rounded-full border border-haze text-paper-faint transition-colors hover:border-cinnabar/40 hover:text-cinnabar-soft disabled:opacity-25"
-                  >
-                    <Trash2 size={15} strokeWidth={1.7} />
-                  </button>
+                  />
                 </div>
                 {expanded && (
                   <div className="page-x space-y-3 border-t border-haze/70 bg-ink-raised/35 px-0 pb-4 pt-3">
@@ -461,18 +461,17 @@ export function AiProviderSettings({ prefs, onChange }: Props) {
                       />
                     )}
 
-                    <button
-                      type="button"
+                    <SettingsButton
+                      block
                       disabled={modelListState === 'working' || !provider.endpoint.trim() || !provider.apiKey.trim()}
+                      icon={fetching ? <LoaderCircle size={14} className="animate-spin" /> : <ListRestart size={14} />}
                       onClick={() => {
                         setModelPicker(feature.id)
                         void fetchModels(feature.id)
                       }}
-                      className="flex min-h-11 w-full items-center justify-center gap-2 rounded-full border border-haze bg-ink px-4 text-[12px] text-paper-muted disabled:opacity-35"
                     >
-                      {fetching ? <LoaderCircle size={14} className="animate-spin" /> : <ListRestart size={14} />}
                       拉取模型列表
-                    </button>
+                    </SettingsButton>
 
                     {modelListMessage && modelPicker === feature.id && (
                       <p
@@ -484,24 +483,20 @@ export function AiProviderSettings({ prefs, onChange }: Props) {
 
                     {feature.id === 'translation' && (
                       <>
-                        <button
-                          type="button"
+                        <SettingsButton
+                          block
+                          variant="primary"
                           disabled={
                             testState === 'working' ||
                             !provider.endpoint.trim() ||
                             !provider.apiKey.trim() ||
                             !selection.model.trim()
                           }
+                          icon={testState === 'working' ? <LoaderCircle size={14} className="animate-spin" /> : <Languages size={14} />}
                           onClick={() => void testAiTranslation()}
-                          className="flex min-h-11 w-full items-center justify-center gap-2 rounded-full border border-cinnabar/50 bg-cinnabar/12 px-4 text-[12px] text-paper disabled:opacity-35"
                         >
-                          {testState === 'working' ? (
-                            <LoaderCircle size={14} className="animate-spin" />
-                          ) : (
-                            <Languages size={14} />
-                          )}
                           测试 AI 翻译
-                        </button>
+                        </SettingsButton>
                         {testMessage && (
                           <p
                             className={`text-[11px] leading-relaxed ${testState === 'error' ? 'text-cinnabar-soft' : 'text-paper-faint'}`}

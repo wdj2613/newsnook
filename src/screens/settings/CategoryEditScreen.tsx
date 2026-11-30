@@ -208,7 +208,7 @@ export function CategoryEditScreen({
                   key={preset.label}
                   type="button"
                   onClick={() => handleApplyPreset(preset)}
-                  className="rounded-lg border border-haze/70 bg-ink px-2.5 py-1 text-[11.5px] text-paper-muted transition-colors hover:border-cinnabar/50 hover:text-paper"
+                  className="settings-chip"
                 >
                   {preset.label}
                 </button>

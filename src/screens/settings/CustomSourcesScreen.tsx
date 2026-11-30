@@ -887,42 +887,42 @@ export function CustomSourcesScreen({
                     </SettingsButton>
                   </div>
                   <div className="mt-2 grid grid-cols-2 gap-1.5 sm:grid-cols-4">
-                    <button
-                      type="button"
+                    <SettingsButton
+                      block
+                      size="sm"
                       disabled={selectedSourceCount === 0 || assignableCategories.length === 0}
+                      icon={<FolderInput size={13} />}
                       onClick={() => openBatchCategoryPicker('move')}
-                      className="flex items-center justify-center gap-1 rounded-lg border border-haze px-2 py-2 text-[11px] text-paper-muted transition-colors hover:border-cinnabar/40 hover:text-paper disabled:opacity-35"
                     >
-                      <FolderInput size={13} />
                       移动到分类
-                    </button>
-                    <button
-                      type="button"
+                    </SettingsButton>
+                    <SettingsButton
+                      block
+                      size="sm"
                       disabled={selectedSourceCount === 0 || assignableCategories.length === 0}
+                      icon={<FolderPlus size={13} />}
                       onClick={() => openBatchCategoryPicker('add')}
-                      className="flex items-center justify-center gap-1 rounded-lg border border-haze px-2 py-2 text-[11px] text-paper-muted transition-colors hover:border-cinnabar/40 hover:text-paper disabled:opacity-35"
                     >
-                      <FolderPlus size={13} />
                       加入分类
-                    </button>
-                    <button
-                      type="button"
+                    </SettingsButton>
+                    <SettingsButton
+                      block
+                      size="sm"
                       disabled={selectedSourceCount === 0 || allSelectedPaused}
+                      icon={<PauseCircle size={13} />}
                       onClick={() => onSetCustomSourcesPaused([...selectedSourceIds], true)}
-                      className="flex items-center justify-center gap-1 rounded-lg border border-haze px-2 py-2 text-[11px] text-paper-muted transition-colors hover:border-paper-faint/50 hover:text-paper disabled:opacity-35"
                     >
-                      <PauseCircle size={13} />
                       暂停抓取
-                    </button>
-                    <button
-                      type="button"
+                    </SettingsButton>
+                    <SettingsButton
+                      block
+                      size="sm"
                       disabled={selectedSourceCount === 0 || allSelectedActive}
+                      icon={<PlayCircle size={13} />}
                       onClick={() => onSetCustomSourcesPaused([...selectedSourceIds], false)}
-                      className="flex items-center justify-center gap-1 rounded-lg border border-haze px-2 py-2 text-[11px] text-paper-muted transition-colors hover:border-paper-faint/50 hover:text-paper disabled:opacity-35"
                     >
-                      <PlayCircle size={13} />
                       恢复抓取
-                    </button>
+                    </SettingsButton>
                   </div>
                 </div>
               </div>
@@ -1092,15 +1092,14 @@ export function CustomSourcesScreen({
                     placeholder="https://example.com/feed.xml 或 rsshub://站点/路由"
                     className="min-w-0 flex-1 rounded-xl border border-haze bg-ink-raised px-3.5 py-2.5 text-[14px] text-paper placeholder-paper-faint/45 transition-colors focus:border-cinnabar focus:outline-none"
                   />
-                  <button
-                    type="button"
+                  <SettingsButton
                     disabled={probing || !inputUrl.trim()}
+                    icon={probing ? <Loader2 size={13} className="animate-spin" /> : <Search size={13} />}
                     onClick={() => probeFeedUrl(inputUrl)}
-                    className="flex shrink-0 items-center gap-1 rounded-xl border border-haze bg-paper/5 px-3.5 py-2.5 font-mono text-[11px] text-paper-muted transition-colors hover:border-cinnabar/60 hover:text-paper disabled:opacity-40"
+                    className="shrink-0"
                   >
-                    {probing ? <Loader2 size={13} className="animate-spin" /> : <Search size={13} />}
                     探测
-                  </button>
+                  </SettingsButton>
                 </div>
 
                 {probedRssHub && (
@@ -1257,14 +1256,13 @@ export function CustomSourcesScreen({
                   选择文件，或在编辑器中粘贴 / 新建
                 </p>
               </div>
-              <button
-                type="button"
-                onClick={() => setShowOpmlImportChooser(false)}
-                className="rounded-full border border-haze p-1.5 text-paper-faint hover:text-paper"
+              <SettingsButton
+                variant="quiet"
+                iconOnly
+                icon={<X size={16} />}
                 aria-label="关闭"
-              >
-                <X size={16} />
-              </button>
+                onClick={() => setShowOpmlImportChooser(false)}
+              />
             </div>
 
             <div className="mt-4 grid gap-3">
@@ -1323,14 +1321,13 @@ export function CustomSourcesScreen({
                   粘贴导出内容，或改下方骨架后解析
                 </p>
               </div>
-              <button
-                type="button"
-                onClick={() => setShowOpmlTextEditor(false)}
-                className="rounded-full border border-haze p-1.5 text-paper-faint hover:text-paper"
+              <SettingsButton
+                variant="quiet"
+                iconOnly
+                icon={<X size={16} />}
                 aria-label="关闭"
-              >
-                <X size={16} />
-              </button>
+                onClick={() => setShowOpmlTextEditor(false)}
+              />
             </div>
 
             <label className="mt-4 block min-h-0 flex-1">
