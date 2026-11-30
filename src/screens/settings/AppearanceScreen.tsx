@@ -6,6 +6,7 @@ const isModernWebView = () => {
   return !m || parseInt(m[1], 10) >= 89
 }
 
+import { SettingsButton } from '../../components/SettingsButton'
 import { SettingsSection, SettingsShell } from '../../components/SettingsShell'
 import { ToggleSwitch } from '../../components/ToggleSwitch'
 import {
@@ -175,14 +176,15 @@ export function AppearanceScreen({
                   </span>
                 </button>
                 {isCustom && checked && customScheme && (
-                  <button
-                    type="button"
+                  <SettingsButton
+                    size="sm"
+                    block
+                    className="mt-2"
+                    icon={<Pencil size={13} strokeWidth={1.8} />}
                     onClick={onEditCustomScheme}
-                    className="mt-2 flex w-full items-center justify-center gap-2 rounded-xl border border-haze bg-ink-raised/60 px-3 py-2 font-mono text-[11px] text-paper-muted transition-colors hover:border-cinnabar/50 hover:text-paper"
                   >
-                    <Pencil size={13} strokeWidth={1.8} aria-hidden />
                     调整自定义配色
-                  </button>
+                  </SettingsButton>
                 )}
               </li>
             )

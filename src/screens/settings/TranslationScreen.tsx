@@ -13,6 +13,7 @@ import {
   LoaderCircle,
 } from 'lucide-react'
 
+import { SettingsButton } from '../../components/SettingsButton'
 import { SettingsSection, SettingsShell } from '../../components/SettingsShell'
 import { OptionPickerDialog } from '../../components/ConfirmDialog'
 import { ToggleSwitch } from '../../components/ToggleSwitch'
@@ -472,20 +473,20 @@ export function TranslationScreen({ prefs, onChange, onBack, onOpenAiSettings }:
                 )}
               </>
             )}
-            <button
-              type="button"
+            <SettingsButton
+              block
+              variant="primary"
               disabled={
                 testState === 'working' ||
                 !activeCloud.endpoint.trim() ||
                 (!apiKeyOptional && !activeCloud.apiKey.trim()) ||
                 (prefs.provider === 'openai' && !(activeCloud.model ?? '').trim())
               }
+              icon={testState === 'working' ? <LoaderCircle size={15} className="animate-spin" /> : <Cloud size={15} />}
               onClick={() => void testCloud()}
-              className="flex min-h-12 w-full items-center justify-center gap-2 rounded-full border border-cinnabar/50 bg-cinnabar/12 px-4 text-[12.5px] text-paper disabled:opacity-35"
             >
-              {testState === 'working' ? <LoaderCircle size={15} className="animate-spin" /> : <Cloud size={15} />}
               测试连接
-            </button>
+            </SettingsButton>
             {testMessage && <p className={`text-[11px] leading-relaxed ${testState === 'error' ? 'text-cinnabar-soft' : 'text-paper-faint'}`}>{testMessage}</p>}
           </div>
         </div>

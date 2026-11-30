@@ -1,0 +1,98 @@
+# 设置界面统一规范（按钮 / 页面类型归档）
+
+本文是设置工作区的**单一标准**：先统计现状，再定义类型与尺寸，最后给出落地规则。
+新增或修改设置页时先读本文，不另起一套写法。视觉间距仍遵循 [`design-spacing.md`](./design-spacing.md) 的黄金比例刻度。
+
+## 1. 现状统计（2026-11 盘点）
+
+| 项目 | 数量 | 说明 |
+|---|---|---|
+| 设置相关 TSX 文件 | 25 | `src/screens/settings/*` + `MeScreen` |
+| 设置路由 | 24 | `SettingsRoute` 联合类型，全部走 `SettingsShell` |
+| `<button>` 原生按钮 | 171 | 老代码里圆角、高度、配色写法分散（9px/11px/12px 字号混用，`min-h` 仅少数声明） |
+| `SettingsButton` 标准按钮 | 13 | 本次新增，集中承载语义与尺寸 |
+| `SettingsSection` 分组 | 47 | 统一表面：1px 描边、17px 圆角 |
+| `ToggleSwitch` | 12 | 开关属于控件，不是按钮 |
+| `SegmentedControl` | 6 | 分段选择，独立归档 |
+| `OptionPickerDialog` | 22 | 应用内单选，禁止原生 `select` |
+| `ConfirmDialog` | 24 | 应用内确认，禁止原生 `confirm` |
+| `PromptDialog` | 9 | 应用内输入，禁止原生 `prompt` |
+
+典型不一致（已修复）：
+- WebDAV 同步页两个 `w-full` 按钮放进 `flex` 行 → 按钮越过分组背景边框。
+- 「划词百科」从「我的」进入的是阅读浮层里的底部弹窗，不是二级页面。
+- 删除确认用 `rose-*` 配色、订阅按钮用实心朱砂底白字、翻译测试按钮 `min-h-12`，与其他设置主按钮不一致。
+- 分组内容缺少 `page-x` 内边距，控件贴住边框。
+
+## 2. 页面类型（四种，不得混用）
+
+| 类型 | 载体 | 进入方式 | 返回 |
+|---|---|---|---|
+| 一级 Tab | `MeScreen` 等 | 底部 Tab | — |
+| 二级设置页 | `SettingsShell` + 路由 | 从「我的」点条目，`setSettingsRoute({name})` | 左上角返回 / 边缘右滑 / 系统返回键 |
+| 三级设置页 | 同上 | 从二级页下钻（如 `custom-scheme` / `ai` / `changelog`） | `settingsBackRoute()` 指向父页 |
+| 应用内弹窗 | `OptionPickerDialog` / `ConfirmDialog` / `PromptDialog` | 仅用于**一次性选择/确认/输入** | 取消或确认即关闭 |
+
+硬规则：
+- **设置入口一律进二级页面**，不在阅读浮层、底部抽屉或就地展开区域里做设置。
+- 阅读器里的「设置」齿轮发送 `newsnook:open-wiki-settings`，由 `App.tsx` 统一转成 `{name:'wiki'}` 路由；它不再是弹层开关。
+- 阅读浮层（`WikiSelectionLayer`）只承载词条、搜索与划词工具栏，不承载设置表。
+- 新增设置页必须同时更新 `SettingsRoute`、`settingsBackRoute()`、`App.renderSettings()` 与本文统计表。
+
+## 3. 按钮类型（四种语义 × 两种尺寸）
+
+统一实现：`src/components/SettingsButton.tsx` + `src/styles/settings-paper.css` 的 `.settings-btn*`。
+
+| 变体 | 用途 | 视觉 |
+|---|---|---|
+| `primary` | 每条设置流只有 1 个主操作（保存、同步、确认） | 朱砂 15% 底 / 60% 描边，朱砂字 |
+| `secondary` | 次操作（测试、取消、上一步） | 分组表面底 / 1px 描边 / 次级字 |
+| `danger` | 删除、清空、覆盖 | 朱砂 22% 底 / 70% 描边；**不另用 rose 配色** |
+| `quiet` | 输入行内的图标按钮（显示密码等） | 无描边，hover 才显底色 |
+
+| 尺寸 | 高度 | 内边距 | 字号 | 适用 |
+|---|---|---|---|---|
+| `md`（默认） | 44px | 0 16px | 12.5px | 页面主/次操作 |
+| `sm` | 36px，触屏设备升到 44px | 0 12px | 11px | 行内确认、紧凑工具条 |
+
+统一细节：胶囊圆角 `999px`、1px 描边、`max-width:100%`、标签 `overflow-wrap:anywhere`、禁用态 `opacity:.4`、聚焦可见朱砂 outline。颜色全部走主题 token（`--paper-*`、`--tone-cinnabar-rgb`），明暗和各配色方案自动适配。
+
+不归为按钮的控件：`ToggleSwitch`（38×22 开关）、`SegmentedControl`（等分分段）、`OptionPickerDialog` 的列表项（整行列表，min-h 44+）、整行入口（`page-x w-full`，min-h 55+）。
+
+## 4. 背景与边框
+
+- 分组表面统一由 `SettingsSection` 提供：外层 `margin: var(--gr-3)`，内容 `border: 1px solid var(--paper-outline)`、`border-radius: 17px`。
+- 分组内容必须自己加 `page-x`（左右黄金间距）和 `py-4`（上下 21px），控件不得贴边。
+- 两个及以上按钮并排时放进 `.settings-btn-row`：`flex-wrap` + 子项 `flex:1 1 180px; min-width:0`。**禁止在外层 `flex` 行里给按钮写 `w-full`**——这正是 WebDAV 越界的根因。
+- 独占一行的按钮用 `block`（`display:flex; width:100%`），不要再手写 `w-full` + `flex`。
+
+## 5. 禁止项
+
+- 不写 `.paper-settings-shell button { min-height: ... }` 这类后代兜底（旧 WebView CSS 兼容测试明令禁止）。
+- 不在设置样式里用 `color-mix()`（旧 WebView 会错误转换含变量的表达式）。
+- 不新增原生 `select` / `alert` / `confirm` / `prompt`。
+- 不把设置做成底部弹窗、手风琴或就地展开面板。
+- 不在 `src/` 里写 `console.*`；日志走 `lib/logger.ts`。
+
+## 6. 本次迁移清单
+
+- `WebDavSyncScreen`：7 个按钮全量迁移；凭据/同步/冲突分组补 `page-x py-4`；并排按钮改 `.settings-btn-row`（越界修复）。
+- `WikiSettingsScreen`（新增）：划词百科改为标准二级页，复用 `SettingsShell` / `SettingsSection` / `ToggleSwitch` / `OptionPickerDialog`；原浮层设置视图与下拉删除。
+- `CategoryEditScreen`：删除确认从 rose 改 `danger` 标准按钮。
+- `FeedStoreScreen`：订阅按钮从实心朱砂改 `primary` 标准按钮。
+- `AppearanceScreen`：自定义配色入口从 34px 小按钮改 `secondary sm` 标准按钮。
+- `AiProviderSettings`：添加提供商按钮改为标准 `secondary`。
+- `TranslationScreen`：测试连接从 `min-h-12` 改为标准 `primary`。
+
+## 7. 验证
+
+```bash
+npm run lint                       # 不得新增 error
+npx tsc -b --pretty false
+npm run test:wiki                  # 含 wiki-settings-ui.test.tsx
+npm run test:settings-paper && npm run test:settings-back && npm run test:settings-section-plain
+npm run test:webview-css-compat
+npm run build
+```
+
+浏览器实测：390×844 视口打开「我的 → 账户与同步」，逐个量测按钮 `getBoundingClientRect().right` 必须 ≤ 分组内容框 `right`，且按钮高度 ≥ 44px；再打开「我的 → 划词百科」确认是带返回箭头的二级页，而非底部弹窗。

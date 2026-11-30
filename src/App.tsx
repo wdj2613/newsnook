@@ -146,6 +146,7 @@ const UpdateDialog = lazy(() => import('./features/appUpdate/UpdateDialog').then
 
 const AboutScreen = lazyScreen(() => import('./screens/settings/AboutScreen').then(module => ({ default: module.AboutScreen })))
 const WebDavSyncScreen = lazyScreen(() => import('./screens/settings/WebDavSyncScreen').then(module => ({ default: module.WebDavSyncScreen })))
+const WikiSettingsScreen = lazyScreen(() => import('./screens/settings/WikiSettingsScreen').then(module => ({ default: module.WikiSettingsScreen })))
 const ChangelogScreen = lazyScreen(() => import('./screens/settings/ChangelogScreen').then(module => ({ default: module.ChangelogScreen })))
 const OpenSourceScreen = lazyScreen(() => import('./screens/settings/OpenSourceScreen').then(module => ({ default: module.OpenSourceScreen })))
 const AppearanceScreen = lazyScreen(() => import('./screens/settings/AppearanceScreen').then(module => ({ default: module.AppearanceScreen })))
@@ -469,6 +470,15 @@ export default function App() {
   const openAccountSync = useCallback(() => {
     setTab('me')
     setSettingsRoute({ name: 'webdav-sync' })
+  }, [setSettingsRoute])
+  /** 阅读浮层的设置齿轮与「我的 → 划词百科」共用同一个设置路由入口。 */
+  useEffect(() => {
+    function openWikiSettings() {
+      setTab('me')
+      setSettingsRoute({ name: 'wiki' })
+    }
+    window.addEventListener('newsnook:open-wiki-settings', openWikiSettings)
+    return () => window.removeEventListener('newsnook:open-wiki-settings', openWikiSettings)
   }, [setSettingsRoute])
   /**
    * 冷启动深链 `/a/<token>`：本地解码后直接进阅读器（正文仍走 resolveBody 站内抽取）。
@@ -1656,6 +1666,10 @@ export default function App() {
       return <WebDavSyncScreen onBack={() => setSettingsRoute(null)} />
     }
 
+    if (settingsRoute.name === 'wiki') {
+      return <WikiSettingsScreen onBack={() => setSettingsRoute(null)} />
+    }
+
     if (settingsRoute.name === 'about') {
       return (
         <AboutScreen
@@ -1770,7 +1784,7 @@ export default function App() {
           onOpenTypographySettings={() => setSettingsRoute({ name: 'typography' })}
           onOpenAppearanceSettings={() => setSettingsRoute({ name: 'appearance' })}
           onOpenTranslationSettings={() => setSettingsRoute({ name: 'translation' })}
-          onOpenWikiSettings={() => window.dispatchEvent(new Event('newsnook:open-wiki-settings'))}
+          onOpenWikiSettings={() => setSettingsRoute({ name: 'wiki' })}
           onOpenReadAloudSettings={() => setSettingsRoute({ name: 'read-aloud' })}
           onOpenAiSettings={() => setSettingsRoute({ name: 'ai' })}
           onOpenProxySettings={() => setSettingsRoute({ name: 'proxy' })}

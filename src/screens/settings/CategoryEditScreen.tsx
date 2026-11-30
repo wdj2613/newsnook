@@ -1,6 +1,7 @@
 import { useId, useMemo, useState } from 'react'
 import { AlertCircle, PanelTop, Trash2 } from 'lucide-react'
 
+import { SettingsButton } from '../../components/SettingsButton'
 import { SettingsSection, SettingsShell } from '../../components/SettingsShell'
 import { SourcePicker } from '../../components/SourcePicker'
 import {
@@ -266,30 +267,26 @@ export function CategoryEditScreen({
 
               {confirmDelete ? (
                 <div className="flex shrink-0 items-center gap-2">
-                  <button
-                    type="button"
-                    onClick={() => setConfirmDelete(false)}
-                    className="rounded-full border border-haze px-3 py-1.5 font-mono text-[10px] text-paper-faint"
-                  >
+                  <SettingsButton size="sm" onClick={() => setConfirmDelete(false)}>
                     取消
-                  </button>
-                  <button
-                    type="button"
+                  </SettingsButton>
+                  <SettingsButton
+                    size="sm"
+                    variant="danger"
+                    icon={<Trash2 size={13} />}
                     onClick={handleDelete}
-                    className="flex items-center gap-1 rounded-full border border-rose-500/60 bg-rose-600/30 px-3.5 py-1.5 font-mono text-[11px] font-medium text-rose-300 transition-colors hover:bg-rose-600/40"
                   >
-                    <Trash2 size={12} />
                     确认删除
-                  </button>
+                  </SettingsButton>
                 </div>
               ) : (
-                <button
-                  type="button"
+                <SettingsButton
+                  size="sm"
+                  variant="danger"
                   onClick={() => setConfirmDelete(true)}
-                  className="shrink-0 rounded-full border border-rose-500/30 px-3.5 py-1.5 font-mono text-[11px] text-rose-400/90 transition-colors hover:border-rose-500/50 hover:bg-rose-500/10 hover:text-rose-300"
                 >
                   删除分类
-                </button>
+                </SettingsButton>
               )}
             </div>
           </div>

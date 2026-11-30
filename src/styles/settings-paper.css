@@ -369,3 +369,73 @@ html[data-theme='dark'][data-scheme='ink'] .paper-settings-shell {
   .paper-settings-section { margin-left: 24px; margin-right: 24px; }
   .paper-settings-shell-scroll .paper-settings-hint { padding-left: 28px; padding-right: 28px; }
 }
+
+/* -------------------------------------------------------------------------
+ * 设置按钮标准（docs/settings-ui-standard.md）
+ * 四种语义 × 两种尺寸。统一 44px 基准触控高度、999px 胶囊圆角、1px 描边，
+ * 颜色全部走主题 token；并排按钮用 .settings-btn-row 等分，禁止再写 w-full。
+ * 注：这里不能用 .paper-settings-shell button 后代选择器统一兜底（旧 WebView
+ * 兼容测试明确禁止），只通过组件类名生效。
+ * ---------------------------------------------------------------------- */
+.settings-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  max-width: 100%;
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1px solid var(--paper-outline);
+  border-radius: 999px;
+  background: var(--paper-surface);
+  color: var(--paper-text);
+  font: 500 12.5px/1.3 var(--font-body);
+  text-align: center;
+  cursor: pointer;
+  transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease, transform 120ms ease;
+}
+.settings-btn:active { transform: scale(.98); }
+.settings-btn:disabled { opacity: .4; cursor: not-allowed; transform: none; }
+.settings-btn:focus-visible { outline: 2px solid var(--tone-cinnabar); outline-offset: 2px; }
+.settings-btn-icon { display: inline-flex; flex: none; align-items: center; }
+.settings-btn-icon svg { width: 15px; height: 15px; }
+.settings-btn-label { min-width: 0; overflow-wrap: anywhere; }
+.settings-btn--block { display: flex; width: 100%; }
+.settings-btn--sm { min-height: 36px; padding: 0 12px; font-size: 11px; }
+.settings-btn--primary {
+  border-color: rgb(var(--tone-cinnabar-rgb) / .6);
+  background: rgb(var(--tone-cinnabar-rgb) / .15);
+  color: var(--tone-cinnabar);
+}
+.settings-btn--primary:hover:not(:disabled) { background: rgb(var(--tone-cinnabar-rgb) / .25); }
+.settings-btn--secondary {
+  border-color: var(--paper-outline);
+  background: var(--paper-surface);
+  color: var(--paper-muted);
+}
+.settings-btn--secondary:hover:not(:disabled) {
+  border-color: rgb(var(--tone-cinnabar-rgb) / .5);
+  color: var(--paper-text);
+}
+/* 危险操作沿用朱砂语义色，不另起一套 rose 低对比配色。 */
+.settings-btn--danger {
+  border-color: rgb(var(--tone-cinnabar-rgb) / .7);
+  background: rgb(var(--tone-cinnabar-rgb) / .22);
+  color: var(--tone-cinnabar);
+}
+.settings-btn--danger:hover:not(:disabled) { background: rgb(var(--tone-cinnabar-rgb) / .32); }
+.settings-btn--quiet {
+  border-color: transparent;
+  background: transparent;
+  color: var(--paper-faint);
+}
+.settings-btn--quiet:hover:not(:disabled) {
+  background: rgb(var(--tone-paper-rgb) / .06);
+  color: var(--paper-text);
+}
+/* 两个及以上按钮并排：等分、可换行、永不越过分组背景边框。 */
+.settings-btn-row { display: flex; flex-wrap: wrap; gap: 10px; min-width: 0; }
+.settings-btn-row > .settings-btn { flex: 1 1 180px; min-width: 0; }
+@media (pointer: coarse) {
+  .settings-btn--sm { min-height: 44px; }
+}

@@ -23,6 +23,7 @@ export type SettingsRoute =
   | { name: 'history' }
   | { name: 'local-search' }
   | { name: 'webdav-sync' }
+  | { name: 'wiki' }
   | { name: 'about' }
   | { name: 'changelog' }
   | { name: 'licenses' }

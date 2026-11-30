@@ -14,6 +14,7 @@ import {
   X,
 } from 'lucide-react'
 import { ConfirmDialog } from '../../components/ConfirmDialog'
+import { SettingsButton } from '../../components/SettingsButton'
 import { openContentLink } from '../../features/browser/browserOpen'
 import { SegmentedControl } from '../../components/SegmentedControl'
 import { SettingsSection, SettingsShell } from '../../components/SettingsShell'
@@ -630,9 +631,9 @@ export function FeedStoreScreen({ prefs, currentCategoryId, currentPresetId, cur
                 })}
               </div>
               {selectedRoutes.length > 0 && onSubscribeMany ? (
-                <button type="button" onClick={subscribeSelected} className="mt-3 min-h-11 w-full rounded-full bg-cinnabar text-[13px] font-medium text-white">
+                <SettingsButton block variant="primary" className="mt-3" onClick={subscribeSelected}>
                   订阅所选 {selectedRoutes.length} 个频道
-                </button>
+                </SettingsButton>
               ) : null}
               {discoveryMode === 'website' && !results.some((item) => item.type === 'rsshub') ? (
                 <p className="mt-2.5 px-0.5 text-[11px] leading-relaxed text-paper-faint">

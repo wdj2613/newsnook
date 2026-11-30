@@ -20,6 +20,7 @@ import {
 } from 'lucide-react'
 
 import { ConfirmDialog } from '../../components/ConfirmDialog'
+import { SettingsButton } from '../../components/SettingsButton'
 import { SettingsHint, SettingsSection, SettingsShell } from '../../components/SettingsShell'
 import { testConnection } from '../../features/webdav/client'
 import {
@@ -67,11 +68,6 @@ function Field({
     </label>
   )
 }
-
-const primaryButton =
-  'flex min-h-11 w-full items-center justify-center gap-2 rounded-full border border-cinnabar/40 bg-cinnabar/15 px-4 text-[13px] text-paper transition-colors hover:bg-cinnabar/25 disabled:opacity-50'
-const ghostButton =
-  'flex min-h-11 w-full items-center justify-center gap-2 rounded-full border border-haze bg-ink-raised/55 px-4 text-[12px] text-paper-muted transition-colors hover:border-cinnabar/40 hover:text-paper disabled:opacity-50'
 
 export function WebDavSyncScreen({ onBack }: { onBack: () => void }) {
   const { supported, configured, state, refreshConfigured, sync, resolveConflict } = useWebDavSync()
@@ -141,7 +137,7 @@ export function WebDavSyncScreen({ onBack }: { onBack: () => void }) {
       onBack={onBack}
     >
       <SettingsSection title="服务器配置">
-        <div className="space-y-3.5">
+        <div className="page-x space-y-3.5 py-4">
           <Field label="服务器地址" value={url} placeholder={DEFAULT_WEBDAV_URL} onChange={setUrl} />
           <Field label="用户名" value={username} placeholder="注册邮箱" onChange={setUsername} />
           <Field
@@ -151,28 +147,28 @@ export function WebDavSyncScreen({ onBack }: { onBack: () => void }) {
             placeholder="不是登录密码"
             onChange={setPassword}
             suffix={
-              <button
-                type="button"
+              <SettingsButton
+                variant="quiet"
+                size="sm"
+                icon={showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
                 aria-label={showPassword ? '隐藏密码' : '显示密码'}
                 onClick={() => setShowPassword((v) => !v)}
-                className="ml-2 text-paper-faint transition-colors hover:text-paper"
-              >
-                {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
-              </button>
+                className="ml-2 !min-h-11 !w-11 !px-0"
+              />
             }
           />
-          <div className="flex gap-2.5">
-            <button type="button" disabled={busy} onClick={() => void handleSave()} className={primaryButton}>
-              <Check size={15} /> 保存凭据
-            </button>
-            <button type="button" disabled={busy} onClick={() => void handleTest()} className={ghostButton}>
-              <Wifi size={15} /> 测试连接
-            </button>
+          <div className="settings-btn-row">
+            <SettingsButton variant="primary" disabled={busy} icon={<Check size={15} />} onClick={() => void handleSave()}>
+              保存凭据
+            </SettingsButton>
+            <SettingsButton disabled={busy} icon={<Wifi size={15} />} onClick={() => void handleTest()}>
+              测试连接
+            </SettingsButton>
           </div>
           {configured && (
-            <button type="button" onClick={() => setConfirmClear(true)} className={ghostButton}>
-              <Trash2 size={15} /> 清除凭据
-            </button>
+            <SettingsButton block size="sm" icon={<Trash2 size={15} />} onClick={() => setConfirmClear(true)}>
+              清除凭据
+            </SettingsButton>
           )}
           {formMessage && <p className="text-[12px] leading-relaxed text-paper-muted">{formMessage}</p>}
         </div>
@@ -182,15 +178,16 @@ export function WebDavSyncScreen({ onBack }: { onBack: () => void }) {
       </SettingsSection>
 
       <SettingsSection title="同步">
-        <div className="space-y-3">
-          <button
-            type="button"
+        <div className="page-x space-y-3 py-4">
+          <SettingsButton
+            block
+            variant="primary"
             disabled={!configured || state.phase === 'syncing' || !supported}
+            icon={statusIcon}
             onClick={() => void sync()}
-            className={primaryButton}
           >
-            {statusIcon} {state.phase === 'syncing' ? '同步中…' : '立即同步'}
-          </button>
+            {state.phase === 'syncing' ? '同步中…' : '立即同步'}
+          </SettingsButton>
           {state.message && (
             <p className={`text-[12px] leading-relaxed ${state.phase === 'error' ? 'text-cinnabar' : 'text-paper-muted'}`}>
               {state.message}
@@ -211,7 +208,7 @@ export function WebDavSyncScreen({ onBack }: { onBack: () => void }) {
 
       {state.conflict && (
         <SettingsSection title="发现冲突">
-          <div className="space-y-3">
+          <div className="page-x space-y-3 py-4">
             <p className="text-[12px] leading-relaxed text-paper-muted">
               本地与云端都有改动，请保留其中一份。选择后另一份将被覆盖；覆盖前建议先导出本地备份留底。
             </p>
@@ -223,13 +220,20 @@ export function WebDavSyncScreen({ onBack }: { onBack: () => void }) {
               <p className="mb-1 font-medium text-paper">本地数据</p>
               <p>标题/分组 {state.conflict.localSummary.presetCount} · 信源 {state.conflict.localSummary.enabledSourceCount} · 稍后读 {state.conflict.localSummary.laterCount} · 已读 {state.conflict.localSummary.readCount}</p>
             </div>
-            <div className="flex gap-2.5">
-              <button type="button" disabled={state.phase === 'syncing'} onClick={() => void resolveConflict('local')} className={primaryButton}>
+            <div className="settings-btn-row">
+              <SettingsButton
+                variant="primary"
+                disabled={state.phase === 'syncing'}
+                onClick={() => void resolveConflict('local')}
+              >
                 用本地覆盖云端
-              </button>
-              <button type="button" disabled={state.phase === 'syncing'} onClick={() => void resolveConflict('remote')} className={ghostButton}>
+              </SettingsButton>
+              <SettingsButton
+                disabled={state.phase === 'syncing'}
+                onClick={() => void resolveConflict('remote')}
+              >
                 用云端覆盖本地
-              </button>
+              </SettingsButton>
             </div>
           </div>
         </SettingsSection>

@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { ToggleSwitch } from '../../components/ToggleSwitch'
 import { registerHardwareBackLayer } from '../../lib/hardwareBackStack'
 import { BookOpen, Bookmark, Check, ChevronDown, ChevronLeft, Copy, Maximize2, Minimize2, Search, Settings2, X } from 'lucide-react'
 import { readWikiLibrary, rememberWikiEntry, removeWikiBookmark, wikiEntryIdentity } from './library'
@@ -14,7 +13,7 @@ import { openBrowserWithUrl, openContentLink } from '../browser/browserOpen'
 import './wiki.css'
 
 interface SelectionInfo { text: string; x: number; y: number }
-type View = 'peek' | 'article' | 'settings' | 'search'
+type View = 'peek' | 'article' | 'search'
 
 const READING_SURFACE = '.reader-prose, .linuxdo-post-prose, .zhihu-prose, .reader-content, .article-body, .post-body, .topic-body, .markdown-body, .cooked'
 export function WikiSelectionLayer() {
@@ -31,10 +30,8 @@ export function WikiSelectionLayer() {
   const [isFullArticleMode, setIsFullArticleMode] = useState(false)
   const [expanded, setExpanded] = useState(false)
   const [trail, setTrail] = useState<WikiEntry[]>([])
-  const [history, setHistory] = useState(() => readWikiLibrary('history'))
+  const [, setHistory] = useState(() => readWikiLibrary('history'))
   const [bookmarks, setBookmarks] = useState(() => readWikiLibrary('bookmarks'))
-  const [settingsReturn, setSettingsReturn] = useState<View>('peek')
-  const [settingsDropdownOpen, setSettingsDropdownOpen] = useState(false)
   const [footerDropdownOpen, setFooterDropdownOpen] = useState(false)
   const requestRef = useRef<AbortController | null>(null)
   const fullRef = useRef<AbortController | null>(null)
@@ -65,7 +62,6 @@ export function WikiSelectionLayer() {
     setFullLoading(false)
     setIsFullArticleMode(false)
     setExpanded(false)
-    setSettingsDropdownOpen(false)
     setFooterDropdownOpen(false)
   }, [])
   const lookup = useCallback(async (term: string, override?: string, nest = false) => {
@@ -136,24 +132,10 @@ export function WikiSelectionLayer() {
     }
   }, [isFullArticleMode, switchToFullArticle])
 
-  const openSettingsView = () => {
-    setSettingsReturn(view)
-    setView('settings')
-  }
   const toggleBookmark = (value: WikiEntry) => {
     const exists = readWikiLibrary('bookmarks').some(item => wikiEntryIdentity(item) === wikiEntryIdentity(value))
     setBookmarks(exists ? removeWikiBookmark(value) : rememberWikiEntry(value, 'bookmarks'))
   }
-  useEffect(() => {
-    function openSettings() {
-      setSelected({ text: '', x: 0, y: 0 })
-      setSettingsReturn('peek')
-      setExpanded(false)
-      setView('settings')
-    }
-    window.addEventListener('newsnook:open-wiki-settings', openSettings)
-    return () => window.removeEventListener('newsnook:open-wiki-settings', openSettings)
-  }, [])
   useEffect(() => {
     const timers = new Set<number>()
     const clearTimers = () => {
@@ -256,10 +238,6 @@ export function WikiSelectionLayer() {
     void lookup(selected.text)
   }, [selected, view, settings.directLookup, lookup])
   const handleBack = useCallback(() => {
-    if (view === 'settings' && settingsReturn === 'article' && entry) {
-      setView('article')
-      return
-    }
     if (view === 'article' && trail.length > 0) {
       requestRef.current?.abort()
       fullRef.current?.abort()
@@ -275,7 +253,7 @@ export function WikiSelectionLayer() {
       return
     }
     dismiss()
-  }, [dismiss, entry, settingsReturn, trail, view])
+  }, [dismiss, trail, view])
   useEffect(() => {
     if (!selected) return
     return registerHardwareBackLayer(() => { handleBack(); return true })
@@ -295,18 +273,14 @@ export function WikiSelectionLayer() {
     }
   }, [selected, view, dismiss, handleBack])
   useEffect(() => {
-    if (!settingsDropdownOpen && !footerDropdownOpen) return
+    if (!footerDropdownOpen) return
     function onPointerDown(event: PointerEvent) {
       const target = event.target as Element | null
-      if (target?.closest('.wiki-settings-dropdown-container, .wiki-footer-dropdown-container')) return
-      setSettingsDropdownOpen(false)
+      if (target?.closest('.wiki-footer-dropdown-container')) return
       setFooterDropdownOpen(false)
     }
     function onKeyDown(event: KeyboardEvent) {
-      if (event.key === 'Escape') {
-        setSettingsDropdownOpen(false)
-        setFooterDropdownOpen(false)
-      }
+      if (event.key === 'Escape') setFooterDropdownOpen(false)
     }
     window.addEventListener('pointerdown', onPointerDown)
     window.addEventListener('keydown', onKeyDown)
@@ -314,7 +288,7 @@ export function WikiSelectionLayer() {
       window.removeEventListener('pointerdown', onPointerDown)
       window.removeEventListener('keydown', onKeyDown)
     }
-  }, [settingsDropdownOpen, footerDropdownOpen])
+  }, [footerDropdownOpen])
   if (!selected) return null
   const activeProvider = getEncyclopediaProvider(entry?.providerId || queryProviderId)
   return (
@@ -365,10 +339,10 @@ export function WikiSelectionLayer() {
           </button>
         </div>
       )}
-      {(view === 'article' || view === 'settings') && (
+      {view === 'article' && (
         <>
           <div className="wiki-sheet-mask" onClick={dismiss} />
-          <section className={`wiki-sheet ${expanded ? 'wiki-sheet-expanded' : ''}`} role="dialog" aria-modal="true" aria-label={view === 'settings' ? '百科设置' : '百科词条'}>
+          <section className={`wiki-sheet ${expanded ? 'wiki-sheet-expanded' : ''}`} role="dialog" aria-modal="true" aria-label="百科词条">
             <header className="wiki-sheet-header">
               <WikiSheetGrabber expanded={expanded} onExpandedChange={setExpanded} />
               <div className="wiki-sheet-header-top">
@@ -399,10 +373,10 @@ export function WikiSelectionLayer() {
                 <div className="flex-1 min-w-0 flex items-center justify-center px-1">
                   <div
                     className="wiki-term-badge"
-                    title={view === 'settings' ? '划词百科设置' : entry?.title || activeTerm || selected?.text || ''}
+                    title={entry?.title || activeTerm || selected?.text || ''}
                   >
                     <span className="truncate max-w-[120px] sm:max-w-[180px]">
-                      {view === 'settings' ? '百科设置' : entry?.title || activeTerm || selected?.text || ''}
+                      {entry?.title || activeTerm || selected?.text || ''}
                     </span>
                   </div>
                 </div>
@@ -423,9 +397,9 @@ export function WikiSelectionLayer() {
                     <button
                       type="button"
                       aria-label="设置"
-                      onClick={openSettingsView}
+                      onClick={() => window.dispatchEvent(new window.Event('newsnook:open-wiki-settings'))}
                       className="wiki-nav-btn"
-                      title="百科设置"
+                      title="在设置中管理划词百科"
                     >
                       <Settings2 size={15} />
                     </button>
@@ -451,57 +425,7 @@ export function WikiSelectionLayer() {
                 </div>
               </div>
             </header>
-            {view === 'settings' ? (
-              <div className="wiki-sheet-body wiki-settings">
-                <div className="wiki-settings-row"><span>启用划词百科</span><ToggleSwitch checked={settings.enabled} label="启用划词百科" onChange={() => updateSettings({ enabled: !settings.enabled })}/></div>
-                <div className="wiki-settings-row">
-                  <span>默认百科源</span>
-                  <div className="wiki-settings-dropdown-container relative">
-                    <button
-                      type="button"
-                      className="wiki-settings-picker-trigger"
-                      onClick={() => setSettingsDropdownOpen(open => !open)}
-                      aria-haspopup="listbox"
-                      aria-expanded={settingsDropdownOpen}
-                      aria-label={`默认百科源：${getEncyclopediaProvider(settings.providerId).name}`}
-                    >
-                      <span>{getEncyclopediaProvider(settings.providerId).name}</span>
-                      <ChevronDown size={14} className={`opacity-60 shrink-0 transition-transform duration-150 ${settingsDropdownOpen ? 'rotate-180' : ''}`} />
-                    </button>
-                    {settingsDropdownOpen && (
-                      <div className="wiki-dropdown-menu" role="listbox">
-                        {encyclopediaProviders().map(provider => {
-                          const active = provider.id === settings.providerId
-                          return (
-                            <button
-                              key={provider.id}
-                              type="button"
-                              role="option"
-                              aria-selected={active}
-                              className={`wiki-dropdown-item ${active ? 'is-active' : ''}`}
-                              onClick={() => {
-                                updateSettings({ providerId: provider.id })
-                                setSettingsDropdownOpen(false)
-                              }}
-                            >
-                              <span>{provider.name}</span>
-                              {active && <Check size={14} className="text-cinnabar shrink-0" />}
-                            </button>
-                          )
-                        })}
-                      </div>
-                    )}
-                  </div>
-                </div>
-                <div className="wiki-settings-row"><span>选中文字后直接打开词条</span><ToggleSwitch checked={settings.directLookup} label="选中文字后直接打开词条" onChange={() => updateSettings({ directLookup: !settings.directLookup })}/></div>
-                <div className="wiki-settings-row"><span>中文维基未收录时尝试英文维基</span><ToggleSwitch checked={settings.fallbackEnglish} label="中文维基未收录时尝试英文维基" onChange={() => updateSettings({ fallbackEnglish: !settings.fallbackEnglish })}/></div>
-                {(bookmarks.length > 0 || history.length > 0) && <div className="wiki-library">
-                  {bookmarks.length > 0 && <><h3>收藏词条</h3><div>{bookmarks.map(item => <button type="button" key={wikiEntryIdentity(item)} onClick={() => void lookup(item.query, item.providerId)}>{item.title}</button>)}</div></>}
-                  {history.length > 0 && <><h3>最近查询</h3><div>{history.slice(0, 12).map(item => <button type="button" key={wikiEntryIdentity(item)} onClick={() => void lookup(item.query, item.providerId)}>{item.title}</button>)}</div></>}
-                </div>}
-                <button className="wiki-primary" type="button" onClick={() => { if (settingsReturn === 'article' && (entry || loading)) setView('article'); else dismiss() }}>完成</button>
-              </div>
-            ) : (() => {
+            {(() => {
               const sections = entry ? parseWikiSections(fullText || '', entry.summary) : []
               const isBookmarked = entry ? bookmarks.some(item => wikiEntryIdentity(item) === wikiEntryIdentity(entry)) : false
               const scrollToSection = (id: string) => {

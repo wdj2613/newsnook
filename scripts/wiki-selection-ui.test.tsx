@@ -118,8 +118,8 @@ try {
   await act(async () => root.render(null))
   await act(async () => root.render(<WikiSelectionLayer />))
   await act(async () => window.dispatchEvent(new window.Event('newsnook:open-wiki-settings')))
-  assert.ok(document.querySelector('[aria-label="默认百科源：持久化测试百科"]'), '重新挂载后恢复查询面板选择的提供商')
-  await act(async () => document.querySelector<HTMLButtonElement>('[aria-label="关闭百科"]')!.click())
+  assert.equal(document.querySelector('.wiki-settings'), null, '设置入口不再在阅读浮层内弹出底部设置页')
+  assert.equal(document.querySelector('.wiki-sheet'), null, '全局设置事件不应打开词条面板')
 
   let copied = ''
   Object.defineProperty(globalThis, 'navigator', { configurable: true, value: {
@@ -245,25 +245,19 @@ try {
     assert.equal(editingEvent.defaultPrevented, false, '输入框和按钮选区应保留系统操作')
     assert.ok(peek() === null)
   }
-  await act(async () => window.dispatchEvent(new window.Event('newsnook:open-wiki-settings')))
-  await act(async () => document.querySelector<HTMLButtonElement>('[aria-label^="默认百科源："]')!.click())
-  assert.ok(!Array.from(document.querySelectorAll<HTMLButtonElement>('[role="option"]')).some(option => option.textContent === '百度百科'), 'Web 设置不显示不可用的百度百科')
-  // The same UI exposes Baike on Android.
-  const { Capacitor } = await import('@capacitor/core')
-  const getPlatform = Capacitor.getPlatform
-  Capacitor.getPlatform = () => 'android'
+  // 阅读器齿轮只发导航事件，由 App 打开标准二级设置页（交互见 wiki-settings-ui.test.tsx）。
+  await select()
+  await act(async () => document.querySelector<HTMLButtonElement>('.wiki-popover-item')!.click())
+  let navigated = 0
+  const onNavigate = () => { navigated++ }
+  window.addEventListener('newsnook:open-wiki-settings', onNavigate)
+  await act(async () => document.querySelector<HTMLButtonElement>('[aria-label="设置"]')!.click())
+  window.removeEventListener('newsnook:open-wiki-settings', onNavigate)
+  assert.equal(navigated, 1, '阅读器设置齿轮跳转二级设置页，不再弹出设置浮层')
+  await act(async () => document.querySelector<HTMLButtonElement>('[aria-label="关闭百科"]')!.click())
+  memory.set('newsnook.wiki.settings.v1', JSON.stringify({ enabled: false, providerId: 'test', directLookup: false, fallbackEnglish: true }))
   await act(async () => root.render(null))
   await act(async () => root.render(<WikiSelectionLayer />))
-  await act(async () => window.dispatchEvent(new window.Event('newsnook:open-wiki-settings')))
-  await act(async () => document.querySelector<HTMLButtonElement>('[aria-label^="默认百科源："]')!.click())
-  const baiduOption = Array.from(document.querySelectorAll<HTMLButtonElement>('[role="option"]')).find(option => option.textContent === '百度百科')
-  assert.ok(baiduOption, '设置中可以选择百度百科')
-  await act(async () => baiduOption.click())
-  assert.equal(JSON.parse(memory.get('newsnook.wiki.settings.v1')!).providerId, 'baidu-baike', '百度百科偏好保存到本机')
-  assert.ok(document.querySelector('[aria-label="默认百科源：百度百科"]'))
-  Capacitor.getPlatform = getPlatform
-  await act(async () => document.querySelector<HTMLButtonElement>('[aria-label="启用划词百科"]')!.click())
-  await act(async () => document.querySelector<HTMLButtonElement>('[aria-label="关闭百科"]')!.click())
   anchor = document.getElementById('text')!.firstChild!
   selectionText = '量子纠缠'
   const disabledEvent = new window.Event('newsnook:wiki-selection', { cancelable: true })

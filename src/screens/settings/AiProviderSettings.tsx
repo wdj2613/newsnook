@@ -13,6 +13,7 @@ import {
 } from 'lucide-react'
 
 import { ConfirmDialog, OptionPickerDialog } from '../../components/ConfirmDialog'
+import { SettingsButton } from '../../components/SettingsButton'
 import { SettingsSection } from '../../components/SettingsShell'
 import {
   aiProviderById,
@@ -368,14 +369,9 @@ export function AiProviderSettings({ prefs, onChange }: Props) {
           })}
         </ul>
         <div className="page-x pt-3">
-          <button
-            type="button"
-            onClick={addProvider}
-            className="flex min-h-11 w-full items-center justify-center gap-2 rounded-full border border-haze bg-ink-raised/55 px-4 text-[12px] text-paper-muted transition-colors hover:border-cinnabar/40 hover:text-paper"
-          >
-            <Plus size={14} strokeWidth={1.8} />
+          <SettingsButton block icon={<Plus size={14} strokeWidth={1.8} />} onClick={addProvider}>
             添加 AI 提供商
-          </button>
+          </SettingsButton>
         </div>
       </SettingsSection>
 
