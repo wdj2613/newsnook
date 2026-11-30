@@ -81,8 +81,7 @@ interface Props {
   onLoadMore?: () => void
   onOpen: (article: Article) => void
   onBack?: () => void
-  /** 仅主今日流品牌名「有所闻」时传入；单源标题不启用 */
-  onBrandTap?: () => void
+  /** 仅主今日流品牌名「有所闻X」时传入；单源标题不启用 */
   /** 打开本地离线搜索；与 searchTemplate 的站内联网搜索是两回事 */
   onOpenLocalSearch?: () => void
   /** 全局关注动态收件箱。未读数量跨预设计算，不依赖当前信息流。 */
@@ -247,7 +246,6 @@ export const FeedScreen = memo(function FeedScreen({
   onLoadMore,
   onOpen,
   onBack,
-  onBrandTap,
   onOpenLocalSearch,
   onOpenWatch,
   watchUnreadCount = 0,
@@ -257,7 +255,7 @@ export const FeedScreen = memo(function FeedScreen({
 }: Props) {
   const isDesktop = useIsDesktop()
   const reduced = useReducedMotion()
-  const isBrandedHome = title === '有所闻'
+  const isBrandedHome = title === '有所闻X'
   const useCompactCards = !isDesktop && homeFeedLayout === 'cards'
   const listRef = useRef<HTMLDivElement>(null)
   const pulseRef = useRef<HTMLSpanElement>(null)
@@ -876,26 +874,7 @@ export const FeedScreen = memo(function FeedScreen({
             )}
             {isBrandedHome ? (
               <div className="flex min-w-0 items-center gap-2.5">
-                {onBrandTap ? (
-                  <button
-                    type="button"
-                    onClick={onBrandTap}
-                    aria-label="有所闻 - 返回顶部"
-                    className="group flex min-w-0 items-end gap-1.5 py-1 transition-opacity hover:opacity-85 active:scale-[0.99] focus:outline-hidden"
-                  >
-                    <BrandLogo
-                      resolvedTheme={resolvedTheme}
-                      tight
-                      size={18}
-                      className="h-[18px] w-auto shrink-0 transition-transform duration-200 group-hover:scale-105 active:scale-95"
-                    />
-                    <span className="truncate font-display text-[13px] sm:text-[13.5px] font-normal tracking-[0.03em] text-paper-muted group-hover:text-paper transition-colors leading-none pb-[1px]">
-                      更大的世界，更好的判断
-                    </span>
-                    <span className="sr-only">有所闻</span>
-                  </button>
-                ) : (
-                  <div className="flex min-w-0 items-end gap-1.5 py-1">
+                <div className="flex min-w-0 items-end gap-1.5 py-1">
                     <BrandLogo
                       resolvedTheme={resolvedTheme}
                       tight
@@ -905,9 +884,8 @@ export const FeedScreen = memo(function FeedScreen({
                     <span className="truncate font-display text-[13px] sm:text-[13.5px] font-normal tracking-[0.03em] text-paper-muted leading-none pb-[1px]">
                       更大的世界，更好的判断
                     </span>
-                    <span className="sr-only">有所闻</span>
+                    <span className="sr-only">有所闻X</span>
                   </div>
-                )}
                 <div className="hidden lg:flex items-center gap-2.5 pl-2.5 border-l border-haze/60">
                   <p className="min-w-0 truncate font-mono text-[11px] lg:text-[11.5px] tracking-[0.12em] text-paper-faint">
                     {activeCategory?.caption || caption}

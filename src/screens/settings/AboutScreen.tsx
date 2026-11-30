@@ -42,14 +42,14 @@ interface Props {
 }
 
 const ABOUT_CONFIG = {
-  appName: '有所闻',
+  appName: '有所闻X',
   appEnName: 'News Nook',
   version: __APP_VERSION__,
   build: __APP_BUILD__,
   subtitle: '静态源新闻阅读客户端',
   repoUrl: 'https://github.com/t59688/newsnook',
   wechatArticleUrl: 'https://mp.weixin.qq.com/s/d8fJvLQ4o7wjr_4YBXGgqQ',
-  wechatArticleTitle: '[有所闻]',
+  wechatArticleTitle: '[有所闻X]',
 }
 
 function GithubIcon({ size = 18, className = '' }: { size?: number; className?: string }) {

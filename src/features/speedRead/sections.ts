@@ -1,6 +1,6 @@
 /** AI 速读六段标题（system prompt、解析、分享卡共用） */
 export const SPEED_READ_SECTION_TITLES = {
-  conclusion: '有所闻',
+  conclusion: '有所闻X',
   satire: '讽世',
   structure: '析世',
   situation: '观世',

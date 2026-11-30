@@ -2,7 +2,6 @@ import { memo, useRef } from 'react'
 import { Bookmark, Newspaper } from 'lucide-react'
 
 import { haptics } from '../lib/haptics'
-import { PresetSwitcher, type PresetSwitcherProps } from './PresetSwitcher'
 
 const TODAY_DOUBLE_TAP_MS = 360
 
@@ -20,8 +19,6 @@ interface Props {
   hasUpdate?: boolean
   onChange: (key: TabKey) => void
   onTodayDoubleTap?: () => void
-  /** 中央“场景”是动作入口，不参与 TabKey / active 状态。 */
-  presetSwitcher?: Omit<PresetSwitcherProps, 'variant'>
 }
 
 /**
@@ -34,14 +31,13 @@ export const TabBar = memo(function TabBar({
   hasUpdate,
   onChange,
   onTodayDoubleTap,
-  presetSwitcher,
 }: Props) {
   const lastTodayTapAt = useRef(0)
 
   const renderTab = ({ key, label, Icon }: (typeof TABS)[number]) => {
     const isActive = key === active
     return (
-      <li key={key} className="flex-1">
+      <li key={key} className="w-24 shrink-0">
         <button
           type="button"
           onClick={() => {
@@ -106,15 +102,8 @@ export const TabBar = memo(function TabBar({
       className="relative z-20 shrink-0 overflow-visible border-t border-haze/50 bg-ink/94 backdrop-blur-xl transition-colors duration-300 lg:hidden"
       style={{ paddingBottom: 'var(--sab)' }}
     >
-      <ul className="flex h-14 items-stretch px-2">
+      <ul className="flex h-14 items-stretch justify-center gap-12 px-2">
         {renderTab(TABS[0])}
-        <li className="flex flex-1 justify-center">
-          {presetSwitcher ? (
-            <PresetSwitcher variant="tabbar" {...presetSwitcher} />
-          ) : (
-            <span className="h-full" aria-hidden />
-          )}
-        </li>
         {renderTab(TABS[1])}
       </ul>
     </nav>

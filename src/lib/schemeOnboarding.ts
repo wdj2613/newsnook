@@ -26,7 +26,6 @@ export function shouldShowSchemeOnboarding(input: {
   reading: boolean
   settingsOpen: boolean
   sourceFocused: boolean
-  eggOpen: boolean
   deepLinkError: boolean
 }): boolean {
   return (
@@ -35,7 +34,6 @@ export function shouldShowSchemeOnboarding(input: {
     !input.reading &&
     !input.settingsOpen &&
     !input.sourceFocused &&
-    !input.eggOpen &&
     !input.deepLinkError
   )
 }

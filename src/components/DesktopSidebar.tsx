@@ -34,7 +34,6 @@ interface Props {
   onNavigateHistory: () => void
   onNavigateSettings: () => void
   onNavigateAbout: () => void
-  onBrandTap?: () => void
 }
 
 export const DesktopSidebar = memo(function DesktopSidebar({
@@ -54,7 +53,6 @@ export const DesktopSidebar = memo(function DesktopSidebar({
   onNavigateHistory,
   onNavigateSettings,
   onNavigateAbout,
-  onBrandTap,
 }: Props) {
   const isHomeActive = activeTab === 'today' && !settingsRouteName
   const isLaterActive = settingsRouteName === 'later'
@@ -87,19 +85,9 @@ export const DesktopSidebar = memo(function DesktopSidebar({
 
           <div className="min-w-0 flex-1">
             <div className="flex items-baseline gap-2">
-              {onBrandTap ? (
-                <button
-                  type="button"
-                  onClick={onBrandTap}
-                  className="font-display text-[21px] font-medium tracking-wide text-paper"
-                >
-                  有所闻
-                </button>
-              ) : (
-                <span className="font-display text-[21px] font-medium tracking-wide text-paper">
-                  有所闻
-                </span>
-              )}
+              <span className="font-display text-[21px] font-medium tracking-wide text-paper">
+                有所闻X
+              </span>
               <span className="font-mono text-[9px] tracking-[0.14em] text-cinnabar-soft font-semibold">
                 NEWSNOOK
               </span>
@@ -299,11 +287,11 @@ export const DesktopSidebar = memo(function DesktopSidebar({
             </span>
           </button>
 
-          {/* 关于有所闻 */}
+          {/* 关于有所闻X */}
           <button
             type="button"
             onClick={onNavigateAbout}
-            aria-label="关于有所闻"
+            aria-label="关于有所闻X"
             className={`relative flex h-8 w-8 shrink-0 items-center justify-center rounded-xl transition-colors ${
               isAboutActive
                 ? 'bg-ink-raised text-cinnabar border border-haze'

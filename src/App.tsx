@@ -78,12 +78,6 @@ import { clearReadingHistory, listReadingHistory, migrateCachedReadingHistory, r
 import type { LinuxDoTopicSummary } from './features/linuxdo/types'
 import type { ZhihuEntityRef } from './features/zhihu/types'
 import { ConfirmDialog, OptionPickerDialog } from './components/ConfirmDialog'
-import {
-  BRAND_TITLE,
-  CurrentEasterEgg,
-  EasterEggShell,
-  useEasterEggTrigger,
-} from './features/easterEgg'
 import { proxyModeLabel } from './features/proxy/config'
 import { loadActiveSiteId, saveActiveSiteId } from './features/sites/layoutState'
 import type { SiteId } from './features/sites/types'
@@ -551,9 +545,6 @@ export default function App() {
   const [readerReturnArticle, setReaderReturnArticle] = useState<Article | null>(null)
   const [readerReturnSiteId, setReaderReturnSiteId] = useState<SiteId | null>(null)
   const readerOverlayCloserRef = useRef<(() => boolean) | null>(null)
-  const [eggOpen, setEggOpen] = useState(false)
-  const openEgg = useCallback(() => setEggOpen(true), [])
-  const { onTap: onBrandTap } = useEasterEggTrigger(openEgg)
   const [focusSourceId, setFocusSourceId] = useState<string | null>(null)
   const [categoryFilterSourceId, setCategoryFilterSourceId] = useState<string | null>(null)
 
@@ -569,7 +560,6 @@ export default function App() {
       !reading &&
       !settingsRoute &&
       !focusSourceId &&
-      !eggOpen &&
       !deepLinkError &&
       schemeOnboardingSeen,
     setTab,
@@ -756,10 +746,6 @@ export default function App() {
       if (stopProductTourIfActive()) {
         return
       }
-      if (eggOpen) {
-        setEggOpen(false)
-        return
-      }
       if (reading && readerOverlayCloserRef.current?.()) {
         return
       }
@@ -807,7 +793,7 @@ export default function App() {
       disposed = true
       if (removeListener) void removeListener()
     }
-  }, [activeSiteId, closeReader, closeSourceFeed, eggOpen, focusSourceId, leaveActiveSite, readerReturnArticle, reading, restoreReaderFromSettings, setSettingsRoute, settingsRoute, stopProductTourIfActive, tab])
+  }, [activeSiteId, closeReader, closeSourceFeed, focusSourceId, leaveActiveSite, readerReturnArticle, reading, restoreReaderFromSettings, setSettingsRoute, settingsRoute, stopProductTourIfActive, tab])
 
   const {
     articles: fetchedArticles,
@@ -1171,7 +1157,6 @@ export default function App() {
     reading: Boolean(reading),
     settingsOpen: Boolean(settingsRoute),
     sourceFocused: Boolean(focusSourceId),
-    eggOpen,
     deepLinkError,
   })
   // A first-use style choice is already usable. A returning feed must first
@@ -1195,7 +1180,6 @@ export default function App() {
     !reading &&
     !settingsRoute &&
     !focusSourceId &&
-    !eggOpen &&
     !deepLinkError
 
   const toggleSource = useCallback((id: string) => {
@@ -1899,7 +1883,7 @@ export default function App() {
         key={`preset:${activePresetId}`}
         watchUnreadCount={watchUnreadCount}
         onOpenWatch={() => setSettingsRoute({ name: 'source-watch' })}
-        title={BRAND_TITLE}
+        title="有所闻X"
         caption={
           activeFilterSource
             ? `${chineseDate()} · ${activeCategory?.label ?? ''} · ${activeFilterSource.name}`
@@ -1955,7 +1939,6 @@ export default function App() {
         onRefresh={runRefresh}
         onLoadMore={() => void loadMore(listScopeIds)}
         onOpen={openArticle}
-        onBrandTap={onBrandTap}
         onOpenLocalSearch={() => setSettingsRoute({ name: 'local-search' })}
         pullRefreshSeq={todayPullRefreshSeq}
         catalogSource={activeFilterSource?.kind === 'web-catalog' ? activeFilterSource : undefined}
@@ -1967,7 +1950,7 @@ export default function App() {
   // workspaces keep their existing page surface. The reader owns this while open.
   const statusBarSurface = reading
     ? (prefs.einkMode ? 'page' : 'toolbar')
-    : !activeSiteId && !settingsRoute && !showSchemeOnboarding && !eggOpen &&
+    : !activeSiteId && !settingsRoute && !showSchemeOnboarding &&
       (Boolean(focusSource) || tab === 'today')
       ? 'toolbar'
       : 'page'
@@ -2008,8 +1991,7 @@ export default function App() {
             setSettingsRoute(null)
           }}
           onNavigateAbout={() => setSettingsRoute({ name: 'about' })}
-          onBrandTap={onBrandTap}
-        />}
+          />}
 
         {/*
           风格引导期间把内容区搁起：Chrome 69–84 用 display:none 兼容回退，Chrome 85+
@@ -2102,10 +2084,6 @@ export default function App() {
       </div>
 
       <DlnaCastBanner />
-
-      <EasterEggShell open={eggOpen} onClose={() => setEggOpen(false)}>
-        <CurrentEasterEgg onClose={() => setEggOpen(false)} />
-      </EasterEggShell>
 
       {reading && (readerShellOnly ? (
         <ReaderEntranceShell article={reading} onBack={closeReader} />
