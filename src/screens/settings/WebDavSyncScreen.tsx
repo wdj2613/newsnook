@@ -15,8 +15,8 @@ import {
   EyeOff,
   LoaderCircle,
   RefreshCw,
-  Trash2,
   Wifi,
+  Trash2,
 } from 'lucide-react'
 
 import { ConfirmDialog } from '../../components/ConfirmDialog'
@@ -188,19 +188,19 @@ export function WebDavSyncScreen({ onBack }: { onBack: () => void }) {
               />
             }
           />
-          <div className="settings-btn-row">
-            <SettingsButton variant="primary" disabled={busy} icon={<Check size={15} />} onClick={() => void handleSave()}>
+          <div className="space-y-2.5">
+            <SettingsButton block disabled={busy} icon={<Check size={15} />} onClick={() => void handleSave()}>
               保存凭据
             </SettingsButton>
-            <SettingsButton disabled={busy} icon={<Wifi size={15} />} onClick={() => void handleTest()}>
+            <SettingsButton block disabled={busy} icon={<Wifi size={15} />} onClick={() => void handleTest()}>
               测试连接
             </SettingsButton>
+            {configured && (
+              <SettingsButton block variant="danger" icon={<Trash2 size={15} />} onClick={() => setConfirmClear(true)}>
+                清除凭据
+              </SettingsButton>
+            )}
           </div>
-          {configured && (
-            <SettingsButton block size="sm" icon={<Trash2 size={15} />} onClick={() => setConfirmClear(true)}>
-              清除凭据
-            </SettingsButton>
-          )}
           {formMessage && <p className="text-[12px] leading-relaxed text-paper-muted">{formMessage}</p>}
         </div>
         <SettingsHint>

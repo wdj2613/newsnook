@@ -47,7 +47,11 @@ for (const file of readDir('src/screens/settings').filter((name) => name.endsWit
 assert.doesNotMatch(webdav, /<button\b/, '网络同步页不得残留原生 button')
 assert.ok((webdav.match(/<SettingsButton\b/g) ?? []).length >= 7, '网络同步页按钮必须全部迁移')
 assert.doesNotMatch(webdav, /const\s+(primaryButton|ghostButton)\s*=/, '删除局部按钮样式')
-assert.ok((webdav.match(/settings-btn-row/g) ?? []).length >= 2, '并排按钮必须使用统一容器')
+assert.ok((webdav.match(/settings-btn-row/g) ?? []).length >= 1, '并排按钮必须使用统一容器')
+// 凭据操作三个按钮纵向同宽：保存 / 测试为普通态，清除为危险色
+assert.match(webdav, /<SettingsButton block disabled=\{busy\} icon=\{<Check[^>]*>\}\s*onClick=\{\(\) => void handleSave\(\)\}>\s*保存凭据/, '保存凭据必须是整行普通按钮')
+assert.match(webdav, /<SettingsButton block disabled=\{busy\} icon=\{<Wifi[^>]*>\}\s*onClick=\{\(\) => void handleTest\(\)\}>\s*测试连接/, '测试连接必须是整行普通按钮')
+assert.ok(webdav.includes('清除凭据') && /variant="danger"[\s\S]{0,200}?清除凭据/.test(webdav), '清除凭据必须是整行危险按钮')
 assert.ok((webdav.match(/className="page-x [^"]*py-4"/g) ?? []).length >= 3, '各分组内容必须补 page-x py-4')
 
 // 划词百科：设置是标准二级页，不再在阅读浮层里弹出。
