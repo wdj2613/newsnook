@@ -177,7 +177,7 @@ export function WebDavSyncScreen({ onBack }: { onBack: () => void }) {
           {formMessage && <p className="text-[12px] leading-relaxed text-paper-muted">{formMessage}</p>}
         </div>
         <SettingsHint>
-          坚果云：服务器填 <span className="font-mono">https://dav.jianguoyun.com/dav/</span>，用户名填注册邮箱，密码需在坚果云网页端「账户信息 → 安全选项 → 添加应用」生成的应用密码（不是登录密码）。凭据只存在本机安全存储，不会上传。
+          坚果云：服务器填 <span className="font-mono">https://dav.jianguoyun.com/dav/newsnook/</span>（根目录不允许直接放文件，会自动创建子目录），用户名填注册邮箱，密码需在坚果云网页端「账户信息 → 安全选项 → 添加应用」生成的应用密码（不是登录密码）。凭据只存在本机安全存储，不会上传。
         </SettingsHint>
       </SettingsSection>
 

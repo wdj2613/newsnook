@@ -291,7 +291,7 @@ NewsNook 前端完全支持现代桌面与移动端浏览器访问，支持 PWA 
 
 ### 多设备同步（WebDAV）
 
-在 Android 客户端「我的 → WebDAV 同步」里填入 WebDAV 服务器地址、用户名与应用密码即可同步订阅与偏好设置。默认预填坚果云地址（https://dav.jianguoyun.com/dav/），坚果云需在网页端生成「应用密码」。凭据只保存在本机 Keystore，同步数据以单个 JSON 文件存放在你的 WebDAV 目录；两端都有改动时会让你手动选择保留哪一份。
+在 Android 客户端「我的 → WebDAV 同步」里填入 WebDAV 服务器地址、用户名与应用密码即可同步订阅与偏好设置。默认预填坚果云地址（https://dav.jianguoyun.com/dav/newsnook/，坚果云账户根目录不允许直接放文件，应用会自动建子目录），坚果云需在网页端生成「应用密码」。凭据只保存在本机 Keystore，同步数据以单个 JSON 文件存放在你的 WebDAV 目录；两端都有改动时会让你手动选择保留哪一份。
 
 ---
 

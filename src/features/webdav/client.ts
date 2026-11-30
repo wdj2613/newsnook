@@ -34,11 +34,54 @@ function authHeaders(creds: WebDavCredentials): Record<string, string> {
   return { Authorization: basicAuthHeader(creds.username, creds.password) }
 }
 
+const PROBE_FILENAME = 'newsnook-probe.tmp'
+
+/**
+ * 尽力创建同步文件所在的各级目录（WebDAV MKCOL）。
+ * 目录已存在（405）或新建成功都继续；全部尽力而为，真正可写性由随后的 PUT 判定。
+ */
+async function ensureParentCollection(creds: WebDavCredentials): Promise<void> {
+  try {
+    const target = new URL(normalizeWebDavUrl(creds.url))
+    const segments = target.pathname.split('/').filter(Boolean)
+    let current = `${target.origin}/`
+    for (const segment of segments) {
+      current = `${current}${segment}/`
+      await CapacitorHttp.request({ url: current, method: 'MKCOL', headers: authHeaders(creds), responseType: 'text' })
+    }
+  } catch {
+    // 尽力而为：PUT 阶段会给出最终结论
+  }
+}
+
 function describeStatus(status: number): string {
   if (status === 401 || status === 403) return '用户名或应用密码错误（坚果云请用「应用密码」，不是登录密码）'
-  if (status === 404) return '服务器地址不对，或同步文件尚不存在'
+  if (status === 404) return '写入失败：该目录不允许直接放文件。坚果云请填带子目录的地址（如 https://dav.jianguoyun.com/dav/newsnook/），应用会自动创建子目录'
   if (status >= 500) return 'WebDAV 服务暂时不可用，请稍后再试'
   return `WebDAV 请求失败（HTTP ${status}）`
+}
+
+/** 真实试写探针文件确认目录可写，随后尽力删除，不影响同步文件。 */
+async function probeWrite(creds: WebDavCredentials): Promise<void> {
+  await ensureParentCollection(creds)
+  const probeUrl = `${normalizeWebDavUrl(creds.url)}${PROBE_FILENAME}`
+  const put = await CapacitorHttp.request({
+    url: probeUrl,
+    method: 'PUT',
+    headers: { ...authHeaders(creds), 'Content-Type': 'text/plain' },
+    data: 'ok',
+    responseType: 'text',
+  }).catch(() => {
+    throw new WebDavError('连不上 WebDAV 服务，请检查网络与服务器地址')
+  })
+  if (put.status < 200 || put.status >= 300) {
+    throw new WebDavError(describeStatus(put.status), put.status)
+  }
+  try {
+    await CapacitorHttp.request({ url: probeUrl, method: 'DELETE', headers: authHeaders(creds), responseType: 'text' })
+  } catch {
+    // 清理失败不影响连接结论
+  }
 }
 
 /** 下载整包文本。文件不存在时返回 null（首次同步）。 */
@@ -62,6 +105,7 @@ export async function fetchSyncFile(creds: WebDavCredentials): Promise<string | 
 
 /** 上传整包文本；WebDAV 用 PUT，若服务不支持覆盖则以 405 提示。 */
 export async function putSyncFile(creds: WebDavCredentials, content: string): Promise<void> {
+  await ensureParentCollection(creds)
   let response
   try {
     response = await CapacitorHttp.request({
@@ -83,11 +127,13 @@ export async function putSyncFile(creds: WebDavCredentials, content: string): Pr
 /** 与服务器连通性测试：能 GET 到（存在）或明确 404（不存在）都算凭据有效。 */
 export async function testConnection(creds: WebDavCredentials): Promise<{ ok: boolean; exists: boolean; message: string }> {
   try {
+    // 先真实试写，确保地址可写——避免「测试成功但同步失败」（坚果云根目录即此类）。
+    await probeWrite(creds)
     const text = await fetchSyncFile(creds)
     return {
       ok: true,
       exists: text != null,
-      message: text != null ? '连接成功，云端已有同步文件' : '连接成功，云端暂无同步文件',
+      message: text != null ? '连接成功，云端已有同步文件' : '连接成功，云端暂无同步文件，可以开始同步',
     }
   } catch (error) {
     return { ok: false, exists: false, message: error instanceof Error ? error.message : '连接失败' }

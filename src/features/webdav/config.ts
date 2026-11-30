@@ -5,7 +5,8 @@
  * 「应用密码」三项全部由用户在设置页填写；默认预填坚果云的 WebDAV 地址。
  * 凭据存 Android Keystore 支撑的 SecureStore，绝不落进普通 localStorage。
  *
- * 坚果云用法：服务器填 https://dav.jianguoyun.com/dav/ ，用户名填注册邮箱，
+ * 坚果云用法：服务器填 https://dav.jianguoyun.com/dav/newsnook/ （账户根目录
+ * 不允许直接放文件，须用子目录；填根地址会自动展开），用户名填注册邮箱，
  * 密码不是登录密码，而是「账户信息 → 安全选项 → 添加应用」生成的应用密码。
  */
 
@@ -14,7 +15,11 @@ import { Capacitor } from '@capacitor/core'
 import { SecureStoreNative, isSecureStoreAvailable } from '../account/native'
 
 /** 坚果云 WebDAV 默认入口；用户可改成任意标准 WebDAV 服务 */
-export const DEFAULT_WEBDAV_URL = 'https://dav.jianguoyun.com/dav/'
+export const DEFAULT_WEBDAV_URL = 'https://dav.jianguoyun.com/dav/newsnook/'
+
+/** 坚果云账户根目录：不允许直接放文件，自动展开到下面的同步子目录 */
+const JIANGUOYUN_ROOT_URL = 'https://dav.jianguoyun.com/dav/'
+const JIANGUOYUN_SYNC_DIR = 'newsnook'
 
 /** 同步文件落在 WebDAV 根目录下的这个文件名 */
 export const WEBDAV_FILENAME = 'newsnook-sync.json'
@@ -34,7 +39,13 @@ export interface WebDavCredentials {
 export function normalizeWebDavUrl(raw: string): string {
   const trimmed = raw.trim()
   if (!trimmed) return DEFAULT_WEBDAV_URL
-  return trimmed.endsWith('/') ? trimmed : `${trimmed}/`
+  const withSlash = trimmed.endsWith('/') ? trimmed : `${trimmed}/`
+  // 坚果云账户根目录不允许直接 PUT 文件；粘贴根地址时自动展开到专用子目录。
+  // 此前保存过根地址的旧配置在读取/请求时也会自愈，无需用户手动修改。
+  if (withSlash.toLowerCase() === JIANGUOYUN_ROOT_URL) {
+    return `${JIANGUOYUN_ROOT_URL}${JIANGUOYUN_SYNC_DIR}/`
+  }
+  return withSlash
 }
 
 function normalizeStored(value: string | null): string {
@@ -54,8 +65,9 @@ export async function readCredentials(): Promise<WebDavCredentials | null> {
       SecureStoreNative.get({ key: CRED_KEYS.username }),
       SecureStoreNative.get({ key: CRED_KEYS.password }),
     ])
+    const storedUrl = normalizeStored(url.value)
     return {
-      url: normalizeStored(url.value),
+      url: storedUrl ? normalizeWebDavUrl(storedUrl) : '',
       username: normalizeStored(username.value),
       password: normalizeStored(password.value),
     }
