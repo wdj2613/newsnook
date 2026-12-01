@@ -134,6 +134,7 @@
     "test:reading-history-ui": "npx tsx scripts/reading-history-ui.test.tsx && npx tsx scripts/reading-history-interactions.test.tsx",
     "test:local-search": "npx tsx scripts/local-search.test.ts",
     "test:recommend": "npx tsx scripts/recommend.test.ts",
+    "test:ignored-category": "npx tsx scripts/ignored-category.test.ts",
     "test:speed-read": "npx tsx scripts/speed-read.test.ts",
     "test:speed-read-share": "npx tsx scripts/speed-read-share.test.ts",
     "test:share-article": "rolldown scripts/share-article.test.ts --platform=node --format=esm --file=node_modules/.cache/newsnook/share-article.test.mjs && node node_modules/.cache/newsnook/share-article.test.mjs",

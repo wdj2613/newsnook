@@ -7,6 +7,8 @@ import {
   CATEGORIES,
   FAVORITES_CATEGORY,
   FAVORITES_CATEGORY_ID,
+  IGNORED_CATEGORY,
+  IGNORED_CATEGORY_ID,
   findCategory,
   isReservedCategoryLabel,
   DEFAULT_PRESET_CATEGORY_IDS,
@@ -210,7 +212,17 @@ export function recommendationScopeSourceIds(
 }
 
 /**
- * 首页轨道最终列表：推荐达标时插到最前，普通分类顺序不变。
+ * 「已忽略文章」固定排在轨道最左（绝对先于「全部」与「推荐」）。
+ * 它不是普通分组：不进偏好、不可改名删除、不参与排序；内容由忽略集合决定。
+ */
+export function withIgnoredCategory(categories: NewsCategory[]): NewsCategory[] {
+  if (categories.some((category) => category.id === IGNORED_CATEGORY_ID)) return categories
+  return [IGNORED_CATEGORY, ...categories]
+}
+
+/**
+ * 首页轨道最终列表：推荐达标时插到最前，普通分类顺序不变；
+ * 若已有「已忽略文章」，推荐插在它之后，保证忽略分组始终最左。
  * 推荐分类不进注册表与偏好，只在展示层拼装。
  */
 export function withRecommendCategory(
@@ -218,12 +230,13 @@ export function withRecommendCategory(
   recommendReady: boolean,
 ): NewsCategory[] {
   if (!recommendReady) return categories
-  return [RECOMMEND_CATEGORY, ...categories]
+  const insertAt = categories[0]?.id === IGNORED_CATEGORY_ID ? 1 : 0
+  return [...categories.slice(0, insertAt), RECOMMEND_CATEGORY, ...categories.slice(insertAt)]
 }
 
 /**
- * 默认选中与回退目标：跳过动态「推荐」，永远取第一个普通分类。
- * 进入软件、切换预设或当前分类失效时都以此为准，推荐只能由用户手动选中。
+ * 默认选中与回退目标：跳过动态「推荐」与「已忽略文章」，永远取第一个普通分类。
+ * 进入软件、切换预设或当前分类失效时都以此为准，忽略分组只能由用户手动横滑或点选进入。
  */
 export function withFavoriteCategory(
   categories: NewsCategory[],
@@ -235,7 +248,12 @@ export function withFavoriteCategory(
     caption: `当前预设收藏的 ${favoriteSourceIds.length} 个信源`,
     sourceIds: [...favoriteSourceIds],
   }
-  const insertAt = categories[0]?.id === RECOMMEND_CATEGORY_ID ? 1 : 0
+  // 收藏插在「推荐」之后；「已忽略文章」永远保持在最左。
+  const insertAt = categories[0]?.id === RECOMMEND_CATEGORY_ID
+    ? 1
+    : categories[0]?.id === IGNORED_CATEGORY_ID
+      ? (categories[1]?.id === RECOMMEND_CATEGORY_ID ? 2 : 1)
+      : 0
   return [...categories.slice(0, insertAt), favoriteCategory, ...categories.slice(insertAt)]
 }
 
@@ -243,7 +261,9 @@ export function defaultFeedCategoryId(categories: NewsCategory[]): CategoryId {
   return (
     categories.find(
       (category) =>
-        category.id !== RECOMMEND_CATEGORY_ID && category.id !== FAVORITES_CATEGORY_ID,
+        category.id !== RECOMMEND_CATEGORY_ID &&
+        category.id !== FAVORITES_CATEGORY_ID &&
+        category.id !== IGNORED_CATEGORY_ID,
     )?.id ?? FOLLOWS_ENABLED_SOURCES
   )
 }
@@ -268,6 +288,10 @@ export function sourceIdsForCategoryWithPrefs(
       if (!ids.includes(source.id)) ids.push(source.id)
     }
     return ids
+  }
+  if (categoryId === IGNORED_CATEGORY_ID) {
+    // 忽略分组跨全部分组取条目：只要源仍存在，被忽略的文章都能在这里找回。
+    return sourceIdsForCategoryWithPrefs(FOLLOWS_ENABLED_SOURCES, prefs, enabledIds)
   }
   return categorySourceIds(categoryId, prefs)
 }

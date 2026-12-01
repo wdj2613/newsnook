@@ -18,6 +18,11 @@ export const CATEGORY_TAXONOMY_VERSION = 4
 /** Dynamic categories are not part of the static taxonomy. */
 export const FAVORITES_CATEGORY_ID: CategoryId = 'favorites'
 export const RECOMMEND_CATEGORY_ID: CategoryId = 'recommend'
+/**
+ * 「已忽略文章」是固定系统分组，永远排在轨道最左（「全部」左边）。
+ * 内容来自滚动离开屏幕且未读的条目，集合落在本机 `newsnook:ignored`。
+ */
+export const IGNORED_CATEGORY_ID: CategoryId = 'ignored'
 
 export interface NewsCategory {
   id: CategoryId
@@ -42,9 +47,20 @@ export const RECOMMEND_CATEGORY: NewsCategory = {
   caption: '基于本机已读记录对预设内信源做个性化排序 · 数据不出本机',
 }
 
+export const IGNORED_CATEGORY: NewsCategory = {
+  id: IGNORED_CATEGORY_ID,
+  label: '已忽略文章',
+  short: '已忽略',
+  caption: '向下滚动离开屏幕且未读的条目会自动归到这里 · 仅存本机',
+}
+
 export function isReservedCategoryLabel(label: string): boolean {
   const normalized = label.trim()
-  return normalized === RECOMMEND_CATEGORY.label || normalized === FAVORITES_CATEGORY.label
+  return (
+    normalized === RECOMMEND_CATEGORY.label ||
+    normalized === FAVORITES_CATEGORY.label ||
+    normalized === IGNORED_CATEGORY.label
+  )
 }
 
 /**

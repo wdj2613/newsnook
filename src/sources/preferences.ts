@@ -68,6 +68,7 @@ export {
   updateCustomCategory,
   visibleCategories,
   withFavoriteCategory,
+  withIgnoredCategory,
   withRecommendCategory,
 } from './preferences/categoryPrefs'
 

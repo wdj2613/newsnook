@@ -10,7 +10,6 @@ interface Props {
   article: Partial<Article>
   read?: boolean
   className?: string
-  showUnreadDot?: boolean
   showVideoBadge?: boolean
 }
 
@@ -25,7 +24,6 @@ export const EditorialCoverPlaceholder = memo(function EditorialCoverPlaceholder
   article,
   read = false,
   className = 'aspect-[4/3]',
-  showUnreadDot = true,
   showVideoBadge = true,
 }: Props) {
   const config = useMemo(() => getEditorialCoverConfig(article), [article])
@@ -50,14 +48,6 @@ export const EditorialCoverPlaceholder = memo(function EditorialCoverPlaceholder
         <span className="inline-block h-1 w-1 rounded-full bg-current opacity-70" />
         <span className="truncate max-w-[105px]">{config.imprintLabel}</span>
       </span>
-
-      {/* 未读朱砂圆点（与常规图片封面位置与投影完全对齐） */}
-      {!read && showUnreadDot && (
-        <span
-          className="absolute left-2 top-2 z-20 h-1.5 w-1.5 rounded-full bg-cinnabar shadow-[0_0_0_2px_rgb(var(--tone-ink-rgb)/0.66)]"
-          aria-label="未读"
-        />
-      )}
 
       {/* 视频类型角标 */}
       {article.contentType === 'video' && showVideoBadge && (

@@ -93,6 +93,7 @@ export const ArticleRow = memo(function ArticleRow({
   return (
     <li
       ref={rootRef}
+      data-article-id={article.id}
       data-reveal={revealed ? undefined : true}
       data-read={read ? 'true' : 'false'}
       data-variant={variant}
@@ -126,12 +127,6 @@ export const ArticleRow = memo(function ArticleRow({
                 read ? 'text-paper-faint/75' : 'text-paper-faint'
               }`}
             >
-              {!read && (
-                <span
-                  className="h-1.5 w-1.5 rounded-full bg-cinnabar/90 shrink-0 shadow-[0_0_5px_rgba(196,92,74,0.4)]"
-                  aria-label="未读"
-                />
-              )}
               <span
                 role={onSourceClick ? 'button' : undefined}
                 tabIndex={onSourceClick ? 0 : undefined}
@@ -199,7 +194,6 @@ export const ArticleRow = memo(function ArticleRow({
               <EditorialCoverPlaceholder
                 article={article}
                 read={read}
-                showUnreadDot={false}
                 showVideoBadge={false}
                 className="absolute inset-0 h-full w-full"
               />
@@ -248,12 +242,6 @@ export const ArticleRow = memo(function ArticleRow({
                     : 'opacity-[0.98] group-active:opacity-90'
                 }`}
               />
-              {!read && (
-                <span
-                  className="absolute left-2 top-2 h-1.5 w-1.5 rounded-full bg-cinnabar shadow-[0_0_0_2px_rgb(var(--tone-ink-rgb)/0.66)]"
-                  aria-label="未读"
-                />
-              )}
               {article.contentType === 'video' && (
                 <span className="absolute bottom-2 right-2 rounded-full border border-white/12 bg-black/55 px-1.5 py-0.5 font-mono text-[9px] tracking-[0.08em] text-white/85 backdrop-blur-sm">
                   视频
@@ -362,7 +350,6 @@ export const ArticleRow = memo(function ArticleRow({
                   article={article}
                   read={read}
                   className={`${article.contentType === 'video' ? 'aspect-video h-auto' : 'h-38'} w-full`}
-                  showUnreadDot={false}
                 />
               </div>
             )}
@@ -539,7 +526,6 @@ export const LeadStory = memo(function LeadStory({
             <EditorialCoverPlaceholder
               article={article}
               read={read}
-              showUnreadDot={false}
               showVideoBadge={false}
               className="absolute inset-0 h-full w-full"
             />
@@ -627,7 +613,6 @@ export const LeadStory = memo(function LeadStory({
               <EditorialCoverPlaceholder
                 article={article}
                 read={read}
-                showUnreadDot={false}
                 showVideoBadge={false}
                 className="absolute inset-0 h-full w-full"
               />

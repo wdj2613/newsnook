@@ -78,7 +78,12 @@ import {
   translationProviderLabel,
 } from './features/translation/config'
 import { readAloudEngineLabel } from './features/readAloud/config'
-import { FAVORITES_CATEGORY_ID, RECOMMEND_CATEGORY_ID, type CategoryId } from './sources/categories'
+import {
+  FAVORITES_CATEGORY_ID,
+  IGNORED_CATEGORY_ID,
+  RECOMMEND_CATEGORY_ID,
+  type CategoryId,
+} from './sources/categories'
 import { applySnapshotToPrefs } from './sources/presets'
 import {
   FOLLOWS_ENABLED_SOURCES,
@@ -122,6 +127,7 @@ import {
   updateTypography,
   visibleCategories,
   withFavoriteCategory,
+  withIgnoredCategory,
   type TypographyPrefs,
 } from './sources/preferences'
 import { SOURCES, findSource } from './sources/registry'
@@ -538,6 +544,11 @@ export default function App() {
   /** 推荐排序经 ref 读取已读集合：打开文章返回时不重排，避免列表跳动 */
   const readIdsRef = useRef(readIds)
   readIdsRef.current = readIds
+  /**
+   * 「已忽略文章」：滚动离开屏幕且未读的条目 id。纯本机状态，
+   * 不进云同步 / WebDAV / 备份分区；清空该键即可让文章回到信息流。
+   */
+  const [ignoredIds, setIgnoredIds] = useState<Set<string>>(() => loadIdSet('ignored'))
   const [readingHistory, setReadingHistory] = useState<ReadingHistoryEntry[]>(() => listReadingHistory())
   const [cacheSnapshot, setCacheSnapshot] = useState(emptyCacheSnapshot)
   const cacheSnapshotReadyRef = useRef(false)
@@ -571,9 +582,26 @@ export default function App() {
    * 以内容 key 记忆 Set，避免无关偏好变化（如排版）触发就绪判定与画像重算。
    */
   const categories = useMemo(
-    () => withFavoriteCategory(regularCategories, prefs.favoriteSourceIds),
+    () => withIgnoredCategory(withFavoriteCategory(regularCategories, prefs.favoriteSourceIds)),
     [regularCategories, prefs.favoriteSourceIds],
   )
+
+  /**
+   * 批量忽略：只登记「未读且未忽略」的 id，一次提交。
+   * 已读文章不因滚动被移出信息流——忽略的意思只是「没看、也不打算现在看」。
+   */
+  const ignoreArticles = useCallback((ids: readonly string[]) => {
+    if (!ids.length) return
+    setIgnoredIds((prev) => {
+      let next: Set<string> | null = null
+      for (const id of ids) {
+        if (!id || prev.has(id) || readIdsRef.current.has(id)) continue
+        if (!next) next = new Set(prev)
+        next.add(id)
+      }
+      return next ?? prev
+    })
+  }, [])
 
   // 当前分类失效（被隐藏 / 推荐熄灭 / 首次进入不可见）时退回第一个普通分类，绝不自动落到推荐
   useEffect(() => {
@@ -815,9 +843,16 @@ export default function App() {
   }, [automaticFetchIds, bootstrapKey, categoryId, prefs.autoRefreshOnCategorySwitch])
 
   const categorySourceSet = useMemo(() => new Set(categorySourceIds), [categorySourceIds])
+  const viewingIgnored = categoryId === IGNORED_CATEGORY_ID
   const articles = useMemo(
-    () => availableArticles.filter((item) => categorySourceSet.has(item.sourceId)),
-    [availableArticles, categorySourceSet],
+    () =>
+      availableArticles.filter(
+        (item) =>
+          categorySourceSet.has(item.sourceId) &&
+          // 「已忽略文章」反向过滤：普通分组展示未忽略的条目，该分组只展示已忽略的条目。
+          viewingIgnored ? ignoredIds.has(item.id) : !ignoredIds.has(item.id),
+      ),
+    [availableArticles, categorySourceSet, ignoredIds, viewingIgnored],
   )
 
   const availableArticlesRef = useRef(availableArticles)
@@ -833,9 +868,13 @@ export default function App() {
   const articlesForCategory = useCallback(
     (id: CategoryId) => {
       const ids = new Set(sourceIdsForCategoryWithPrefs(id, prefs, enabledIds))
-      return availableArticles.filter((item) => ids.has(item.sourceId))
+      return availableArticles.filter(
+        (item) =>
+          ids.has(item.sourceId) &&
+          (id === IGNORED_CATEGORY_ID ? ignoredIds.has(item.id) : !ignoredIds.has(item.id)),
+      )
     },
-    [availableArticles, prefs, enabledIds],
+    [availableArticles, prefs, enabledIds, ignoredIds],
   )
 
   const handleCategoryChange = useCallback((newId: CategoryId) => {
@@ -904,6 +943,7 @@ export default function App() {
 
   useEffect(() => saveEnabledSources(enabledIds), [enabledIds])
   useEffect(() => saveIdSet('read', readIds), [readIds])
+  useEffect(() => saveIdSet('ignored', ignoredIds), [ignoredIds])
 
   useEffect(() => {
     laterRef.current = later
@@ -1697,6 +1737,8 @@ export default function App() {
         categories={categories}
         categoryId={categoryId}
         onCategoryChange={handleCategoryChange}
+        ignoredIds={ignoredIds}
+        onIgnoreArticles={ignoreArticles}
         availableSources={availableCategorySources}
         selectedSourceId={categoryFilterSourceId}
         onSelectSource={setCategoryFilterSourceId}
@@ -1704,7 +1746,9 @@ export default function App() {
         onToggleFavoriteSource={handleToggleFavoriteSource}
         onRenameSource={handleRenameSource}
         onRemoveSource={
-          categoryId === FAVORITES_CATEGORY_ID || categoryId === RECOMMEND_CATEGORY_ID
+          categoryId === FAVORITES_CATEGORY_ID ||
+          categoryId === RECOMMEND_CATEGORY_ID ||
+          categoryId === IGNORED_CATEGORY_ID
             ? undefined
             : handleRemoveCategorySource
         }
@@ -1716,7 +1760,9 @@ export default function App() {
               )
         }
         onMoveSourceToCategory={
-          categoryId === FAVORITES_CATEGORY_ID || categoryId === RECOMMEND_CATEGORY_ID
+          categoryId === FAVORITES_CATEGORY_ID ||
+          categoryId === RECOMMEND_CATEGORY_ID ||
+          categoryId === IGNORED_CATEGORY_ID
             ? undefined
             : handleMoveSourceToCategory
         }

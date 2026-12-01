@@ -480,15 +480,21 @@ export function saveCachedArticles(
   })
 }
 
-export function loadIdSet(key: 'later' | 'read'): Set<string> {
+/** 本机 id 集合：稍后读 / 已读 / 已忽略文章（滚动归档，不进云同步）。 */
+export type IdSetKey = 'later' | 'read' | 'ignored'
+
+/** 各集合的保留上限：忽略条目更多，避免老条目被过早挤出。 */
+const ID_SET_LIMIT: Record<IdSetKey, number> = { later: 500, read: 500, ignored: 1000 }
+
+export function loadIdSet(key: IdSetKey): Set<string> {
   return new Set(read<string[]>(key, []))
 }
 
 let saveIdSetTimer: ReturnType<typeof setTimeout> | null = null
 const pendingIdSets = new Map<string, string[]>()
 
-export function saveIdSet(key: 'later' | 'read', ids: Set<string>): void {
-  pendingIdSets.set(key, [...ids].slice(-500))
+export function saveIdSet(key: IdSetKey, ids: Set<string>): void {
+  pendingIdSets.set(key, [...ids].slice(-ID_SET_LIMIT[key]))
   if (saveIdSetTimer) return
   saveIdSetTimer = setTimeout(() => {
     saveIdSetTimer = null

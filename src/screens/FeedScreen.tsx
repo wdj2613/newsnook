@@ -25,7 +25,7 @@ import type { TranslationPrefs } from '../features/translation/types'
 import { useCatalogSession } from '../features/siteCatalog/useCatalogSession'
 import { catalogProfileFor } from '../features/siteCatalog/profile'
 import { catalogSearchRequest } from '../features/siteCatalog/requests'
-import { RECOMMEND_CATEGORY_ID, type CategoryId, type NewsCategory } from '../sources/categories'
+import { IGNORED_CATEGORY_ID, RECOMMEND_CATEGORY_ID, type CategoryId, type NewsCategory } from '../sources/categories'
 import type { HomeFeedLayout } from '../sources/preferences'
 import { findSource, type NewsSource } from '../sources/registry'
 import type { ResolvedTheme } from '../lib/theme'
@@ -61,6 +61,10 @@ interface Props {
   /** 当前分类可移动到的普通分类（不含聚合分类与当前分类） */
   moveTargetCategories?: NewsCategory[]
   onMoveSourceToCategory?: (sourceId: string, targetCategoryId: CategoryId) => void
+  /** 已忽略文章的条目 id；普通分组会剔除，'ignored' 分组只保留 */
+  ignoredIds?: ReadonlySet<string>
+  /** 把滚动离开上方且未读的条目归档进「已忽略文章」 */
+  onIgnoreArticles?: (ids: readonly string[]) => void
   /** 当前分类下选中的单个信源 ID（null 为全部） */
   selectedSourceId?: string | null
   /** 切换选中的单个信源 */
@@ -230,6 +234,8 @@ export const FeedScreen = memo(function FeedScreen({
   availableSources,
   moveTargetCategories,
   onMoveSourceToCategory,
+  ignoredIds = EMPTY_ARTICLE_IDS,
+  onIgnoreArticles,
   selectedSourceId,
   onSelectSource,
   favoriteSourceIds,
@@ -333,6 +339,8 @@ export const FeedScreen = memo(function FeedScreen({
   const skipRevealAfterSwipe = useRef(false)
 
   const activeTranslationPrefs = translationPrefs ?? DEFAULT_TRANSLATION_PREFS
+  /** 已忽略分组本身不参与归档；刷新中列表在重建，也不归档 */
+  const ignoreDisabled = categoryId === IGNORED_CATEGORY_ID || refreshing
   const { translations } = useFeedTranslation(
     articles,
     activeTranslationPrefs,
@@ -481,6 +489,8 @@ export const FeedScreen = memo(function FeedScreen({
   useEffect(
     () => () => {
       if (scrollFrameRef.current) window.cancelAnimationFrame(scrollFrameRef.current)
+      if (ignoreScanFrameRef.current) window.cancelAnimationFrame(ignoreScanFrameRef.current)
+      if (ignoreScanTimerRef.current) window.clearTimeout(ignoreScanTimerRef.current)
     },
     [],
   )
@@ -490,12 +500,84 @@ export const FeedScreen = memo(function FeedScreen({
 
   const swipeTransition =
     transitionMs > 0 ? `transform ${transitionMs}ms var(--ease-ink)` : 'none'
+
+  /**
+   * 滚动归档：把「从阅读区上方整块划出」且未读的条目交给上层忽略。
+   * 判定以 DOM 中第一个仍露出的条目为界——它之前的条目必然整块在视口上方，
+   * 因此被窗口化成占位（没有 data-article-id）的远端条目也会一并归档，不会漏。
+   * 停手 180ms 再提交，滚动中列表不塌陷；补偿滚动放在渲染提交之后，避免先跳一下。
+   */
+  const ignoreScanTimerRef = useRef(0)
+  const ignoreScanFrameRef = useRef(0)
+  /** 移除后要保住的锚点：让用户正在看的那一条停在原来的屏幕位置 */
+  const ignoreAnchorRef = useRef<{ id: string; screenY: number } | null>(null)
+
+  const flushIgnoredArticles = useCallback((scroller: HTMLElement) => {
+    ignoreScanTimerRef.current = 0
+    if (!onIgnoreArticles) return
+    // 渲染顺序与 DOM 顺序一致：头条在前，其余按时间线分组；spacer 只是缺少属性
+    const order = lead ? [lead, ...rest] : rest
+    if (!order.length) return
+    const mountedRows = scroller.querySelectorAll<HTMLElement>('[data-article-id]')
+    if (!mountedRows.length) return
+    const containerTop = scroller.getBoundingClientRect().top
+    let boundary: HTMLElement | null = null
+    for (const row of mountedRows) {
+      // 行底边仍越过容器顶部 → 这一条还在屏幕内（含只露一点）
+      if (row.getBoundingClientRect().bottom > containerTop + 1) {
+        boundary = row
+        break
+      }
+    }
+    if (!boundary) return
+    const boundaryId = boundary.dataset.articleId
+    const boundaryIndex = order.findIndex((item) => item.id === boundaryId)
+    if (boundaryIndex <= 0) return
+    const ids = order
+      .slice(0, boundaryIndex)
+      .filter((item) => !readIds.has(item.id) && !ignoredIds.has(item.id))
+      .map((item) => item.id)
+    if (!ids.length) return
+    ignoreAnchorRef.current = {
+      id: order[boundaryIndex].id,
+      screenY: boundary.getBoundingClientRect().top - containerTop,
+    }
+    onIgnoreArticles(ids)
+  }, [ignoredIds, lead, onIgnoreArticles, readIds, rest])
+
+  // 条目真正从列表移除（React 已提交）之后再补偿滚动，避免列表先跳一下
+  useLayoutEffect(() => {
+    const anchor = ignoreAnchorRef.current
+    if (!anchor) return
+    ignoreAnchorRef.current = null
+    const scroller = containerRef.current
+    if (!scroller) return
+    const row = scroller.querySelector<HTMLElement>(`[data-article-id="${CSS.escape(anchor.id)}"]`)
+    if (!row) return
+    const offset = row.getBoundingClientRect().top - scroller.getBoundingClientRect().top
+    const nextTop = Math.max(0, scroller.scrollTop + (offset - anchor.screenY))
+    scroller.scrollTop = nextTop
+    scrollTopRef.current = nextTop
+    if (categoryId) scrollByCategory.current[categoryId] = nextTop
+  }, [articles, categoryId, containerRef])
+
+  const scheduleIgnoreScan = useCallback((scroller: HTMLElement | null) => {
+    if (!scroller || !onIgnoreArticles || ignoreDisabled) return
+    if (ignoreScanFrameRef.current) return
+    ignoreScanFrameRef.current = window.requestAnimationFrame(() => {
+      ignoreScanFrameRef.current = 0
+      if (ignoreScanTimerRef.current) window.clearTimeout(ignoreScanTimerRef.current)
+      ignoreScanTimerRef.current = window.setTimeout(() => flushIgnoredArticles(scroller), 180)
+    })
+  }, [flushIgnoredArticles, ignoreDisabled, onIgnoreArticles])
+
   // 下拉回弹只作用在纵向；切勿和横滑共用同一个 transition，否则松手归零会再播一遍水平滑入
   const onListScroll = (event: React.UIEvent<HTMLDivElement>) => {
     const target = event.currentTarget
     const top = target.scrollTop
     scrollTopRef.current = top
     if (categoryId) scrollByCategory.current[categoryId] = top
+    scheduleIgnoreScan(target)
     if (scrollFrameRef.current) return
     scrollFrameRef.current = window.requestAnimationFrame(() => {
       scrollFrameRef.current = 0
@@ -683,6 +765,12 @@ export const FeedScreen = memo(function FeedScreen({
                   暂时没有可推荐的新内容：可能这批候选都读过了，或还没取到列表。
                   <br />
                   下拉刷新会拉取新内容并重算推荐。
+                </p>
+              ) : categoryId === IGNORED_CATEGORY_ID ? (
+                <p>
+                  还没有被忽略的文章。
+                  <br />
+                  向下滚动时，划出屏幕且没读过的条目会自动归到这里。
                 </p>
               ) : (
                 <p>

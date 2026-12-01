@@ -22,6 +22,7 @@ import {
   DEFAULT_PRESET_CATEGORY_IDS,
   DEFAULT_PRESET_CATEGORY_SOURCES,
   FAVORITES_CATEGORY_ID,
+  IGNORED_CATEGORY_ID,
   RECOMMEND_CATEGORY_ID,
   type CategoryId,
   type NewsCategory,
@@ -163,13 +164,15 @@ export const FOLLOWS_ENABLED_SOURCES: CategoryId = 'mix'
 
 /**
  * 聚合分类：信源由布局推导而非逐分类编辑（综合=频道启用列表；推荐=预设启用信源并集）。
+ * 「已忽略文章」同样不接受逐分类编辑，内容由忽略集合决定。
  * 不接受 categorySources 覆盖，持久化时同样跳过。
  */
 export function isAggregateCategoryId(categoryId: CategoryId): boolean {
   return (
     categoryId === FOLLOWS_ENABLED_SOURCES ||
     categoryId === FAVORITES_CATEGORY_ID ||
-    categoryId === RECOMMEND_CATEGORY_ID
+    categoryId === RECOMMEND_CATEGORY_ID ||
+    categoryId === IGNORED_CATEGORY_ID
   )
 }
 
