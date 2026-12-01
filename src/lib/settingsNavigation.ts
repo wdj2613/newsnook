@@ -28,38 +28,6 @@ export type SettingsRoute =
   | { name: 'changelog' }
   | { name: 'licenses' }
 
-/** 一级页（从「我的」直接进入）；其余为它们的下钻目标。 */
-const ROOT_ROUTES = new Set<SettingsRoute['name']>([
-  'presets',
-  'source-watch',
-  'categories',
-  'custom-sources',
-  'typography',
-  'appearance',
-  'storage',
-  'translation',
-  'read-aloud',
-  'ai',
-  'proxy',
-  'later',
-  'history',
-  'local-search',
-  'webdav-sync',
-  'wiki',
-  'about',
-])
-
-/**
- * 设置栈深度：`null`（没有设置页）为 0，一级页为 1，下钻页为 2。
- *
- * 深度只用于判断页面切换方向，不参与导航本身——父页仍由
- * `settingsBackRoute()` 决定，两者不得各自演化成两套层级。
- */
-export function settingsRouteDepth(route: SettingsRoute | null): number {
-  if (!route) return 0
-  return ROOT_ROUTES.has(route.name) ? 1 : 2
-}
-
 /** The header, swipe and Android back actions must resolve the same parent. */
 export function settingsBackRoute(route: SettingsRoute): SettingsRoute | null {
   switch (route.name) {

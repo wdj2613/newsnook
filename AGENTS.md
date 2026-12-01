@@ -98,7 +98,6 @@ newsnook/
 | 分享短链 / App 唤起深链 | `lib/shareToken.ts`（token 编解码） · `lib/shareLink.ts` · `lib/appDeepLink.ts` · `functions/lib/shareCard.ts`（爬虫 OG 卡片） · `wrangler.jsonc`（`run_worker_first`） |
 | 墨水屏 | `lib/eink.ts` · `hooks/usePagedReader.ts` · `styles/accessibility.css` 中 `[data-eink]`（站点补充规则在对应样式模块） |
 | 主题 / 排版 | `lib/theme.ts`（明暗 + 风格方案注册表） · `lib/customScheme.ts`（自定义配色推导） · `sources/preferences.ts` · `styles/theme.css`（`data-scheme` 方案块） · `styles/reader/`（阅读排版）；`index.css` 仅维护导入顺序 |
-| 页面切换动效 | `lib/pageTransition.ts`（方向判定 + 抑制） · `components/PageTransitionSurface.tsx`（包装层） · `lib/readerClose.ts`（阅读器关闭判定表） · `styles/page-transition.css`；只动合成层属性、`fill-mode` 只用 `backwards`，说明见 [`docs/page-motion.md`](./docs/page-motion.md)；`test:page-transition` / `test:reader-exit` |
 | 应用更新 | `features/appUpdate/` |
 | 日志 / 调试输出 | `lib/logger.ts`（`log.*` 命名空间；禁止 `src/` 直接 `console.*`） |
 | Android 构建 / 签名 | `docs/android-build.md` · `scripts/android-*.mjs` |
@@ -248,7 +247,6 @@ Cloud 单机部署：[`docs/cloud-deploy.md`](./docs/cloud-deploy.md)（`cloud/d
 | [`docs/architecture.md`](./docs/architecture.md) | 分层、数据流、持久化、风险 |
 | [`docs/user-guide.md`](./docs/user-guide.md) | 用户操作手册 |
 | [`docs/local-recommend.md`](./docs/local-recommend.md) | 本地推荐：原理、权重与效果（与代码同步） |
-| [`docs/page-motion.md`](./docs/page-motion.md) | 页面切换动效：方向判定、性能约定、抑制路径、阅读器退出 |
 | [`docs/android-build.md`](./docs/android-build.md) | 构建、签名、CI |
 | [`docs/cloud-deploy.md`](./docs/cloud-deploy.md) | NewsNook Cloud 部署、迁移、备份与冒烟 |
 | [`docs/news-sources.md`](./docs/news-sources.md) | 源探测与频道笔记 |

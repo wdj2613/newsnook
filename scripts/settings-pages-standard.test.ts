@@ -22,19 +22,18 @@ for (const file of screens) {
   assert.match(source, /onBack=/, `${file} 必须提供返回行为`)
 }
 
-// 2. 进入动效来自全应用共用的页面切换内核；设置页不再自持关键帧或内联 animation。
-assert.doesNotMatch(shell, /<style>/, 'SettingsShell 不得注入内联 <style>')
+// 2. 入场动画只有一条，定义在 CSS 里；组件不再注入 <style> 或内联 animation
+assert.doesNotMatch(shell, /<style>/, 'SettingsShell 不得再注入内联 <style>')
 assert.doesNotMatch(shell, /style=\{\{\s*animation/, 'SettingsShell 不得内联动画')
-assert.match(shell, /usePageTransition\(\)/, '外壳必须从页面切换内核取方向')
-assert.match(shell, /data-page-enter=\{direction === 'none' \? undefined : direction\}/, '外壳必须把方向写到 data-page-enter')
-assert.doesNotMatch(css, /@keyframes settings-page-in/, '设置页不得再自持页面级关键帧')
-assert.doesNotMatch(css, /\.paper-settings-shell-body\s*\{[^}]*animation:/, '页面级 animation 必须移出设置样式')
-
-const transitionCss = read('src/styles/page-transition.css')
-assert.match(transitionCss, /@keyframes page-enter-forward/, '全应用共用的进入关键帧必须存在')
-assert.match(transitionCss, /\[data-page-enter='forward'\][\s\S]*?var\(--pt-enter\)/, '进入时长必须走 token')
-assert.match(transitionCss, /@media \(prefers-reduced-motion: reduce\) \{[\s\S]*?\[data-page-enter\][\s\S]*?animation: none/, '必须尊重减少动效')
-assert.match(transitionCss, /html\[data-eink='1'\] \[data-page-enter\][\s\S]*?animation: none/, '墨水屏必须关闭动画')
+assert.match(shell, /paper-settings-shell-body/, '外壳必须挂统一动画类')
+assert.match(css, /@keyframes settings-page-in/, '统一动画必须定义在 settings-paper.css')
+assert.match(
+  css,
+  /\.paper-settings-shell-body\s*\{[\s\S]*?animation:\s*settings-page-in var\(--settings-motion-page\)/,
+  '动画时长必须走 token',
+)
+assert.match(css, /@media \(prefers-reduced-motion: reduce\) \{\s*\.paper-settings-shell-body \{ animation: none; \}/, '必须尊重减少动效')
+assert.match(css, /html\[data-eink='1'\] \.paper-settings-shell-body \{ animation: none; \}/, '墨水屏必须关闭动画')
 
 for (const file of screens) {
   const source = read(`${dir}/${file}`)

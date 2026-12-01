@@ -206,9 +206,19 @@ html[data-theme='dark'][data-scheme='ink'] .paper-settings-shell {
   .paper-settings-root *, .paper-settings-shell * { transition-duration: 0ms !important; }
 }
 
-/* 二级页的进入动效已统一到 styles/page-transition.css 的页面包装层：
-   全部页面（设置、文章、Tab、工作区）共用一套方向感知的关键帧，
-   这里只保留设置页自己的排版与表面，不再持有页面级 animation。 */
+/* 二级页统一入场：所有设置页共用一条动画，时长/缓动由 token 控制。
+   页面切换只做 12px 位移，避免 scale + blur 在旧 WebView 上卡首帧。 */
+@keyframes settings-page-in {
+  from { opacity: .92; transform: translate3d(12px, 0, 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+.paper-settings-shell-body {
+  animation: settings-page-in var(--settings-motion-page) var(--ease-ink) both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .paper-settings-shell-body { animation: none; }
+}
+html[data-eink='1'] .paper-settings-shell-body { animation: none; }
 
 /* 二级设置：内容分组，保留内部真实表单/开关/对话框的 DOM 与业务事件。 */
 .paper-settings-shell-header {

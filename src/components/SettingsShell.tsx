@@ -4,7 +4,6 @@ import { ArrowLeft } from 'lucide-react'
 import { useEdgeSwipeBack } from '../hooks/useEdgeSwipeBack'
 import { useReducedMotion } from '../hooks/useReducedMotion'
 import { haptics } from '../lib/haptics'
-import { usePageTransition } from '../lib/pageTransition'
 
 interface Props {
   title: ReactNode
@@ -20,8 +19,6 @@ interface Props {
 /** 设置页始终保留不透明背景；返回直接交给路由，内容层负责轻量入场与右滑。 */
 export function SettingsShell({ title, caption, toolbar, className, action, footer, onBack, children }: Props) {
   const reduced = useReducedMotion()
-  // 方向由 App 的路由变化决定；页面自身重渲染不得重播进入动效。
-  const direction = usePageTransition()
   const containerRef = useRef<HTMLDivElement | null>(null)
   const onBackRef = useRef(onBack)
   onBackRef.current = onBack
@@ -41,7 +38,6 @@ export function SettingsShell({ title, caption, toolbar, className, action, foot
   return (
     <div
       className={`paper-settings-shell absolute inset-0 z-30 flex flex-col overflow-hidden bg-ink ${className ?? ""}`}
-      data-page-enter={direction === 'none' ? undefined : direction}
       style={{
         paddingBottom: 'var(--sab)',
       }}
