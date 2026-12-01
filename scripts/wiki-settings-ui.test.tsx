@@ -40,7 +40,8 @@ assert.doesNotMatch(layerSource, /wiki-settings-row/, '阅读浮层不得再渲�
 assert.match(layerSource, /newsnook:open-wiki-settings/, '阅读器齿轮改为跳转设置页')
 
 const buttonCss = readFileSync('src/styles/settings-paper.css', 'utf8')
-assert.match(buttonCss, /\.settings-btn\s*\{[^}]*min-height:\s*44px;/s, '统一按钮基准高度 44px')
+assert.match(buttonCss, /--settings-btn-height-md:\s*44px;/, '统一按钮基准高度 44px（走 token）')
+assert.match(buttonCss, /\.settings-btn\s*\{[^}]*min-height:\s*var\(--settings-btn-height-md\);/, '按钮高度必须引用基准 token')
 assert.match(buttonCss, /\.settings-btn-row\s*\{[^}]*flex-wrap:\s*wrap;/s, '并排按钮必须可换行')
 assert.match(buttonCss, /\.settings-btn--primary\s*\{[^}]*border-color:\s*rgb\(var\(--tone-cinnabar-rgb\)/s, '主按钮走主题朱砂 token')
 
