@@ -19,8 +19,10 @@ export const CATEGORY_TAXONOMY_VERSION = 4
 export const FAVORITES_CATEGORY_ID: CategoryId = 'favorites'
 export const RECOMMEND_CATEGORY_ID: CategoryId = 'recommend'
 /**
- * 「已忽略文章」是固定系统分组，永远排在轨道最左（「全部」左边）。
- * 内容来自滚动离开屏幕且未读的条目，集合落在本机 `newsnook:ignored`。
+ * 「历史」是固定系统分组，永远排在轨道最左（「全部」左边）。
+ * 它是离开信息流条目的统一归档：滚动离开屏幕且未读的条目（`newsnook:ignored`）
+ * 与已读过（打开过）的条目（`newsnook:read`）都归到这里，普通分组只留未读。
+ * 集合 id 与存储键沿用 `ignored`，老数据无需迁移。
  */
 export const IGNORED_CATEGORY_ID: CategoryId = 'ignored'
 
@@ -49,9 +51,9 @@ export const RECOMMEND_CATEGORY: NewsCategory = {
 
 export const IGNORED_CATEGORY: NewsCategory = {
   id: IGNORED_CATEGORY_ID,
-  label: '已忽略文章',
-  short: '已忽略',
-  caption: '向下滚动离开屏幕且未读的条目会自动归到这里 · 仅存本机',
+  label: '历史',
+  short: '历史',
+  caption: '已读过与划出屏幕未读的条目自动归到这里 · 仅存本机',
 }
 
 export function isReservedCategoryLabel(label: string): boolean {

@@ -164,7 +164,7 @@ export const FOLLOWS_ENABLED_SOURCES: CategoryId = 'mix'
 
 /**
  * 聚合分类：信源由布局推导而非逐分类编辑（综合=频道启用列表；推荐=预设启用信源并集）。
- * 「已忽略文章」同样不接受逐分类编辑，内容由忽略集合决定。
+ * 「历史」同样不接受逐分类编辑，内容由「已读 ∪ 已忽略」集合决定。
  * 不接受 categorySources 覆盖，持久化时同样跳过。
  */
 export function isAggregateCategoryId(categoryId: CategoryId): boolean {

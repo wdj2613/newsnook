@@ -61,9 +61,9 @@ interface Props {
   /** 当前分类可移动到的普通分类（不含聚合分类与当前分类） */
   moveTargetCategories?: NewsCategory[]
   onMoveSourceToCategory?: (sourceId: string, targetCategoryId: CategoryId) => void
-  /** 已忽略文章的条目 id；普通分组会剔除，'ignored' 分组只保留 */
+  /** 已离开信息流（已读或已忽略）的条目 id；普通分组会剔除，'ignored'（界面名「历史」）分组只保留 */
   ignoredIds?: ReadonlySet<string>
-  /** 把滚动离开上方且未读的条目归档进「已忽略文章」 */
+  /** 把滚动离开上方且未读的条目归档进「历史」 */
   onIgnoreArticles?: (ids: readonly string[]) => void
   /** 当前分类下选中的单个信源 ID（null 为全部） */
   selectedSourceId?: string | null
@@ -339,7 +339,7 @@ export const FeedScreen = memo(function FeedScreen({
   const skipRevealAfterSwipe = useRef(false)
 
   const activeTranslationPrefs = translationPrefs ?? DEFAULT_TRANSLATION_PREFS
-  /** 已忽略分组本身不参与归档；刷新中列表在重建，也不归档 */
+  /** 「历史」分组本身不参与归档；刷新中列表在重建，也不归档 */
   const ignoreDisabled = categoryId === IGNORED_CATEGORY_ID || refreshing
   const { translations } = useFeedTranslation(
     articles,
@@ -502,7 +502,7 @@ export const FeedScreen = memo(function FeedScreen({
     transitionMs > 0 ? `transform ${transitionMs}ms var(--ease-ink)` : 'none'
 
   /**
-   * 滚动归档：把「从阅读区上方整块划出」且未读的条目交给上层忽略。
+   * 滚动归档：把「从阅读区上方整块划出」且未读的条目交给上层归档进「历史」。
    * 判定以 DOM 中第一个仍露出的条目为界——它之前的条目必然整块在视口上方，
    * 因此被窗口化成占位（没有 data-article-id）的远端条目也会一并归档，不会漏。
    * 停手 180ms 再提交，滚动中列表不塌陷；补偿滚动放在渲染提交之后，避免先跳一下。
@@ -768,9 +768,9 @@ export const FeedScreen = memo(function FeedScreen({
                 </p>
               ) : categoryId === IGNORED_CATEGORY_ID ? (
                 <p>
-                  还没有被忽略的文章。
+                  历史里还没有文章。
                   <br />
-                  向下滚动时，划出屏幕且没读过的条目会自动归到这里。
+                  打开读过的文章，以及向下滚动时划出屏幕、没读过的条目，都会自动归到这里。
                 </p>
               ) : (
                 <p>

@@ -545,8 +545,9 @@ export default function App() {
   const readIdsRef = useRef(readIds)
   readIdsRef.current = readIds
   /**
-   * 「已忽略文章」：滚动离开屏幕且未读的条目 id。纯本机状态，
-   * 不进云同步 / WebDAV / 备份分区；清空该键即可让文章回到信息流。
+   * 「历史」归档集合之一：滚动离开屏幕且未读的条目 id（老数据沿用 `ignored` 键）。纯本机状态，
+   * 不进云同步 / WebDAV / 备份分区；清空该键即可让这些文章回到信息流。
+   * 「历史」分组同时包含已读条目（`readIds`），见下方 `historyIds`。
    */
   const [ignoredIds, setIgnoredIds] = useState<Set<string>>(() => loadIdSet('ignored'))
   const [readingHistory, setReadingHistory] = useState<ReadingHistoryEntry[]>(() => listReadingHistory())
@@ -843,16 +844,24 @@ export default function App() {
   }, [automaticFetchIds, bootstrapKey, categoryId, prefs.autoRefreshOnCategorySwitch])
 
   const categorySourceSet = useMemo(() => new Set(categorySourceIds), [categorySourceIds])
-  const viewingIgnored = categoryId === IGNORED_CATEGORY_ID
+  /**
+   * 「历史」归档集合：已读（打开过）与划出屏幕未读的条目并集。
+   * 普通分组只留未读；「历史」分组反过来只展示这个并集。
+   */
+  const historyIds = useMemo(
+    () => (ignoredIds.size ? new Set([...ignoredIds, ...readIds]) : readIds),
+    [ignoredIds, readIds],
+  )
+  const viewingHistory = categoryId === IGNORED_CATEGORY_ID
   const articles = useMemo(
     () =>
       availableArticles.filter(
         (item) =>
           categorySourceSet.has(item.sourceId) &&
-          // 「已忽略文章」反向过滤：普通分组展示未忽略的条目，该分组只展示已忽略的条目。
-          viewingIgnored ? ignoredIds.has(item.id) : !ignoredIds.has(item.id),
+          // 「历史」反向过滤：普通分组只展示未读条目，该分组只展示已读/已忽略的条目。
+          viewingHistory ? historyIds.has(item.id) : !historyIds.has(item.id),
       ),
-    [availableArticles, categorySourceSet, ignoredIds, viewingIgnored],
+    [availableArticles, categorySourceSet, historyIds, viewingHistory],
   )
 
   const availableArticlesRef = useRef(availableArticles)
@@ -871,10 +880,10 @@ export default function App() {
       return availableArticles.filter(
         (item) =>
           ids.has(item.sourceId) &&
-          (id === IGNORED_CATEGORY_ID ? ignoredIds.has(item.id) : !ignoredIds.has(item.id)),
+          (id === IGNORED_CATEGORY_ID ? historyIds.has(item.id) : !historyIds.has(item.id)),
       )
     },
-    [availableArticles, prefs, enabledIds, ignoredIds],
+    [availableArticles, prefs, enabledIds, historyIds],
   )
 
   const handleCategoryChange = useCallback((newId: CategoryId) => {

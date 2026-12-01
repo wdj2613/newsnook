@@ -480,11 +480,17 @@ export function saveCachedArticles(
   })
 }
 
-/** 本机 id 集合：稍后读 / 已读 / 已忽略文章（滚动归档，不进云同步）。 */
+/**
+ * 本机 id 集合：稍后读 / 已读 / 已忽略。后两者都归档进首页「历史」分组，不进云同步。
+ * `ignored` 键名沿用旧名，内容与语义不变，避免老数据迁移。
+ */
 export type IdSetKey = 'later' | 'read' | 'ignored'
 
-/** 各集合的保留上限：忽略条目更多，避免老条目被过早挤出。 */
-const ID_SET_LIMIT: Record<IdSetKey, number> = { later: 500, read: 500, ignored: 1000 }
+/**
+ * 各集合的保留上限。已读与已忽略都会把条目移出普通分组，
+ * 被挤出上限的老 id 会重新出现在信息流里，因此两者都取 1000 条。
+ */
+const ID_SET_LIMIT: Record<IdSetKey, number> = { later: 500, read: 1000, ignored: 1000 }
 
 export function loadIdSet(key: IdSetKey): Set<string> {
   return new Set(read<string[]>(key, []))
