@@ -1,4 +1,4 @@
-import { readAppStyles } from './helpers/readAppStyles'
+import { readAllAppStyles } from './helpers/readAppStyles'
 /**
  * 视频全屏必须走原生藏栏；HTML requestFullscreen 在边到边 WebView 里只会让状态栏变透明浮层。
  * 用法：npx tsx scripts/native-fullscreen.test.ts
@@ -113,7 +113,7 @@ function clearBridge() {
   assert.match(plugin, /public void setVideoFullscreen\(PluginCall call\)/)
   assert.match(plugin, /\(\(BrowserFullscreenHost\) activity\)\.setVideoFullscreen\(active\)/)
 
-  const css = readAppStyles()
+  const css = readAllAppStyles()
   // Chrome V2 uses a narrower gradient and keeps symmetric side padding.
   // Test the behavior rather than the old exact padding numbers.
   assert.match(css, /\.ink-video-top-chrome\s*\{[^}]*padding:\s*9px 14px 23px/s)
