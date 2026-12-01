@@ -1,0 +1,116 @@
+/*
+ * 页面级切换动效：全应用唯一实现。
+ *
+ * 约束（改之前先读 docs/page-motion.md）：
+ * - 只动 transform 与 opacity，两者都由合成器处理，不触发布局与重绘。
+ * - `animation-fill-mode` 只能是 backwards。用 both/forwards 会让动画样式在结束后
+ *   继续压在元素上：包装层会一直持有 transform，于是成为后代 fixed 元素的包含块，
+ *   并压掉边缘右滑、分类横滑这些直接写内联 transform 的手势层。
+ * - 不给包装层写 will-change：浏览器会按动画自动提升合成层，动画结束即回收。
+ * - 时长和位移走 token，页面不得内联 animation。
+ */
+:root {
+  --pt-enter: 180ms;
+  --pt-exit: 160ms;
+  --pt-tab: 140ms;
+  --pt-shift: 16px;
+}
+
+@keyframes page-enter-forward {
+  from {
+    opacity: 0.96;
+    transform: translate3d(var(--pt-shift), 0, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes page-enter-back {
+  from {
+    opacity: 0.96;
+    transform: translate3d(calc(var(--pt-shift) * -1), 0, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+/* Tab 之间只做淡入：列表内部有自己的逐项 reveal，再叠位移会变成双重动效。 */
+@keyframes page-enter-fade {
+  from {
+    opacity: 0.86;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes page-exit-back {
+  from {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    opacity: 0;
+    transform: translate3d(var(--pt-shift), 0, 0);
+  }
+}
+
+[data-page-enter='forward'] {
+  animation: page-enter-forward var(--pt-enter) var(--ease-ink) backwards;
+}
+
+[data-page-enter='back'] {
+  animation: page-enter-back var(--pt-enter) var(--ease-ink) backwards;
+}
+
+[data-page-enter='fade'] {
+  animation: page-enter-fade var(--pt-tab) var(--ease-ink) backwards;
+}
+
+[data-page-leave='back'] {
+  animation: page-exit-back var(--pt-exit) var(--ease-ink) backwards;
+  pointer-events: none;
+}
+
+/* 启动接续：系统开屏撤除的同一帧开始淡入真实界面，只是透明度，不掺位移。 */
+@keyframes page-boot-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+html[data-boot-handoff] #root {
+  animation: page-boot-in 200ms var(--ease-ink) backwards;
+}
+
+/*
+ * 三级抑制，语义与 `data-eink` / `?log=` 一类调试约定相同：
+ * 系统「减少动效」、墨水屏模式、运行时调试关闭。三者都必须让页面切换立即完成，
+ * 而不是把时长压到 0.01ms 后再等一帧——退出流程要据此走同步分支。
+ */
+@media (prefers-reduced-motion: reduce) {
+  [data-page-enter],
+  [data-page-leave],
+  html[data-boot-handoff] #root {
+    animation: none;
+  }
+}
+
+html[data-eink='1'] [data-page-enter],
+html[data-eink='1'] [data-page-leave],
+html[data-eink='1'][data-boot-handoff] #root {
+  animation: none;
+}
+
+html[data-page-motion='off'] [data-page-enter],
+html[data-page-motion='off'] [data-page-leave],
+html[data-page-motion='off'][data-boot-handoff] #root {
+  animation: none;
+}

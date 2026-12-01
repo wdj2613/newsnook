@@ -6,7 +6,7 @@
 
 | 产物 | 优化前 | 优化后 | 说明 |
 |---|---|---|---|
-| 首屏 CSS（index-*.css） | 371.9 kB / gzip 55.0 kB | 329.5 kB / gzip 48.2 kB | 阅读器与播放器样式改为随 ReaderScreen 加载 |
+| 首屏 CSS（index-*.css） | 371.9 kB / gzip 55.0 kB | 331.6 kB / gzip 48.4 kB | 阅读器与播放器样式改为随 ReaderScreen 加载；页面切换动效新增约 1.1 kB |
 | 首屏 JS（index-*.js） | 547.7 kB / gzip 172.2 kB | 548.7 kB / gzip 172.4 kB | React + 首页信息流，基本持平 |
 | 阅读器 CSS chunk | 计入首屏 | 42.4 kB 独立 chunk | 首次进入阅读器才加载 |
 
@@ -32,6 +32,8 @@ npm run build                      # 看 index-*.css / index-*.js 体积
 npm run test:initial-css-budget    # 防止功能页样式回流首屏
 npm run test:interaction-performance
 npm run test:screen-loading
+npm run test:page-transition       # 页面切换只允许合成层属性，且三条抑制路径齐全
+npm run test:reader-exit           # 阅读器退出必须单次导航、可同步收尾
 ```
 
 真机冷启动可用 `scripts/android-startup-metrics.mjs` 与 macrobenchmark 文档（`docs/android-startup-macrobenchmark.md`）复测；Web 侧用 Chrome Performance 面板确认首帧没有长任务。

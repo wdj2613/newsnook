@@ -136,6 +136,14 @@ import { SITES, SOURCES, findSite, findSource } from './sources/registry'
 import { setCustomSourcesPaused } from './features/feedDiscovery/subscriptionActions'
 import { lazyScreen } from './lib/lazyScreen'
 import { settingsBackRoute, type SettingsRoute } from './lib/settingsNavigation'
+import {
+  PageTransitionContext,
+  pageMotionActive,
+  routeTransition,
+  type PageTransition,
+} from './lib/pageTransition'
+import { readerCloseAction } from './lib/readerClose'
+import { PageTransitionSurface } from './components/PageTransitionSurface'
 
 // The home feed is the only tab required for a normal cold start.
 // The wiki pane is inactive until a user selects text or opens wiki settings.
@@ -391,9 +399,19 @@ export default function App() {
     () => defaultFeedCategoryId(visibleCategories(prefs)),
   )
   const [settingsRoute, commitSettingsRoute] = useState<SettingsRoute | null>(null)
+  /**
+   * 设置栈的切换方向。方向只在路由变化的那一次提交里算一次，页面不参与判断：
+   * 页面自身重渲染（保存、开关、加载完成）不得重播进入动效。
+   */
+  const [settingsDirection, setSettingsDirection] = useState<PageTransition>('none')
+  const settingsRouteRef = useRef(settingsRoute)
+  settingsRouteRef.current = settingsRoute
   // Navigation is an urgent user action: commit the route synchronously so the
   // Suspense boundary can show feedback immediately even when the page is cold.
   const setSettingsRoute = useCallback((route: SettingsRoute | null) => {
+    const next = routeTransition(settingsRouteRef.current, route)
+    settingsRouteRef.current = route
+    setSettingsDirection(next)
     commitSettingsRoute(route)
   }, [])
   const appUpdate = useAppUpdate({ settingsOpen: settingsRoute != null })
@@ -519,6 +537,11 @@ export default function App() {
   const readingRef = useRef(reading)
   readingRef.current = reading
   const [readerShellOnly, setReaderShellOnly] = useState(false)
+  /** 退出动画进行中：此时页面仍在 DOM 上，收尾尚未提交。 */
+  const [readerClosing, setReaderClosing] = useState(false)
+  const readerClosingRef = useRef(false)
+  /** 已经收尾：保证卸载逻辑只跑一次（动画、兜底定时器、系统返回可能都来触发）。 */
+  const readerFinalizedRef = useRef(false)
   const readerEntranceSeq = useRef(0)
   const [deepLinkError, setDeepLinkError] = useState(sharedEntry?.payload === null)
 
@@ -697,7 +720,15 @@ export default function App() {
     }
   }, [focusReturnRoute, setSettingsRoute])
 
-  const closeReader = useCallback(() => {
+  /**
+   * 阅读器卸载：进入动效、退出动效、手势返回共用同一条收尾路径。
+   * 必须幂等——退出动画与系统返回可能各自触发一次。
+   */
+  const finalizeReaderClose = useCallback(() => {
+    if (readerFinalizedRef.current) return
+    readerFinalizedRef.current = true
+    readerClosingRef.current = false
+    setReaderClosing(false)
     readerEntranceSeq.current += 1
     setReaderShellOnly(false)
     setReading(null)
@@ -706,6 +737,56 @@ export default function App() {
       recoverAppScrollAfterNavigation()
     })
   }, [])
+
+  /**
+   * 关闭阅读器。
+   *
+   * `animate: false` 用于边缘右滑：手势已经把整页滑出并置为 hidden，
+   * 再播一次退出动画会看到页面先回来再消失。系统关闭动效、墨水屏与
+   * 调试关闭时必须同步卸载，绝不让用户白等一帧动画的时长。
+   */
+  const closeReader = useCallback((options?: { animate?: boolean }) => {
+    const action = readerCloseAction(
+      {
+        finalized: readerFinalizedRef.current,
+        closing: readerClosingRef.current,
+        motionActive: pageMotionActive(),
+      },
+      options,
+    )
+    if (action === 'finalize') {
+      finalizeReaderClose()
+      return
+    }
+    if (action === 'ignore') return
+    readerClosingRef.current = true
+    setReaderClosing(true)
+  }, [finalizeReaderClose])
+
+  /** 退出动画结束（或兜底超时）后真正卸载。 */
+  const handleReaderLeaveEnd = useCallback(() => {
+    finalizeReaderClose()
+  }, [finalizeReaderClose])
+
+  /**
+   * 退出动画途中被切到后台时立即收尾。
+   *
+   * Android 可能在这时挂起 WebView：动画事件不会再到达，页面会冻在半透明状态，
+   * 用户回来看到的是一个既没关掉也不可读的阅读器。
+   */
+  useEffect(() => {
+    if (!readerClosing) return
+    const settle = () => finalizeReaderClose()
+    const onVisibility = () => {
+      if (document.visibilityState === 'hidden') settle()
+    }
+    document.addEventListener('visibilitychange', onVisibility)
+    window.addEventListener('pagehide', settle)
+    return () => {
+      document.removeEventListener('visibilitychange', onVisibility)
+      window.removeEventListener('pagehide', settle)
+    }
+  }, [finalizeReaderClose, readerClosing])
 
   const dismissDeepLinkError = useCallback(() => {
     setDeepLinkError(false)
@@ -992,6 +1073,10 @@ export default function App() {
     // React can show the reader on this tap without first parsing watch state
     // and serializing up to 500 reading-history entries on the JS main thread.
     setReaderReturnArticle(null)
+    // 上一次关闭若还在动画中，直接作废：新文章必须立即成为当前页面。
+    readerClosingRef.current = false
+    readerFinalizedRef.current = false
+    setReaderClosing(false)
     const fromFeed = readingRef.current === null
     const sequence = ++readerEntranceSeq.current
     // The full ReaderScreen initializes media, translation and article hooks.
@@ -1925,6 +2010,7 @@ export default function App() {
 
   return (
     <AppShell statusBarSurface={statusBarSurface}>
+      <PageTransitionContext.Provider value={settingsDirection}>
       <BrowserLauncher onVisibilityChange={setBrowserOpen} />
       <div className="flex h-full w-full flex-row overflow-hidden">
         {!activeSiteId && <DesktopSidebar
@@ -1972,6 +2058,7 @@ export default function App() {
           }`}
         >
           {activeSiteId === 'zhihu' ? (
+            <PageTransitionSurface key="workspace:zhihu" surface="content" transition="forward">
             <Suspense
               fallback={
                 <StartupPending pending={mainSurfaceVisible}><div role="status" className="flex h-full items-center justify-center font-mono text-[12px] text-paper-faint">
@@ -1993,7 +2080,9 @@ export default function App() {
                 onHistoryChange={() => setReadingHistory(listReadingHistory())}
               />
             </Suspense>
+            </PageTransitionSurface>
           ) : activeSiteId === 'linuxdo' ? (
+            <PageTransitionSurface key="workspace:linuxdo" surface="content" transition="forward">
             <Suspense
               fallback={
                 <StartupPending pending={mainSurfaceVisible}><div role="status" className="flex h-full items-center justify-center font-mono text-[12px] text-paper-faint">
@@ -2010,11 +2099,24 @@ export default function App() {
                 onHistoryChange={() => setReadingHistory(listReadingHistory())}
               />
             </Suspense>
+            </PageTransitionSurface>
           ) : (
             <>
-              <Suspense fallback={<StartupPending pending={mainSurfaceVisible && !settingsRoute}><div role="status" className="page-x min-h-0 flex-1 py-4 text-sm text-paper-muted">正在打开页面…</div></StartupPending>}>
-                {renderTab()}
-              </Suspense>
+              {/*
+                Tab 与单源列表的承载面：key 变化即换页，进入动效只播一次。
+                只做淡入不下位移——列表内部有自己的逐项 reveal 和分类横滑合成层，
+                祖先位移会额外合成整条长列表，并和 reveal 叠成双重动效。
+                底栏在包装层之外，切换时位置与尺寸都不变。
+              */}
+              <PageTransitionSurface
+                key={`surface:${focusSourceId ? `source:${focusSourceId}` : `tab:${tab}`}`}
+                surface="content"
+                transition="fade"
+              >
+                <Suspense fallback={<StartupPending pending={mainSurfaceVisible && !settingsRoute}><div role="status" className="page-x min-h-0 flex-1 py-4 text-sm text-paper-muted">正在打开页面…</div></StartupPending>}>
+                  {renderTab()}
+                </Suspense>
+              </PageTransitionSurface>
 
               {readAloudUiEnabled && (
                 <Suspense fallback={null}>
@@ -2051,55 +2153,70 @@ export default function App() {
 
       <DlnaCastBanner />
 
-      {reading && (readerShellOnly ? (
-        <ReaderEntranceShell article={reading} onBack={closeReader} />
-      ) : (
-        <Suspense fallback={
-          <StartupPending pending={!browserOpen}>
-            <ReaderEntranceShell article={reading} onBack={closeReader} shared={Boolean(sharedEntry?.payload)} />
-          </StartupPending>
-        }>
-          <ReaderScreen
-            article={reading}
-            startupVisible={!browserOpen}
-            saved={laterIds.has(reading.id)}
-            onClose={closeReader}
-            onToggleLater={toggleLater}
-            onCacheChange={handleBodyCacheChange}
-            overlayCloserRef={readerOverlayCloserRef}
-            translationPrefs={prefs.translation}
-            onTranslationPrefsChange={(patch) =>
-              update((prev) => ({
-                ...prev,
-                translation: { ...prev.translation, ...patch },
-              }))
-            }
-            onOpenTranslationSettings={() => {
-              setReaderReturnArticle(reading)
-              setReaderReturnSiteId(activeSiteId)
-              if (activeSiteId) leaveActiveSite()
-              setReading(null)
-              setSettingsRoute({ name: 'translation' })
-              setTab('me')
-            }}
-            readAloudPrefs={prefs.readAloud}
-            customSources={prefs.customSources}
-            einkMode={Boolean(prefs.einkMode)}
-            wifiOnlyAutoLoadMedia={Boolean(prefs.wifiOnlyAutoLoadMedia)}
-            fontScale={prefs.typography.fontScale}
-            onTypographyChange={(patch) => update((prev) => updateTypography(prev, patch))}
-            onOpenSettings={() => {
-              setReaderReturnArticle(reading)
-              setReaderReturnSiteId(activeSiteId)
-              if (activeSiteId) leaveActiveSite()
-              setReading(null)
-              setSettingsRoute(null)
-              setTab('me')
-            }}
-            onOpenRelated={openArticle}
-          />
-        </Suspense>
-      ))}
+      {reading && (
+        /*
+          阅读器承载面：轻壳与真页共用同一个包装层，所以「标题先出现 → 正文挂载」
+          只播一次进入动效；包装层不随 readerShellOnly 重挂。
+          退出时切到 data-page-leave，动画结束后由 handleReaderLeaveEnd 真正卸载。
+        */
+        <PageTransitionSurface
+          key={`reader:${reading.id}`}
+          surface="overlay"
+          transition="forward"
+          leaving={readerClosing}
+          onLeaveEnd={handleReaderLeaveEnd}
+        >
+          {readerShellOnly ? (
+            <ReaderEntranceShell article={reading} onBack={closeReader} />
+          ) : (
+            <Suspense fallback={
+              <StartupPending pending={!browserOpen}>
+                <ReaderEntranceShell article={reading} onBack={closeReader} shared={Boolean(sharedEntry?.payload)} />
+              </StartupPending>
+            }>
+              <ReaderScreen
+                article={reading}
+                startupVisible={!browserOpen}
+                saved={laterIds.has(reading.id)}
+                onClose={closeReader}
+                onToggleLater={toggleLater}
+                onCacheChange={handleBodyCacheChange}
+                overlayCloserRef={readerOverlayCloserRef}
+                translationPrefs={prefs.translation}
+                onTranslationPrefsChange={(patch) =>
+                  update((prev) => ({
+                    ...prev,
+                    translation: { ...prev.translation, ...patch },
+                  }))
+                }
+                onOpenTranslationSettings={() => {
+                  setReaderReturnArticle(reading)
+                  setReaderReturnSiteId(activeSiteId)
+                  if (activeSiteId) leaveActiveSite()
+                  setReading(null)
+                  setSettingsRoute({ name: 'translation' })
+                  setTab('me')
+                }}
+                readAloudPrefs={prefs.readAloud}
+                customSources={prefs.customSources}
+                einkMode={Boolean(prefs.einkMode)}
+                wifiOnlyAutoLoadMedia={Boolean(prefs.wifiOnlyAutoLoadMedia)}
+                fontScale={prefs.typography.fontScale}
+                onTypographyChange={(patch) => update((prev) => updateTypography(prev, patch))}
+                onOpenSettings={() => {
+                  setReaderReturnArticle(reading)
+                  setReaderReturnSiteId(activeSiteId)
+                  if (activeSiteId) leaveActiveSite()
+                  setReading(null)
+                  setSettingsRoute(null)
+                  setTab('me')
+                }}
+                onOpenRelated={openArticle}
+              />
+            </Suspense>
+          )}
+        </PageTransitionSurface>
+      )}
 
       {showOpenInAppBanner && openInAppUrl && (
         <OpenInAppBanner href={openInAppUrl} onDismiss={() => setOpenInAppDismissed(true)} />
@@ -2152,6 +2269,7 @@ export default function App() {
         onConfirm={appUpdate.onConfirmInstallPermission}
         onCancel={appUpdate.onCancelInstallPermission}
       />
+      </PageTransitionContext.Provider>
     </AppShell>
   )
 }

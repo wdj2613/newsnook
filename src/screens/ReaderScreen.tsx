@@ -95,7 +95,7 @@ import type { InkVideoPlayerFullscreenHandle } from '../components/InkVideoPlaye
 interface Props {
   article: Article
   saved: boolean
-  onClose: () => void
+  onClose: (options?: { animate?: boolean }) => void
   onToggleLater: (article: Article) => void
   onCacheChange: (article?: Article) => void
   /** 返回 true 表示已消费系统返回（例如关闭大图），供 App 回退栈使用 */
@@ -521,7 +521,9 @@ export function ReaderScreen({
 
   useEdgeSwipeBack({
     containerRef: shellRef,
-    onBack: onClose,
+    // 手势已经把这页滑出并置为 hidden，退出动效不能再播一次：
+    // 否则会看到文章先回到原位再消失。
+    onBack: () => onClose({ animate: false }),
     disabled: Boolean(lightbox || commentsOpen || einkMenuOpen || moreMenuOpen || shareSheetOpen),
     reduced,
   })
@@ -1409,15 +1411,8 @@ export function ReaderScreen({
       style={{
         paddingTop: 'var(--sat)',
         paddingBottom: 'var(--sab)',
-        animation: reduced ? undefined : 'reader-in 360ms var(--ease-ink) both',
-      }}
-      onAnimationEnd={(e) => {
-        if (e.target === shellRef.current && e.animationName === 'reader-in') {
-          e.currentTarget.style.animation = 'none'
-        }
       }}
     >
-      <style>{`@keyframes reader-in { from { opacity: 0; transform: translateY(24px) } to { opacity: 1; transform: none } }`}</style>
 
       {hudLabel && (
         <div
@@ -1439,7 +1434,7 @@ export function ReaderScreen({
           }`}
         >
           <div className="page-x lg:px-8 max-w-4xl mx-auto w-full flex items-center justify-between gap-2">
-            <button type="button" onClick={onClose} aria-label="返回列表" className="flex h-9 w-9 shrink-0 items-center justify-center hover:text-paper">
+            <button type="button" onClick={() => onClose()} aria-label="返回列表" className="flex h-9 w-9 shrink-0 items-center justify-center hover:text-paper">
               <ArrowLeft size={18} strokeWidth={1.6} className="text-paper" />
             </button>
             <span className="min-w-0 flex-1 truncate text-center font-mono text-[10px] lg:text-[11px] tracking-[0.18em] text-paper-faint">
@@ -1999,7 +1994,7 @@ export function ReaderScreen({
           }}
           onToggleLater={() => onToggleLater(laterArticle)}
           onShare={openShareSheet}
-          onBackToList={onClose}
+          onBackToList={() => onClose()}
           onOpenSettings={() => {
             setEinkMenuOpen(false)
             onOpenSettings?.()

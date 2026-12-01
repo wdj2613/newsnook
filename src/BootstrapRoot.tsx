@@ -60,6 +60,14 @@ function prepareApp(): Promise<void> {
 function clearBootSplashShell(): void {
   document.getElementById('boot-splash')?.remove()
   delete document.documentElement.dataset.bootSplash
+  // 启动接续：系统开屏撤除的同一帧开始淡入真实界面（纯透明度，见 page-transition.css）。
+  // 此时首帧已经提交，所以不推迟 notifyFirstUiPaint / startup readiness 的判定。
+  const root = document.documentElement
+  root.dataset.bootHandoff = '1'
+  // 动画结束后撤掉标记：留着会在任何一次样式重算里被重新匹配，没有收益。
+  window.setTimeout(() => {
+    delete root.dataset.bootHandoff
+  }, 240)
 }
 
 /** 启动页结束：允许按真实主题着色状态栏 / theme-color */
