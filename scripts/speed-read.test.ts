@@ -20,7 +20,6 @@ const { createSpeedReadPartialStore, EMPTY_SPEED_READ_PARTIAL } = await import(
 const { hasSpeedReadableText, SPEED_READ_MIN_TEXT_CHARS } = await import('../src/features/speedRead/service')
 const {
   SPEED_READ_SECTION_TITLES,
-  ZHIHU_ANSWER_SPEED_READ_SECTION_TITLES,
   SPEED_READ_COMMENT_KEYS,
 } = await import(
   '../src/features/speedRead/sections'
@@ -32,7 +31,7 @@ assert.equal(SPEED_READ_SECTION_TITLES.satire, '讽世')
 assert.equal(SPEED_READ_SECTION_TITLES.structure, '析世')
 assert.equal(SPEED_READ_SECTION_TITLES.situation, '观世')
 
-const full = parseSpeedReadMarkdown(`## 有所闻
+const full = parseSpeedReadMarkdown(`## 有所闻X
 核心判断一句。
 ## 讽世
 把「改革」说成给旧家具换桌布。
@@ -53,7 +52,7 @@ assert.equal(full.situation, '饭桌上没人再问明年房租，只问还能�
 assert.deepEqual(full.keyPoints, ['要点一', '要点二'])
 assert.deepEqual(full.warnings, ['数字未核实'])
 
-const legacy = parseSpeedReadMarkdown(`## 有所闻
+const legacy = parseSpeedReadMarkdown(`## 有所闻X
 旧结论
 ## 重点脉络
 - 旧要点
@@ -66,7 +65,7 @@ assert.equal(legacy.situation, '')
 assert.equal(legacy.conclusion, '旧结论')
 assert.deepEqual(legacy.keyPoints, ['旧要点'])
 
-const placeholder = parseSpeedReadMarkdown(`## 有所闻
+const placeholder = parseSpeedReadMarkdown(`## 有所闻X
 结论
 ## 讽世
 暂无额外可评
@@ -86,7 +85,6 @@ assert.equal(placeholder.situation, '暂无额外可评')
 const {
   buildSpeedReadSystemPrompt,
   buildSpeedReadChunkSystemPrompt,
-  buildZhihuAnswerSpeedReadSystemPrompt,
 } = await import(
   '../src/features/speedRead/service'
 )
@@ -113,14 +111,6 @@ assert.match(system, /新汉语老师/)
 assert.match(system, /拆机器/)
 assert.match(system, /把人放回现场/)
 
-const answerSystem = buildZhihuAnswerSpeedReadSystemPrompt()
-for (const title of Object.values(ZHIHU_ANSWER_SPEED_READ_SECTION_TITLES)) {
-  assert.match(answerSystem, new RegExp(`## ${title}`))
-}
-assert.match(answerSystem, /归因给回答作者/)
-assert.match(answerSystem, /个人经历、判断与推测不得改写成公认事实/)
-assert.doesNotMatch(answerSystem, /Oscar Wilde|辛辣讽刺|新汉语老师/)
-
 const chunk = buildSpeedReadChunkSystemPrompt()
 assert.match(chunk, /不要下全文结论/)
 assert.doesNotMatch(chunk, /讽世/)
@@ -141,12 +131,6 @@ assert.notEqual(
   baselineKey,
   speedReadCacheKey('article-1', '标题', '<p>正文</p>', { ...config, model: 'model-b' }),
 )
-assert.notEqual(
-  baselineKey,
-  speedReadCacheKey('article-1', '标题', '<p>正文</p>', config, 'zhihu-answer'),
-  '回答提示词必须使用独立缓存身份',
-)
-
 const serialized = serializeSpeedRead({
   thinking: '先梳理结构',
   body: '## 有所闻\n\n核心判断',

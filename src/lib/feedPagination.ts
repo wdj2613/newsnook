@@ -81,21 +81,6 @@ export function placeUndatedPageAfterExisting(
   })
 }
 
-export function articleDateCursor(items: Article[]): string | undefined {
-  const oldest = items
-    .filter((item) => item.hasRealDate)
-    .reduce<Article | undefined>(
-      (result, item) => (!result || item.publishedAt < result.publishedAt ? item : result),
-      undefined,
-    )
-  if (!oldest) return undefined
-  const date = new Date(oldest.publishedAt)
-  const year = date.getFullYear()
-  const month = String(date.getMonth() + 1).padStart(2, '0')
-  const day = String(date.getDate()).padStart(2, '0')
-  return `${year}${month}${day}`
-}
-
 /** 本地目录分页：按页切片（已按时间倒序的完整目录） */
 export function sliceCatalogPage(
   catalog: readonly Article[],

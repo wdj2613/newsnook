@@ -15,7 +15,7 @@ import './wiki.css'
 interface SelectionInfo { text: string; x: number; y: number }
 type View = 'peek' | 'article' | 'search'
 
-const READING_SURFACE = '.reader-prose, .linuxdo-post-prose, .zhihu-prose, .reader-content, .article-body, .post-body, .topic-body, .markdown-body, .cooked'
+const READING_SURFACE = '.reader-prose, .reader-content, .article-body, .post-body, .topic-body, .markdown-body, .cooked'
 export function WikiSelectionLayer() {
   const [settings, setSettings] = useState<WikiSettings>(loadWikiSettings)
   const [selected, setSelected] = useState<SelectionInfo | null>(null)

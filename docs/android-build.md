@@ -106,7 +106,7 @@ npm run android:run
 
 Debug 版使用独立包名 `com.yousuo.newsnook.debug`，可与正式版 `com.yousuo.newsnook` 同时安装，本地设置与缓存各自独立。Debug 版不能通过应用内更新安装正式发布的 APK（包名与签名不匹配）。
 
-Linux.do 楼中楼的 CSS 回归需要真实布局引擎，先在调试版打开一个 Linux.do 帖子。运行 `adb shell cat /proc/net/unix` 查找当前应用的 `webview_devtools_remote_<pid>`，用 `adb forward tcp:9223 localabstract:webview_devtools_remote_<pid>` 转发，再执行 `npm run test:linuxdo-threaded-layout`。测试会临时切换视口并创建隐藏布局样本，结束时删除样本、恢复视口；无需登录。自定义调试地址可通过 `NEWSNOOK_WEBVIEW_CDP_URL` 指定。普通行为测试仍用 `npm run test:linuxdo-threaded`。
+涉及 WebView 真实布局的 CSS 回归需要先在调试版打开对应页面。运行 `adb shell cat /proc/net/unix` 查找当前应用的 `webview_devtools_remote_<pid>`，用 `adb forward tcp:9223 localabstract:webview_devtools_remote_<pid>` 转发，再执行对应布局测试。自定义调试地址可通过 `NEWSNOOK_WEBVIEW_CDP_URL` 指定。
 
 只打包、不安装 Debug APK：
 

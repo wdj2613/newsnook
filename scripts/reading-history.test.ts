@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import { clearReadingHistory, listReadingHistory, migrateCachedReadingHistory, recordArticleRead, recordLinuxDoRead, recordZhihuRead, removeReadingHistory, removeReadingHistories, restoreReadingHistories } from '../src/features/readingHistory/store'
+import { clearReadingHistory, listReadingHistory, migrateCachedReadingHistory, recordArticleRead, removeReadingHistory, removeReadingHistories, restoreReadingHistories } from '../src/features/readingHistory/store'
 import type { Article } from '../src/lib/types'
 const map = new Map<string, string>()
 Object.defineProperty(globalThis, 'localStorage', { configurable: true, value: {
@@ -19,21 +19,21 @@ assert.equal(recordArticleRead(article, 'feed', 20_000)[0].visits, 1)
 assert.equal(recordArticleRead(article, 'feed', 40_000)[0].visits, 2)
 assert.equal(listReadingHistory()[0].kind, 'article')
 assert.ok(!map.get('newsnook:reading-history:v1')?.includes('must not store'))
-recordZhihuRead({ ref: { kind: 'answer', id: '27' }, title: '知乎回答', excerpt: '正文', url: 'https://zhihu.com/answer/27' }, 50_000)
-recordLinuxDoRead({ id: 7, slug: 'topic', title: 'Linux.do 主题', postsCount: 1, views: 0,
-  likeCount: 0, createdAt: '', lastPostedAt: '', tags: [], postStream: { stream: [], posts: [] } }, 60_000)
-assert.deepEqual(listReadingHistory().map((item) => item.origin), ['linuxdo', 'zhihu', 'feed'])
-recordLinuxDoRead({ id: 8, slug: 'private', title: 'private', archetype: 'private_message',
-  postsCount: 1, views: 0, likeCount: 0, createdAt: '', lastPostedAt: '',
-  tags: [], postStream: { stream: [], posts: [] } }, 70_000)
-assert.equal(listReadingHistory().length, 3)
-removeReadingHistory('linuxdo:7')
-assert.equal(listReadingHistory().length, 2)
+assert.deepEqual(listReadingHistory().map((item) => item.origin), ['feed'])
+removeReadingHistory('article:rss:rss-id')
+assert.equal(listReadingHistory().length, 0)
 const popped = listReadingHistory()
-removeReadingHistories(['zhihu:answer:27', 'article:rss:rss-id'])
+recordArticleRead(article, 'feed', 50_000)
+removeReadingHistories(['article:rss:rss-id'])
 assert.equal(listReadingHistory().length, 0)
 restoreReadingHistories(popped)
-assert.equal(listReadingHistory().length, 2)
+assert.equal(listReadingHistory().length, 0)
+recordArticleRead(article, 'feed', 60_000)
+const restored = listReadingHistory()
+clearReadingHistory()
+assert.equal(listReadingHistory().length, 0)
+restoreReadingHistories(restored)
+assert.equal(listReadingHistory().length, 1)
 clearReadingHistory()
 assert.equal(listReadingHistory().length, 0)
 migrateCachedReadingHistory([{ article, savedAt: 1000, usedAt: 80000, pinned: false, bytes: 123 }], new Set(['rss-id']))

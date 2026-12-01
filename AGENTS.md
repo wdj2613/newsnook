@@ -2,9 +2,37 @@
 
 给 AI / 自动化助手的项目地图与工作规范。人类贡献流程见 [`CONTRIBUTING.md`](./CONTRIBUTING.md)；详细架构见 [`docs/architecture.md`](./docs/architecture.md)。
 
+## 0. 强制规则（最高优先级，不可绕过）
+
+本节优先于本文件其他内容；与其它小节冲突时以本节为准。用户是最终授权方。
+
+### A. 先出计划，得到明确批准才执行
+
+- 触发：凡会改变状态的动作——写/删/改文件、改配置、装包、启动或重启服务、docker compose up/rebuild、动防火墙或端口、`git commit`/`push`/`tag`、跑迁移、发消息、建定时任务、调用会写数据的接口。只读查询、读文件、看日志、查状态不算。
+- 流程：只做只读调查 → 输出计划 → 停下等批准。计划固定五段：目标 / 具体动作与顺序（含命令与文件路径）/ 影响面（哪个入口、会不会让现有链接或数据失效）/ 回滚方式 / 明确不做什么。
+- 批准门槛：只有用户明确说「同意 / 可以 / 执行 / 去做」才算批准。沉默、「嗯」、「？」、提问、批评、部分肯定（如「思路对」）都不算。批准只覆盖计划列出的项目；范围、目标、风险或关键做法一变，立刻停手重新出计划。
+- 反绕过（禁止）：不得「先做第一步试试」；不得把任务拆成小步，或交给子代理、cron、后台进程、延迟工具规避审批；不得推断「他肯定会同意」，也不得把上次批准当长期授权；不得先执行再补报告；不得以只读名义做实际写入。
+- 违规后处理：若发现已在未获批准的情况下执行，立即停止，报告已做的动作与影响，等指示决定回滚或继续；不得继续，也不得悄悄修补。
+
+### B. 进度必须及时同步
+
+- 触发：任何要用工具的任务、任何后台任务、任何预计超过约 60 秒的动作。
+- 节奏：每批工具调用之前用一句话说明这一步在查/改/等什么、为什么；每批返回后立刻说结果。不得连续两批以上工具调用之间没有任何文字。
+- 长等待：超过约 90 秒的等待一律转后台（`terminal background=true, heartbeat=60~120`），靠周期推送报进度；禁止前台命令长时间干等。
+- 只报真实进度：读 log / status 文件 / 进程状态 / 文件大小，报已做·总量、速率、ETA（带时区）、有无重试。禁止用「正在进行」「马上就好」「请稍等」占位。
+- 异常：失败、超时、被阻塞时立刻说明卡在哪、已尝试什么、下一步有哪几个选项；同一动作静默重试不超过 2 次；不得在等待期间转去做别的任务而不说明。
+
+### C. 计划必须落成 todo list，并实时更新
+
+- 计划一经批准，立刻把计划拆成 todo list（优先用 `todo` 工具；工具不可用时在回复里写 Markdown 清单并说明原因）。一条对应一项可验证的交付物，不写「研究一下」这类无法验收的条目。
+- 状态只用四种：待办 / 进行中 / 已完成 / 阻塞。同一时刻只允许一个「进行中」。
+- 每完成一项立即更新，禁止留到最后一次性补写；把对应验证依据（命令输出、diff、测试结果）记在该项备注里。
+- 每次报进度必须带上「当前第几项 / 总几项」；范围或做法一变，重新出计划并重建 todo，不拿旧清单硬套。
+- 收尾回复必须贴出完整终态清单：每项标 ✅ / ❌ 加依据，未完成项写明原因，禁止悄悄删项或合并项。
+
 ## 1. 产品一句话
 
-本地优先的 **Android / Web 新闻阅读客户端**：不登录即可完整使用；可选账户与云同步增强跨设备体验；主新闻/RSS 信息流不依赖平台式推荐算法。订阅源由用户配置，列表与正文由客户端直连上游，在应用内阅读。独立站点工作区（如知乎）可在站点边界内对上游候选做本地个性化、去重与多样性重排，但不得反向污染主新闻/RSS 状态轴。定位是**工具**，不是内容平台。
+本地优先的 **Android / Web 新闻阅读客户端**：不登录即可完整使用；可选账户与云同步增强跨设备体验；主新闻/RSS 信息流不依赖平台式推荐算法。订阅源由用户配置，列表与正文由客户端直连上游，在应用内阅读。定位是**工具**，不是内容平台。
 
 硬约束（改代码前先过一遍）：
 
@@ -28,7 +56,7 @@
 
 **本项目当前基线（精简版）**：品牌名「有所闻X」；版本 **0.1.1**，采用三段式 `主.次.补丁`——小版本递增第三位（`0.1.2`），大版本递增第二位（`0.2.0`）。改版本只改 `package.json`，Vite 注入 `__APP_VERSION__`、Android `versionName/versionCode` 自动派生，关于页随之同步。
 
-**精简范围（相对上游）**：只保留手动添加 RSS 订阅源 + 用户自建分组；已移除内置源、内置分类体系、场景预设、订阅商店/发现、关注动态、推荐栏、站点工作区（知乎/Linux.do）与品牌彩蛋。首页「全部」聚合所有手动源，下方为「速闻 / 我的」两个居中 Tab，「我的」保留全部设置页与其他原有功能（浏览器、AI、翻译、同步等）。改代码前先确认不触碰这些已删除能力的残留引用。
+**精简范围（相对上游）**：只保留手动添加 RSS 订阅源 + 用户自建分组；已移除内置源、内置分类体系、场景预设、订阅商店/发现、关注动态、推荐栏、站点工作区（知乎/Linux.do）、墨水屏模式与品牌彩蛋。首页「全部」聚合所有手动源，下方为「速闻 / 我的」两个居中 Tab，「我的」保留全部设置页与其他原有功能（浏览器、AI、翻译、同步等）。改代码前先确认不触碰这些已删除能力的残留引用。
 
 **自有化方向**：本分支独立演进、不与上游合入；应用更新与仓库链接只指向本仓库、单一稳定流；项目与文档不放推广公众号与原仓库地址（致谢除外）；界面间距遵循黄金比例。细节见 `docs/` 下对应模块文档。
 
@@ -49,8 +77,7 @@ newsnook/
 │   │   ├── translation/         # TranslationService + Provider 接口
 │   │   ├── proxy/               # 智能分流 / 隧道 / 原生 HTTP
 │   │   ├── comments/            # 跟贴 Provider + 抽屉
-│   │   ├── appUpdate/           # GitHub Release 检测与应用内更新
-│   │   └── zhihu/               # 独立知乎工作区 / Smart 推荐 / 协议能力矩阵（工作区入口已移除，代码残留）
+│   │   └── appUpdate/           # GitHub Release 检测与应用内更新
 │   └── lib/                     # http · parseFeed · resolveBody · storage · sanitize …
 ├── android/                     # Capacitor Android 工程（入库）
 ├── cloud/                       # 可选账户与同步 API（Fastify + PostgreSQL）
@@ -84,8 +111,8 @@ newsnook/
 | 账户（登录 / Session / SecureStore） | `features/account/`：`authClient.ts`（Better Auth HTTP + Web Cookie / Android Bearer） · `useAccount.ts` · `secureStore.ts` + `secretStore.ts`（Keystore 与 Secret 水合） · `mobileCallback.ts`（`newsnook://auth/callback`） · `screenModel.ts`（页面状态机） |
 | 云同步（客户端） | `features/sync/`：`projection.ts`（本地态 → 同步实体） · `reconcile.ts`（影子对账 + Outbox） · `SyncEngine.ts`（push/pull/apply/退避） · `merge.ts` · `runtimeAdapter.ts` + `useCloudSync.ts`（接 React） · `notifier.ts`（Toast / 通知分寸） · `firstSync.ts` · `devices.ts` |
 | 云同步（服务端与协议） | `cloud/`（Fastify + PostgreSQL + Better Auth；push 用 `sync_heads ... FOR UPDATE` 行锁串行化） · `packages/contracts/`（zod schema；`./protocol` 子路径供客户端免 zod 引用）；部署见 [`docs/cloud-deploy.md`](./docs/cloud-deploy.md)，规格见 [`docs/superpowers/specs/2026-08-27-account-cloud-sync-design.md`](./docs/superpowers/specs/2026-08-27-account-cloud-sync-design.md) |
-| 阅读位置记忆 | `lib/readingPosition.ts`（`newsnook:reading-pos`；滚动与墨水屏分页共用一张表） |
-| 分享 / 阅读器溢出菜单 | `lib/shareToken.ts`（v2 token 编解码，App 与边缘 worker 共用） · `lib/shareLink.ts`（站内短链 `news.aizeek.com/a/<token>` 组装 + 深链冷启动） · `lib/articleId.ts`（收发两端共用的条目 id 规则） · `lib/shareArticle.ts` · `components/ShareArticleSheet.tsx` · `components/ReaderMoreMenu.tsx` · `components/EinkReaderMenu.tsx` · `functions/lib/shareCard.ts`（爬虫抓 `/a/*` 时的 Open Graph 卡片） |
+| 阅读位置记忆 | `lib/readingPosition.ts`（`newsnook:reading-pos`；按文章记滚动位置） |
+| 分享 / 阅读器溢出菜单 | `lib/shareToken.ts`（v2 token 编解码，App 与边缘 worker 共用） · `lib/shareLink.ts`（站内短链 `news.aizeek.com/a/<token>` 组装 + 深链冷启动） · `lib/articleId.ts`（收发两端共用的条目 id 规则） · `lib/shareArticle.ts` · `components/ShareArticleSheet.tsx` · `components/ReaderMoreMenu.tsx` · `functions/lib/shareCard.ts`（爬虫抓 `/a/*` 时的 Open Graph 卡片） |
 | 本地离线搜索 | `lib/localSearch.ts` · `screens/settings/LocalSearchScreen.tsx`（与 `web-catalog` 的联网站内搜索无关） |
 | 本地推荐（动态分类） | 原理与效果见 [`docs/local-recommend.md`](./docs/local-recommend.md)；代码：`lib/recommend.ts`（排序 + 阅读阈值） · `lib/articleId.ts`（信源归属） · `sources/categories.ts`（`RECOMMEND_CATEGORY` · 保留名） · `sources/preferences/categoryPrefs.ts`（候选池 / 轨道拼装）；接线在 `App.tsx` |
 | 功能引导 | `features/productTour/`（steps 纯定义 · Service 封装 driver.js · useProductTour 接 App）；目标元素用 `data-tour` 锚定；重看入口在 `screens/settings/AboutScreen.tsx` |
@@ -96,7 +123,6 @@ newsnook/
 | 代理 / 网络 | `features/proxy/` · `lib/http.ts` · `vite.config.ts` · `functions/` |
 | 跟贴 | `features/comments/` |
 | 分享短链 / App 唤起深链 | `lib/shareToken.ts`（token 编解码） · `lib/shareLink.ts` · `lib/appDeepLink.ts` · `functions/lib/shareCard.ts`（爬虫 OG 卡片） · `wrangler.jsonc`（`run_worker_first`） |
-| 墨水屏 | `lib/eink.ts` · `hooks/usePagedReader.ts` · `styles/accessibility.css` 中 `[data-eink]`（站点补充规则在对应样式模块） |
 | 主题 / 排版 | `lib/theme.ts`（明暗 + 风格方案注册表） · `lib/customScheme.ts`（自定义配色推导） · `sources/preferences.ts` · `styles/theme.css`（`data-scheme` 方案块） · `styles/reader/`（阅读排版）；`index.css` 仅维护导入顺序 |
 | 应用更新 | `features/appUpdate/` |
 | 日志 / 调试输出 | `lib/logger.ts`（`log.*` 命名空间；禁止 `src/` 直接 `console.*`） |
@@ -115,7 +141,7 @@ newsnook/
 5. **翻译**：Reader 只依赖 `TranslationService`；`cloud` 变体对 ML Kit/Bergamot 给空实现，勿把 JNI 逻辑编进轻量包。
 6. **持久化前缀** `newsnook:`，见 `lib/storage.ts`；小配置可镜像 Capacitor Preferences，大缓存走 localStorage。
 7. **依赖方向**：UI 不直接拼上游 URL；不要在 `components/` 里硬编码源协议细节。现有业务模块不得直接调云 API——先写本地，再由 Sync Engine 经 Outbox 异步上传。
-8. **可选账户与云同步**：登录可选；V1 同步订阅 / 分类排序启停 / 跨设备设置 / Secret；**不同步**正文、列表/正文缓存、稍后读、已读、阅读位置与历史。设备本地项（如 `einkMode`）不上传。细节见架构文档与同步规格。
+8. **可选账户与云同步**：登录可选；V1 同步订阅 / 分类排序启停 / 跨设备设置 / Secret；**不同步**正文、列表/正文缓存、稍后读、已读、阅读位置与历史。设备本地项不上传。细节见架构文档与同步规格。
 9. **日志**：`src/` 业务代码统一走 `lib/logger.ts` 的 `log.<namespace>`；`scripts/` 测试脚本可继续 `console.log` 输出结果。
 
 ## 5. AI 工作规范
@@ -132,7 +158,7 @@ newsnook/
 
 ### 5.2 明确不要做的事
 
-- 普通新闻/RSS 主路径不要引入平台式「热度排序强推」或服务端推荐依赖，也不要把正文/离线缓存上云做成阅读必经路径。知乎等独立站点工作区可在其领域边界内对上游候选做本地推荐协调，但必须本地优先、账号隔离、可退化，不能影响主新闻/RSS。
+- 普通新闻/RSS 主路径不要引入平台式「热度排序强推」或服务端推荐依赖，也不要把正文/离线缓存上云做成阅读必经路径。
 - 不要强制登录；不要让未登录/断网/云故障阻断本地订阅浏览与站内正文。
 - 不要在 V1 同步正文、列表缓存、稍后读、已读、阅读位置；不要为此预埋 CRDT / Event Sourcing / Redis / MQ。
 - 不要用外链浏览器替代站内正文主路径（错误态可提示打开原文，但不能变成默认阅读方式）。
@@ -151,7 +177,6 @@ newsnook/
 | 新跟贴源 | 实现 `CommentProvider`，在 `comments/service` 注册 |
 | UI 文案 | 与现有「我的 / 设置」语气一致；避免营销腔与平台化话术 |
 | 应用内选择与提示 | 复用 `OptionPickerDialog` / `ConfirmDialog` 等主题组件；不新增原生 `select`、`alert`、`confirm`、`prompt` 默认对话框 |
-| 墨水屏 | 行为叠加在 `einkMode` 上，不是第三套主题色；关闭后须零残留 |
 | 分享链接 | 主链接必须是站内 `/a/<token>` 深链（`lib/shareLink.ts`），原站地址只用于「打开原文」；token 自解释，不得为此新增服务端存储或短链服务。v2 载荷只放原文地址 + 信源 id，别再往里塞中文（标题打开后由 `resolveBody` 补） |
 | 账户 / 云同步 | 改动落在 `features/account`、`features/sync`、`cloud/`、`packages/contracts/`；业务写本地再进 Outbox；UI 不直接调云 API；协议变更走共享 contracts |
 | 调试日志 | 见 **5.4**；新增模块优先复用已有命名空间，必要时在 `LogNamespace` 扩展 |
@@ -194,7 +219,6 @@ npm run test:proxy
 npm run test:custom-sources
 npm run test:share-article
 npm run test:share-link
-npm run test:eink
 npm run test:logger
 npm run test:share-og
 npm run test:config-backup

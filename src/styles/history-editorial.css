@@ -250,8 +250,6 @@
 /* 来源身份由文字/字母确定，着色仅借用主题强调色和正文色。 */
 .history-entry-source-sign { background:rgb(var(--tone-paper-rgb) / .09); color:var(--history-soft); }
 .history-entry-source--feed { background:var(--history-accent-wash); color:var(--history-accent); }
-.history-entry-source--linuxdo { color:var(--history-soft); }
-.history-entry-source--zhihu { color:var(--history-fg); }
 .history-entry-source--cms { background:var(--history-accent-wash); color:var(--history-accent); }
 .history-archive-entry-source { min-width:0; max-width:155px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; color:var(--history-soft); font-size:12px; font-weight:650; }
 .history-archive-entry-meta time { flex:none; color:var(--history-faint); font-size:11px; font-weight:450; font-variant-numeric:tabular-nums; white-space:nowrap; }

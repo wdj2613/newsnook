@@ -53,9 +53,6 @@ export const SYNC_SCOPE_HINTS: Record<SyncScope, string> = {
 /** 默认只同步跨设备真正需要的三类；阅读痕迹默认留在本机。 */
 export const DEFAULT_SYNC_SCOPES: SyncScope[] = ['subscriptions', 'settings', 'presets']
 
-/** 设备本地项：即使勾选「应用设置」也不上传，避免把墨水屏等本机状态带到别的设备。 */
-const DEVICE_LOCAL_PREF_KEYS = ['einkMode'] as const
-
 export const SUBSCRIPTION_PREF_KEYS = [
   'categoryTaxonomyVersion',
   'categoryOrder',
@@ -112,7 +109,6 @@ export function pickPreferenceKeys(
   for (const scope of scopes) {
     const keys = scope === 'subscriptions' ? SUBSCRIPTION_PREF_KEYS : scope === 'settings' ? SETTINGS_PREF_KEYS : []
     for (const key of keys) {
-      if (DEVICE_LOCAL_PREF_KEYS.includes(key as (typeof DEVICE_LOCAL_PREF_KEYS)[number])) continue
       if (source[key] !== undefined) picked[key] = source[key]
     }
   }
@@ -136,7 +132,6 @@ export function mergePreferencesByScopes(
       (scopes.includes('settings') && SETTINGS_KEY_SET.has(key))
     if (allowed) merged[key] = value
   }
-  for (const key of DEVICE_LOCAL_PREF_KEYS) merged[key] = (current as unknown as Record<string, unknown>)[key]
   return normalizePreferences(merged)
 }
 

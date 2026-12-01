@@ -18,7 +18,6 @@ import { DEFAULT_PROXY_PREFS } from '../../features/proxy/config'
 import type { ProxyPrefs } from '../../features/proxy/types'
 import { DEFAULT_RSSHUB_INSTANCES, type RssHubInstance } from '../../features/rsshub/instances'
 import {
-  CATEGORIES,
   CATEGORY_TAXONOMY_VERSION,
   DEFAULT_PRESET_CATEGORY_IDS,
   DEFAULT_PRESET_CATEGORY_SOURCES,
@@ -114,11 +113,6 @@ export interface Preferences {
    * 重新打开且预设内阅读仍达标时推荐栏自动恢复。默认开启。
    */
   recommendEnabled?: boolean
-  /**
-   * 墨水屏模式：关动画/弱化装饰/文章分页。与 theme 正交；默认 false。
-   * 关闭后须完整恢复正常模式行为。
-   */
-  einkMode: boolean
   /** Android：仅 Wi-Fi 下自动加载阅读页图片和视频；默认 false */
   wifiOnlyAutoLoadMedia: boolean
   /** 当前预设的正文预存策略；关闭仅停止更新，不主动删除已预存正文 */
@@ -133,12 +127,13 @@ export const DEFAULT_TYPOGRAPHY: TypographyPrefs = {
   firstLineIndent: true,
 }
 
-const DEFAULT_VISIBLE = new Set<string>(DEFAULT_PRESET_CATEGORY_IDS)
-
-/** 新装默认使用「中国资讯」预设；其它内置分类保持隐藏。 */
-export const DEFAULT_HIDDEN_CATEGORY_IDS: CategoryId[] = CATEGORIES.map(
-  (category) => category.id,
-).filter((id) => !DEFAULT_VISIBLE.has(id))
+/**
+ * 新装默认布局只显示「全部」这一栏，因此没有需要隐藏的分类。
+ *
+ * 这里刻意写空数组，而不是按「CATEGORIES 减去默认可见」派生：精简后 `CATEGORIES` 只剩「全部」，
+ * 派生结果会等于 `['mix']`，等于把唯一可见分类藏起来、让首页轨道全空。
+ */
+export const DEFAULT_HIDDEN_CATEGORY_IDS: CategoryId[] = []
 
 export const DEFAULT_PREFERENCES: Preferences = {
   categoryTaxonomyVersion: CATEGORY_TAXONOMY_VERSION,
@@ -159,7 +154,6 @@ export const DEFAULT_PREFERENCES: Preferences = {
   rsshubInstances: [...DEFAULT_RSSHUB_INSTANCES],
   autoRefreshOnCategorySwitch: true,
   recommendEnabled: true,
-  einkMode: false,
   wifiOnlyAutoLoadMedia: false,
   prestore: DEFAULT_PRESTORE_PREFS,
 }

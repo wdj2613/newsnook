@@ -26,7 +26,6 @@ const root = createRoot(document.getElementById('root')!)
 let manageCalls = 0
 let settingsCalls = 0
 let selected = ''
-let siteSelected = ''
 let browserOpenedUrl: string | undefined = undefined
 let browserOpenCalls = 0
 
@@ -34,12 +33,7 @@ const builtins = [
   { id: 'cn', name: '中国资讯', description: '国内要闻与公共议题', builtin: true, active: true },
   { id: 'world', name: '全球视野', description: '国际新闻与全球评论', builtin: true, active: false },
 ]
-const sites = [
-  { id: 'zhihu', name: '知乎', description: '推荐、热榜、问题与回答', active: false },
-  { id: 'linuxdo', name: 'Linux.do', description: '技术交流与开源分享', active: false },
-]
-
-async function render(items = builtins, siteItems = sites, withBrowser = false) {
+async function render(items = builtins, withBrowser = false) {
   await act(async () => {
     root.render(
       <PresetSwitcher
@@ -49,8 +43,6 @@ async function render(items = builtins, siteItems = sites, withBrowser = false) 
         onManage={() => { manageCalls += 1 }}
         onOpenSettings={() => { settingsCalls += 1 }}
         onOpenBrowser={withBrowser ? (url) => { browserOpenCalls += 1; browserOpenedUrl = url } : undefined}
-        siteItems={siteItems}
-        onSelectSite={(id) => { siteSelected = id }}
         variant="pill"
       />,
     )
@@ -76,26 +68,12 @@ try {
   await render()
   await click(document.querySelector('button[aria-haspopup="dialog"]') as HTMLButtonElement)
 
-  assert.ok(document.body.textContent?.includes('切换布局'))
+  // 精简后入口文案统一为「切换场景」（预设 = 场景），不再叫「切换布局」
+  assert.ok(document.body.textContent?.includes('切换场景'))
   assert.ok(document.body.textContent?.includes('内置预设'))
   assert.ok(document.body.textContent?.includes('自定义'))
-  assert.ok(document.body.textContent?.includes('社区入口'))
   assert.ok(document.body.textContent?.includes('中国资讯'))
   assert.ok(document.body.textContent?.includes('全球视野'))
-  assert.ok(document.body.textContent?.includes('知乎'))
-  assert.ok(document.body.textContent?.includes('Linux.do'))
-  const zhihuLogo = document.querySelector('svg[data-community-logo="zhihu"]')
-  const linuxDoLogo = document.querySelector('svg[data-community-logo="linuxdo"]')
-  assert.ok(zhihuLogo, 'Zhihu community must render its brand SVG')
-  assert.ok(linuxDoLogo, 'LINUX DO community must render its official SVG')
-  assert.equal(zhihuLogo.getAttribute('viewBox'), '0 0 28 28')
-  assert.equal(linuxDoLogo.getAttribute('viewBox'), '0 0 28 28')
-  assert.equal(zhihuLogo.getAttribute('data-community-logo-body-size'), '24')
-  assert.equal(zhihuLogo.getAttribute('data-community-logo-glyph'), 'zhi')
-  assert.equal(zhihuLogo.querySelector('path')?.getAttribute('fill'), '#0F88EB')
-  assert.equal(linuxDoLogo.getAttribute('data-community-logo-body-size'), '24')
-  assert.equal(zhihuLogo.getAttribute('width'), linuxDoLogo.getAttribute('width'))
-  assert.equal(zhihuLogo.getAttribute('height'), linuxDoLogo.getAttribute('height'))
   assert.ok(document.querySelectorAll('[role="tab"]').length === 3, 'switcher must offer built-in, custom and CMS tabs')
   await click(buttonWithText('CMS 站点'))
   assert.ok(document.body.textContent?.includes('让熟悉的网站成为你的阅读空间'), 'empty CMS tab must explain the supported workflow')
@@ -122,14 +100,6 @@ try {
 
   await render()
   await click(document.querySelector('button[aria-haspopup="dialog"]') as HTMLButtonElement)
-  await click(buttonWithText('知乎'))
-  assert.equal(siteSelected, 'zhihu', 'community entry must switch site workspace, not preset')
-
-  await render(builtins, [])
-  await click(document.querySelector('button[aria-haspopup="dialog"]') as HTMLButtonElement)
-  assert.ok(!document.body.textContent?.includes('社区入口'), 'empty web site list must hide the community section')
-  assert.ok(!document.body.textContent?.includes('知乎'), 'web switcher must not expose the Zhihu workspace entry')
-  assert.ok(!document.body.textContent?.includes('Linux.do'), 'web switcher must not expose the Linux.do workspace entry')
 
   const customItems = [
     ...builtins.map((item) => ({ ...item, active: false })),
@@ -147,7 +117,7 @@ try {
   // Browser entry: icon click & search input
   browserOpenCalls = 0
   browserOpenedUrl = undefined
-  await render(builtins, sites, true)
+  await render(builtins, true)
   await click(document.querySelector('button[aria-haspopup="dialog"]') as HTMLButtonElement)
 
   const browserIconBtn = document.querySelector('button[aria-label="进入网页浏览器"]') as HTMLButtonElement
@@ -160,7 +130,7 @@ try {
   // Search input with query
   browserOpenCalls = 0
   browserOpenedUrl = undefined
-  await render(builtins, sites, true)
+  await render(builtins, true)
   await click(document.querySelector('button[aria-haspopup="dialog"]') as HTMLButtonElement)
 
   const searchInput = document.querySelector('input[aria-label="搜索或输入网址"]') as HTMLInputElement
@@ -181,7 +151,7 @@ try {
   assert.equal(document.querySelector('[role="dialog"]'), null, 'submitting search should dismiss switcher')
 
   // Test clear button
-  await render(builtins, sites, true)
+  await render(builtins, true)
   await click(document.querySelector('button[aria-haspopup="dialog"]') as HTMLButtonElement)
   const searchInput2 = document.querySelector('input[aria-label="搜索或输入网址"]') as HTMLInputElement
   await act(async () => {

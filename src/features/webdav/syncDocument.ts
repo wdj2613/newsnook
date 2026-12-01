@@ -297,7 +297,5 @@ function mergePreferencesInto(
       (scopes.includes('settings') && SETTINGS_KEY_SET.has(key))
     if (allowed) merged[key] = value
   }
-  // 设备本地项永远以本机为准
-  merged.einkMode = (current as unknown as Record<string, unknown>).einkMode
   return normalizePreferences(merged)
 }

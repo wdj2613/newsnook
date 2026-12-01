@@ -267,7 +267,6 @@
 .video-session-page-meta { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:16px 2px; }
 .video-session-page-meta small { color:rgba(246,244,240,.57); font-size:12px; }
 .video-session-page-meta span { color:var(--tone-paper); font-size:11px; }
-[data-eink] .floating-video-window { box-shadow:none; border:2px solid currentColor; }
 @media (prefers-reduced-motion:reduce) {
   .floating-video-window *, .video-session-page * { transition:none !important; }
 }

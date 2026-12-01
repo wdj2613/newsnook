@@ -4,7 +4,7 @@ import { isPrimaryVideoPage } from '../features/mediaSniffer/pageEvidence'
  * 站内正文解析入口。实现按边界拆在 resolveBody/ 子模块：
  * - guards：反爬/付费墙识别、摘要 Feed 判定、软降级正文
  * - extractors：Readability 主路径与优设/公众号/OpenAI News 站点定制抽取
- * - siteBodies：虎嗅/网易/知乎/机器之心/新智元详情接口正文
+ * - siteBodies：虎嗅/网易/机器之心/新智元详情接口正文
  * - video：视频占位正文与媒体嗅探增量更新
  * 对外导入路径保持 `lib/resolveBody` 不变。
  */
@@ -47,7 +47,6 @@ import {
   resolveHuxiuVideoBody,
   resolveJiqizhixinBody,
   resolveNetEaseArticleBody,
-  resolveZhihuBody,
   candidateNeteaseIds,
 } from './resolveBody/siteBodies'
 import {
@@ -418,9 +417,6 @@ export async function resolveArticleBody(
 
   const netease = await resolveNetEaseArticleBody(article, signal).catch(() => null)
   if (netease) return netease
-
-  const zhihu = await resolveZhihuBody(article, signal).catch(() => null)
-  if (zhihu) return zhihu
 
   const jiqizhixin = await resolveJiqizhixinBody(article, signal).catch(() => null)
   if (jiqizhixin) return jiqizhixin

@@ -256,11 +256,9 @@ for (const [file, marker] of [
   ['src/components/AppShell.tsx', 'editorial-app-shell'],
   ['src/screens/SiteScreen.tsx', 'editorial-site-screen'],
   ['src/features/rssCatalog/RssCatalogBrowser.tsx', 'editorial-rss-catalog'],
-  ['src/features/zhihu/ui/ZhihuWorkspace.tsx', 'editorial-zhihu-workspace'],
 ]) {
   assert.ok(readFileSync(resolve(file), 'utf8').includes(marker), `${file} 缺少全局布局节点 ${marker}`)
 }
-assert.ok(editorialCss.includes('[data-eink=\'1\']'), '阅读器微调不得影响墨水屏分页')
 
 // 杂志排版属于共享布局，不能绑定某个配色，也不能破坏 Android 9 WebView 69。
 const magazineCss = readFileSync(resolve('src/styles/editorial-magazine.css'), 'utf8')
@@ -285,7 +283,6 @@ for (const [file, marker] of [
 }
 assert.ok(!magazineCss.includes("[data-scheme='buer']"), '杂志版式不得限定在不二主题')
 assert.ok(!/:has\(|\bclamp\(/.test(magazineCss), '杂志布局不能依赖 WebView 69 不支持的选择器或尺寸函数')
-assert.ok(magazineCss.includes("html:not([data-eink='1']) .editorial-reader-heading"), '杂志阅读页必须隔离墨水屏')
 
 console.log('buer contrast + global editorial and magazine layouts: ok')
 

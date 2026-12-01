@@ -46,9 +46,6 @@ function renderTabIcon(tabId: CommentTabId) {
 }
 
 function getDefaultTabForArticle(article: { sourceId?: string; originUrl?: string }): CommentTabId {
-  if (article.sourceId?.includes('zhihu') || article.originUrl?.includes('zhihu.com')) {
-    return 'short'
-  }
   if (article.sourceId === 'jandan' || article.originUrl?.includes('jandan.net')) {
     return 'latest'
   }

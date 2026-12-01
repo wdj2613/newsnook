@@ -1,5 +1,5 @@
 /**
- * 站点专用正文接口：虎嗅视频详情、网易 full.html、知乎日报、机器之心、新智元。
+ * 站点专用正文接口：虎嗅视频详情、网易 full.html、机器之心、新智元。
  * 均在通用网页抽取（Readability）之前尝试。
  */
 
@@ -351,32 +351,6 @@ export async function resolveNetEaseArticleBody(
   }
 
   return null
-}
-
-export async function resolveZhihuBody(
-  article: Article,
-  signal?: AbortSignal,
-): Promise<ResolvedBody | null> {
-  if (article.sourceId !== 'zhihu-daily') return null
-  const id =
-    article.neteaseDocId ||
-    article.originUrl.match(/story\/(\d+)/)?.[1]
-  if (!id) return null
-
-  const api = `https://news-at.zhihu.com/api/4/news/${id}`
-  const payload = await fetchAbsoluteText(api, { signal })
-  const data = JSON.parse(payload) as Record<string, unknown>
-  const body = String(data.body ?? '')
-  if (!body || stripTags(body).length < 40) return null
-
-  // 知乎正文是片段 HTML，补一层容器便于排版
-  const wrapped = `<div class="zhihu-entry">${body}</div>`
-  return {
-    contentHtml: await absolutizeHtml(wrapped, article.originUrl || 'https://daily.zhihu.com/'),
-    image: previewImageUrl(data.image, article.originUrl) ?? firstImageIn(body, article.originUrl || 'https://daily.zhihu.com/'),
-    bodySource: 'feed',
-    title: typeof data.title === 'string' ? data.title : undefined,
-  }
 }
 
 export async function resolveJiqizhixinBody(

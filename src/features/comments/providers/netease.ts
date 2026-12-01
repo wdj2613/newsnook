@@ -88,7 +88,6 @@ function isNeteaseCommentForeign(article: {
 }): boolean {
   const id = article.sourceId ?? ''
   if (
-    id.startsWith('zhihu') ||
     id.startsWith('jandan') ||
     id.startsWith('hn') ||
     id.startsWith('eastmoney') ||
@@ -100,7 +99,6 @@ function isNeteaseCommentForeign(article: {
   }
   const url = article.originUrl ?? ''
   return (
-    url.includes('zhihu.com') ||
     url.includes('eastmoney.com') ||
     url.includes('wallstreetcn.com') ||
     url.includes('cls.cn') ||

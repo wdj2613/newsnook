@@ -27,6 +27,6 @@ assert.match(statusBarStyle('toolbar'), /background-color:var\(--ui-surface\)/)
 
 const editorialCss = readFileSync('src/styles/editorial-system.css', 'utf8')
 assert.match(editorialCss, /html \.editorial-feed-header\s*\{[^}]*background:\s*var\(--ui-surface\)\s*!important;/)
-assert.match(editorialCss, /html:not\(\[data-eink='1'\]\) \.editorial-reader-toolbar\s*\{[^}]*background:\s*var\(--ui-surface\)\s*!important;/)
+assert.match(editorialCss, /\.editorial-reader-toolbar\s*\{[^}]*background:\s*var\(--ui-surface\)\s*!important;/)
 
 console.log('status-bar surface matches feed/reader toolbars: ok')

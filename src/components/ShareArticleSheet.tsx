@@ -28,7 +28,7 @@ const SHEET_PRIMARY_CLASS =
 
 /**
  * 分享预览：先在应用内按现有 paper 主题排一张卡片，确认后再调系统面板。
- * 卡片只用主题变量着色，明暗、配色方案与墨水屏都跟着 data-scheme / data-eink 走。
+ * 卡片只用主题变量着色，明暗与配色方案都跟着 data-scheme 走。
  */
 export function ShareArticleSheet({
   open,

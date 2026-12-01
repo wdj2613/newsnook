@@ -5,7 +5,6 @@ import { ArrowLeft, BookmarkCheck, BookmarkPlus, ChevronDown, Globe, Languages, 
 import { AiSpeedReadPanel } from '../components/AiSpeedReadPanel'
 import { ImageLightbox } from '../components/ImageLightbox'
 import { collectImageGallery, type ImageGallery } from '../lib/imageGallery'
-import { EinkReaderMenu } from '../components/EinkReaderMenu'
 import { ReaderMoreMenu } from '../components/ReaderMoreMenu'
 import { ReaderScrollIndicator } from '../components/ReaderScrollIndicator'
 import { ReaderTranslationBar } from '../components/ReaderTranslationBar'
@@ -27,10 +26,8 @@ import { loadPrestoredBody } from '../features/prestore/store'
 import { loadCachedBody, saveCachedBody } from '../lib/bodyCache'
 import { withArticlePreviewImage } from '../lib/articlePreview'
 import { log } from '../lib/logger'
-import { addVolumePageTurnListener, setVolumePageTurnEnabled } from '../lib/volumePageTurn'
 import { useEdgeSwipeBack } from '../hooks/useEdgeSwipeBack'
 import { useNetworkStatus } from '../hooks/useNetworkStatus'
-import { usePagedReader } from '../hooks/usePagedReader'
 import { useProgressiveImages } from '../hooks/useProgressiveImages'
 import { useReaderFontPinch } from '../hooks/useReaderFontPinch'
 import { useReducedMotion } from '../hooks/useReducedMotion'
@@ -105,13 +102,9 @@ interface Props {
   onOpenTranslationSettings?: () => void
   readAloudPrefs: ReadAloudPrefs
   customSources?: NewsSource[]
-  /** 墨水屏模式：分页阅读；false/缺省时保持滚动阅读 */
-  einkMode?: boolean
-  /** 当前正文字号倍率（墨水屏菜单调节） */
+  /** 当前正文字号倍率 */
   fontScale?: number
   onTypographyChange?: (patch: Partial<TypographyPrefs>) => void
-  /** 墨水屏菜单「设置」：打开应用设置并保留返回阅读 */
-  onOpenSettings?: () => void
   /** 详情页相关卡片：站内打开，不跳出阅读器 */
   onOpenRelated?: (article: Article) => void
   /** Android：仅 Wi-Fi 自动加载阅读页媒体 */
@@ -134,10 +127,8 @@ export function ReaderScreen({
   onOpenTranslationSettings,
   readAloudPrefs,
   customSources,
-  einkMode = false,
   fontScale = 1,
   onTypographyChange,
-  onOpenSettings,
   onOpenRelated,
   wifiOnlyAutoLoadMedia = false,
   startupVisible = true,
@@ -147,8 +138,6 @@ export function ReaderScreen({
   const shellRef = useRef<HTMLDivElement>(null)
   const rootRef = useRef<HTMLDivElement>(null)
   const proseRef = useRef<HTMLDivElement>(null)
-  const contentMeasureRef = useRef<HTMLDivElement>(null)
-  const prevEinkRef = useRef(einkMode)
   const videoFullscreenRef = useRef<InkVideoPlayerFullscreenHandle | null>(null)
   const originPlayerCloseRef = useRef<OriginPlayerCloseHandle | null>(null)
 
@@ -242,8 +231,7 @@ export function ReaderScreen({
   }, [article, resolvedOriginUrl, canComment])
 
   const [pillVisible, setPillVisible] = useState(true)
-  const [chromeVisible, setChromeVisible] = useState(true)
-  const [einkMenuOpen, setEinkMenuOpen] = useState(false)
+  const [chromeVisible] = useState(true)
   const [moreMenuOpen, setMoreMenuOpen] = useState(false)
   const [shareSheetOpen, setShareSheetOpen] = useState(false)
   const [toast, setToast] = useState<string | null>(null)
@@ -275,7 +263,7 @@ export function ReaderScreen({
   }, [resumedPosition])
 
   const pinchEnabled =
-    !einkMode && loadState === 'ready' && !lightbox && !commentsOpen
+    loadState === 'ready' && !lightbox && !commentsOpen
 
   const { hudLabel } = useReaderFontPinch({
     targetRef: rootRef,
@@ -324,16 +312,6 @@ export function ReaderScreen({
         overlayCloserRef.current = prev
       }
     }
-    if (einkMenuOpen) {
-      const prev = overlayCloserRef.current
-      overlayCloserRef.current = () => {
-        setEinkMenuOpen(false)
-        return true
-      }
-      return () => {
-        overlayCloserRef.current = prev
-      }
-    }
     if (moreMenuOpen) {
       const prev = overlayCloserRef.current
       overlayCloserRef.current = () => {
@@ -356,7 +334,6 @@ export function ReaderScreen({
     }
   }, [
     commentsOpen,
-    einkMenuOpen,
     moreMenuOpen,
     overlayCloserRef,
     shareSheetOpen,
@@ -364,7 +341,6 @@ export function ReaderScreen({
   ])
 
   const handleScroll = useCallback(() => {
-    if (einkMode) return
     if (scrollRafRef.current) return
     scrollRafRef.current = window.requestAnimationFrame(() => {
       scrollRafRef.current = 0
@@ -393,7 +369,7 @@ export function ReaderScreen({
     scrollTimeoutRef.current = setTimeout(() => {
       setPillVisible(true)
     }, 450)
-  }, [article.id, einkMode])
+  }, [article.id])
 
   useEffect(() => {
     return () => {
@@ -418,7 +394,7 @@ export function ReaderScreen({
    * 这里轮询几次直到可滚动区域出现，再按比例落回上次读到的位置。
    */
   useEffect(() => {
-    if (einkMode || loadState !== 'ready') return
+    if (loadState !== 'ready') return
     if (restoredForRef.current === article.id) return
 
     const position = readingPositionOf(article.id)
@@ -460,7 +436,7 @@ export function ReaderScreen({
     return () => {
       if (timer) clearTimeout(timer)
     }
-  }, [article.id, einkMode, html.length, loadState])
+  }, [article.id, html.length, loadState])
 
   // 屏幕右侧边缘向左滑动手势拉出跟贴
   useEffect(() => {
@@ -522,7 +498,7 @@ export function ReaderScreen({
   useEdgeSwipeBack({
     containerRef: shellRef,
     onBack: onClose,
-    disabled: Boolean(lightbox || commentsOpen || einkMenuOpen || moreMenuOpen || shareSheetOpen),
+    disabled: Boolean(lightbox || commentsOpen || moreMenuOpen || shareSheetOpen),
     reduced,
   })
 
@@ -556,7 +532,7 @@ export function ReaderScreen({
         }
       }
       if (
-        !einkMode && target instanceof HTMLImageElement &&
+        target instanceof HTMLImageElement &&
         !target.classList.contains('async-img-failed') &&
         !(target.getAttribute(DEFERRED_SRC_ATTR) && !target.getAttribute('src')) &&
         !target.closest('[data-reader-deferred]') &&
@@ -579,7 +555,7 @@ export function ReaderScreen({
 
     root.addEventListener('click', onClick)
     return () => root.removeEventListener('click', onClick)
-  }, [article, einkMode, html, loadState, onOpenRelated, resolvedOriginUrl, showTranslation, translated])
+  }, [article, html, loadState, onOpenRelated, resolvedOriginUrl, showTranslation, translated])
 
   useEffect(() => {
     setUnlockedMediaUrls([])
@@ -942,7 +918,6 @@ export function ReaderScreen({
       id: article.id,
       title: canonicalTitle,
       contentHtml: html,
-      profile: 'news' as const,
     }
   }, [article.id, bodySource, canonicalTitle, html, loadState])
   const speedRead = useSpeedRead({ document: speedReadDocument, config: speedReadConfig })
@@ -970,146 +945,6 @@ export function ReaderScreen({
       overlayCloserRef.current = previous
     }
   }, [closeSpeedRead, overlayCloserRef, speedReadOpen])
-
-  const paged = usePagedReader({
-    enabled: einkMode,
-    articleId: article.id,
-    viewportRef: rootRef,
-    contentRef: contentMeasureRef,
-    measureKey: `${proseHtml.length}:${showTranslation}:${loadState}:${fontScale}`,
-    ready: loadState === 'ready',
-  })
-
-  const pagedGoPrevRef = useRef(paged.goPrev)
-  const pagedGoNextRef = useRef(paged.goNext)
-  const pagedHandleTapRef = useRef(paged.handleTap)
-  const pagedSyncRef = useRef(paged.syncFromScrollTop)
-  const pagedOffsetRef = useRef(paged.currentStartOffset)
-  pagedGoPrevRef.current = paged.goPrev
-  pagedGoNextRef.current = paged.goNext
-  pagedHandleTapRef.current = paged.handleTap
-  pagedSyncRef.current = paged.syncFromScrollTop
-  pagedOffsetRef.current = paged.currentStartOffset
-
-  const einkGateRef = useRef({ lightbox, commentsOpen, einkMenuOpen, moreMenuOpen, shareSheetOpen })
-  einkGateRef.current = { lightbox, commentsOpen, einkMenuOpen, moreMenuOpen, shareSheetOpen }
-
-  useEffect(() => {
-    const wasEink = prevEinkRef.current
-    if (wasEink === einkMode) return
-    prevEinkRef.current = einkMode
-    const el = rootRef.current
-    if (!el) return
-
-    if (!wasEink && einkMode) {
-      const scrollTop = el.scrollTop
-      requestAnimationFrame(() => {
-        pagedSyncRef.current(scrollTop)
-        if (rootRef.current) rootRef.current.scrollTop = 0
-      })
-      setChromeVisible(true)
-      setEinkMenuOpen(false)
-      return
-    }
-    if (wasEink && !einkMode) {
-      el.scrollTop = pagedOffsetRef.current()
-      setPillVisible(true)
-      setEinkMenuOpen(false)
-    }
-  }, [einkMode])
-
-  useEffect(() => {
-    if (!einkMode) return
-    const el = rootRef.current
-    if (el) el.scrollTop = 0
-  }, [einkMode, paged.pageIndex])
-
-  // 墨水屏：捕获阶段处理分区，避免图片/InkImage 先打开大图
-  useEffect(() => {
-    if (!einkMode) return
-    const el = rootRef.current
-    if (!el) return
-
-    const onCaptureClick = (event: MouseEvent) => {
-      const gate = einkGateRef.current
-      if (gate.lightbox || gate.commentsOpen || gate.einkMenuOpen || gate.moreMenuOpen || gate.shareSheetOpen) return
-      const target = event.target
-      if (!(target instanceof Element)) return
-
-      const interactive = target.closest(
-        'a[href], button, input, textarea, select, video, [data-no-page-tap]',
-      )
-      const isZoomImage = Boolean(target.closest('[aria-label="查看大图"]'))
-      if (interactive && !isZoomImage) return
-
-      event.preventDefault()
-      event.stopPropagation()
-
-      const rect = el.getBoundingClientRect()
-      const zone = pagedHandleTapRef.current(event.clientX - rect.left, rect.width)
-      if (zone === 'prev') pagedGoPrevRef.current()
-      else if (zone === 'next') pagedGoNextRef.current()
-      else setEinkMenuOpen(true)
-    }
-
-    el.addEventListener('click', onCaptureClick, true)
-    return () => el.removeEventListener('click', onCaptureClick, true)
-  }, [einkMode])
-
-  // 墨水屏：音量键翻页（原生）+ 键盘方向键（Web/桌面）
-  useEffect(() => {
-    if (!einkMode) {
-      void setVolumePageTurnEnabled(false)
-      return
-    }
-
-    let cancelled = false
-    let removeNative: (() => void) | undefined
-
-    void setVolumePageTurnEnabled(true)
-    void addVolumePageTurnListener((direction) => {
-      const gate = einkGateRef.current
-      if (gate.lightbox || gate.commentsOpen || gate.einkMenuOpen || gate.moreMenuOpen || gate.shareSheetOpen) return
-      if (direction === 'prev') pagedGoPrevRef.current()
-      else pagedGoNextRef.current()
-    }).then((dispose) => {
-      if (cancelled) {
-        dispose()
-        return
-      }
-      removeNative = dispose
-    })
-
-    const onKeyDown = (event: KeyboardEvent) => {
-      const gate = einkGateRef.current
-      if (gate.lightbox || gate.commentsOpen || gate.einkMenuOpen || gate.moreMenuOpen || gate.shareSheetOpen) return
-      const target = event.target
-      if (
-        target instanceof HTMLElement &&
-        (target.tagName === 'INPUT' ||
-          target.tagName === 'TEXTAREA' ||
-          target.tagName === 'SELECT' ||
-          target.isContentEditable)
-      ) {
-        return
-      }
-      if (event.key === 'ArrowLeft' || event.key === 'PageUp') {
-        event.preventDefault()
-        pagedGoPrevRef.current()
-      } else if (event.key === 'ArrowRight' || event.key === 'PageDown') {
-        event.preventDefault()
-        pagedGoNextRef.current()
-      }
-    }
-    window.addEventListener('keydown', onKeyDown)
-
-    return () => {
-      cancelled = true
-      window.removeEventListener('keydown', onKeyDown)
-      removeNative?.()
-      void setVolumePageTurnEnabled(false)
-    }
-  }, [einkMode])
 
   const commentsArticle = useMemo(
     () => ({
@@ -1220,10 +1055,9 @@ export function ReaderScreen({
     }
   }, [originUrl])
 
-  /** 顶栏「⋯」与墨水屏菜单都收敛到这里：先展示应用内卡片，再交给系统面板 */
+  /** 顶栏「⋯」收敛到这里：先展示应用内卡片，再交给系统面板 */
   const openShareSheet = useCallback(() => {
     setMoreMenuOpen(false)
-    setEinkMenuOpen(false)
     if (!shareUrl) {
       showToast('这篇没有可分享的地址')
       return
@@ -1435,7 +1269,7 @@ export function ReaderScreen({
         <header
           data-surface="reader-chrome"
           className={`editorial-reader-toolbar shrink-0 pt-1 pb-1 border-b border-haze/30 bg-ink/90 backdrop-blur-md sticky top-0 z-20 ${
-            einkMode && !chromeVisible ? 'hidden' : ''
+            !chromeVisible ? 'hidden' : ''
           }`}
         >
           <div className="page-x lg:px-8 max-w-4xl mx-auto w-full flex items-center justify-between gap-2">
@@ -1621,23 +1455,13 @@ export function ReaderScreen({
           <div
             ref={rootRef}
             {...{ [SCROLL_SURFACE_ATTR]: '' }}
-            data-eink-reader-viewport={einkMode ? '' : undefined}
-            onScroll={einkMode ? undefined : handleScroll}
-            className={`reader-font-pinch-surface scroll-hidden h-full overflow-x-hidden ${
-              einkMode ? 'overflow-hidden' : 'overflow-y-auto'
-            }`}
+            onScroll={handleScroll}
+            className="reader-font-pinch-surface scroll-hidden h-full overflow-x-hidden overflow-y-auto"
           >
           <div
             className="editorial-reader-column mx-auto w-full max-w-3xl lg:max-w-4xl"
-            style={
-              einkMode
-                ? {
-                    transform: `translateY(-${paged.pageOffset}px)`,
-                  }
-                : undefined
-            }
           >
-            <div ref={contentMeasureRef}>
+
             {/* 标题在正文抽取期间就已就位，不随加载状态闪烁 */}
             <div className="editorial-reader-heading page-x lg:px-8 pt-4">
               <span className="flex items-center gap-2 font-mono text-[10px] tracking-[0.16em] text-cinnabar-soft">
@@ -1754,9 +1578,7 @@ export function ReaderScreen({
                   eager
                   collapseOnError
                   className="h-[220px] w-full sm:h-[300px] md:h-[380px] lg:h-[420px] rounded-xl overflow-hidden"
-                  onOpen={
-                    einkMode ? undefined : (src) => setLightbox(collectImageGallery(proseRef.current, { src, alt: article.title }))
-                  }
+                  onOpen={(src) => setLightbox(collectImageGallery(proseRef.current, { src, alt: article.title }))}
                 />
               </div>
             )}
@@ -1944,68 +1766,10 @@ export function ReaderScreen({
                 </div>
               )}
             </div>
-            </div>
           </div>
-          </div>
-          {!einkMode && <ReaderScrollIndicator targetRef={rootRef} />}
+          <ReaderScrollIndicator targetRef={rootRef} />
         </div>
-
-
-      {einkMode && loadState === 'ready' && !einkMenuOpen && (
-        <div
-          data-surface="reader-chrome"
-          className={`shrink-0 border-t border-haze/40 bg-ink pt-1.5 pb-4`}
-        >
-          <p className="text-center font-mono text-[11px] tracking-[0.12em] text-paper-faint">
-            {paged.pageIndex + 1} / {Math.max(paged.pages.length, 1)}
-          </p>
-        </div>
-      )}
       </div>
-
-      {einkMode && (
-        <EinkReaderMenu
-          open={einkMenuOpen}
-          pageIndex={paged.pageIndex}
-          pageCount={paged.pages.length}
-          fontScale={fontScale}
-          saved={saved}
-          translating={translationState === 'loading'}
-          showTranslation={showTranslation}
-          translationMode={currentTranslationMode}
-          onClose={() => setEinkMenuOpen(false)}
-          onFontScale={(next) => onTypographyChange?.({ fontScale: next })}
-          onJumpPage={(index) => paged.setPageIndex(index)}
-          onToggleTranslation={() => {
-            if (translationState === 'loading') {
-              cancelTranslation()
-              setTranslated(null)
-              setTranslationState('idle')
-              setTranslationError('')
-              setShowTranslation(false)
-              return
-            }
-            if (!translated) {
-              void toggleTranslation()
-              return
-            }
-            if (currentTranslationMode === 'compare') {
-              handleSelectTranslationMode('replace')
-            } else if (currentTranslationMode === 'replace') {
-              handleSelectTranslationMode('original')
-            } else {
-              handleSelectTranslationMode('compare')
-            }
-          }}
-          onToggleLater={() => onToggleLater(laterArticle)}
-          onShare={openShareSheet}
-          onBackToList={onClose}
-          onOpenSettings={() => {
-            setEinkMenuOpen(false)
-            onOpenSettings?.()
-          }}
-        />
-      )}
 
       <ReaderMoreMenu
         open={moreMenuOpen}
@@ -2099,7 +1863,7 @@ export function ReaderScreen({
       )}
 
       {/* 正文内悬浮翻译模式切换胶囊（大拇指触手可及，0ms 瞬间切换） */}
-      {translated && !einkMode && !translationBarDismissed && (
+      {translated && !translationBarDismissed && (
         <ReaderTranslationBar
           visible={
             pillVisible &&
@@ -2116,10 +1880,10 @@ export function ReaderScreen({
       )}
 
       {/* 底部右下角悬浮跟贴胶囊（随时一触即达） */}
-      {canComment && !commentsOpen && !shareSheetOpen && !einkMode && !speedReadOpen && !moreMenuOpen && !translationMenuOpen && !lightbox && (
+      {canComment && !commentsOpen && !shareSheetOpen && !speedReadOpen && !moreMenuOpen && !translationMenuOpen && !lightbox && (
         <div
           className={`fixed right-4 z-40 transition-all duration-300 pointer-events-auto safe-bottom-20 ${
-            (einkMode ? chromeVisible : pillVisible)
+            (pillVisible)
               ? 'opacity-100 translate-y-0 scale-100'
               : 'opacity-0 translate-y-6 scale-90 pointer-events-none'
           }`}
@@ -2180,6 +1944,7 @@ export function ReaderScreen({
         onRetry={retrySpeedRead}
         onCancel={cancelSpeedRead}
       />
+      </div>
     </div>
   )
 }

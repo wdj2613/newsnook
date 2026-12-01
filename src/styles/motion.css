@@ -55,7 +55,3 @@
   }
 }
 
-html[data-eink='1'] .preset-switcher-sheet {
-  animation: none;
-}
-

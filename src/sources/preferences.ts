@@ -8,7 +8,7 @@
  * - preferences/normalize.ts     持久化数据归一化（normalizePreferences）
  * - preferences/categoryPrefs.ts 分类顺序/显隐/信源覆盖查询与更新、自建分类
  * - preferences/customSources.ts 自定义订阅源增删改与 OPML 批量导入
- * - preferences/settings.ts      主题/排版/墨水屏/预存/代理等 setter
+ * - preferences/settings.ts      主题/排版/预存/代理等 setter
  */
 
 export {
@@ -87,7 +87,6 @@ export {
   selectThemeScheme,
   setAutoRefreshOnCategorySwitch,
   setCustomSchemeColors,
-  setEinkMode,
   setHomeFeedLayout,
   setPrestoreEnabled,
   setPrestorePerSourceLimit,

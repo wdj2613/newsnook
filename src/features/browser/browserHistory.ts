@@ -4,7 +4,6 @@ export interface BrowserShortcut { name: string; url: string }
 
 export const DEFAULT_BROWSER_SHORTCUTS: BrowserShortcut[] = [
   { name: 'GitHub 仓库', url: 'https://github.com/wdj2613/newsnook' },
-  { name: 'Linux.do', url: 'https://linux.do/' },
   { name: '维基百科', url: 'https://zh.wikipedia.org/' },
   { name: 'ChatGPT', url: 'https://chatgpt.com/' },
   { name: 'Google', url: 'https://www.google.com/' },

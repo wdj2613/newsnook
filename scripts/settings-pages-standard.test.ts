@@ -33,7 +33,6 @@ assert.match(
   '动画时长必须走 token',
 )
 assert.match(css, /@media \(prefers-reduced-motion: reduce\) \{\s*\.paper-settings-shell-body \{ animation: none; \}/, '必须尊重减少动效')
-assert.match(css, /html\[data-eink='1'\] \.paper-settings-shell-body \{ animation: none; \}/, '墨水屏必须关闭动画')
 
 for (const file of screens) {
   const source = read(`${dir}/${file}`)

@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 
-import { defaultFeedCategoryId, DEFAULT_PREFERENCES, visibleCategories } from '../src/sources/preferences'
+import { addCustomCategory, addCustomSource, defaultFeedCategoryId, DEFAULT_PREFERENCES, visibleCategories } from '../src/sources/preferences'
 import {
   BUILTIN_DEFAULT_ID,
   BUILTIN_DEPTH_ID,
@@ -18,8 +18,32 @@ function firstCategory(presetId: string): string {
   )
 }
 
-assert.equal(firstCategory(BUILTIN_DEFAULT_ID), 'cn-headlines')
-assert.equal(firstCategory(BUILTIN_DEPTH_ID), 'depth-reporting')
+/**
+ * 精简后所有内置预设都只保留「全部」聚合栏，因此切换预设后的落点是同一个聚合分类。
+ * 这里锁的是「切换预设必须回到新预设的首个普通分类」这条规则本身，
+ * 而不是某个具体分类 id——注册表只剩 mix 时，规则必须如实返回 mix。
+ */
+assert.equal(firstCategory(BUILTIN_DEFAULT_ID), 'mix')
+assert.equal(firstCategory(BUILTIN_DEPTH_ID), 'mix')
+
+// 自建分类会与「全部」并存；「全部」排在最前，因此落点就是它。
+// 精简后的首页语义正是「全部订阅」，自建分类是并列的第二栏。
+const { nextPrefs: prefsWithSource, newSourceId } = addCustomSource(DEFAULT_PREFERENCES, {
+  name: 'example.com',
+  label: '示例',
+  url: 'https://example.com/index.php',
+})
+const { nextPrefs: prefsWithCategory, newCategoryId } = addCustomCategory(prefsWithSource, {
+  label: '我的订阅',
+  short: '我的',
+  sourceIds: [newSourceId],
+})
+assert.deepEqual(
+  visibleCategories(prefsWithCategory).map((category) => category.id),
+  ['mix', newCategoryId],
+  '自建分类与「全部」并存，聚合栏在最前',
+)
+assert.equal(defaultFeedCategoryId(visibleCategories(prefsWithCategory)), 'mix')
 
 const appSource = readFileSync(resolve('src/App.tsx'), 'utf8')
 const useFeedsSource = readFileSync(resolve('src/hooks/useFeeds.ts'), 'utf8')

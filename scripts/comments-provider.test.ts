@@ -5,7 +5,6 @@ import {
 } from '../src/features/comments/service'
 import { eastmoneyCommentProvider, extractEastmoneyNewsId } from '../src/features/comments/providers/eastmoney'
 import { neteaseCommentProvider } from '../src/features/comments/providers/netease'
-import { zhihuCommentProvider } from '../src/features/comments/providers/zhihu'
 import { jandanCommentProvider } from '../src/features/comments/providers/jandan'
 import { hackerNewsCommentProvider } from '../src/features/comments/providers/hackerNews'
 
@@ -21,15 +20,15 @@ const neteaseArticle = {
 assert.equal(supportsComments(neteaseArticle), true)
 assert.equal(findCommentProvider(neteaseArticle), neteaseCommentProvider)
 
-// 2. 知乎日报文章（即使带有 numeric neteaseDocId 也绝不能被网易拦截）
-const zhihuDailyArticle = {
-  id: 'zhihu-1',
-  sourceId: 'zhihu-daily',
-  originUrl: 'https://daily.zhihu.com/story/9791654',
+// 2. 纯数字 neteaseDocId、无知名评论源的文章由网易兜底（不再有知乎日报专用通道）
+const numericDocIdArticle = {
+  id: 'rss-numeric-1',
+  sourceId: 'rss-custom',
+  originUrl: 'https://example.org/story/9791654',
   neteaseDocId: '9791654',
 }
-assert.equal(supportsComments(zhihuDailyArticle), true)
-assert.equal(findCommentProvider(zhihuDailyArticle), zhihuCommentProvider)
+assert.equal(supportsComments(numericDocIdArticle), true)
+assert.equal(findCommentProvider(numericDocIdArticle), neteaseCommentProvider)
 
 // 3. 煎蛋文章
 const jandanArticle = {

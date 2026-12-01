@@ -73,7 +73,7 @@ interface VectorSceneProps {
   config: EditorialCoverConfig
 }
 
-/** 纯矢量场景：响应昼夜主题与墨水屏，0 外部图片依赖，100% 离线与矢量锐利 */
+/** 纯矢量场景：响应昼夜主题，0 外部图片依赖，100% 离线与矢量锐利 */
 const EditorialVectorScene = memo(function EditorialVectorScene({ config }: VectorSceneProps) {
   const { palette, motif, gradientAngle, seed } = config
   const patternId = `ec-p-${seed}`

@@ -2,14 +2,12 @@
 import type { Article } from '../../lib/types'
 import { readRaw, writeRawOrThrow } from '../../lib/storage'
 import type { CachedArticleEntry } from '../../lib/bodyCache'
-import type { LinuxDoTopic } from '../linuxdo/types'
-import type { ZhihuContentSummary, ZhihuEntityRef } from '../zhihu/types'
 import { log } from '../../lib/logger'
 
 const KEY = 'reading-history:v1'
 const MIGRATED = 'reading-history:body-migrated:v1'
 export const MAX_READING_HISTORY = 500
-type Origin = 'feed' | 'cms' | 'linuxdo' | 'zhihu'
+type Origin = 'feed' | 'cms'
 interface Base {
   key: string
   origin: Origin
@@ -23,27 +21,19 @@ interface Base {
 }
 export type ReadingHistoryEntry =
   | (Base & { kind: 'article'; article: Article })
-  | (Base & { kind: 'linuxdo'; topicId: number; slug: string })
-  | (Base & { kind: 'zhihu'; ref: ZhihuEntityRef })
 
 const isText = (value: unknown): value is string => typeof value === 'string' && value.length > 0
 const isTime = (value: unknown): value is number => typeof value === 'number' && Number.isFinite(value) && value > 0
 const short = (value: string | undefined, max: number) => (value ?? '').trim().slice(0, max)
-const zhihuKinds = new Set<ZhihuEntityRef['kind']>(['question', 'answer', 'article', 'pin'])
 
 function valid(item: unknown): item is ReadingHistoryEntry {
   if (!item || typeof item !== 'object') return false
   const value = item as Record<string, unknown>
   if (!isText(value.key) || !isText(value.title) || !isText(value.sourceLabel) || !isTime(value.readAt)) return false
-  if (!['feed', 'cms', 'linuxdo', 'zhihu'].includes(String(value.origin))) return false
+  if (!['feed', 'cms'].includes(String(value.origin))) return false
   if (value.kind === 'article') {
     const a = value.article as Article | undefined
     return !!a && isText(a.id) && isText(a.originUrl) && isText(a.sourceId)
-  }
-  if (value.kind === 'linuxdo') return Number.isSafeInteger(value.topicId) && Number(value.topicId) > 0 && isText(value.slug)
-  if (value.kind === 'zhihu') {
-    const ref = value.ref as ZhihuEntityRef | undefined
-    return !!ref && zhihuKinds.has(ref.kind) && isText(ref.id)
   }
   return false
 }
@@ -113,23 +103,6 @@ function articleEntry(article: Article, origin: 'feed' | 'cms', at: number): Rea
 export function recordArticleRead(article: Article, origin: 'feed' | 'cms' = 'feed', at = Date.now()): ReadingHistoryEntry[] {
   if (!article.id || !article.title || !article.originUrl) return listReadingHistory()
   return upsert(articleEntry(article, origin, at))
-}
-/** Private messages / non-regular topic archetypes must not enter the unified history. */
-export function recordLinuxDoRead(topic: LinuxDoTopic, at = Date.now()): ReadingHistoryEntry[] {
-  if (!Number.isSafeInteger(topic.id) || topic.id <= 0 || !topic.title ||
-    (topic.archetype && topic.archetype !== 'regular')) return listReadingHistory()
-  return upsert({ kind: 'linuxdo', key: 'linuxdo:' + topic.id, origin: 'linuxdo',
-    title: short(topic.title, 280), sourceLabel: 'Linux.do', topicId: topic.id,
-    slug: short(topic.slug || 'topic', 160), readAt: at, firstReadAt: at, visits: 1 })
-}
-export function recordZhihuRead(detail: ZhihuContentSummary, at = Date.now()): ReadingHistoryEntry[] {
-  if (!zhihuKinds.has(detail.ref.kind) || !detail.ref.id || !detail.title) return listReadingHistory()
-  return upsert({ kind: 'zhihu', key: 'zhihu:' + detail.ref.kind + ':' + detail.ref.id,
-    origin: 'zhihu', title: short(detail.title, 280), sourceLabel: '知乎',
-    excerpt: short(detail.excerpt, 280),
-    ...(detail.imageUrl ? { image: short(detail.imageUrl, 2000) } : {}),
-    ref: { kind: detail.ref.kind, id: short(detail.ref.id, 180) },
-    readAt: at, firstReadAt: at, visits: 1 })
 }
 export function removeReadingHistory(key: string): ReadingHistoryEntry[] {
   return save(listReadingHistory().filter((item) => item.key !== key))

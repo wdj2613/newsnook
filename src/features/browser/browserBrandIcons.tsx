@@ -61,35 +61,6 @@ function renderOpenAiSvg(size: number) {
   )
 }
 
-function renderZhihuSvg(size: number) {
-  return (
-    <svg width={size} height={size} viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
-      <rect width="28" height="28" rx="6" fill="#0F88EB"/>
-      <svg x="2" y="2" width="24" height="24" viewBox="0 0 92 91" preserveAspectRatio="xMidYMid meet">
-        <path fill="#FFFFFF" d="M53.29 80.035l7.32.002 2.41 8.24 13.128-8.24h15.477v-67.98H53.29v67.978zm7.79-60.598h22.756v53.22h-8.73l-8.718 5.473-1.587-5.46-3.72-.012v-53.22zM46.818 43.162h-16.35c.545-8.467.687-16.12.687-22.955h15.987s.615-7.05-2.68-6.97H16.807c1.09-4.1 2.46-8.332 4.1-12.708 0 0-7.523 0-10.085 6.74-1.06 2.78-4.128 13.48-9.592 24.41 1.84-.2 7.927-.37 11.512-6.94.66-1.84.785-2.08 1.605-4.54h9.02c0 3.28-.374 20.9-.526 22.95H6.51c-3.67 0-4.863 7.38-4.863 7.38H22.14C20.765 66.11 13.385 79.24 0 89.62c6.403 1.828 12.784-.29 15.937-3.094 0 0 7.182-6.53 11.12-21.64L43.92 85.18s2.473-8.402-.388-12.496c-2.37-2.788-8.768-10.33-11.496-13.064l-4.57 3.627c1.363-4.368 2.183-8.61 2.46-12.71H49.19s-.027-7.38-2.372-7.38z"/>
-      </svg>
-    </svg>
-  )
-}
-
-function renderLinuxDoSvg(size: number) {
-  return (
-    <svg width={size} height={size} viewBox="0 0 28 28" preserveAspectRatio="xMidYMid meet">
-      <defs>
-        <clipPath id="newsnook-linuxdo-brand-clip">
-          <circle cx="14" cy="14" r="12"/>
-        </clipPath>
-      </defs>
-      <circle cx="14" cy="14" r="12" fill="#F0F0F0"/>
-      <g clipPath="url(#newsnook-linuxdo-brand-clip)">
-        <rect x="2" y="2" width="24" height="7.2" fill="#1C1C1E"/>
-        <rect x="2" y="9.2" width="24" height="9.6" fill="#F0F0F0"/>
-        <rect x="2" y="18.8" width="24" height="7.2" fill="#FFB003"/>
-      </g>
-    </svg>
-  )
-}
-
 function renderPerplexitySvg(size: number) {
   return (
     <svg width={size} height={size} viewBox="0 0 24 24" fill="#22B8CD" xmlns="http://www.w3.org/2000/svg">
@@ -185,12 +156,6 @@ export function getBrowserBrandIcon(address: string, name?: string, size: 'small
   }
   if (host === 'chatgpt.com' || host === 'openai.com' || host.endsWith('.openai.com') || label === 'chatgpt' || label === 'openai') {
     return renderOpenAiSvg(dimension)
-  }
-  if (host === 'zhihu.com' || host.endsWith('.zhihu.com') || label === '知乎') {
-    return renderZhihuSvg(dimension)
-  }
-  if (host === 'linux.do' || host.endsWith('.linux.do') || label === 'linux.do') {
-    return renderLinuxDoSvg(dimension)
   }
   if (host === 'perplexity.ai' || host.endsWith('.perplexity.ai') || label === 'perplexity') {
     return renderPerplexitySvg(dimension)

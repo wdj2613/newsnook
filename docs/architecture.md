@@ -45,7 +45,7 @@ newsnook/
 | UI | React 19、TypeScript、Tailwind CSS v4、lucide-react、animejs |
 | 解析 | fast-xml-parser、@mozilla/readability、linkedom、DOMPurify |
 | 媒体 | hls.js（HLS）、dash.js（MPEG-DASH）、`features/mediaSniffer`（资源发现与媒体图） |
-| 原生 | Capacitor 8（App / Browser / Preferences / StatusBar / CapacitorHttp / Share）+ 可选 ML Kit / Bergamot 翻译 + DeviceMediaControls + VolumePageTurn + MediaSniffer + SecureStore（账户 Session / Secret） |
+| 原生 | Capacitor 8（App / Browser / Preferences / StatusBar / CapacitorHttp / Share）+ 可选 ML Kit / Bergamot 翻译 + DeviceMediaControls + MediaSniffer + SecureStore（账户 Session / Secret） |
 | 同步（可选） | 用户自己的 WebDAV 服务；单文件分区文档，无中心化后端 |
 | 构建 | Vite 8、oxlint、Gradle（minSdk 24 / targetSdk 36） |
 
@@ -64,14 +64,13 @@ newsnook/
 │  features/webdav/        WebDAV 分区同步 · 范围 · 冲突裁决      │
 │  features/translation/   TranslationService + Provider 接口    │
 │  features/proxy/         智能分流 / 隧道 / 原生 HTTP 封装       │
-│  features/comments/      跟贴 Provider（网易/知乎/煎蛋等）      │
-│  features/zhihu/         独立知乎工作区 / 协议能力矩阵 / adapter │
+│  features/comments/      跟贴 Provider（网易/煎蛋等）          │
 │  features/mediaSniffer/  媒体候选 / HLS·DASH 清单 / DRM 状态  │
 │  features/appUpdate/     GitHub Release 检测与应用内更新        │
 ├──────────────────────────────────────────────────────────────┤
 │  Data                                                        │
 │  lib/http · parseFeed · resolveBody · bodyCache · storage    │
-│  lib/opml · sanitize · normalizeImages · eink                │
+│  lib/opml · sanitize · normalizeImages                       │
 │  packages/contracts/     与 cloud 共享的同步协议 / DTO         │
 ├──────────────────────────────────────────────────────────────┤
 │  Runtime / Native / Cloud                                    │
@@ -98,36 +97,12 @@ UI 不直接拼上游 URL；源 URL 与 kind 只来自 `sources/registry.ts`（�
 |---|---|
 | 速闻 `FeedScreen` | 分类轨 + 多源混合时间线 + 下拉刷新 + 场景预设切换 |
 | 我的 `MeScreen` | 稍后读、最近阅读、本地搜索、设置入口 |
-| 阅读器 `ReaderScreen`（lazy） | 站内全文 / 视频 / 墨水屏分页 / 翻译 / 跟贴 / 分享 / 错误重试 |
+| 阅读器 `ReaderScreen`（lazy） | 站内全文 / 视频 / 翻译 / 跟贴 / 分享 / 错误重试 |
 | 设置栈 | 自定义订阅、分类与信源、场景预设、排版、外观、翻译、代理、存储与备份、本地搜索、关于 |
 
 设置路由（`SettingsRoute`）包括：`typography`、`appearance`、`translation`、`proxy`、`presets`、`custom-sources`、`categories`、`channels`、`category-sources`、`category-edit`、`later`、`history`、`local-search`、`storage`、`about`、`changelog`、`licenses`。
 
 Android 物理返回键由 `@capacitor/app` 在 `App.tsx` 统一处理：阅读器 → 设置栈 → 单源焦点 → 退出确认。
-
-### 6.1 独立站点工作区
-
-`features/sites/*` 与 `sources/registry/sites.ts` 提供独立站点描述符；它和新闻 `preset/source/category` 是两条状态轴。当前第一个独立站点是知乎：
-
-```text
-PresetSwitcher / 切换布局
-  ├─ 场景预设 → presets.applyPreset(...)
-  └─ 第三方站点 / 知乎 → activeSiteId = 'zhihu'
-                              ↓
-                         ZhihuWorkspace (lazy)
-                              ↓
-                 feature-local RouteFrame[] 返回栈
-```
-
-- 选择知乎**不得**调用 `presets.applyPreset`，也不改变启用源、分类和 `activePresetId`；`activeSiteId` 仅用独立 `newsnook:layout:active-site:v1` 保存。
-- 知乎工作区挂载自己的顶栏、底部导航和 route reducer；普通 `DesktopSidebar` / `TabBar` 不叠加。Android 返回键先弹知乎局部栈，到根页再退出工作区。
-- `zhihu-community` 是 `workspaceOnly` 公共 Article 桥接源：`findSource`/分享能识别它，但 `allRegisteredSources` 排除它；即使误走 `parseSourcePayload` 也会显式抛错，因此不会混进普通综合刷新。
-- `zhihu-daily` 继续保持原 `kind: 'zhihu'` 和日期游标解析，社区适配绝不复用日报语义。
-- `features/zhihu/protocol.ts` 是远端能力的权威 contract；API client 在 transport 之前执行强制能力闸门，UI 只做第二层可用性提示。`source-only` 只表示源码/脱敏语料证明“曾存在这种协议”，不等于线上已验证；有明确 endpoint 与完整本地实现的 source-only 操作可以受控尝试，由真实上游响应决定成功/失败，未知/缺少 endpoint 的写操作保持 blocked。写操作统一 `retry=never`，不得伪造成功。详见 [知乎协议矩阵](./zhihu-protocol.md)。
-- Android transport 仅接受知乎白名单 HTTPS 域 (`www.zhihu.com` / `api.zhihu.com`，以及被显式列入上传流程的受限域)，GET 才允许一次安全重试，写操作始终 `retry=never`。会话 generation 在请求前后校验，账号切换后旧响应不得提交。知乎凭据使用 `site.zhihu.*` SecureStore 命名空间；私信/评论输入与本机创作草稿使用账号隔离 IndexedDB，不进入 Preferences、配置备份、公共正文缓存或 Cloud Sync。
-- Android 已实现受控第一方 WebView 登录/验证码返回、多账号保存/切换/移除与 `/api/v4/me` 身份校验，但当前仓库没有授权实网会话，因此认证及所有账号私有远端能力仍保持 `source-only`，不能把“代码可执行”写成“线上已验证”。
-- 知乎“推荐”默认走 `feed/smart.ts` 的本地 Smart 协调层：匿名并行召回 Android topstory、Web topstory、热榜，登录后额外加入关注动态；公开摘要进入有 TTL/容量上限的 `newsnook:zhihu:smart-candidates:v1` 候选池，关注动态只驻留当前账号内存会话，禁止写入公共 localStorage。排序结合作者/内容类型亲和、新鲜度、讨论度与真实曝光疲劳，再做作者/问题/类型/来源多样性重排；稳定推荐会话只向尾部追加，已经展示的前缀不因补池重排。卡片达到可见阈值并停留后才记 impression；已登录会话以 best-effort 方式向知乎 `lastread/touch` 回传 `touch/read`，失败不得阻断阅读。
-- 旧 Web/Android/Mixed/Local 推荐路径保留为诊断与回归能力；Smart/Local 的个性化结果不进入不分账号的 `newsnook:zhihu:public-feed:v1:*` 公共 feed cache。正文桥接使用 `feedArticleId('zhihu-community', canonicalUrl)`，分享发出/接收必须保持同一 Article.id。
 
 ## 7. 源模型
 
@@ -139,8 +114,7 @@ PresetSwitcher / 切换布局
 |---|---|---|
 | 通用 Feed | `feed` | RSS 2.0 / Atom / RDF / JSON Feed |
 | 搜索聚合 | `google-news` | Google News RSS，需解码真实 URL |
-| 门户 JSON | `netease`、`zhihu` | 网易移动端列表、知乎日报 |
-| 独立站点桥接 | `zhihu-community` | 仅用于知乎专属工作区公共 Article/分享识别；`workspaceOnly`，不进普通 Feed 刷新 |
+| 门户 JSON | `netease` | 网易移动端列表 |
 | 站点定制 | `latepost`、`jandan`、`jiqizhixin`、`cls`、`eastmoney-*`、`wscn-live`、`guokr`、`jazzyear`、`arena`、`anthropic`、`claude-webflow`、`claude-academy`、`openai-cookbook`、`paulgraham`、`wordpress` 等 | 各站列表/详情协议与 UA 在 registry 中声明 |
 | 用户自建 | `feed`（`isCustom: true`） | OPML 导入或手动添加，走通用解析 |
 
@@ -162,11 +136,11 @@ PresetSwitcher / 切换布局
 
 - 分类顺序/显隐/显示名称、分类选源、综合频道启用列表
 - 正文字号/字体/行高/段距/首行缩进（CSS 变量注入阅读器）
-- 主题 `system | light | dark`；风格方案 `ink | celadon | pearl | amber | dusk | buer | custom`（与明暗正交，custom 配色见 `lib/customScheme.ts`）；**墨水屏** `einkMode`（行为叠加，非第三主题）
+- 主题 `system | light | dark`；风格方案 `ink | celadon | pearl | amber | dusk | buer | custom`（与明暗正交，custom 配色见 `lib/customScheme.ts`）
 - 翻译引擎、语言、呈现方式、云 API 配置、列表标题翻译
 - 代理模式与地址、切换分类时自动刷新
 
-主题（`lib/theme.ts`）：明暗解析后写入 `<html data-theme>`；风格方案写入 `<html data-scheme>`（默认 `ink` 墨问，另有天青、现代优雅、琥珀、松烟、暮山、不二六套内置配色与 `custom` 自定义；已下线方案在读取偏好时自动回落墨问）。`styles/theme.css` 语义色 `--color-ink / --color-paper / …` 统一指向 `--tone-*`；内置方案块按 `[data-scheme][data-theme]` 重绑同一组 token，`--tone-cinnabar` 是「主题强调色」语义 token（各方案取色不同，名称保留兼容）。自定义配色（`lib/customScheme.ts`）：用户只选昼/夜两档的「底色 + 强调色」（存 `prefs.customScheme`），其余 token 由 `deriveSchemeTokens` 按对比度推导并内联到 `<html>`（内联优先于样式表，故无静态方案块；切回内置方案按 `CUSTOM_TOKEN_KEYS` 移除）；推导含文字色/强调色可读性兜底。图片查看器与视频播放器局部 `data-theme="dark"`（自定义方案下保持墨问夜读底色，与既有「固定深色」设计一致）。首屏由 `index.html` 内联脚本先行定色，并同步写入 `data-scheme` / `data-eink` 防闪。
+主题（`lib/theme.ts`）：明暗解析后写入 `<html data-theme>`；风格方案写入 `<html data-scheme>`（默认 `ink` 墨问，另有天青、现代优雅、琥珀、松烟、暮山、不二六套内置配色与 `custom` 自定义；已下线方案在读取偏好时自动回落墨问）。`styles/theme.css` 语义色 `--color-ink / --color-paper / …` 统一指向 `--tone-*`；内置方案块按 `[data-scheme][data-theme]` 重绑同一组 token，`--tone-cinnabar` 是「主题强调色」语义 token（各方案取色不同，名称保留兼容）。自定义配色（`lib/customScheme.ts`）：用户只选昼/夜两档的「底色 + 强调色」（存 `prefs.customScheme`），其余 token 由 `deriveSchemeTokens` 按对比度推导并内联到 `<html>`（内联优先于样式表，故无静态方案块；切回内置方案按 `CUSTOM_TOKEN_KEYS` 移除）；推导含文字色/强调色可读性兜底。图片查看器与视频播放器局部 `data-theme="dark"`（自定义方案下保持墨问夜读底色，与既有「固定深色」设计一致）。首屏由 `index.html` 内联脚本先行定色，并同步写入 `data-scheme` 防闪。
 
 ### 7.4 RSS 订阅商店
 
@@ -212,7 +186,7 @@ openArticle → setReading + markRead
            1. 视频稿/正文媒体 → 静态 HTML·JSON + Android 网络/DOM/MSE 观察
               → 候选评分与去重 → HLS/DASH 媒体图 → InkVideoPlayer
            2. Feed 已有足够 HTML → feed
-           3. 网易 / 知乎 / 站点定制 kind → 各专用解析路径
+           3. 网易 / 站点定制 kind → 各专用解析路径
            4. GET originUrl（简繁 URL 互试，最多 2 次）
               → Readability 抽取 → readability
            5. 失败 → 错误态可重试（禁止以外链替代主路径）
@@ -296,7 +270,7 @@ ReaderScreen（只依赖 TranslationService）
 ```text
 ReaderScreen / CommentsDrawer
   → features/comments/service.findCommentProvider(article)
-       ├── eastmoney / netease / zhihu / jandan / hackerNews
+       ├── eastmoney / netease / jandan / hackerNews
   → provider.getComments(tab, offset) → 渲染 CommentCard
 ```
 
@@ -313,7 +287,7 @@ ReaderScreen / CommentsDrawer
           重开文章：正文就绪后按「记录时可滚动高度 → 当前可滚动高度」等比折算回落
           顶部附近（<120px）与读到结尾（≥97%）视为无需记忆，会清掉旧记录
 
-分享      ReaderMoreMenu / EinkReaderMenu（两个入口同一流程）
+分享      ReaderMoreMenu / ShareArticleSheet
             → ShareArticleSheet（应用内预览卡片，只用主题变量着色）
             → lib/shareLink.buildShareUrl（站内短链，v2 带原文地址 + 信源 id + 标题 + 导语，见 8.6.1）
             → lib/shareArticle
@@ -474,13 +448,12 @@ GET /a/<token>/og.png[?src=<上游首图>]   ← 卡片首图的同域端点（�
 | 键模式 | 内容 |
 |---|---|
 | `enabled` | 启用源 ID 列表 |
-| `preferences` | 分类/排版/主题/eink/翻译/代理等偏好与 API 配置 |
+| `preferences` | 分类/排版/主题/翻译/代理等偏好与 API 配置 |
 | `presets` | 场景预设：`activePresetId`、用户预设、内置覆盖 |
 | `custom-sources` | 用户自建源 |
 | `later-items` | 稍后读文章 |
 | `read` | 已读 ID 集合 |
 | `reading-pos` | 阅读位置表 `{ [articleId]: { scrollTop, scrollRange?, pageIndex?, updatedAt } }`（仅 localStorage，上限 240 条） |
-| `linuxdo-reading-mode:v1` | Linux.do 帖子阅读方式 `floors` / `threaded`（仅 localStorage；默认 `floors`，不进入云同步） |
 | `cache:v3:{sourceId}` | 列表元数据（约 7 天过期 / 12 小时标 stale） |
 | `body:v1:{id}` + `body:index` | 正文缓存（约 3MB 预算，稍后读 pin） |
 | `feed-translation:*` | 列表标题译文缓存 |
@@ -571,26 +544,7 @@ Android 侧由 `BrowserAgentSession`、`BrowserAgentRuntime`、`BrowserAgentInpu
 
 图片：开发态可走 `/api/image` 带 Referer；真机直连，防盗链失败时降级为占位。
 
-## 10. 墨水屏模式（einkMode）
-
-正交于亮/暗主题的**行为叠加**（`prefs.einkMode`，默认 `false`）：
-
-```text
-einkMode=true
-  → <html data-eink="1">（index.html 内联脚本防闪）
-  → useReducedMotion 恒 true；压制动画/阴影/blur/纸纹
-  → ReaderScreen：usePagedReader 分页阅读
-       左区 ~28% 上一页 · 中区 ~44% 打开 EinkReaderMenu · 右区 ~28% 下一页
-       音量键翻页（VolumePageTurn 原生插件）
-       页码与内容偏移一起写入 newsnook:reading-pos，跨会话恢复，
-       且与滚动模式共用同一张表（关掉墨水屏仍落在同一段文字）
-  → 翻译/跟贴/图片/视频策略与正常模式相同
-einkMode=false → 完全恢复现有上下滚动阅读，零残留
-```
-
-实现落点：`lib/eink.ts`、`lib/readerPagination.ts`、`hooks/usePagedReader.ts`、`components/EinkReaderMenu.tsx`、`lib/volumePageTurn.ts`、`styles/accessibility.css` 中 `[data-eink='1']` 规则（站点补充规则在对应样式模块）。
-
-## 11. UI 模块职责速查
+## 10. UI 模块职责速查
 
 | 路径 | 职责 |
 |---|---|
@@ -599,7 +553,6 @@ einkMode=false → 完全恢复现有上下滚动阅读，零残留
 | `components/AppShell.tsx` | 墨砚壳 + safe-area |
 | `components/TabBar.tsx` | 底栏 |
 | `components/InkImage.tsx` / `InkVideoPlayer.tsx` | 图片渐进加载 / Progressive·HLS·DASH 播放 / 缩放、全屏与系统级横竖屏 |
-| `components/EinkReaderMenu.tsx` | 墨水屏阅读菜单（字号、页码、翻译、收藏、分享） |
 | `components/ReaderMoreMenu.tsx` | 滚动模式阅读器溢出菜单（分享、复制链接、浏览器核对、重新抽取） |
 | `components/ShareArticleSheet.tsx` | 分享预览卡片（标题、信源、摘要、品牌与站内短链） |
 | `components/BackupPanel.tsx` | 「离线存储与备份」里的配置导出/导入面板 |
@@ -626,7 +579,7 @@ einkMode=false → 完全恢复现有上下滚动阅读，零残留
 | `features/appUpdate/*` | 版本检测、更新对话框、变体切换 |
 | `screens/settings/*` | 各设置子页 |
 
-## 12. Android 打包层
+## 11. Android 打包层
 
 ```text
 npm run android:apk | android:aab
@@ -646,7 +599,6 @@ npm run android:apk | android:aab
 | 插件 | 职责 |
 |---|---|
 | `DeviceMediaControls` | 全屏视频窗口亮度、媒体音量与横竖屏锁定/恢复 |
-| `VolumePageTurn` | 墨水屏模式下音量键翻页 |
 | `MediaSniffer` | 短生命周期 WebView 观察网络、DOM、MSE 与 EME 信号；不接管 DRM 或授权 |
 
 媒体播放前只在内存登记 10 分钟会话上下文；`MediaPlaybackWebViewClient` 以 OkHttp
@@ -663,14 +615,14 @@ npm run android:apk | android:aab
 
 签名：本机 `.android-signing/` + `.env.android.local`（gitignore）；CI 注入 `YOUWEN_KEYSTORE_*`。详见 `docs/android-build.md`。
 
-## 13. 状态管理原则
+## 12. 状态管理原则
 
 - **无** Redux / Zustand / React Router。
 - 导航与会话态在 `App` 的 `useState`：`tab`、`settingsRoute`、`focusSourceId`、`reading`、`enabledIds`、`later`、`readIds` 等。
 - 领域逻辑下沉到 hooks 与纯函数（`preferences.ts` 不可变更新）。
 - 模块级可变状态用于正文预取队列与代理运行时（不进 React 树）。
 
-## 14. 风险与边界
+## 13. 风险与边界
 
 1. **上游结构变化**：RSS 字段或站点 JSON 键变更会导致解析失败；单源失败可隔离，但需人工改 registry/parser。
 2. **Readability 空抽**：付费墙、强动态页可能抽不出正文；有重试，无破解。
@@ -682,7 +634,7 @@ npm run android:apk | android:aab
 8. **生产 Web 代理能力**：静态站无应用内 SOCKS/HTTP 隧道，国际源可用性依赖边缘 Functions。
 9. **同步冲突与 Secret**：高风险结构冲突需用户处理；Secret 非零知识，服务端可解密，依赖传输与落盘加密及访问控制。
 
-## 15. 关键入口索引
+## 14. 关键入口索引
 
 | 角色 | 路径 |
 |---|---|
@@ -699,7 +651,7 @@ npm run android:apk | android:aab
 | 分享 | `src/lib/shareLink.ts` · `src/lib/shareToken.ts` · `src/lib/articleId.ts` · `src/lib/shareArticle.ts` · `src/components/ShareArticleSheet.tsx` · `functions/lib/shareCard.ts` |
 | 本地搜索 | `src/lib/localSearch.ts` · `src/screens/settings/LocalSearchScreen.tsx` |
 | 本地推荐 | [docs/local-recommend.md](./local-recommend.md) · `src/lib/recommend.ts` · `src/lib/articleId.ts` · `src/sources/categories.ts`（`RECOMMEND_CATEGORY`） · `src/sources/preferences/categoryPrefs.ts` |
-| 主题 / 墨水屏 | `src/lib/theme.ts` · `src/lib/eink.ts` · `src/styles/theme.css` · `src/styles/accessibility.css` |
+| 主题 | `src/lib/theme.ts` · `src/styles/theme.css` · `src/styles/accessibility.css` |
 | HTTP / 代理 | `src/lib/http.ts` · `src/features/proxy/` |
 | 翻译 | `src/features/translation/` |
 | 跟贴 | `src/features/comments/` |
@@ -724,16 +676,11 @@ npm run android:apk | android:aab
 The Recent Reading screen is a local reading *journal*, not a list of cached HTML.
 The repository in `src/features/readingHistory/store.ts` stores metadata and replay
 routes, bounded to 500 unique items / roughly 310 KB. It never stores article body
-HTML, authentication sessions, Discourse private messages, or Zhihu drafts.
+HTML or authentication sessions.
 
 * Feed / custom RSS / CMS: article detail-opening events write an article snapshot.
   A cache hit is not a prerequisite for being recorded. The existing reader
   continues to own optional full-text caching and offline replay.
-* Linux.do: successful public regular-topic responses record a stable topic id
-  and slug; replay uses the regular workspace topic route and its existing API.
-  Private-message archetypes are explicitly excluded.
-* Zhihu: successful content detail responses record public question/answer/
-  article/pin refs; replay uses the normal Zhihu entity navigation path.
 * Reopening updates the original item in-place and moves it to the top.
   A 15-second repeat-open interval does not inflate the visit count.
 * The first recent-reading visit imports legacy body-cache items **only when

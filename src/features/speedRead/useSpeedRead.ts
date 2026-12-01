@@ -5,14 +5,12 @@ import { loadSpeedReadCache, saveSpeedReadCache, speedReadCacheKey } from './cac
 import { createSpeedReadPartialStore, type SpeedReadPartialStore } from './partialStore'
 import { parseSpeedReadStored } from './serialize'
 import { summarizeArticle } from './service'
-import type { SpeedReadProfile } from './sections'
 import type { SpeedReadUiState } from './types'
 
 export interface SpeedReadDocument {
   id: string
   title: string
   contentHtml: string
-  profile?: SpeedReadProfile
 }
 
 interface UseSpeedReadOptions {
@@ -48,13 +46,12 @@ export function useSpeedRead({ document, config }: UseSpeedReadOptions): SpeedRe
   if (!partialStoreRef.current) partialStoreRef.current = createSpeedReadPartialStore()
   const partialStore = partialStoreRef.current
 
-  const profile = document?.profile ?? 'news'
   const available = Boolean(document?.contentHtml.trim())
   const cacheKey = useMemo(
     () => document
-      ? speedReadCacheKey(document.id, document.title, document.contentHtml, config, profile)
+      ? speedReadCacheKey(document.id, document.title, document.contentHtml, config)
       : null,
-    [config, document, profile],
+    [config, document],
   )
 
   const abortActive = useCallback(() => {
@@ -107,7 +104,6 @@ export function useSpeedRead({ document, config }: UseSpeedReadOptions): SpeedRe
         title: document.title,
         contentHtml: document.contentHtml,
         config,
-        profile,
         signal: controller.signal,
         onPartial: (partial) => {
           if (controller.signal.aborted || abortRef.current !== controller) return
@@ -135,7 +131,7 @@ export function useSpeedRead({ document, config }: UseSpeedReadOptions): SpeedRe
     } finally {
       if (abortRef.current === controller) abortRef.current = null
     }
-  }, [abortActive, cacheKey, config, document, partialStore, profile])
+  }, [abortActive, cacheKey, config, document, partialStore])
 
   const openPanel = useCallback(() => {
     setOpen(true)

@@ -239,7 +239,7 @@ export function WebDavSyncScreen({ onBack }: { onBack: () => void }) {
           </p>
         </div>
         <SettingsHint>
-          默认同步「订阅与分组 / 应用设置 / 场景预设」。稍后读、已读与阅读位置属于阅读痕迹，默认留在本机；需要跨设备续读时再打开。墨水屏模式等设备本地开关始终不上传。
+          默认同步「订阅与分组 / 应用设置 / 场景预设」。稍后读、已读与阅读位置属于阅读痕迹，默认留在本机；需要跨设备续读时再打开。
         </SettingsHint>
       </SettingsSection>
 

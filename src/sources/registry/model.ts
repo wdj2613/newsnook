@@ -9,8 +9,6 @@ export type SourceKind =
   | 'feed'
   | 'google-news'
   | 'netease'
-  | 'zhihu'
-  | 'zhihu-community'
   | 'arena'
   | 'anthropic'
   | 'jandan'
@@ -92,10 +90,6 @@ export interface NewsSource {
   cacheVersion?: string
   /** 默认是否出现在「综合」启用列表 */
   enabled: boolean
-  /**
-   * 独立工作区桥接源。仍可被 findSource/分享/Article 缓存识别，但不能出现在普通频道选择和综合刷新中。
-   */
-  workspaceOnly?: boolean
   /** 是否为用户自建自定义源 */
   isCustom?: boolean
   /** 自建时间戳 */
@@ -142,7 +136,7 @@ export const CATALOG_PAGE_SIZE = 20
 /**
  * 列表分页策略（按能力分流，而不是按具体频道 id）：
  * - upstream-offset：上游按页码/offset 拉更早内容（网易 / WP REST / 晚点 / 东财）
- * - upstream-cursor：上游按游标拉历史（知乎日报）
+ * - upstream-cursor：上游按游标拉历史（澎湃）
  * - client-catalog：一次解析完整目录，客户端窗口展示 + 上拉切片（默认；纯 RSS 无翻页）
  */
 export type PagingStrategy = 'upstream-offset' | 'upstream-cursor' | 'client-catalog'

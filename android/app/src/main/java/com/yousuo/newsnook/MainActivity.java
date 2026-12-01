@@ -511,15 +511,12 @@ public class MainActivity extends BridgeActivity implements BrowserFullscreenHos
         registerPlugin(DeviceMediaControlsPlugin.class);
         registerPlugin(ReadAloudPlugin.class);
         registerPlugin(DlnaCastPlugin.class);
-        registerPlugin(VolumePageTurnPlugin.class);
         registerPlugin(ProxiedHttpPlugin.class);
         registerPlugin(EncyclopediaPagePlugin.class);
         registerPlugin(BrowserHostPlugin.class);
         registerPlugin(MediaSnifferPlugin.class);
         registerPlugin(AppUpdatePlugin.class);
         registerPlugin(SecureStorePlugin.class);
-        registerPlugin(ZhihuSessionPlugin.class);
-        registerPlugin(LinuxDoSessionPlugin.class);
         registerPlugin(SyncNotificationPlugin.class);
         registerPlugin(SourceWatchPlugin.class);
         registerPlugin(CatalogSnapshotPlugin.class);
@@ -569,22 +566,6 @@ public class MainActivity extends BridgeActivity implements BrowserFullscreenHos
 
         // 极端情况下 commit 回调没来：超时只撤系统开屏，不伪造页面完成。
         getWindow().getDecorView().postDelayed(releaseLaunchSplash, 2500L);
-    }
-
-    @Override
-    public boolean dispatchKeyEvent(KeyEvent event) {
-        if (bridge != null) {
-            PluginHandle handle = bridge.getPlugin("VolumePageTurn");
-            if (handle != null) {
-                Plugin plugin = handle.getInstance();
-                if (plugin instanceof VolumePageTurnPlugin) {
-                    if (((VolumePageTurnPlugin) plugin).handleKeyEvent(event)) {
-                        return true;
-                    }
-                }
-            }
-        }
-        return super.dispatchKeyEvent(event);
     }
 
     @Override

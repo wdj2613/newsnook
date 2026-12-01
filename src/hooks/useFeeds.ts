@@ -4,7 +4,6 @@ import type { CatalogPage, CatalogRequest } from '../features/siteCatalog/types'
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 
 import {
-  articleDateCursor,
   mergeHeadPage,
   mergeOlderPage,
   nextClientCatalogPage,
@@ -33,7 +32,6 @@ import {
   thePaperCursorAdvances,
   thePaperPageRequest,
 } from '../lib/parseFeed/deepChinese'
-import { zhihuEditionDate } from '../lib/parseFeed/zhihu'
 import {
   cachedListMatchesSourceVersion,
   loadCachedList,
@@ -58,7 +56,6 @@ import {
   pagingStrategyOf,
   sourceSupportsPaging,
   usesClientCatalogPaging,
-  zhihuBeforeUrl,
   type NewsSource,
 } from '../sources/registry'
 
@@ -188,8 +185,7 @@ function pagingFromCache(
       }
     }
     case 'upstream-cursor': {
-      const cursor =
-        persisted?.cursor ?? (source.kind === 'zhihu' ? articleDateCursor(cached.items) : undefined)
+      const cursor = persisted?.cursor
       return {
         phase: persisted?.exhausted ? 'exhausted' : cursor ? 'ready' : 'uninitialized',
         cursor,
@@ -307,22 +303,13 @@ function cacheMeta(state: SourcePagingState | undefined): CachedPagingMeta | und
 function cacheMetaForItems(
   sourceId: string,
   state: SourcePagingState | undefined,
-  items: Article[],
   extraSources?: NewsSource[],
 ): CachedPagingMeta | undefined {
   const source = findSource(sourceId, extraSources)
   const meta: CachedPagingMeta = { ...cacheMeta(state) }
   const version = catalogCacheVersion(source)
   if (version) meta.sourceVersion = version
-  if (source?.kind !== 'zhihu') return Object.keys(meta).length ? meta : undefined
-
-  const cachedItems = items.slice(0, 160)
-  const cachedCursor = articleDateCursor(cachedItems)
-  const next = { ...meta, cursor: cachedCursor ?? meta.cursor }
-  // When memory contains more than the durable cache can retain, the archive
-  // may continue from the oldest retained date after restart.
-  if (items.length > cachedItems.length) delete next.exhausted
-  return Object.keys(next).length ? next : undefined
+  return Object.keys(meta).length ? meta : undefined
 }
 
 function errorMessage(error: unknown): string {
@@ -468,7 +455,7 @@ export function useFeeds(
     saveCachedArticles(
       id,
       enriched,
-      cacheMetaForItems(id, pagingRef.current[id], enriched, extraSourcesRef.current),
+      cacheMetaForItems(id, pagingRef.current[id], extraSourcesRef.current),
       cachedAt,
     )
   }, [])
@@ -485,7 +472,6 @@ export function useFeeds(
 
   const applyHeadPage = useCallback(
     (id: string, source: NewsSource, payload: string, incoming: Article[], catalogPage?: CatalogPage): number => {
-      const previousPaging = pagingRef.current[id] ?? { phase: 'uninitialized' as const }
       const strategy = pagingStrategyOf(source)
 
       if (strategy === 'client-catalog') {
@@ -521,13 +507,6 @@ export function useFeeds(
           page: 0,
           cursor,
           error: parsedCursor ? undefined : '澎湃未返回有效分页游标',
-        })
-      } else {
-        const edition = zhihuEditionDate(payload)
-        updatePaging(id, {
-          phase: previousPaging.phase === 'exhausted' ? 'exhausted' : edition ? 'ready' : 'error',
-          cursor: previousPaging.cursor ?? edition,
-          error: edition ? undefined : '知乎日报未返回有效日期游标',
         })
       }
 
@@ -808,7 +787,7 @@ export function useFeeds(
                 saveCachedArticles(
                   id,
                   existing,
-                  cacheMetaForItems(id, pagingRef.current[id], existing),
+                  cacheMetaForItems(id, pagingRef.current[id]),
                 )
                 return
               }
@@ -822,7 +801,7 @@ export function useFeeds(
                 saveCachedArticles(
                   id,
                   existing,
-                  cacheMetaForItems(id, pagingRef.current[id], existing),
+                  cacheMetaForItems(id, pagingRef.current[id]),
                 )
               }
               return
@@ -867,7 +846,7 @@ export function useFeeds(
                     markBucketReady(id, merged)
                     return
                   }
-                  saveCachedArticles(id, existing, cacheMetaForItems(id, pagingRef.current[id], existing, extraSourcesRef.current))
+                  saveCachedArticles(id, existing, cacheMetaForItems(id, pagingRef.current[id], extraSourcesRef.current))
                   if (exhausted) return
                 }
                 return
@@ -881,7 +860,7 @@ export function useFeeds(
                 if (nextPage >= maxPages) {
                   updatePaging(id, { phase: 'exhausted', page: maxPages - 1 })
                   const items = bucketsRef.current.get(id) ?? []
-                  saveCachedArticles(id, items, cacheMetaForItems(id, pagingRef.current[id], items))
+                  saveCachedArticles(id, items, cacheMetaForItems(id, pagingRef.current[id]))
                   return
                 }
 
@@ -912,14 +891,14 @@ export function useFeeds(
                 saveCachedArticles(
                   id,
                   existing,
-                  cacheMetaForItems(id, pagingRef.current[id], existing),
+                  cacheMetaForItems(id, pagingRef.current[id]),
                 )
                 if (exhausted) return
               }
               return
             }
 
-            // upstream-cursor：澎湃使用 startTime 快照游标；知乎日报使用日期游标。
+            // upstream-cursor：澎湃使用 startTime 快照游标。
             // 旧缓存可能没有游标，先刷新首页建立游标，再在同一次交互继续向后翻。
             if (!state.cursor) {
               const headPayload = await fetchSourceText(source, controller.signal)
@@ -930,7 +909,7 @@ export function useFeeds(
                 controller.signal,
               )
               if (!headArticles.length) {
-                throw new Error(source.kind === 'thepaper' ? '澎湃最新列表为空' : '知乎日报最新一期为空')
+                throw new Error('澎湃最新列表为空')
               }
               applyHeadPage(id, source, headPayload, headArticles)
               state = pagingRef.current[id]
@@ -939,7 +918,7 @@ export function useFeeds(
 
             const previousCursor = state.cursor
             if (!previousCursor) {
-              throw new Error(source.kind === 'thepaper' ? '澎湃分页游标尚未初始化' : '知乎日报日期游标尚未初始化')
+              throw new Error('澎湃分页游标尚未初始化')
             }
 
             let payload: string
@@ -958,28 +937,18 @@ export function useFeeds(
               }
               nextPage += 1
             } else {
-              payload = await fetchSourceText(source, controller.signal, {
-                url: zhihuBeforeUrl(previousCursor),
-              })
-              nextCursor = zhihuEditionDate(payload)
-              if (!nextCursor || nextCursor >= previousCursor) {
-                throw new Error('知乎日报返回了无效的历史日期游标')
-              }
+              updatePaging(id, { ...state, phase: 'exhausted' })
+              return
             }
 
             if (controller.signal.aborted) return
             const parsed = await parseSourceArticles(source, payload, controller.signal)
-            if (source.kind === 'thepaper') {
+            {
               const parsedCursor = parseThePaperCursor(nextCursor)
               if (!parsedCursor) throw new Error('澎湃返回了无效的历史分页游标')
               updatePaging(id, {
                 phase: parsed.length && parsedCursor.hasNext ? 'ready' : 'exhausted',
                 page: nextPage,
-                cursor: nextCursor,
-              })
-            } else {
-              updatePaging(id, {
-                phase: parsed.length ? 'ready' : 'exhausted',
                 cursor: nextCursor,
               })
             }
@@ -989,12 +958,11 @@ export function useFeeds(
               saveCachedArticles(
                 id,
                 existing,
-                cacheMetaForItems(id, pagingRef.current[id], existing),
+                cacheMetaForItems(id, pagingRef.current[id]),
               )
               return
             }
-            const historical =
-              source.kind === 'thepaper' ? placeUndatedPageAfterExisting(existing, parsed) : parsed
+            const historical = placeUndatedPageAfterExisting(existing, parsed)
             const { merged, added } = mergeOlderPage(existing, historical)
             commitBucket(id, merged)
             if (added > 0) {

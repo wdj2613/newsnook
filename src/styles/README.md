@@ -10,9 +10,7 @@
 | `motion.css` / `utilities.css` / `controls.css` | 通用过渡、工具类、控件文本选择行为 |
 | `reader/` | 正文排版、翻译状态、阅读手势、图片、表格与代码块 |
 | `player/` | 播放器控件、视频占位、YouTube、音频、进度条 |
-| `changelog.css` / `accessibility.css` | 更新日志、减少动效与墨水屏全局规则 |
-| `zhihu.css` | 知乎信息流、正文卡片与图片 |
-| `linuxdo/` | Linux.do 壳、正文、引用卡片、反馈动效、编辑器与通用组件 |
+| `changelog.css` / `accessibility.css` | 更新日志与减少动效全局规则 |
 
 修改样式时进入对应模块；新增模块在入口的适当位置导入。
 导入顺序影响同优先级规则的覆盖关系，不要按文件名自动排序。

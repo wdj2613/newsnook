@@ -66,14 +66,9 @@ import type { Article } from './lib/types'
 import { shouldShowSchemeOnboarding } from './lib/schemeOnboarding'
 import { THEME_MODES, THEME_SCHEMES, schemeSeedColors } from './lib/theme'
 import { FeedScreen } from './screens/FeedScreen'
-import { formatSiteBrandName, formatSiteDisplayName, getSiteCleanDomain } from './features/siteCatalog/uiUtils'
 import { clearReadingHistory, listReadingHistory, migrateCachedReadingHistory, recordArticleRead, removeReadingHistory, removeReadingHistories, restoreReadingHistories, type ReadingHistoryEntry } from './features/readingHistory/store'
-import type { LinuxDoTopicSummary } from './features/linuxdo/types'
-import type { ZhihuEntityRef } from './features/zhihu/types'
 import { ConfirmDialog } from './components/ConfirmDialog'
 import { proxyModeLabel } from './features/proxy/config'
-import { loadActiveSiteId, saveActiveSiteId } from './features/sites/layoutState'
-import type { SiteId } from './features/sites/types'
 import { useProductTour } from './features/productTour/useProductTour'
 import { useAppUpdate } from './features/appUpdate/useAppUpdate'
 import { usePrestore } from './features/prestore/usePrestore'
@@ -82,7 +77,6 @@ import {
   translationLanguageLabel,
   translationProviderLabel,
 } from './features/translation/config'
-import { resolveAiFeatureConfig } from './features/translation/aiConfig'
 import { readAloudEngineLabel } from './features/readAloud/config'
 import { FAVORITES_CATEGORY_ID, RECOMMEND_CATEGORY_ID, type CategoryId } from './sources/categories'
 import { applySnapshotToPrefs } from './sources/presets'
@@ -111,8 +105,6 @@ import {
   moveCategory,
   moveSourceBetweenCategories,
   moveSourcesToCategory,
-  moveCmsSource,
-  setEinkMode,
   setHomeFeedLayout,
   setPrestoreEnabled,
   setPrestorePerSourceLimit,
@@ -132,7 +124,7 @@ import {
   withFavoriteCategory,
   type TypographyPrefs,
 } from './sources/preferences'
-import { SITES, SOURCES, findSite, findSource } from './sources/registry'
+import { SOURCES, findSource } from './sources/registry'
 import { setCustomSourcesPaused } from './features/feedDiscovery/subscriptionActions'
 import { lazyScreen } from './lib/lazyScreen'
 import { settingsBackRoute, type SettingsRoute } from './lib/settingsNavigation'
@@ -203,18 +195,6 @@ const ReaderScreen = lazyScreen(() =>
     import('./styles/player/seek.css'),
   ]).then(([module]) => ({
     default: module.ReaderScreen,
-  })),
-)
-
-const ZhihuWorkspace = lazy(() =>
-  import('./features/zhihu/ui/ZhihuWorkspace').then((module) => ({
-    default: module.ZhihuWorkspace,
-  })),
-)
-
-const LinuxDoWorkspace = lazy(() =>
-  import('./features/linuxdo/ui/LinuxDoWorkspace').then((module) => ({
-    default: module.LinuxDoWorkspace,
   })),
 )
 
@@ -346,10 +326,6 @@ export default function App() {
     next()
     return () => { active = false; cancelIdle() }
   }, [startupReady])
-  const speedReadConfig = useMemo(
-    () => resolveAiFeatureConfig({ ai: prefs.translation.ai }, 'speedRead'),
-    [prefs.translation.ai],
-  )
   // The speech singleton does not exist at cold startup. The reader initializes
   // it with current preferences when opened; only subsequent preference changes
   // need to reach an already-active speech session.
@@ -380,12 +356,6 @@ export default function App() {
   }, [])
 
   const [tab, setTab] = useState<TabKey>('today')
-  const [activeSiteId, setActiveSiteId] = useState<SiteId | null>(() => loadActiveSiteId())
-  const siteBackHandlerRef = useRef<(() => boolean) | null>(null)
-  const leaveActiveSite = useCallback(() => {
-    saveActiveSiteId(null)
-    setActiveSiteId(null)
-  }, [])
   const [todayPullRefreshSeq, setTodayPullRefreshSeq] = useState(0)
   const [categoryId, setCategoryId] = useState<CategoryId>(
     () => defaultFeedCategoryId(visibleCategories(prefs)),
@@ -535,9 +505,8 @@ export default function App() {
       log.app.info('share deep link opened', sharedEntry.payload.sourceId)
     }
   }, [sharedEntry])
-  /** 墨水屏中区进设置时暂存文章，从「我的」返回时恢复阅读 */
+  /** 阅读中区进设置时暂存文章，从「我的」返回时恢复阅读 */
   const [readerReturnArticle, setReaderReturnArticle] = useState<Article | null>(null)
-  const [readerReturnSiteId, setReaderReturnSiteId] = useState<SiteId | null>(null)
   const readerOverlayCloserRef = useRef<(() => boolean) | null>(null)
   const [focusSourceId, setFocusSourceId] = useState<string | null>(null)
   const [categoryFilterSourceId, setCategoryFilterSourceId] = useState<string | null>(null)
@@ -550,7 +519,6 @@ export default function App() {
   const { start: startProductTourNow, stopIfActive: stopProductTourIfActive } = useProductTour({
     ready:
       tab === 'today' &&
-      !activeSiteId &&
       !reading &&
       !settingsRoute &&
       !focusSourceId &&
@@ -571,8 +539,6 @@ export default function App() {
   const readIdsRef = useRef(readIds)
   readIdsRef.current = readIds
   const [readingHistory, setReadingHistory] = useState<ReadingHistoryEntry[]>(() => listReadingHistory())
-  const [historyLinuxDoTarget, setHistoryLinuxDoTarget] = useState<LinuxDoTopicSummary | null>(null)
-  const [historyZhihuTarget, setHistoryZhihuTarget] = useState<ZhihuEntityRef | null>(null)
   const [cacheSnapshot, setCacheSnapshot] = useState(emptyCacheSnapshot)
   const cacheSnapshotReadyRef = useRef(false)
   const refreshCacheSnapshot = useCallback(() => {
@@ -715,14 +681,9 @@ export default function App() {
   const restoreReaderFromSettings = useCallback(() => {
     if (!readerReturnArticle) return
     setSettingsRoute(null)
-    if (readerReturnSiteId) {
-      saveActiveSiteId(readerReturnSiteId)
-      setActiveSiteId(readerReturnSiteId)
-    }
     setReading(readerReturnArticle)
     setReaderReturnArticle(null)
-    setReaderReturnSiteId(null)
-  }, [readerReturnArticle, readerReturnSiteId, setSettingsRoute])
+  }, [readerReturnArticle, setSettingsRoute])
 
   useEffect(() => {
     if (!Capacitor.isNativePlatform()) return
@@ -745,11 +706,6 @@ export default function App() {
       }
       if (reading) {
         closeReader()
-        return
-      }
-      if (activeSiteId) {
-        if (siteBackHandlerRef.current?.()) return
-        leaveActiveSite()
         return
       }
       if (settingsRoute) {
@@ -787,7 +743,7 @@ export default function App() {
       disposed = true
       if (removeListener) void removeListener()
     }
-  }, [activeSiteId, closeReader, closeSourceFeed, focusSourceId, leaveActiveSite, readerReturnArticle, reading, restoreReaderFromSettings, setSettingsRoute, settingsRoute, stopProductTourIfActive, tab])
+  }, [closeReader, closeSourceFeed, focusSourceId, readerReturnArticle, reading, restoreReaderFromSettings, setSettingsRoute, settingsRoute, stopProductTourIfActive, tab])
 
   const {
     articles: fetchedArticles,
@@ -1045,7 +1001,6 @@ export default function App() {
       // The test notification is an inbox shortcut, not an artificial article.
       if (trimmed === 'newsnook://watch/inbox') {
         muteWatchBannersForNotificationOpen()
-        leaveActiveSite()
         setTab('me')
         setSettingsRoute({ name: 'source-watch' })
         // When the watch screen is already mounted on its Settings tab, navigate
@@ -1124,7 +1079,7 @@ export default function App() {
       disposed = true
       if (removeListener) void removeListener()
     }
-  }, [openAccountSync, openArticle, leaveActiveSite, setSettingsRoute])
+  }, [openAccountSync, openArticle, setSettingsRoute])
 
   /**
    * 「在 App 中打开」引导条：网页版打开分享深链、且是 Android 浏览器时才给。
@@ -1158,8 +1113,7 @@ export default function App() {
   // Covered lazy pages do not delay the selected browser, reader or onboarding.
   const mainSurfaceVisible = !showSchemeOnboarding && !reading && !browserOpen
   useStartupBlocker(
-    mainSurfaceVisible && !activeSiteId && !settingsRoute &&
-    tab === 'today' && !prestore.restored,
+    mainSurfaceVisible && !settingsRoute && tab === 'today' && !prestore.restored,
   )
   const toggleSource = useCallback((id: string) => {
     setEnabledIds((prev) =>
@@ -1178,119 +1132,10 @@ export default function App() {
 
   const activeCategory = categories.find((item) => item.id === categoryId)
 
-  const presetSwitcherItems = useMemo(() => {
-    const activeId = presets.state.activePresetId
-    return [
-      ...presets.builtins.map((preset) => ({
-        id: preset.id,
-        name: preset.name,
-        description: preset.description,
-        builtin: true,
-        active: !activeSiteId && preset.id === activeId,
-      })),
-      ...presets.state.userPresets.map((preset) => ({
-        id: preset.id,
-        name: preset.name,
-        description: preset.description,
-        builtin: false,
-        active: !activeSiteId && preset.id === activeId,
-      })),
-    ]
-  }, [activeSiteId, presets.builtins, presets.state])
-
   const cmsSources = useMemo(
     () => (prefs.customSources ?? []).filter((s) => s.kind === 'web-catalog'),
     [prefs.customSources],
   )
-  const frameworkSiteCount = cmsSources.length
-  const [selectedCmsId, setSelectedCmsId] = useState<string | null>(null)
-
-  const siteSwitcherItems = useMemo(
-    () => Capacitor.isNativePlatform()
-      ? SITES.map((site) => ({
-          id: site.id,
-          name: site.name,
-          description: site.description,
-          active: site.id === activeSiteId,
-        }))
-      : [],
-    [activeSiteId],
-  )
-
-  const presetSwitcherConfig = useMemo(() => ({
-    activeName: findSite(activeSiteId)?.name
-      ?? (tab === 'sites'
-        ? (formatSiteBrandName(cmsSources.find((source) => source.id === selectedCmsId))
-          || 'CMS 站点')
-        : null)
-      ?? presets.activePreset?.name ?? '场景预设',
-    items: presetSwitcherItems,
-    onRenamePreset: presets.rename,
-    onMovePreset: presets.move,
-    onRenameCms: handleRenameSource,
-    onMoveCms: (id: string, direction: -1 | 1) => update((prev) => moveCmsSource(prev, id, direction)),
-    onSelect: (id: string) => {
-      if (activeSiteId) leaveActiveSite()
-      if (id !== presets.state.activePresetId) presets.applyPreset(id)
-      // 从独立 CMS 站点切回资讯布局时，必须真的返回首页而非只改预设状态。
-      setSelectedCmsId(null)
-      setSettingsRoute(null)
-      setTab('today')
-    },
-    onOpenBrowser: Capacitor.getPlatform() === 'android'
-      ? (url?: string) => { openBrowserWithUrl(url) }
-      : undefined,
-    onManage: () => {
-      if (activeSiteId) leaveActiveSite()
-      setSettingsRoute({ name: 'presets' })
-    },
-    onOpenSettings: () => {
-      if (activeSiteId) leaveActiveSite()
-      setFocusSourceId(null)
-      setFocusReturnRoute(null)
-      setSettingsRoute(null)
-      setTab('me')
-    },
-    siteItems: siteSwitcherItems,
-    onSelectSite: (id: string) => {
-      const site = findSite(id)
-      if (!site) return
-      setSettingsRoute(null)
-      setFocusSourceId(null)
-      setFocusReturnRoute(null)
-      saveActiveSiteId(site.id)
-      setActiveSiteId(site.id)
-    },
-    onSites: frameworkSiteCount > 0 ? () => {
-      if (activeSiteId) leaveActiveSite()
-      setSettingsRoute(null)
-      setSelectedCmsId(null)
-      setTab('sites')
-    } : undefined,
-    cmsActive: tab === 'sites',
-    activeCmsId: tab === 'sites' ? selectedCmsId : null,
-    cmsSites: cmsSources.map((source) => ({
-      id: source.id,
-      // A source label is a short category tag (often auto-cut to 8 characters),
-      // not the site title. Preserve the full name and its domain suffix.
-      name: formatSiteDisplayName({ name: source.name, url: source.url }),
-      description: getSiteCleanDomain(source.url),
-      framework: source.frameworkHint?.framework ?? source.catalogProfile?.engine,
-      url: source.url,
-    })),
-    onSelectCms: (id: string) => {
-      if (!cmsSources.some((source) => source.id === id)) return
-      if (activeSiteId) leaveActiveSite()
-      setSettingsRoute(null)
-      setSelectedCmsId(id)
-      setTab('sites')
-    },
-    onAddCms: () => {
-      if (activeSiteId) leaveActiveSite()
-      setTab('me')
-      setSettingsRoute({ name: 'custom-sources' })
-    },
-  }), [activeSiteId, cmsSources, frameworkSiteCount, handleRenameSource, leaveActiveSite, presetSwitcherItems, presets, selectedCmsId, setSettingsRoute, siteSwitcherItems, tab, update])
 
   const cachedHistory = useMemo(
     () => readingHistory.filter((entry): entry is Extract<ReadingHistoryEntry, { kind: 'article' }> => entry.kind === 'article').map((entry) => entry.article),
@@ -1298,25 +1143,9 @@ export default function App() {
   )
 
   const openHistoryEntry = useCallback((entry: ReadingHistoryEntry) => {
-    if (entry.kind === 'article') {
-      openArticle(entry.article)
-      return
-    }
-    setSettingsRoute(null)
-    setTab('today')
-    if (entry.kind === 'linuxdo') {
-      setHistoryZhihuTarget(null)
-      setHistoryLinuxDoTarget({ id: entry.topicId, slug: entry.slug, title: entry.title, postsCount: 1,
-        replyCount: 0, views: 0, likeCount: 0, createdAt: '', lastPostedAt: '', tags: [], posters: [] })
-      saveActiveSiteId('linuxdo')
-      setActiveSiteId('linuxdo')
-    } else {
-      setHistoryLinuxDoTarget(null)
-      setHistoryZhihuTarget(entry.ref)
-      saveActiveSiteId('zhihu')
-      setActiveSiteId('zhihu')
-    }
-  }, [openArticle, setSettingsRoute])
+    if (entry.kind !== 'article') return
+    openArticle(entry.article)
+  }, [openArticle])
 
   const customSourcesSummary = useMemo(() => {
     const count = prefs.customSources?.length ?? 0
@@ -1409,12 +1238,10 @@ export default function App() {
           scheme={prefs.scheme}
           customScheme={prefs.customScheme}
           homeFeedLayout={prefs.homeFeedLayout}
-          einkMode={Boolean(prefs.einkMode)}
           onChange={(theme) => update((prev) => setThemeMode(prev, theme))}
           onSchemeChange={(scheme) => update((prev) => selectThemeScheme(prev, scheme))}
           onEditCustomScheme={() => setSettingsRoute({ name: 'custom-scheme' })}
           onHomeFeedLayoutChange={(layout) => update((prev) => setHomeFeedLayout(prev, layout))}
-          onEinkModeChange={(enabled) => update((prev) => setEinkMode(prev, enabled))}
           onBack={() => setSettingsRoute(null)}
         />
       )
@@ -1824,18 +1651,13 @@ export default function App() {
         <SiteScreen
           key="cms-site-workspace"
           sites={allFrameworkSites}
-          activeSiteId={selectedCmsId ?? allFrameworkSites[0]?.source.id}
           readIds={readIds}
           onOpen={openArticle}
-          onSelectSite={(id) => {
-            setSelectedCmsId(id)
-          }}
           onManageSites={() => {
             setTab('me')
             setSettingsRoute({ name: 'custom-sources' })
           }}
           onBack={() => {
-            setSelectedCmsId(null)
             setTab('today')
           }}
         />
@@ -1917,9 +1739,8 @@ export default function App() {
   // Feed and article toolbars use the editorial raised surface; settings and other
   // workspaces keep their existing page surface. The reader owns this while open.
   const statusBarSurface = reading
-    ? (prefs.einkMode ? 'page' : 'toolbar')
-    : !activeSiteId && !settingsRoute && !showSchemeOnboarding &&
-      (Boolean(focusSource) || tab === 'today')
+    ? 'toolbar'
+    : !settingsRoute && !showSchemeOnboarding && (Boolean(focusSource) || tab === 'today')
       ? 'toolbar'
       : 'page'
 
@@ -1927,7 +1748,7 @@ export default function App() {
     <AppShell statusBarSurface={statusBarSurface}>
       <BrowserLauncher onVisibilityChange={setBrowserOpen} />
       <div className="flex h-full w-full flex-row overflow-hidden">
-        {!activeSiteId && <DesktopSidebar
+        <DesktopSidebar
           categories={categories}
           activeCategoryId={categoryId}
           onCategoryChange={(newId) => {
@@ -1959,7 +1780,7 @@ export default function App() {
             setSettingsRoute(null)
           }}
           onNavigateAbout={() => setSettingsRoute({ name: 'about' })}
-          />}
+          />
 
         {/*
           风格引导期间把内容区搁起：Chrome 69–84 用 display:none 兼容回退，Chrome 85+
@@ -1971,47 +1792,6 @@ export default function App() {
             showSchemeOnboarding ? ' content-parked' : ''
           }`}
         >
-          {activeSiteId === 'zhihu' ? (
-            <Suspense
-              fallback={
-                <StartupPending pending={mainSurfaceVisible}><div role="status" className="flex h-full items-center justify-center font-mono text-[12px] text-paper-faint">
-                  正在打开知乎工作区…
-                </div></StartupPending>
-              }
-            >
-              <ZhihuWorkspace
-                onExit={leaveActiveSite}
-                backHandlerRef={siteBackHandlerRef}
-                presetSwitcher={presetSwitcherConfig}
-                fontScale={prefs.typography.fontScale}
-                onFontScale={(next) =>
-                  update((prev) => updateTypography(prev, { fontScale: next }))
-                }
-                speedReadConfig={speedReadConfig}
-                historyTarget={historyZhihuTarget}
-                onHistoryTargetConsumed={() => setHistoryZhihuTarget(null)}
-                onHistoryChange={() => setReadingHistory(listReadingHistory())}
-              />
-            </Suspense>
-          ) : activeSiteId === 'linuxdo' ? (
-            <Suspense
-              fallback={
-                <StartupPending pending={mainSurfaceVisible}><div role="status" className="flex h-full items-center justify-center font-mono text-[12px] text-paper-faint">
-                  正在打开 Linux.do 工作区…
-                </div></StartupPending>
-              }
-            >
-              <LinuxDoWorkspace
-                onExit={leaveActiveSite}
-                backHandlerRef={siteBackHandlerRef}
-                presetSwitcher={presetSwitcherConfig}
-                historyTarget={historyLinuxDoTarget}
-                onHistoryTargetConsumed={() => setHistoryLinuxDoTarget(null)}
-                onHistoryChange={() => setReadingHistory(listReadingHistory())}
-              />
-            </Suspense>
-          ) : (
-            <>
               <Suspense fallback={<StartupPending pending={mainSurfaceVisible && !settingsRoute}><div role="status" className="page-x min-h-0 flex-1 py-4 text-sm text-paper-muted">正在打开页面…</div></StartupPending>}>
                 {renderTab()}
               </Suspense>
@@ -2044,8 +1824,6 @@ export default function App() {
               }>
                 {renderSettings()}
               </Suspense>
-            </>
-          )}
         </main>
       </div>
 
@@ -2076,26 +1854,15 @@ export default function App() {
             }
             onOpenTranslationSettings={() => {
               setReaderReturnArticle(reading)
-              setReaderReturnSiteId(activeSiteId)
-              if (activeSiteId) leaveActiveSite()
               setReading(null)
               setSettingsRoute({ name: 'translation' })
               setTab('me')
             }}
             readAloudPrefs={prefs.readAloud}
             customSources={prefs.customSources}
-            einkMode={Boolean(prefs.einkMode)}
             wifiOnlyAutoLoadMedia={Boolean(prefs.wifiOnlyAutoLoadMedia)}
             fontScale={prefs.typography.fontScale}
             onTypographyChange={(patch) => update((prev) => updateTypography(prev, patch))}
-            onOpenSettings={() => {
-              setReaderReturnArticle(reading)
-              setReaderReturnSiteId(activeSiteId)
-              if (activeSiteId) leaveActiveSite()
-              setReading(null)
-              setSettingsRoute(null)
-              setTab('me')
-            }}
             onOpenRelated={openArticle}
           />
         </Suspense>

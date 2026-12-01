@@ -26,7 +26,7 @@ export function renameSource(prefs: Preferences, sourceId: string, value: string
     return updateCustomSource(prefs, sourceId, { name, label: name.slice(0, 12) })
   }
   const source = findSource(sourceId)
-  if (!source || source.workspaceOnly) return prefs
+  if (!source) return prefs
   return { ...prefs, sourceNames: { ...prefs.sourceNames, [sourceId]: name } }
 }
 

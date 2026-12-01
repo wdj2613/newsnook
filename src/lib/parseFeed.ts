@@ -1,7 +1,7 @@
 /**
  * 列表解析统一入口。实现按边界拆在 parseFeed/ 子模块：
  * - generic：RSS / Atom / RDF / JSON Feed 通用路径
- * - netease / zhihu / flightSites / aiFirstparty / sites / finance / wechat：站点定制 kind
+ * - netease / flightSites / aiFirstparty / sites / finance / wechat：站点定制 kind
  * - dateEnrichment：晚点 / 甲子光年 / Paul Graham 的详情页日期补全
  * 对外导入路径保持 `lib/parseFeed` 不变。
  */
@@ -11,7 +11,6 @@ import type { NewsSource, SourceKind } from '../sources/registry'
 import type { Article } from './types'
 import { parseGenericFeed, parseXmlFeed } from './parseFeed/generic'
 import { parseNetease } from './parseFeed/netease'
-import { parseZhihuDaily } from './parseFeed/zhihu'
 import { parseAnthropicNews, parseArenaBlog } from './parseFeed/flightSites'
 import {
   parseClaudeAcademy,
@@ -48,7 +47,6 @@ export {
   isBogusLatepostListDate,
 } from './parseFeed/dateEnrichment'
 export { neteasePageEntryCount } from './parseFeed/netease'
-export { zhihuEditionDate } from './parseFeed/zhihu'
 export { cleanWechatArticleHtml } from './parseFeed/wechat'
 export {
   parseThePaperCursor,
@@ -62,10 +60,6 @@ function parseWebCatalog(source: NewsSource, payload: string, fetchedAt: number)
   return catalogHtmlToArticles(source, payload, fetchedAt)
 }
 
-function rejectWorkspaceOnlySource(): Article[] {
-  throw new Error('workspaceOnly source must be loaded by its dedicated site adapter')
-}
-
 type SourceParser = (source: NewsSource, payload: string, fetchedAt: number) => Article[]
 
 /**
@@ -76,8 +70,6 @@ const PARSERS: Record<SourceKind, SourceParser> = {
   feed: parseGenericFeed,
   'google-news': parseXmlFeed,
   netease: parseNetease,
-  zhihu: parseZhihuDaily,
-  'zhihu-community': rejectWorkspaceOnlySource,
   arena: parseArenaBlog,
   anthropic: parseAnthropicNews,
   jandan: parseJandan,

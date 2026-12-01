@@ -49,7 +49,7 @@ function imageFallbackUrls(img: HTMLImageElement): string[] {
 /**
  * 正文经 dangerouslySetInnerHTML 注入，无法套 React 组件。
  * 这里在 HTML 落地后接管其中的 img：先占位扫光，加载完成再渐显。
- * 对知乎这类有防盗链/多套图片地址的正文，可在直连失败后自动尝试备用 URL，
+ * 对有防盗链/多套图片地址的正文，可在直连失败后自动尝试备用 URL，
  * 再用原生 OkHttp + Referer 拉取为 blob；最终失败仍保留可点按重试占位。
  */
 export function useProgressiveImages(
@@ -84,63 +84,39 @@ export function useProgressiveImages(
     const ownedBlobUrls = new Set<string>()
     const retryStates = new WeakMap<HTMLImageElement, ImageRetryState>()
 
-    const zhihuHostOf = (img: HTMLImageElement) =>
-      img.closest<HTMLElement>('[data-reader-role="zhihu-image-host"]')
-    const linuxDoHostOf = (img: HTMLImageElement) =>
-      img.closest<HTMLElement>('[data-linuxdo-role="image-block"], [data-linuxdo-role="image-paragraph"]')
-
     const clearVisualState = (img: HTMLImageElement) => {
       img.classList.remove('async-img-failed', 'async-img-done')
       img.classList.add('ink-shimmer')
-      const host = zhihuHostOf(img)
-      host?.classList.remove('is-failed', 'is-decorative')
-      const linuxDoHost = linuxDoHostOf(img)
-      linuxDoHost?.classList.remove('is-failed', 'is-loaded')
-      linuxDoHost?.classList.add('is-loading', 'ink-shimmer')
     }
 
     const applyRole = (img: HTMLImageElement) => {
       const stamped = img.getAttribute('data-reader-role')
-      const linuxDoRole = img.getAttribute('data-linuxdo-role')
-      if (linuxDoRole === 'content-image' || linuxDoRole === 'onebox-image') return
       if (stamped === 'badge') {
         img.classList.add('reader-img-badge')
         return
       }
-      if (stamped === 'related-image' || stamped === 'zhihu-link-image') return
+      if (stamped === 'related-image') return
       const role = classifyLoadedImage(img.naturalWidth, img.naturalHeight)
-      const zhihuHost = zhihuHostOf(img)
       if (role === 'decorative') {
         img.classList.add('async-img-failed')
         img.classList.remove('reader-img-badge')
-        zhihuHost?.classList.add('is-decorative')
         return
       }
       if (role === 'badge') {
         img.setAttribute('data-reader-role', 'badge')
         img.classList.add('reader-img-badge')
-        zhihuHost?.classList.add('is-badge')
       }
     }
 
     const settle = (img: HTMLImageElement, ok: boolean) => {
       img.classList.remove('ink-shimmer')
-      const host = zhihuHostOf(img)
-      const linuxDoHost = linuxDoHostOf(img)
-      linuxDoHost?.classList.remove('is-loading', 'ink-shimmer')
       if (!ok) {
         img.classList.add('async-img-failed')
         img.classList.remove('async-img-done')
-        host?.classList.add('is-failed')
-        linuxDoHost?.classList.remove('is-loaded')
-        linuxDoHost?.classList.add('is-failed')
         return
       }
       img.classList.remove('async-img-failed')
       img.classList.add('async-img-done')
-      host?.classList.remove('is-failed')
-      linuxDoHost?.classList.remove('is-failed')
-      linuxDoHost?.classList.add('is-loaded')
       applyRole(img)
     }
 
@@ -288,12 +264,8 @@ export function useProgressiveImages(
         return
       }
 
-      const failedHost = target.closest<HTMLElement>(
-        '[data-reader-role="zhihu-image-host"].is-failed, [data-linuxdo-role="image-block"].is-failed, [data-linuxdo-role="image-paragraph"].is-failed',
-      )
-      if (!failedHost || !root.contains(failedHost)) return
-      const failedImage = failedHost.querySelector('img')
-      if (!(failedImage instanceof HTMLImageElement)) return
+      const failedImage = target.closest<HTMLElement>('.is-failed')?.querySelector('img')
+      if (!(failedImage instanceof HTMLImageElement) || !root.contains(failedImage)) return
       event.preventDefault()
       event.stopPropagation()
       retryFailedImage(failedImage)
@@ -304,7 +276,7 @@ export function useProgressiveImages(
     const cleanups = Array.from(root.querySelectorAll('img')).map((img) => {
       const premarkedBadge = img.getAttribute('data-reader-role') === 'badge'
       const stampedRole = img.getAttribute('data-reader-role')
-      const premarkedRelated = stampedRole === 'related-image' || stampedRole === 'zhihu-link-image'
+      const premarkedRelated = stampedRole === 'related-image'
       if (premarkedBadge) img.classList.add('reader-img-badge')
 
       const deferredUrl = img.getAttribute(DEFERRED_SRC_ATTR)

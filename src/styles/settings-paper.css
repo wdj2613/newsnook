@@ -218,7 +218,6 @@ html[data-theme='dark'][data-scheme='ink'] .paper-settings-shell {
 @media (prefers-reduced-motion: reduce) {
   .paper-settings-shell-body { animation: none; }
 }
-html[data-eink='1'] .paper-settings-shell-body { animation: none; }
 
 /* 二级设置：内容分组，保留内部真实表单/开关/对话框的 DOM 与业务事件。 */
 .paper-settings-shell-header {

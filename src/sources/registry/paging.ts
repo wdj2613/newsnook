@@ -133,11 +133,6 @@ export function maxOffsetPages(source: NewsSource): number {
   return OFFSET_MAX_PAGES[source.kind] ?? 1
 }
 
-/** 知乎日报历史：before/{yyyyMMdd} 返回该日之前的内容 */
-export function zhihuBeforeUrl(editionDate: string): string {
-  return `https://news-at.zhihu.com/api/4/news/before/${editionDate}`
-}
-
 /** 该来源的列表分页策略 */
 export function pagingStrategyOf(source: NewsSource): PagingStrategy {
   if (source.kind === 'netease') return 'upstream-offset'
@@ -149,7 +144,6 @@ export function pagingStrategyOf(source: NewsSource): PagingStrategy {
   if (source.kind === 'jandan') return 'upstream-offset'
   if (source.kind === 'infzm') return 'upstream-offset'
   if (source.kind === 'thepaper') return 'upstream-cursor'
-  if (source.kind === 'zhihu') return 'upstream-cursor'
   if (source.kind === 'web-catalog') return 'upstream-offset'
   return 'client-catalog'
 }

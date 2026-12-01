@@ -24,7 +24,6 @@ import {
   Settings2,
   Trophy,
   UserRound,
-  UsersRound,
   X,
 } from 'lucide-react'
 
@@ -50,13 +49,6 @@ export interface PresetSwitcherItem {
   active: boolean
 }
 
-export interface SiteSwitcherItem {
-  id: string
-  name: string
-  description?: string
-  active: boolean
-}
-
 export interface PresetSwitcherProps {
   activeName: string
   items: PresetSwitcherItem[]
@@ -66,9 +58,6 @@ export interface PresetSwitcherProps {
   onMovePreset?: (id: string, direction: -1 | 1) => void
   onOpenSettings?: () => void
   onOpenBrowser?: (url?: string) => void
-  /** 独立站点工作区；与 preset 完全分离，选择时不得调用 onSelect。 */
-  siteItems?: SiteSwitcherItem[]
-  onSelectSite?: (id: string) => void
   /** 在 CMS 标签中浏览所有已适配站点（不改变新闻预设）。 */
   onSites?: () => void
   /** 进入自定义源管理以添加受支持的 CMS 站点 */
@@ -108,8 +97,6 @@ export function PresetSwitcher({
   onMovePreset,
   onOpenSettings,
   onOpenBrowser,
-  siteItems = [],
-  onSelectSite,
   onSites,
   onAddCms,
   cmsSites = [],
@@ -153,7 +140,6 @@ export function PresetSwitcher({
 
   const builtins = useMemo(() => items.filter((item) => item.builtin), [items])
   const mine = useMemo(() => items.filter((item) => !item.builtin), [items])
-  const showSiteSection = siteItems.length > 0
   const actionList = actionMenu?.kind === 'cms' ? cmsSites : mine
   const actionIndex = actionList.findIndex((item) => item.id === actionMenu?.id)
   const actionItem = actionList[actionIndex]
@@ -508,34 +494,6 @@ export function PresetSwitcher({
               )}
             </div>
 
-            {/* 下半区：独立社区入口。Web 无可用站点时整段隐藏，避免展示不可用入口。 */}
-            {showSiteSection && <section className="shrink-0 border-t border-haze/65 bg-ink/35 px-3.5 pt-2.5 sm:px-5">
-              <div className="mb-2 flex items-center justify-between gap-3">
-                <div className="flex min-w-0 items-center gap-2">
-                  <span className="flex size-7 shrink-0 items-center justify-center rounded-lg bg-cinnabar/12 text-cinnabar">
-                    <UsersRound size={14} strokeWidth={1.8} />
-                  </span>
-                  <span className="min-w-0">
-                    <span className="block font-display text-[13px] font-semibold leading-none text-paper">社区入口</span>
-                    <span className="mt-1 block truncate text-[10px] text-paper-faint">进入独立社区工作区</span>
-                  </span>
-                </div>
-
-              </div>
-
-              <div className="grid grid-cols-2 gap-1.5 sm:gap-2">
-                {siteItems.map((item) => (
-                  <CommunityEntryCard
-                    key={item.id}
-                    item={item}
-                    onPick={() => {
-                      if (!item.active) onSelectSite?.(item.id)
-                      setOpen(false)
-                    }}
-                  />
-                ))}
-              </div>
-            </section>}
           </div>
         </div>
       </div>,
@@ -741,72 +699,6 @@ function PresetGlyph({
   return <Icon size={size} strokeWidth={1.75} />
 }
 
-function ZhihuLogo({ size = 28 }: { size?: number }) {
-  return (
-    <svg
-      data-community-logo="zhihu"
-      data-community-logo-glyph="zhi"
-      data-community-logo-body-size="24"
-      aria-hidden="true"
-      width={size}
-      height={size}
-      viewBox="0 0 28 28"
-      preserveAspectRatio="xMidYMid meet"
-      className="block shrink-0"
-    >
-      {/* 来自用户提供的知乎官方字标 SVG：只保留左侧“知”，移除右侧“乎”。 */}
-      <svg
-        x="2"
-        y="2"
-        width="24"
-        height="24"
-        viewBox="0 0 92 91"
-        preserveAspectRatio="xMidYMid meet"
-      >
-        <path
-          fill="#0F88EB"
-          d="M53.29 80.035l7.32.002 2.41 8.24 13.128-8.24h15.477v-67.98H53.29v67.978zm7.79-60.598h22.756v53.22h-8.73l-8.718 5.473-1.587-5.46-3.72-.012v-53.22zM46.818 43.162h-16.35c.545-8.467.687-16.12.687-22.955h15.987s.615-7.05-2.68-6.97H16.807c1.09-4.1 2.46-8.332 4.1-12.708 0 0-7.523 0-10.085 6.74-1.06 2.78-4.128 13.48-9.592 24.41 1.84-.2 7.927-.37 11.512-6.94.66-1.84.785-2.08 1.605-4.54h9.02c0 3.28-.374 20.9-.526 22.95H6.51c-3.67 0-4.863 7.38-4.863 7.38H22.14C20.765 66.11 13.385 79.24 0 89.62c6.403 1.828 12.784-.29 15.937-3.094 0 0 7.182-6.53 11.12-21.64L43.92 85.18s2.473-8.402-.388-12.496c-2.37-2.788-8.768-10.33-11.496-13.064l-4.57 3.627c1.363-4.368 2.183-8.61 2.46-12.71H49.19s-.027-7.38-2.372-7.38z"
-        />
-      </svg>
-    </svg>
-  )
-}
-
-function LinuxDoLogo({ size = 28 }: { size?: number }) {
-  const clipId = `linuxdo-logo-${useId().replace(/:/g, '')}`
-  return (
-    <svg
-      data-community-logo="linuxdo"
-      data-community-logo-body-size="24"
-      aria-hidden="true"
-      width={size}
-      height={size}
-      viewBox="0 0 28 28"
-      preserveAspectRatio="xMidYMid meet"
-      className="block shrink-0"
-    >
-      <defs>
-        <clipPath id={clipId}>
-          <circle cx="14" cy="14" r="12" />
-        </clipPath>
-      </defs>
-      {/* 与知乎使用完全相同的 24×24 主体外接框，只保留品牌本身的圆/方差异。 */}
-      <circle cx="14" cy="14" r="12" fill="#F0F0F0" />
-      <g clipPath={`url(#${clipId})`}>
-        <rect x="2" y="2" width="24" height="7.2" fill="#1C1C1E" />
-        <rect x="2" y="9.2" width="24" height="9.6" fill="#F0F0F0" />
-        <rect x="2" y="18.8" width="24" height="7.2" fill="#FFB003" />
-      </g>
-    </svg>
-  )
-}
-
-function CommunityGlyph({ id, size = 28 }: { id: string; size?: number }) {
-  if (id === 'zhihu') return <ZhihuLogo size={size} />
-  if (id === 'linuxdo') return <LinuxDoLogo size={size} />
-  return <Globe size={Math.round(size * 0.55)} strokeWidth={1.75} />
-}
-
 function CustomPresetEmptyState({ onCreate }: { onCreate: () => void }) {
   return (
     <div className="flex min-h-[190px] flex-col items-center justify-center rounded-2xl border border-haze/80 bg-ink/45 px-5 py-5 text-center">
@@ -831,44 +723,6 @@ function CustomPresetEmptyState({ onCreate }: { onCreate: () => void }) {
     </div>
   )
 }
-
-const CommunityEntryCard = memo(function CommunityEntryCard({
-  item,
-  onPick,
-}: {
-  item: SiteSwitcherItem
-  onPick: () => void
-}) {
-  return (
-    <button
-      type="button"
-      onClick={onPick}
-      aria-pressed={item.active}
-      className={`group flex min-w-0 items-center gap-2 rounded-xl border px-2.5 py-2 text-left transition-colors ${
-        item.active
-          ? 'border-cinnabar/60 bg-cinnabar/10'
-          : 'border-haze/80 bg-ink-raised/70 hover:border-cinnabar/35 hover:bg-ink-raised'
-      }`}
-    >
-      <span className="relative flex size-8 shrink-0 items-center justify-center overflow-visible rounded-lg">
-        <CommunityGlyph id={item.id} size={28} />
-        {item.active && (
-          <span className="absolute -bottom-1 -right-1 flex size-4 items-center justify-center rounded-full border-2 border-ink-raised bg-cinnabar text-white shadow-xs">
-            <Check size={9} strokeWidth={2.6} />
-          </span>
-        )}
-      </span>
-      <span className="min-w-0 flex-1">
-        <span className={`block truncate font-display text-[12.5px] font-semibold ${item.active ? 'text-cinnabar' : 'text-paper'}`}>
-          {item.name}
-        </span>
-        <span className="mt-0.5 block truncate text-[9.5px] text-paper-faint">
-          {item.id === 'zhihu' ? '问答与观点' : item.id === 'linuxdo' ? '技术社区' : item.description ?? '社区工作区'}
-        </span>
-      </span>
-    </button>
-  )
-})
 
 const PresetGridCard = memo(function PresetGridCard({
   item,

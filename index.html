@@ -200,8 +200,8 @@
           DocumentFragment.prototype.replaceChildren = replaceChildrenCompat
         }
         // String.prototype.matchAll（Chrome / Android WebView 73+）。
-        // 媒体嗅探器需要它解析 HLS / HTML；没有此 polyfill 时 Chrome 69 的
-        // 知乎视频兜底链路会在直链失败后再次中断。
+        // 媒体嗅探器需要它解析 HLS / HTML；没有此 polyfill 时旧 WebView 的
+        // 视频兜底链路会在直链失败后再次中断。
         if (!String.prototype.matchAll) {
           String.prototype.matchAll = function (regexp) {
             var re
@@ -313,15 +313,9 @@
             scheme === 'custom'
               ? scheme
               : 'ink'
-          if (saved && saved.einkMode === true) {
-            document.documentElement.dataset.eink = '1'
-          } else {
-            delete document.documentElement.dataset.eink
-          }
         } catch (error) {
           document.documentElement.dataset.theme = 'dark'
           document.documentElement.dataset.scheme = 'ink'
-          delete document.documentElement.dataset.eink
         }
       })()
     </script>

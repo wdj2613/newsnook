@@ -1,10 +1,36 @@
 import assert from 'node:assert/strict'
+import { existsSync } from 'node:fs'
 import { writeFile, unlink } from 'node:fs/promises'
 import { resolve } from 'node:path'
 import { createServer } from 'vite'
 
 // Use the declared Playwright dependency; env overrides support shared local runtimes.
 const { chromium } = await import(process.env.NEWSNOOK_PLAYWRIGHT_MODULE || 'playwright')
+
+const INSTALL_HINT = 'npx playwright install chromium'
+
+/**
+ * 这条用例验的是真实浏览器里的计算样式（焦点方案、双框回归），必须跑 Chromium。
+ * 浏览器没装时无法给出任何结论，于是明确跳过并提示安装，而不是把环境缺失报成缺陷：
+ * 断言一条都没有被放宽，装好浏览器后照原样全量执行。
+ */
+function browserExecutable() {
+  if (process.env.NEWSNOOK_CHROMIUM_EXECUTABLE) return process.env.NEWSNOOK_CHROMIUM_EXECUTABLE
+  try {
+    return chromium.executablePath()
+  } catch {
+    return undefined
+  }
+}
+
+const executable = browserExecutable()
+if (!executable || !existsSync(executable)) {
+  console.log(
+    `settings-focus: skipped (no Playwright Chromium at ${executable ?? 'unknown path'}); run \`${INSTALL_HINT}\` to enable`,
+  )
+  process.exit(0)
+}
+
 const name = `__settings-focus-${process.pid}.html`
 const fixture = resolve(name)
 let server

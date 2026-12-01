@@ -54,6 +54,14 @@ const WHATSAPP_UA = 'WhatsApp/2.23.20.0'
 const BROWSER_UA =
   'Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Mobile Safari/537.36'
 
+/**
+ * 卡片副标题里「原文来自 xxx」的取值规则：先查内置源注册表拿中文名，查不到就退回原文域名
+ * （`functions/lib/shareCard.ts` 的 `describeSource()`）。本分支已移除全部内置源，
+ * `SOURCES` 为空，所以这里用一个现实中确实会被分享的站点 id 来锁「域名兜底」这条路径：
+ * 规则本身不变，只是不再有任何 sourceId 能命中注册表。
+ */
+const SHARE_SOURCE_LABEL = 'sspai.com'
+
 /** 旧链接：v2 早期的 token 不带标题，边缘只能靠现抓原文 */
 const token = encodeShareToken({
   sourceId: 'sspai',
@@ -189,8 +197,8 @@ await withUpstream(
     assert.match(html, /<title>国产大模型价格战再起 &amp; 降价 - 有所闻<\/title>/)
     assertFullCard(html, '文章卡')
 
-    // 注册表里认识的信源用中文名，方便对方一眼看出出处
-    assert.match(html, /原文来自 少数派/)
+    // 未注册的源退回原文域名，出处依旧一眼可见；注册表命中时才用中文名
+    assert.ok(html.includes(`原文来自 ${SHARE_SOURCE_LABEL}`))
   },
 )
 console.log('✓ 爬虫 UA 卡片测试通过')
@@ -267,7 +275,7 @@ await withUpstream(
     const html = await res.text()
     assert.equal(visited.length, 2, '质询页等同没抓到，应换 UA 再试')
     assert.ok(!html.includes('Just a moment'), '质询页标题不得写进卡片')
-    assert.match(html, /<meta property="og:title" content="少数派 · 一篇文章">/, '兜底标题应像一篇文章')
+    assert.ok(html.includes(`<meta property="og:title" content="${SHARE_SOURCE_LABEL} · 一篇文章">`), '兜底标题应像一篇文章')
     assertFullCard(html, '质询页兜底卡')
   },
 )
@@ -330,7 +338,7 @@ await withUpstream(
     const html = await worker
       .fetch(request(`/a/${token}`, BROWSER_UA), env, ctx)
       .then((r) => r.text())
-    assert.equal(ogTitle(html), '少数派 · 一篇文章', '旧链接兜底标题仍带信源名')
+    assert.equal(ogTitle(html), `${SHARE_SOURCE_LABEL} · 一篇文章`, '旧链接兜底标题仍带出处')
     assertNoSiteShellMeta(html, '旧链接改写后的 SPA')
     // 卡片必带图：SPA 改写同样指向同域图片端点（端点内回落品牌图）
     assert.ok(html.includes(`<meta property="og:image" content="${OG_IMAGE_ENDPOINT}">`))
@@ -492,9 +500,9 @@ await withUpstream(
     const res = await worker.fetch(request(`/a/${token}`, WHATSAPP_UA), env, ctx)
     const html = await res.text()
     assert.equal(visited.length, 2, '两把 UA 都该试过')
-    // token 可解时兜底标题带信源名，观感是「少数派的一篇文章」而不是空话
-    assert.match(html, /<meta property="og:title" content="少数派 · 一篇文章">/)
-    assert.match(html, /点击在有所闻中阅读全文 · 原文来自 少数派/, '抓不到正文也该保住出处信息')
+    // token 可解时兜底标题带出处，观感是「sspai.com · 一篇文章」而不是空话
+    assert.ok(html.includes(`<meta property="og:title" content="${SHARE_SOURCE_LABEL} · 一篇文章">`))
+    assert.ok(html.includes(`点击在有所闻中阅读全文 · 原文来自 ${SHARE_SOURCE_LABEL}`), '抓不到正文也该保住出处信息')
     // 上游没图：og:image 指向同域图片端点，端点内回落品牌图，卡片本身仍带尺寸
     assert.ok(html.includes(`<meta property="og:image" content="${OG_IMAGE_ENDPOINT}">`))
     assert.match(html, /<meta property="og:image:width" content="1200">/)
@@ -508,7 +516,7 @@ await withUpstream(
   () => new Response('boom', { status: 503 }),
   async () => {
     const res = await worker.fetch(request(`/a/${token}`, WHATSAPP_UA), env, ctx)
-    assert.match(await res.text(), /<meta property="og:title" content="少数派 · 一篇文章">/)
+    assert.ok((await res.text()).includes(`<meta property="og:title" content="${SHARE_SOURCE_LABEL} · 一篇文章">`))
   },
 )
 console.log('✓ 兜底文案测试通过')
@@ -548,7 +556,7 @@ await withUpstream(
       .fetch(request(`/a/${titledToken}`, WHATSAPP_UA), env, ctx)
       .then((r) => r.text())
     assert.equal(ogTitle(html), TITLED_ARTICLE, '反爬拦住上游时，标题仍来自分享链接')
-    assert.match(html, /点击在有所闻中阅读全文 · 原文来自 少数派/)
+    assert.ok(html.includes(`点击在有所闻中阅读全文 · 原文来自 ${SHARE_SOURCE_LABEL}`))
     assertFullCard(html, '链接标题兜底卡')
   },
 )
@@ -597,7 +605,7 @@ await withUpstream(
         `${context}: 有导语时不该再拿「${FALLBACK_DESCRIPTION}」当主文案`,
       )
       assert.ok(!html.includes('一篇文章'), `${context}: 有标题时不得出现「一篇文章」`)
-      assert.match(html, /原文来自 少数派/, `${context}: 出处仍要带上`)
+      assert.ok(html.includes(`原文来自 ${SHARE_SOURCE_LABEL}`), `${context}: 出处仍要带上`)
       assertNoSiteShellMeta(html, context)
       rendered.push({ title: ogTitle(html), description })
     }
@@ -703,7 +711,7 @@ await withUpstream(
   () => new Response('{"a":1}', { status: 200, headers: { 'Content-Type': 'application/json' } }),
   async () => {
     const html = await worker.fetch(request(`/a/${token}`, WHATSAPP_UA), env, ctx).then((r) => r.text())
-    assert.match(html, /<meta property="og:title" content="少数派 · 一篇文章">/, '非 HTML 上游应退回兜底文案')
+    assert.ok(html.includes(`<meta property="og:title" content="${SHARE_SOURCE_LABEL} · 一篇文章">`), '非 HTML 上游应退回兜底文案')
   },
 )
 console.log('✓ 编码与内容类型测试通过')

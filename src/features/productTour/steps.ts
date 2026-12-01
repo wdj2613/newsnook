@@ -42,12 +42,12 @@ export const PRODUCT_TOUR_STEPS: ProductTourStepDefinition[] = [
     selector: tourSelector('preset-switcher'),
     title: '切换场景',
     description:
-      '点底栏中间的「场景」切换场景预设，也可进入已添加的 CMS 站点。面板中若有「社区入口」，可进入知乎等独立工作区，不会改变新闻订阅布局。',
+      '点底栏中间的「场景」切换场景预设，也可进入已添加的 CMS 站点。不会改变新闻订阅布局。',
     side: 'top',
     desktop: {
       selector: tourSelector('desktop-preset-switcher'),
       description:
-        '点左侧「场景」切换场景预设，也可进入已添加的 CMS 站点。面板中若有「社区入口」，可进入独立工作区，不会改变新闻订阅布局。',
+        '点左侧「场景」切换场景预设，也可进入已添加的 CMS 站点。不会改变新闻订阅布局。',
       side: 'right',
     },
   },

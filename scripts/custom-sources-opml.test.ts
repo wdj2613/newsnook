@@ -30,7 +30,7 @@ import { SOURCES, findSource } from '../src/sources/registry'
 
 console.log('Testing Custom Sources & OPML Import/Export Lifecycle...')
 
-const builtin = SOURCES.find((source) => !source.workspaceOnly)!
+const builtin = SOURCES[0]!
 const originalBuiltinName = builtin.name
 const renamedBuiltin = normalizePreferences(renameSource(DEFAULT_PREFERENCES, builtin.id, '  自定义显示名称  '))
 const displayedBuiltin = allRegisteredSources(renamedBuiltin).find((source) => source.id === builtin.id)!
@@ -46,7 +46,7 @@ assert.equal(renamedCustom.customSources?.[0].url, 'https://example.com/rename-f
 
 // 1. Initial State
 assert.equal(DEFAULT_PREFERENCES.customSources?.length ?? 0, 0)
-const initialSourceCount = SOURCES.filter((source) => !source.workspaceOnly).length
+const initialSourceCount = SOURCES.length
 assert.equal(allRegisteredSources(DEFAULT_PREFERENCES).length, initialSourceCount)
 
 // 2. Add Custom Source

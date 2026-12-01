@@ -30,8 +30,8 @@ for (const required of [
 // 主题方案「不二」随时可切，必须留在首屏
 assert.ok(index.includes('buer.css'), '主题方案样式必须留在首屏')
 
-// 设置/知乎/Linux.do 样式留在首屏：tsx 测试直接渲染这些组件，不能依赖 CSS import
-for (const required of ['settings-paper.css', 'zhihu.css', 'linuxdo/']) {
+// 设置样式留在首屏：tsx 测试直接渲染这些组件，不能依赖 CSS import
+for (const required of ['settings-paper.css']) {
   assert.ok(index.includes(required), `首屏必须保留 ${required}`)
 }
 

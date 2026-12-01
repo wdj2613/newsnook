@@ -47,7 +47,6 @@ assert.ok('customSources' in subscriptionPart, '订阅分区必须包含自建�
 assert.ok(!('theme' in subscriptionPart), '订阅分区不得包含外观设置')
 assert.ok('theme' in settingsPart, '设置分区必须包含主题')
 assert.ok(!('customSources' in settingsPart), '设置分区不得包含订阅源')
-assert.ok(!('einkMode' in settingsPart), '设备本地项（墨水屏）不得进入同步')
 
 // 只勾订阅时，云端设置不会覆盖本机外观；本机订阅也不会被设置分区清空
 const cloudSubscriptionOnly = normalizePreferences({
@@ -63,14 +62,6 @@ const cloudSettingsOnly = normalizePreferences({ ...DEFAULT_PREFERENCES, theme: 
 const mergedSettings = mergePreferencesByScopes(prefs, cloudSettingsOnly, ['settings'])
 assert.equal(mergedSettings.theme, 'light', '勾选设置时允许改主题')
 assert.equal(mergedSettings.customSources?.length, 1, '未勾选订阅时必须保留本机自建源')
-
-// 墨水屏始终以本机为准
-const localEink = normalizePreferences({ ...prefs, einkMode: true })
-const mergedEink = mergePreferencesByScopes(localEink, normalizePreferences({ ...prefs, einkMode: false }), [
-  'subscriptions',
-  'settings',
-])
-assert.equal(mergedEink.einkMode, true, '墨水屏模式必须保持本机值')
 
 // 分区哈希稳定，内容变化时变化
 assert.equal(hashSection({ a: 1, b: [1, 2] }), hashSection({ a: 1, b: [1, 2] }))

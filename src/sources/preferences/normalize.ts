@@ -247,7 +247,7 @@ export function normalizePreferences(raw: unknown): Preferences {
     customCategories,
     customSources,
     sourceNames: Object.fromEntries(Object.entries(input.sourceNames ?? {}).filter(([id, name]) =>
-      SOURCES.some((source) => source.id === id && !source.workspaceOnly) && typeof name === 'string' && name.trim(),
+      SOURCES.some((source) => source.id === id) && typeof name === 'string' && name.trim(),
     ).map(([id, name]) => [id, name.trim()])),
     theme: isThemeMode(input.theme) ? input.theme : DEFAULT_THEME_MODE,
     scheme,
@@ -270,7 +270,6 @@ export function normalizePreferences(raw: unknown): Preferences {
     // 旧数据无此字段（含旧备份导入）时默认开启推荐栏
     recommendEnabled:
       typeof input.recommendEnabled === 'boolean' ? input.recommendEnabled : true,
-    einkMode: typeof input.einkMode === 'boolean' ? input.einkMode : false,
     wifiOnlyAutoLoadMedia:
       typeof input.wifiOnlyAutoLoadMedia === 'boolean' ? input.wifiOnlyAutoLoadMedia : false,
     prestore: normalizePrestorePrefs(input.prestore),

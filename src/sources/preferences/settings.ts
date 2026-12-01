@@ -1,5 +1,5 @@
 /**
- * 外观与阅读行为 setter：主题/配色、墨水屏、Wi-Fi 媒体、预存、排版与代理。
+ * 外观与阅读行为 setter：主题/配色、Wi-Fi 媒体、预存、排版与代理。
  */
 
 import { schemeSeedColors, type ResolvedTheme, type ThemeMode, type ThemeScheme } from '../../lib/theme'
@@ -46,10 +46,6 @@ export function setCustomSchemeColors(
   const existing = current[mode]
   if (existing.ink === colors.ink && existing.accent === colors.accent) return prefs
   return { ...prefs, customScheme: { ...current, [mode]: colors } }
-}
-
-export function setEinkMode(prefs: Preferences, enabled: boolean): Preferences {
-  return prefs.einkMode === enabled ? prefs : { ...prefs, einkMode: enabled }
 }
 
 export function setHomeFeedLayout(prefs: Preferences, layout: HomeFeedLayout): Preferences {

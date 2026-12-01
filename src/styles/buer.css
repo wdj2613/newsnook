@@ -277,7 +277,6 @@ html[data-scheme='buer'][data-theme='dark'] .reader-prose blockquote {
 /* 1. 所有 bg-cinnabar 实体按钮与药丸标签：文字必须为纯黑 #000000，彻底消除白字配黄绿的灾难对比度 */
 html[data-scheme='buer'] .bg-cinnabar,
 html[data-scheme='buer'] button.bg-cinnabar,
-html[data-scheme='buer'] .linuxdo-control.bg-cinnabar,
 html[data-scheme='buer'] [class*="bg-cinnabar"]:not([class*="bg-cinnabar/"]),
 html[data-scheme='buer'] button[class*="bg-cinnabar"]:not([class*="bg-cinnabar/"]) {
   background-color: #C8F008 !important;
@@ -286,7 +285,6 @@ html[data-scheme='buer'] button[class*="bg-cinnabar"]:not([class*="bg-cinnabar/"
 }
 html[data-scheme='buer'] .bg-cinnabar svg,
 html[data-scheme='buer'] button.bg-cinnabar svg,
-html[data-scheme='buer'] .linuxdo-control.bg-cinnabar svg,
 html[data-scheme='buer'] [class*="bg-cinnabar"]:not([class*="bg-cinnabar/"]) svg {
   color: #000000 !important;
   stroke: #000000 !important;
@@ -351,62 +349,6 @@ html[data-scheme='buer'] svg.lucide[fill='none'] {
 }
 
 /* 4. LinuxDO 顶部 Feed 标签 (最新 / 热门 / 新 / 未读) */
-html[data-scheme='buer'] .linuxdo-workspace [aria-pressed="true"],
-html[data-scheme='buer'] .linuxdo-workspace button[class*="bg-cinnabar"] {
-  background-color: #C8F008 !important;
-  color: #000000 !important;
-  font-weight: 750 !important;
-  box-shadow: 0 2px 8px rgba(200, 240, 8, 0.4) !important;
-}
-
 /* 5. LinuxDO 更新通报条 ("查看 XX 个新的或更新过的话题") */
-html[data-scheme='buer'][data-theme='light'] .linuxdo-workspace button.rounded-xl[class*="bg-cinnabar"] {
-  background-color: #EEF6CE !important;
-  color: #111215 !important;
-  border: 1px solid rgba(180, 220, 10, 0.6) !important;
-  font-weight: 700 !important;
-}
-html[data-scheme='buer'][data-theme='dark'] .linuxdo-workspace button.rounded-xl[class*="bg-cinnabar"] {
-  background-color: rgba(200, 240, 8, 0.16) !important;
-  color: #C8F008 !important;
-  border: 1px solid rgba(200, 240, 8, 0.35) !important;
-  font-weight: 700 !important;
-}
-
 /* 6. LinuxDO 底部导航栏 (Dock) */
-html[data-scheme='buer'][data-theme='light'] .linuxdo-bottom-nav .linuxdo-nav-item.is-active {
-  color: #111215 !important;
-  font-weight: 750 !important;
-}
-html[data-scheme='buer'][data-theme='light'] .linuxdo-bottom-nav .linuxdo-nav-item.is-active .linuxdo-nav-icon {
-  background: #D8F25C !important;
-  color: #111215 !important;
-}
-html[data-scheme='buer'][data-theme='light'] .linuxdo-bottom-nav .linuxdo-nav-item.is-active svg {
-  color: #111215 !important;
-  stroke: #111215 !important;
-}
-html[data-scheme='buer'][data-theme='dark'] .linuxdo-bottom-nav .linuxdo-nav-item.is-active {
-  color: #C8F008 !important;
-  font-weight: 700 !important;
-}
-html[data-scheme='buer'][data-theme='dark'] .linuxdo-bottom-nav .linuxdo-nav-item.is-active .linuxdo-nav-icon {
-  background: rgba(200, 240, 8, 0.18) !important;
-  color: #C8F008 !important;
-}
-html[data-scheme='buer'][data-theme='dark'] .linuxdo-bottom-nav .linuxdo-nav-item.is-active svg {
-  color: #C8F008 !important;
-  stroke: #C8F008 !important;
-}
-
 /* 7. LinuxDO 中央发布按钮 (+)：高能电光绿底座 + 纯黑加号 */
-html[data-scheme='buer'] .linuxdo-nav-compose > span:first-child {
-  background-color: #C8F008 !important;
-  background-image: none !important;
-  box-shadow: 0 4px 16px rgba(200, 240, 8, 0.55), 0 0 0 2px var(--color-ink) !important;
-}
-html[data-scheme='buer'] .linuxdo-nav-compose svg {
-  color: #000000 !important;
-  stroke: #000000 !important;
-  stroke-width: 2.8px !important;
-}

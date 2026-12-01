@@ -123,7 +123,6 @@
 
 | id | kind | 探测要点 |
 |---|---|---|
-| `zhihu-daily` | zhihu | `news-at.zhihu.com/api/4/news/latest` + `before/{yyyyMMdd}` 游标；域名用 `news-at`，不用 `news.at`；默认关闭 |
 | `jandan` | jandan | 官方 `/feed` 对爬虫 403；用 `i.jandan.net` 旧版 JSON API（一次目录） |
 | `astral-codex-ten` `marginalian` `aldaily` `theue` | feed | 标准 RSS，默认关闭 |
 

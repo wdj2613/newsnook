@@ -33,7 +33,6 @@ import {
 } from '../lib/speedReadImage'
 import { warmupSpeedReadShareAssets } from '../lib/speedReadShare/assets'
 import type { SpeedReadPartialStore } from '../features/speedRead/partialStore'
-import type { SpeedReadProfile } from '../features/speedRead/sections'
 import type { SpeedReadUiState } from '../features/speedRead/types'
 
 export type { SpeedReadUiState } from '../features/speedRead/types'
@@ -50,7 +49,6 @@ interface Props {
   sourceName: string
   sourceLabel?: string
   originUrl?: string
-  profile?: SpeedReadProfile
   scopeLabel?: string
   onClose: () => void
   onRetry: () => void
@@ -297,7 +295,6 @@ export function AiSpeedReadPanel({
   sourceName,
   sourceLabel,
   originUrl,
-  profile = 'news',
   scopeLabel,
   onClose,
   onRetry,
@@ -424,7 +421,6 @@ export function AiSpeedReadPanel({
         sourceLabel,
         model,
         markdown: trimmed,
-        profile,
       }
       const blob = await renderSpeedReadImageBlob(imageInput, shareStyle)
       const styleLabel = SPEED_READ_SHARE_STYLES.find((item) => item.id === shareStyle)?.label ?? shareStyle

@@ -27,7 +27,7 @@ import {
 
 /** 获取全部可用信源（内置 + 用户自建） */
 export function allRegisteredSources(prefs?: Preferences): NewsSource[] {
-  return [...SOURCES.filter((source) => !source.workspaceOnly).map((source) => {
+  return [...SOURCES.map((source) => {
     const name = prefs?.sourceNames?.[source.id]
     return name ? { ...source, name, label: name.slice(0, 12) } : source
   }), ...(prefs?.customSources ?? [])]
@@ -676,16 +676,40 @@ export function deleteCustomCategory(prefs: Preferences, categoryId: CategoryId)
   }
 }
 
+/**
+ * 恢复默认布局：重置「内置分类」的顺序、显隐与显示名，但**保留用户自建分类及其信源**。
+ *
+ * `categorySources` 不能再用 `DEFAULT_PRESET_CATEGORY_SOURCES` 覆盖：
+ * 本分支没有内置分类，那张表恒为空对象，覆盖等于把用户给自建分类配好的信源全部清空。
+ * 只去掉不再存在的内置分类键，其余原样保留。
+ */
 export function resetCategoryLayout(
   prefs: Preferences,
   options?: { removeCustom?: boolean },
 ): Preferences {
+  const remainingCustom = options?.removeCustom ? [] : (prefs.customCategories ?? [])
+  const keepIds = new Set<string>([
+    ...CATEGORIES.map((category) => category.id),
+    ...remainingCustom.map((category) => category.id),
+  ])
+  const categorySources: Record<CategoryId, string[]> = {}
+  for (const [categoryId, sourceIds] of Object.entries(prefs.categorySources ?? {})) {
+    if (!keepIds.has(categoryId) || isAggregateCategoryId(categoryId)) continue
+    categorySources[categoryId] = [...sourceIds]
+  }
+  for (const [categoryId, sourceIds] of Object.entries(DEFAULT_PRESET_CATEGORY_SOURCES)) {
+    if (!keepIds.has(categoryId) || isAggregateCategoryId(categoryId)) continue
+    if (!Object.prototype.hasOwnProperty.call(categorySources, categoryId)) {
+      categorySources[categoryId] = [...sourceIds]
+    }
+  }
+
   return {
     ...prefs,
     categoryOrder: [...DEFAULT_PRESET_CATEGORY_IDS],
     hiddenCategoryIds: [...DEFAULT_HIDDEN_CATEGORY_IDS],
-    categorySources: { ...DEFAULT_PRESET_CATEGORY_SOURCES },
+    categorySources,
     categoryNames: {},
-    customCategories: options?.removeCustom ? [] : (prefs.customCategories ?? []),
+    customCategories: remainingCustom,
   }
 }

@@ -27,7 +27,7 @@ export interface ProductTourStepDefinition {
 export interface StartProductTourOptions {
   /** 切换底栏 Tab；进入「我的」步骤前由服务调用 */
   setTab: (tab: TourTab) => void
-  /** 墨水屏或系统减弱动效时关闭过渡动画 */
+  /** 系统减弱动效时关闭过渡动画 */
   reduced?: boolean
   /** 完成或跳过后回调（此时已标记为看过） */
   onFinish?: () => void

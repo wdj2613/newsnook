@@ -28,6 +28,7 @@ import {
 import {
   DEFAULT_PREFERENCES,
   addCustomCategory,
+  addCustomSource,
   defaultFeedCategoryId,
   normalizePreferences,
   recommendationScopeSourceIds,
@@ -180,42 +181,64 @@ assert.ok(
 assert.equal(RECOMMEND_CATEGORY.id, RECOMMEND_CATEGORY_ID)
 assert.ok(!RECOMMEND_CATEGORY.sourceIds?.length, '动态推荐分类不应有固定信源')
 
-// 候选池 = 可见分类信源并集；综合贡献频道启用列表；隐藏分类的源不进池
-const scopedPrefs = normalizePreferences({
-  categoryTaxonomyVersion: CATEGORY_TAXONOMY_VERSION,
-  categoryOrder: ['cn-headlines', 'cn-public'],
-  hiddenCategoryIds: CATEGORIES.map((category) => category.id).filter(
-    (id) => !['cn-headlines', 'cn-public'].includes(id),
-  ),
+// 本分支没有内置源与内置分类：候选池只能来自用户自建的订阅源与自建分类。
+// 下面用两条真实自建源 + 两个自建分类来锁「可见分类信源并集」与「隐藏不进池」这两条规则。
+const firstSource = addCustomSource(DEFAULT_PREFERENCES, {
+  name: 'a.example',
+  label: '甲',
+  url: 'https://a.example/feed',
 })
-const scope = recommendationScopeSourceIds(scopedPrefs, ['enabled-only'])
-assert.ok(scope.includes('netease'), '应包含可见「国内要闻」分类的源')
-assert.ok(scope.includes('netease-gov'), '应包含可见「公共议题」分类的源')
-assert.ok(!scope.includes('enabled-only'), '综合被隐藏时不应引入频道启用列表')
-assert.ok(!scope.includes('bbc-zh'), '隐藏分类的源不应进入推荐范围')
+const secondSource = addCustomSource(firstSource.nextPrefs, {
+  name: 'b.example',
+  label: '乙',
+  url: 'https://b.example/feed',
+})
+const firstCategory = addCustomCategory(secondSource.nextPrefs, {
+  label: '我的订阅',
+  short: '我的',
+  sourceIds: [firstSource.newSourceId],
+})
+const secondCategory = addCustomCategory(firstCategory.nextPrefs, {
+  label: '第二栏',
+  short: '第二',
+  sourceIds: [secondSource.newSourceId],
+})
+
+// 两栏都可见：候选池 = 两栏信源并集，顺序按可见分类顺序
+const scopedPrefs = secondCategory.nextPrefs
+const scope = recommendationScopeSourceIds(scopedPrefs, [])
+assert.deepEqual(scope, [firstSource.newSourceId, secondSource.newSourceId], '候选池应取可见分类信源并集')
 assert.deepEqual(
-  sourceIdsForCategoryWithPrefs(RECOMMEND_CATEGORY_ID, scopedPrefs, ['enabled-only']),
+  sourceIdsForCategoryWithPrefs(RECOMMEND_CATEGORY_ID, scopedPrefs, []),
   scope,
+  '推荐分类的信源必须与候选池一致',
 )
 
-// 综合可见时贡献频道启用列表
-const mixPrefs = normalizePreferences({
-  categoryTaxonomyVersion: CATEGORY_TAXONOMY_VERSION,
-  categoryOrder: ['mix', 'cn-headlines'],
-  hiddenCategoryIds: CATEGORIES.map((category) => category.id).filter(
-    (id) => !['mix', 'cn-headlines'].includes(id),
-  ),
-})
-const mixScope = recommendationScopeSourceIds(mixPrefs, ['sspai'])
-assert.ok(mixScope.includes('sspai') && mixScope.includes('netease'))
+// 隐藏第二栏：只有第一栏的源进池，隐藏分类的源不得混进来
+const scopedHidden = {
+  ...scopedPrefs,
+  hiddenCategoryIds: [secondCategory.newCategoryId, 'mix'],
+}
+assert.deepEqual(
+  recommendationScopeSourceIds(scopedHidden, []),
+  [firstSource.newSourceId],
+  '隐藏分类的源不应进入推荐范围',
+)
 
-// 严格性：池外不回落——空白布局（仅综合可见且频道未启用任何源）候选池为空
-const blankPrefs = normalizePreferences({
-  categoryTaxonomyVersion: CATEGORY_TAXONOMY_VERSION,
-  categoryOrder: ['mix'],
-  hiddenCategoryIds: CATEGORIES.map((category) => category.id).filter((id) => id !== 'mix'),
-})
-assert.deepEqual(recommendationScopeSourceIds(blankPrefs, []), [])
+// 隐藏全部普通分类、只留「全部」：综合未启用任何源时候选池为空
+const blankPrefs = {
+  ...scopedPrefs,
+  hiddenCategoryIds: [firstCategory.newCategoryId, secondCategory.newCategoryId],
+}
+assert.deepEqual(visibleCategories(blankPrefs).map((category) => category.id), ['mix'])
+assert.deepEqual(recommendationScopeSourceIds(blankPrefs, []), [], '空候选池不回落到池外信源')
+
+// 综合可见时贡献频道启用列表（此处用自建源模拟频道启用）
+assert.deepEqual(
+  recommendationScopeSourceIds(blankPrefs, [firstSource.newSourceId]),
+  [firstSource.newSourceId],
+  '综合可见时应贡献频道启用列表',
+)
 
 // 聚合分类不参与逐分类选源
 assert.equal(

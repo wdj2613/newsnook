@@ -25,7 +25,6 @@ export async function resolvePlayableImageSrc(
   options?: {
     /** WebView 直连失败后，强制改用 Capacitor/OkHttp 字节请求，即使当前未配置隧道代理。 */
     forceNative?: boolean
-    /** 部分图片 CDN（尤其 zhimg）会校验来源；失败补救时显式发送正文来源。 */
     referer?: string
     signal?: AbortSignal
   },
@@ -41,8 +40,7 @@ export async function resolvePlayableImageSrc(
   if (transport.kind === 'unsupported') return url
 
   try {
-    const host = new URL(url).hostname.toLowerCase()
-    const referer = options?.referer ?? (host.endsWith('.zhimg.com') || host === 'zhimg.com' ? 'https://www.zhihu.com/' : undefined)
+    const referer = options?.referer
     const requestUrl = transport.kind === 'web-wrap' ? transport.requestUrl : url
     const result = await nativeFetchBytes(
       requestUrl,

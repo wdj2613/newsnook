@@ -14,12 +14,12 @@ export function collectImageGallery(root: ParentNode | null, selected: GalleryIm
   const items: GalleryImage[] = []
   const seen = new Set<string>()
   for (const image of Array.from(root?.querySelectorAll<HTMLImageElement>('img') ?? [])) {
-    if (image.matches('.reader-img-badge, .async-img-failed, [data-reader-role="badge"], [data-reader-role="decorative"], [data-reader-role="related-image"], [data-reader-role="zhihu-link-image"]') ||
-      image.closest('[data-reader-deferred], [data-reader-role="related-item"], [data-reader-role="zhihu-link-card"]')) continue
+    if (image.matches('.reader-img-badge, .async-img-failed, [data-reader-role="badge"], [data-reader-role="decorative"], [data-reader-role="related-image"]') ||
+      image.closest('[data-reader-deferred], [data-reader-role="related-item"]')) continue
     const src = image.currentSrc || image.getAttribute('src') || ''
     if (!src || seen.has(src)) continue
     seen.add(src)
-    items.push({ src, alt: image.alt || '', actionSrc: image.getAttribute('data-linuxdo-original-src') || undefined })
+    items.push({ src, alt: image.alt || '' })
   }
   let index = items.findIndex((image) => image.src === selected.src)
   if (index < 0) {

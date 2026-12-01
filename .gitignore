@@ -16,6 +16,8 @@ dist-ssr
 .android-signing/
 *.jks
 *.keystore
+# dsh 容器内构建用的本机路径清单
+.dsh-local.env
 
 # Android local build & gradle cache
 android/.gradle/

@@ -2,7 +2,6 @@ import { eastmoneyCommentProvider } from './providers/eastmoney'
 import { hackerNewsCommentProvider } from './providers/hackerNews'
 import { jandanCommentProvider } from './providers/jandan'
 import { neteaseCommentProvider } from './providers/netease'
-import { zhihuCommentProvider } from './providers/zhihu'
 import type {
   CommentProvider,
   CommentsQueryResult,
@@ -13,7 +12,6 @@ const PROVIDERS: CommentProvider[] = [
   // 东财须先于网易：误写的 neteaseDocId / 数字 id 不能被网易拦截
   eastmoneyCommentProvider,
   neteaseCommentProvider,
-  zhihuCommentProvider,
   jandanCommentProvider,
   hackerNewsCommentProvider,
 ]

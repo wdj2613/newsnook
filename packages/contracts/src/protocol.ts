@@ -49,7 +49,7 @@ export type SyncConflictResolution = (typeof SYNC_CONFLICT_RESOLUTIONS)[number]
 export const MOBILE_AUTH_CALLBACK_URL = 'newsnook://auth/callback'
 
 /** Better Auth 社交登录 provider id；与 cloud `*_OAUTH_ENABLED` 配置对齐 */
-export const SOCIAL_OAUTH_PROVIDER_IDS = ['google', 'github', 'linuxdo'] as const
+export const SOCIAL_OAUTH_PROVIDER_IDS = ['google', 'github'] as const
 export type SocialOAuthProviderId = (typeof SOCIAL_OAUTH_PROVIDER_IDS)[number]
 
 /**

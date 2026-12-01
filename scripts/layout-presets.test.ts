@@ -1,39 +1,41 @@
 /**
- * Taxonomy v3 preset contracts:
- * - eight mutually-exclusive built-in preset domains
- * - at most eight visible categories per built-in
- * - every non-workspace built-in source is assigned exactly once
- * - legacy/user layouts are preserved as custom layouts instead of being guessed into v2 categories
+ * Layout preset contracts for the slimmed product.
+ *
+ * The fork ships no built-in RSS sources and no built-in taxonomy: every built-in preset resolves to
+ * the single aggregate rail「全部」(mix), and all real content comes from user-added subscriptions and
+ * user-created categories. These assertions lock that shape plus the snapshot lifecycle around it:
+ * - normalize keeps only registered / custom ids and rejects crafted values
+ * - legacy layouts are still materialized as custom categories instead of being guessed
+ * - built-in presets all resolve to「我的订阅」/ mix and cannot drift into per-preset taxonomies
+ * - snapshot <-> runtime round-trips, user presets, overrides and factory restore keep working
  */
 import assert from 'node:assert/strict'
 
 import {
   CATEGORIES,
   CATEGORY_TAXONOMY_VERSION,
+  DEFAULT_PRESET_CATEGORY_IDS,
   duplicateCategorizedSourceIds,
   duplicateCategoryLabels,
   uncoveredSourceIds,
 } from '../src/sources/categories'
-import { LEGACY_CATEGORY_DEFINITIONS } from '../src/sources/legacyTaxonomy'
 import {
+  DEFAULT_HIDDEN_CATEGORY_IDS,
   DEFAULT_PREFERENCES,
   addCustomCategory,
   addCustomSource,
   categorySourceIds,
+  defaultFeedCategoryId,
   normalizePreferences,
+  resetCategoryLayout,
   resolveCategory,
   visibleCategories,
+  type Preferences,
 } from '../src/sources/preferences'
 import {
   BUILTIN_AI_ID,
-  BUILTIN_BIZ_ID,
   BUILTIN_DEFAULT_ID,
-  BUILTIN_DEPTH_ID,
-  BUILTIN_LIFE_ID,
   BUILTIN_PRESETS,
-  BUILTIN_SCIENCE_ID,
-  BUILTIN_TECH_ID,
-  BUILTIN_WORLD_ID,
   MIGRATE_LAYOUT_PRESET_ID,
   PRESETS_SCHEMA_VERSION,
   activatePreset,
@@ -44,11 +46,10 @@ import {
   deleteUserPreset,
   duplicateCategoriesAcrossBuiltins,
   duplicateSourcesAcrossBuiltins,
-  duplicateSourcesAcrossCategories,
   emptyLayoutSnapshot,
   findBuiltinPreset,
   isBuiltinOverridden,
-  mixThemeOverlap,
+  listResolvedBuiltins,
   normalizePresetsState,
   normalizeSnapshot,
   renameUserPreset,
@@ -56,376 +57,244 @@ import {
   restoreBuiltinFactory,
   saveAsUserPreset,
   snapshotFromRuntime,
-  unassignedBuiltinPresetSourceIds,
   updateActiveSnapshot,
   updateUserPresetSnapshot,
 } from '../src/sources/presets'
 import { SOURCES } from '../src/sources/registry'
 
-const visibleIds = (presetId: string) => {
-  const snapshot = normalizeSnapshot(findBuiltinPreset(presetId)!.snapshot)
-  return snapshot.categoryOrder.filter((id) => !snapshot.hiddenCategoryIds.includes(id))
-}
+/** 「全部」是唯一的内置分类；其余分类只能来自用户自建。 */
+const AGGREGATE_ID = 'mix'
 
-const legacyHiddenExcept = (...visible: string[]) => {
-  const keep = new Set(visible)
-  return [
-    'mix',
-    ...LEGACY_CATEGORY_DEFINITIONS.map((category) => category.id).filter((id) => !keep.has(id)),
-  ]
-}
-
-// —— Current snapshot normalize / custom source lifecycle ——
-const snap = normalizeSnapshot({
-  categoryTaxonomyVersion: CATEGORY_TAXONOMY_VERSION,
-  categoryOrder: ['mix', 'tech-digital', 'ghost-cat'],
-  hiddenCategoryIds: ['science-general', 'ghost-cat'],
-  categorySources: { 'tech-digital': ['ithome', 'nope'], ghost: ['ithome'] },
-  customCategories: [],
-  enabledSourceIds: ['ithome', 'ithome', 'missing'],
-})
-
-assert.deepEqual(snap.categoryOrder, ['mix', 'tech-digital'])
-assert.ok(!snap.hiddenCategoryIds.includes('ghost-cat'))
-assert.deepEqual(snap.categorySources['tech-digital'], ['ithome'])
-assert.deepEqual(snap.enabledSourceIds, ['ithome'])
-assert.equal(snap.categoryTaxonomyVersion, CATEGORY_TAXONOMY_VERSION)
-
-const { nextPrefs: prefsWithCustomRss, newSourceId: customRssId } = addCustomSource(
-  DEFAULT_PREFERENCES,
-  {
+/** 一条真实的自定义订阅源，供分类/迁移用例使用。 */
+function withCustomSource(prefs: Preferences = DEFAULT_PREFERENCES) {
+  return addCustomSource(prefs, {
     name: 'example.com',
     label: '示例',
     url: 'https://example.com/index.php',
-  },
-)
-const { nextPrefs: prefsCustomLayout, newCategoryId: customCatId } = addCustomCategory(
-  prefsWithCustomRss,
-  { label: '我的订阅', short: '我的', sourceIds: [customRssId] },
-)
-const customSnap = snapshotFromRuntime(prefsCustomLayout, [customRssId, 'ithome'])
-const savedCustomCat = customSnap.customCategories.find((category) => category.id === customCatId)
-assert.ok(savedCustomCat)
-assert.deepEqual(savedCustomCat.sourceIds, [customRssId])
-assert.ok(customSnap.enabledSourceIds.includes(customRssId))
-
-const restoredPrefs = applySnapshotToPrefs(prefsCustomLayout, customSnap)
-assert.deepEqual(categorySourceIds(customCatId, restoredPrefs), [customRssId])
-assert.equal(resolveCategory(customCatId, restoredPrefs).caption, '示例')
-
-const renamedRuntime = {
-  ...DEFAULT_PREFERENCES,
-  categoryNames: { 'tech-digital': { label: '数码前沿', short: '数码' } },
+  })
 }
-const renamedSnap = snapshotFromRuntime(renamedRuntime, ['ithome'])
-const renamedRestored = applySnapshotToPrefs(DEFAULT_PREFERENCES, renamedSnap)
-assert.equal(resolveCategory('tech-digital', renamedRestored).label, '数码前沿')
 
-console.log('layout-presets core: ok')
+const visibleIds = (prefs: Preferences) => visibleCategories(prefs).map((category) => category.id)
 
-// —— Taxonomy partition invariants ——
-assert.equal(BUILTIN_PRESETS.length, 8)
-const legacyCategoryIds = new Set(LEGACY_CATEGORY_DEFINITIONS.map((category) => category.id))
-assert.deepEqual(
-  CATEGORIES.map((category) => category.id).filter((id) => legacyCategoryIds.has(id)),
-  [],
-  'taxonomy v2 ids must not overlap v1 ids; migration must stay unambiguous',
+// —— Snapshot normalize: 未注册 / 非法 id 一律剔除，输入不被就地改写 ——
+const crafted = normalizeSnapshot({
+  categoryTaxonomyVersion: CATEGORY_TAXONOMY_VERSION,
+  categoryOrder: [AGGREGATE_ID, 'tech-digital', 'ghost-cat'],
+  hiddenCategoryIds: [AGGREGATE_ID, 'ghost-cat'],
+  categorySources: { [AGGREGATE_ID]: ['ithome', 'nope'], ghost: ['ithome'] },
+  customCategories: [],
+  enabledSourceIds: ['ithome', 'missing'],
+})
+
+assert.deepEqual(crafted.categoryOrder, [AGGREGATE_ID])
+assert.ok(!crafted.hiddenCategoryIds.includes('ghost-cat'))
+// 「全部」的信源由布局推导，不接受逐分类覆盖
+assert.equal(Object.prototype.hasOwnProperty.call(crafted.categorySources, AGGREGATE_ID), false)
+assert.deepEqual(crafted.enabledSourceIds, [])
+assert.deepEqual(crafted.favoriteSourceIds, [])
+assert.equal(crafted.categoryTaxonomyVersion, CATEGORY_TAXONOMY_VERSION)
+
+// 隐藏集合覆盖全部已知分类时不能把唯一分类也藏掉，否则首页轨道会空
+const hiddenEverything = normalizeSnapshot({
+  categoryTaxonomyVersion: CATEGORY_TAXONOMY_VERSION,
+  categoryOrder: [AGGREGATE_ID],
+  hiddenCategoryIds: [AGGREGATE_ID],
+})
+assert.deepEqual(hiddenEverything.hiddenCategoryIds, [])
+
+console.log('layout-presets normalize: ok')
+
+// —— 自定义源 / 自建分类：快照与运行态互转后不丢 ——
+const { nextPrefs: prefsWithSource, newSourceId: customSourceId } = withCustomSource()
+const { nextPrefs: prefsWithCategory, newCategoryId: customCategoryId } = addCustomCategory(
+  prefsWithSource,
+  { label: '我的订阅', short: '我的', sourceIds: [customSourceId] },
 )
+
+// 新建自建分类后不再把「全部」藏起来：两者并存，聚合栏排在最前
+assert.deepEqual(visibleIds(prefsWithCategory), [AGGREGATE_ID, customCategoryId])
+// `defaultFeedCategoryId` 只跳过「推荐 / 收藏」，不跳过「全部」；
+// 因此「全部」排在最前时它就是默认焦点，这与精简后「首页即全部订阅」的设计一致。
+assert.equal(defaultFeedCategoryId(visibleCategories(prefsWithCategory)), AGGREGATE_ID)
+
+const customSnapshot = snapshotFromRuntime(prefsWithCategory, [customSourceId])
+const savedCategory = customSnapshot.customCategories.find(
+  (category) => category.id === customCategoryId,
+)
+assert.ok(savedCategory, '自建分类必须进入快照')
+assert.deepEqual(savedCategory.sourceIds, [customSourceId])
+assert.ok(customSnapshot.enabledSourceIds.includes(customSourceId))
+assert.ok(!(AGGREGATE_ID in customSnapshot.categorySources), '「全部」不落逐分类信源表')
+
+const restoredPrefs = applySnapshotToPrefs(prefsWithCategory, customSnapshot)
+assert.deepEqual(categorySourceIds(customCategoryId, restoredPrefs), [customSourceId])
+assert.equal(resolveCategory(customCategoryId, restoredPrefs).caption, '示例')
+
+// 空自建分类仍是合法容器：切预设时不能被静默丢掉
+const emptied = applySnapshotToPrefs(
+  prefsWithCategory,
+  normalizeSnapshot({
+    ...customSnapshot,
+    customCategories: customSnapshot.customCategories.map((category) => ({
+      ...category,
+      sourceIds: [],
+    })),
+  }),
+)
+assert.deepEqual(categorySourceIds(customCategoryId, emptied), [])
+
+// 内置分类的显示名覆盖随快照往返
+const renamedSnapshot = snapshotFromRuntime(
+  { ...DEFAULT_PREFERENCES, categoryNames: { [AGGREGATE_ID]: { label: '全部订阅', short: '全部' } } },
+  [],
+)
+const renamedRestored = applySnapshotToPrefs(DEFAULT_PREFERENCES, renamedSnapshot)
+assert.equal(resolveCategory(AGGREGATE_ID, renamedRestored).label, '全部订阅')
+
+console.log('layout-presets custom content: ok')
+
+// —— 内置分类注册表：只剩聚合分类，且不再声称覆盖内置源 ——
+assert.deepEqual(
+  CATEGORIES.map((category) => category.id),
+  [AGGREGATE_ID],
+  '精简后内置分类只剩「全部」',
+)
+assert.equal(CATEGORIES[0].label, '全部')
 assert.deepEqual(duplicateCategorizedSourceIds(), [])
 assert.deepEqual(duplicateCategoryLabels(), [])
 assert.deepEqual(uncoveredSourceIds(), [])
-assert.deepEqual(duplicateCategoriesAcrossBuiltins(), [])
+assert.deepEqual(SOURCES, [], '本分支不再内置任何订阅源')
+// 默认布局引用的分类必须都还注册着——这里曾经写着已下线的 cn-headlines 等六个 id
+assert.deepEqual(DEFAULT_PRESET_CATEGORY_IDS, [AGGREGATE_ID])
+assert.deepEqual(
+  DEFAULT_PRESET_CATEGORY_IDS.filter((id) =>
+    CATEGORIES.some((category) => category.id === id),
+  ),
+  [AGGREGATE_ID],
+)
+assert.deepEqual(visibleIds(normalizePreferences({})), [AGGREGATE_ID])
+
+console.log('layout-presets taxonomy: ok')
+
+// —— 内置预设：八个入口但统一落到「我的订阅 / 全部」 ——
+assert.equal(BUILTIN_PRESETS.length, 8)
+// 「全部」是唯一的聚合分类，被所有内置入口共用是有意为之：它们不再切分内容
+assert.deepEqual(duplicateCategoriesAcrossBuiltins(), [AGGREGATE_ID])
+// 但仍然没有任何内置源被分配给多个预设
 assert.deepEqual(duplicateSourcesAcrossBuiltins(), [])
-assert.deepEqual(unassignedBuiltinPresetSourceIds(), [])
-
-// Information-architecture guardrails: built-in rails stay scan-friendly instead of growing into dumps.
-for (const category of CATEGORIES.filter((item) => item.id !== 'mix')) {
-  assert.ok(
-    (category.sourceIds?.length ?? 0) >= 1,
-    `${category.id} must not be an empty built-in category`,
-  )
-  assert.ok(
-    (category.sourceIds?.length ?? 0) <= 6,
-    `${category.id} is too broad (${category.sourceIds?.length ?? 0} sources); split it by a real reading intent`,
-  )
-}
-
-const categoryForSource = (sourceId: string) =>
-  CATEGORIES.find((category) => category.sourceIds?.includes(sourceId))?.id
-const highOverlapPairs = [
-  ['netease-tech', 'netease-phone'],
-  ['netease-tech', 'netease-digital'],
-  ['netease-sports', 'netease-nba'],
-  ['netease-sports', 'netease-cba'],
-  ['netease-sports', 'netease-football'],
-  ['netease-sports', 'netease-cn-football'],
-  ['mittr', 'mittr-ai'],
-  ['verge', 'verge-ai'],
-  ['scmp-news', 'scmp-china'],
-] as const
-for (const [left, right] of highOverlapPairs) {
-  assert.notEqual(
-    categoryForSource(left),
-    categoryForSource(right),
-    `${left} / ${right} are parent/sub or high-overlap channels and must not share one rail`,
-  )
-}
-assert.equal(categoryForSource('zhihu-daily'), 'depth-books')
-assert.equal(CATEGORIES.find((category) => category.id === 'depth-books')?.label, '中文精选')
-assert.equal(categoryForSource('swarma'), 'science-research')
-assert.equal(categoryForSource('netease-diqiu'), 'science-earth')
-assert.equal(categoryForSource('lil-log'), 'ai-engineering')
-assert.equal(
-  CATEGORIES.find((category) => category.id === 'ai-labs')?.label,
-  '厂商资讯',
-  'AI 前沿的厂商分类必须使用“资讯”，不能误写成“咨询”',
-)
-
-const nonWorkspaceSources = SOURCES.filter((source) => !source.workspaceOnly)
-assert.equal(SOURCES.find((source) => source.id === 'zhihu-community')?.workspaceOnly, true)
-
-const assignedSourceIds = BUILTIN_PRESETS.flatMap((preset) =>
-  Object.values(preset.snapshot.categorySources).flat(),
-)
-assert.deepEqual(
-  [...assignedSourceIds].sort(),
-  nonWorkspaceSources.map((source) => source.id).sort(),
-  'built-in presets must assign every non-workspace source exactly once',
-)
-assert.ok(!assignedSourceIds.includes('zhihu-community'))
-assert.equal(new Set(assignedSourceIds).size, assignedSourceIds.length)
 
 for (const preset of BUILTIN_PRESETS) {
-  const visible = visibleIds(preset.id)
-  assert.ok(visible.length >= 1 && visible.length <= 8, preset.name + ' category count=' + visible.length)
-  assert.ok(preset.snapshot.hiddenCategoryIds.includes('mix'), preset.name + ' must hide mix')
+  assert.equal(preset.name, '我的订阅', `${preset.id} 必须使用统一的订阅名`)
+  assert.equal(preset.builtin, true)
+  assert.deepEqual(preset.snapshot.categoryOrder, [AGGREGATE_ID], `${preset.id} 只保留「全部」`)
+  assert.deepEqual(preset.snapshot.hiddenCategoryIds, [], `${preset.id} 不能再隐藏分类`)
+  assert.deepEqual(preset.snapshot.categorySources, {}, `${preset.id} 不分配内置源`)
+  assert.deepEqual(preset.snapshot.customCategories, [])
   assert.deepEqual(preset.snapshot.enabledSourceIds, [])
-  assert.deepEqual(duplicateSourcesAcrossCategories(preset.snapshot.categorySources), [])
-  assert.deepEqual(mixThemeOverlap(preset.snapshot.categorySources, preset.snapshot.enabledSourceIds), [])
-}
 
-assert.deepEqual(visibleIds(BUILTIN_DEFAULT_ID), [
-  'cn-headlines',
-  'cn-select',
-  'cn-public',
-  'cn-dialogue',
-  'cn-opinion',
-  'cn-external',
-])
-assert.deepEqual(visibleIds(BUILTIN_WORLD_ID), [
-  'world-zh',
-  'world-zh-press',
-  'world-news',
-  'world-news-press',
-  'world-asia',
-  'world-opinion',
-])
-assert.deepEqual(visibleIds(BUILTIN_BIZ_ID), [
-  'biz-market',
-  'biz-finance',
-  'biz-company',
-  'biz-startup',
-  'biz-industry',
-  'biz-global',
-])
-assert.deepEqual(visibleIds(BUILTIN_TECH_ID), [
-  'tech-digital',
-  'tech-media',
-  'tech-news',
-  'tech-tools',
-  'tech-dev',
-  'tech-longform',
-])
-assert.deepEqual(visibleIds(BUILTIN_AI_ID), [
-  'ai-media-cn',
-  'ai-thinking',
-  'ai-labs',
-  'ai-ecosystem',
-  'ai-practice',
-  'ai-media-en',
-  'ai-engineering',
-  'ai-watch',
-])
-assert.deepEqual(visibleIds(BUILTIN_SCIENCE_ID), [
-  'science-general',
-  'science-research',
-  'science-basic',
-  'science-earth',
-  'science-health',
-])
-assert.deepEqual(visibleIds(BUILTIN_DEPTH_ID), [
-  'depth-reporting',
-  'depth-books',
-  'depth-knowledge',
-  'depth-culture',
-  'depth-blogs',
-])
-assert.deepEqual(visibleIds(BUILTIN_LIFE_ID), [
-  'life-sports',
-  'life-basketball',
-  'life-football',
-  'life-running',
-  'life-ent',
-  'life-games',
-  'life-fun',
-  'life-travel',
-])
-
-const expectedPresetSourceCounts = new Map([
-  [BUILTIN_DEFAULT_ID, 11],
-  [BUILTIN_WORLD_ID, 21],
-  [BUILTIN_BIZ_ID, 17],
-  [BUILTIN_TECH_ID, 23],
-  [BUILTIN_AI_ID, 39],
-  [BUILTIN_SCIENCE_ID, 13],
-  [BUILTIN_DEPTH_ID, 13],
-  [BUILTIN_LIFE_ID, 15],
-])
-for (const preset of BUILTIN_PRESETS) {
-  const count = Object.values(preset.snapshot.categorySources).flat().length
-  assert.equal(count, expectedPresetSourceCounts.get(preset.id), preset.name + ' source count')
+  // 运行态投影同样只得到「全部」
+  const runtime = applySnapshotToPrefs(DEFAULT_PREFERENCES, preset.snapshot)
+  assert.deepEqual(visibleIds(runtime), [AGGREGATE_ID], `${preset.id} 的可见分类只有「全部」`)
+  assert.equal(defaultFeedCategoryId(visibleCategories(runtime)), AGGREGATE_ID)
 }
 
 assert.deepEqual(
-  visibleCategories(DEFAULT_PREFERENCES).map((category) => category.id),
-  visibleIds(BUILTIN_DEFAULT_ID),
+  listResolvedBuiltins(buildFreshInstallPresetsState()).map((preset) => preset.id),
+  BUILTIN_PRESETS.map((preset) => preset.id),
 )
+assert.equal(findBuiltinPreset(BUILTIN_DEFAULT_ID)?.id, BUILTIN_DEFAULT_ID)
+assert.equal(findBuiltinPreset('builtin-does-not-exist'), undefined)
 
 console.log('layout-presets builtins: ok')
 
-// —— Taxonomy v2 -> v3: newly split built-in rails must not leak into saved user layouts ——
-const v3AddedIds = [
-  'cn-select',
-  'world-zh-press',
-  'world-news-press',
-  'biz-startup',
-  'tech-news',
-  'ai-ecosystem',
-]
-const v2SavedSnapshot = normalizeSnapshot({
-  categoryTaxonomyVersion: 2,
-  categoryOrder: ['tech-digital', 'tech-media'],
-  hiddenCategoryIds: CATEGORIES.map((category) => category.id).filter(
-    (id) => !['tech-digital', 'tech-media', ...v3AddedIds].includes(id),
-  ),
-  categorySources: {
-    'tech-digital': ['ithome', 'ifanr'],
-    'tech-media': ['geekpark', 'mittr'],
-  },
-  customCategories: [],
-  enabledSourceIds: [],
-  favoriteSourceIds: [],
-})
-assert.equal(v2SavedSnapshot.categoryTaxonomyVersion, CATEGORY_TAXONOMY_VERSION)
-assert.deepEqual(v2SavedSnapshot.categoryOrder, ['tech-digital', 'tech-media'])
-for (const id of v3AddedIds) {
-  assert.ok(v2SavedSnapshot.hiddenCategoryIds.includes(id), `${id} must stay hidden in migrated v2 layouts`)
-}
-assert.deepEqual(v2SavedSnapshot.categorySources['tech-digital'], ['ithome', 'ifanr'])
-assert.deepEqual(v2SavedSnapshot.categorySources['tech-media'], ['geekpark', 'mittr'])
-
-const v2SavedPrefs = normalizePreferences({
-  categoryTaxonomyVersion: 2,
-  categoryOrder: ['tech-digital', 'tech-media'],
-  hiddenCategoryIds: CATEGORIES.map((category) => category.id).filter(
-    (id) => !['tech-digital', 'tech-media', ...v3AddedIds].includes(id),
-  ),
-  categorySources: {
-    'tech-digital': ['ithome', 'ifanr'],
-    'tech-media': ['geekpark', 'mittr'],
-  },
-})
-assert.equal(v2SavedPrefs.categoryTaxonomyVersion, CATEGORY_TAXONOMY_VERSION)
-for (const id of v3AddedIds) {
-  assert.ok(v2SavedPrefs.hiddenCategoryIds.includes(id), `${id} must stay hidden in migrated v2 prefs`)
-}
-assert.deepEqual(
-  visibleCategories(v2SavedPrefs).map((category) => category.id),
-  ['tech-digital', 'tech-media'],
-)
-
-// —— Legacy Preferences: preserve exact visible layout as custom categories ——
-const legacyPrefs = normalizePreferences({
+// —— 旧布局迁移：按用户原样物化为自建分类，且只保留仍存在的信源 ——
+const legacyWithSource = normalizePreferences({
   categoryOrder: ['hot', 'tech', 'custom_keep'],
-  hiddenCategoryIds: legacyHiddenExcept('hot', 'tech'),
-  categorySources: {
-    hot: ['netease'],
-    tech: ['ithome', 'sspai'],
-  },
-  categoryNames: {
-    tech: { label: '我的科技', short: '科技' },
-  },
+  hiddenCategoryIds: [AGGREGATE_ID],
+  categorySources: { hot: [customSourceId], tech: [customSourceId] },
   customCategories: [
     {
       id: 'custom_keep',
       label: '我自己的',
       short: '自定义',
       caption: '',
-      sourceIds: ['jandan'],
+      sourceIds: [customSourceId],
       isCustom: true,
     },
   ],
-  customSources: [],
-  favoriteSourceIds: ['ithome'],
+  customSources: prefsWithSource.customSources,
+  favoriteSourceIds: [customSourceId],
 })
 
-assert.equal(legacyPrefs.categoryTaxonomyVersion, CATEGORY_TAXONOMY_VERSION)
-assert.deepEqual(
-  visibleCategories(legacyPrefs).map((category) => category.id),
-  ['legacy-v1-hot', 'legacy-v1-tech', 'custom_keep'],
-)
-assert.equal(resolveCategory('legacy-v1-tech', legacyPrefs).label, '我的科技')
-assert.deepEqual(categorySourceIds('legacy-v1-tech', legacyPrefs), ['ithome', 'sspai'])
-assert.deepEqual(categorySourceIds('custom_keep', legacyPrefs), ['jandan'])
-assert.deepEqual(legacyPrefs.favoriteSourceIds, ['ithome'])
-assert.ok(legacyPrefs.hiddenCategoryIds.includes('cn-headlines'))
+assert.equal(legacyWithSource.categoryTaxonomyVersion, CATEGORY_TAXONOMY_VERSION)
+assert.deepEqual(visibleIds(legacyWithSource), ['legacy-v1-hot', 'legacy-v1-tech', 'custom_keep'])
+assert.equal(resolveCategory('legacy-v1-tech', legacyWithSource).label, '科技')
+assert.deepEqual(categorySourceIds('legacy-v1-hot', legacyWithSource), [customSourceId])
+assert.deepEqual(categorySourceIds('custom_keep', legacyWithSource), [customSourceId])
+assert.deepEqual(legacyWithSource.favoriteSourceIds, [customSourceId])
 
-const migratedRuntime = buildMigratedPresetsState(legacyPrefs, ['ithome'])
+const migratedRuntime = buildMigratedPresetsState(legacyWithSource, [customSourceId])
 assert.equal(migratedRuntime.schemaVersion, PRESETS_SCHEMA_VERSION)
 assert.equal(migratedRuntime.activePresetId, MIGRATE_LAYOUT_PRESET_ID)
 assert.equal(migratedRuntime.userPresets.length, 1)
 assert.equal(migratedRuntime.userPresets[0].name, '升级前布局')
 assert.deepEqual(
-  visibleCategories(applySnapshotToPrefs(DEFAULT_PREFERENCES, migratedRuntime.userPresets[0].snapshot))
-    .map((category) => category.id),
+  visibleIds(
+    applySnapshotToPrefs(legacyWithSource, migratedRuntime.userPresets[0].snapshot),
+  ),
   ['legacy-v1-hot', 'legacy-v1-tech', 'custom_keep'],
 )
 
+// 已下线内置源不再复活，但用户排布过的分类仍保留为（空的）自建分类，不静默消失
+const legacyBuiltinOnly = normalizePreferences({
+  categoryOrder: ['hot'],
+  hiddenCategoryIds: [AGGREGATE_ID],
+  categorySources: { hot: ['netease'] },
+})
+assert.deepEqual(
+  visibleIds(legacyBuiltinOnly),
+  ['legacy-v1-hot'],
+  '旧内置源被下线后，用户排布过的分类要留成空容器',
+)
+assert.deepEqual(categorySourceIds('legacy-v1-hot', legacyBuiltinOnly), [], '下线源不得复活')
+
+// 旧版内置预设覆盖升级后落成用户预设，不静默改写用户布局
 const migratedLegacyOverride = normalizePresetsState({
   activePresetId: 'builtin-tech',
   userPresets: [],
   builtinOverrides: {
     'builtin-tech': {
-      categoryOrder: ['tech'],
-      hiddenCategoryIds: legacyHiddenExcept('tech'),
-      categorySources: { tech: ['ithome', 'sspai'] },
+      categoryOrder: ['mix'],
+      hiddenCategoryIds: [],
+      categorySources: {},
       customCategories: [],
       enabledSourceIds: [],
       favoriteSourceIds: [],
     },
   },
-})!
+})
+assert.ok(migratedLegacyOverride)
 assert.equal(migratedLegacyOverride.schemaVersion, PRESETS_SCHEMA_VERSION)
+// 改过的旧内置预设不丢弃、也不并回内置：物化成用户预设并接着激活，用户布局原样保留
 assert.equal(migratedLegacyOverride.userPresets.length, 1)
 assert.match(migratedLegacyOverride.userPresets[0].name, /旧布局/)
+assert.equal(migratedLegacyOverride.userPresets[0].builtin, false)
 assert.equal(migratedLegacyOverride.activePresetId, migratedLegacyOverride.userPresets[0].id)
-assert.deepEqual(
-  migratedLegacyOverride.userPresets[0].snapshot.customCategories
-    .find((category) => category.id.startsWith('legacy-v1-tech'))
-    ?.sourceIds,
-  ['ithome', 'sspai'],
-)
+assert.deepEqual(migratedLegacyOverride.builtinOverrides, {})
 
-const oldBuiltinOnly = normalizePresetsState({
+// 没改过的旧内置预设没有布局可保留，直接回落到当前默认预设
+const unmigratedLegacyBuiltin = normalizePresetsState({
   activePresetId: 'builtin-world',
   userPresets: [],
   builtinOverrides: {},
-})!
-assert.equal(oldBuiltinOnly.activePresetId, BUILTIN_DEFAULT_ID)
+})
+assert.ok(unmigratedLegacyBuiltin)
+assert.equal(unmigratedLegacyBuiltin.activePresetId, BUILTIN_DEFAULT_ID)
+assert.equal(unmigratedLegacyBuiltin.userPresets.length, 0)
 
 console.log('layout-presets migration: ok')
 
-// —— Current lifecycle ——
+// —— 预设生命周期 ——
 const fresh = buildFreshInstallPresetsState()
 assert.equal(fresh.schemaVersion, PRESETS_SCHEMA_VERSION)
 assert.equal(fresh.activePresetId, BUILTIN_DEFAULT_ID)
@@ -433,59 +302,110 @@ assert.equal(fresh.userPresets.length, 0)
 assert.equal(Object.keys(fresh.builtinOverrides).length, 0)
 
 const defaultSnapshot = resolvePreset(fresh, BUILTIN_DEFAULT_ID)!.snapshot
-const { state: afterSave, preset } = saveAsUserPreset(fresh, defaultSnapshot, '我的中国资讯')
-assert.equal(preset.builtin, false)
-assert.equal(afterSave.activePresetId, preset.id)
+assert.deepEqual(defaultSnapshot.categoryOrder, [AGGREGATE_ID])
 
+const { state: afterSave, preset } = saveAsUserPreset(fresh, defaultSnapshot, '我的布局')
+assert.equal(preset.builtin, false)
+assert.equal(preset.name, '我的布局')
+assert.equal(afterSave.activePresetId, preset.id)
+assert.equal(afterSave.userPresets.length, 1)
+
+// 只允许改用户预设；传入内置 id 时保持原状态不变
 const untouched = updateUserPresetSnapshot(afterSave, BUILTIN_DEFAULT_ID, {
   ...preset.snapshot,
-  categoryOrder: ['cn-headlines'],
+  categoryOrder: [AGGREGATE_ID],
 })
 assert.equal(untouched, afterSave)
 
+const renamedUser = renameUserPreset(afterSave, preset.id, '晨读')
+assert.equal(renamedUser.userPresets[0].name, '晨读')
+assert.equal(renameUserPreset(fresh, BUILTIN_DEFAULT_ID, '不该生效'), fresh)
+
+// 改内置 → 标记为已覆盖 → 恢复出厂
 const editedBuiltin = updateActiveSnapshot(
   { ...fresh, activePresetId: BUILTIN_DEFAULT_ID },
   {
     ...findBuiltinPreset(BUILTIN_DEFAULT_ID)!.snapshot,
-    hiddenCategoryIds: [
-      ...findBuiltinPreset(BUILTIN_DEFAULT_ID)!.snapshot.hiddenCategoryIds,
-      'cn-dialogue',
-    ],
+    categoryNames: { [AGGREGATE_ID]: { label: '全部订阅', short: '全部' } },
   },
 )
 assert.ok(isBuiltinOverridden(editedBuiltin, BUILTIN_DEFAULT_ID))
 
-const restored = restoreBuiltinFactory(editedBuiltin, BUILTIN_DEFAULT_ID)!
-assert.equal(restored.applied, true)
-assert.ok(!isBuiltinOverridden(restored.state, BUILTIN_DEFAULT_ID))
+const restoredBuiltin = restoreBuiltinFactory(editedBuiltin, BUILTIN_DEFAULT_ID)!
+assert.equal(restoredBuiltin.applied, true)
+assert.ok(!isBuiltinOverridden(restoredBuiltin.state, BUILTIN_DEFAULT_ID))
 
-const onlyOne = {
-  ...fresh,
-  activePresetId: preset.id,
-  userPresets: [preset],
-}
-const afterDelete = deleteUserPreset(onlyOne, preset.id)
+// 删除唯一用户预设后回落到默认内置
+const afterDelete = deleteUserPreset({ ...fresh, activePresetId: preset.id, userPresets: [preset] }, preset.id)
 assert.equal(afterDelete.activePresetId, BUILTIN_DEFAULT_ID)
 assert.equal(afterDelete.userPresets.length, 0)
 
+// 应用内置预设同样只得到「全部」
 const activated = activatePreset(fresh, BUILTIN_AI_ID)!
 assert.equal(activated.state.activePresetId, BUILTIN_AI_ID)
 assert.deepEqual(
-  visibleCategories(applySnapshotToPrefs(DEFAULT_PREFERENCES, activated.snapshot)).map(
-    (category) => category.id,
-  ),
-  visibleIds(BUILTIN_AI_ID),
+  visibleIds(applySnapshotToPrefs(DEFAULT_PREFERENCES, activated.snapshot)),
+  [AGGREGATE_ID],
 )
 
+// 空白预设给一个空收件箱分类，并藏起「全部」避免两栏重复
 const blank = createBlankUserPreset(fresh, '空白台')
 assert.deepEqual(blank.preset.snapshot, emptyLayoutSnapshot())
 assert.equal(blank.state.activePresetId, blank.preset.id)
-assert.ok(blank.preset.snapshot.hiddenCategoryIds.includes('mix'), 'blank preset must hide mix')
+assert.ok(blank.preset.snapshot.hiddenCategoryIds.includes(AGGREGATE_ID))
 assert.equal(blank.preset.snapshot.customCategories[0]?.id, 'custom_inbox')
 assert.deepEqual(blank.preset.snapshot.categoryOrder, ['custom_inbox'])
 
-const renamedBuiltin = renameUserPreset(fresh, BUILTIN_DEFAULT_ID, '内置改名')
-assert.equal(renamedBuiltin, fresh)
-
 console.log('layout-presets lifecycle: ok')
+
+// —— 回归：精简后默认布局 / 恢复默认 / 旧布局迁移都不能产出空轨道或丢用户数据 ——
+// 1) 默认偏好直接可见「全部」。这里曾经因为 DEFAULT_HIDDEN_CATEGORY_IDS 派生为 ['mix']
+//    而让 visibleCategories(DEFAULT_PREFERENCES) 返回空数组。
+assert.deepEqual(visibleIds(DEFAULT_PREFERENCES), [AGGREGATE_ID])
+assert.deepEqual(DEFAULT_HIDDEN_CATEGORY_IDS, [], '新装默认没有需要隐藏的分类')
+assert.deepEqual(visibleIds(normalizePreferences(null)), [AGGREGATE_ID], '新装归一化后同样可见「全部」')
+assert.equal(
+  DEFAULT_PRESET_CATEGORY_IDS.every((id) => CATEGORIES.some((category) => category.id === id)),
+  true,
+  '默认布局引用的分类 id 必须都还在注册表里',
+)
+
+// 2) 恢复默认：轨道回到「全部」，且保留用户自建分类的信源（曾经被空表覆盖清掉）
+const resetPrefs = resetCategoryLayout(prefsWithCategory)
+assert.deepEqual(resetPrefs.categoryOrder, [AGGREGATE_ID])
+assert.deepEqual(resetPrefs.hiddenCategoryIds, [])
+assert.ok(visibleIds(resetPrefs).includes(customCategoryId), '恢复默认不应删掉自建分类')
+assert.deepEqual(
+  categorySourceIds(customCategoryId, resetPrefs),
+  [customSourceId],
+  '恢复默认不能抹掉自建分类已配的信源',
+)
+// 显式要求移除自建分类时，连信源一起清掉
+const resetWithoutCustom = resetCategoryLayout(prefsWithCategory, { removeCustom: true })
+assert.deepEqual(visibleIds(resetWithoutCustom), [AGGREGATE_ID])
+assert.deepEqual(resetWithoutCustom.categorySources, {})
+
+// 3) 旧布局迁移：只材料化用户真正排布过 / 改过的分类，且不再因为有源被下线就整条丢弃
+const legacyMigrated = normalizePreferences({
+  categoryOrder: ['hot', 'tech', 'custom_keep'],
+  hiddenCategoryIds: [AGGREGATE_ID],
+  categorySources: { hot: ['netease'], tech: ['ithome'] },
+  categoryNames: { tech: { label: '我的科技', short: '科技' } },
+  customCategories: [
+    { id: 'custom_keep', label: '我自己的', short: '自定义', caption: '', sourceIds: [], isCustom: true },
+  ],
+})
+assert.deepEqual(
+  visibleIds(legacyMigrated),
+  ['legacy-v1-hot', 'legacy-v1-tech', 'custom_keep'],
+  '排布过的旧分类要保留成空分类，不能因为源已下线就整条消失',
+)
+assert.equal(
+  legacyMigrated.customCategories.length,
+  3,
+  '不得把五十多个未排布过的旧内置分类一起材料化',
+)
+assert.equal(resolveCategory('legacy-v1-tech', legacyMigrated).label, '我的科技', '旧分类改名要跟着走')
+
+console.log('layout-presets defaults & reset: ok')
 console.log('layout-presets: all ok')

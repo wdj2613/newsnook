@@ -3,7 +3,7 @@ import { getShareLogoSrc } from './assets'
 import { displayArticleTitle } from '../displayArticleTitle'
 import { speedReadBodyForExport } from '../../features/speedRead/serialize'
 import {
-  speedReadSectionTitles,
+  SPEED_READ_SECTION_TITLES,
   type SpeedReadSectionTitles,
 } from '../../features/speedRead/sections'
 import type { ParsedSpeedRead, SpeedReadImageInput, SpeedReadShareStyle } from './types'
@@ -252,9 +252,8 @@ function buildJournal(
 }
 
 export function buildCardHtml(input: SpeedReadImageInput, style: SpeedReadShareStyle): string {
-  const profile = input.profile ?? 'news'
-  const sections = speedReadSectionTitles(profile)
-  const content = parseSpeedReadMarkdown(speedReadBodyForExport(input.markdown), profile)
+  const sections = SPEED_READ_SECTION_TITLES
+  const content = parseSpeedReadMarkdown(speedReadBodyForExport(input.markdown))
   const title = formatTitleHtml(
     displayArticleTitle(input.articleTitle, {
       sourceName: input.sourceName,

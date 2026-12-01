@@ -35,12 +35,10 @@ interface FilterOption { id: 'all' | ReadingOrigin; label: string }
 const FILTERS: FilterOption[] = [
   { id: 'all', label: '全部' },
   { id: 'feed', label: '资讯 / RSS' },
-  { id: 'linuxdo', label: 'Linux.do' },
-  { id: 'zhihu', label: '知乎' },
   { id: 'cms', label: '专栏 / CMS' },
 ]
 const SOURCE_LETTERS: Record<ReadingOrigin, string> = {
-  feed: 'R', linuxdo: 'L', zhihu: '知', cms: 'C',
+  feed: 'R', cms: 'C',
 }
 
 const formatGroupDay = (timestamp: number, now = Date.now()) => {

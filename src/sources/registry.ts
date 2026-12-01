@@ -25,8 +25,6 @@ export {
 } from './registry/model'
 
 export { SOURCES, WECHAT2RSS_BASE } from './registry/builtinSources'
-export { SITES, findSite, isSiteId } from './registry/sites'
-
 export {
   canonicalSourceId,
   findSource,
@@ -47,6 +45,5 @@ export {
   pagingStrategyOf,
   sourceSupportsPaging,
   usesClientCatalogPaging,
-  zhihuBeforeUrl,
   type OffsetPageRequest,
 } from './registry/paging'

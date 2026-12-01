@@ -155,19 +155,20 @@ export function migrateLegacyCategoryLayout(raw: unknown): LegacyLayoutMigration
   )
   const idMap = new Map<string, string>()
 
-  const hasExplicitHidden = Array.isArray(input.hiddenCategoryIds)
-
   for (const definition of LEGACY_CATEGORY_DEFINITIONS) {
-    const visible = hasExplicitHidden
-      ? !rawHidden.has(definition.id)
-      : rawOrder.includes(definition.id)
     const customized = own(rawSources, definition.id) || own(rawNames, definition.id)
-    if (!visible && !customized) continue
+    // 只保留用户「真的排布过」的分类（出现在自己的轨道顺序里）或改过信源/名字的分类。
+    // 不能退化成「没显式隐藏就算可见」：旧 taxonomy 有五十多个内置分类，
+    // 而隐藏集合通常只列了几条，那样一次迁移会 materialize 出一大堆空分类。
+    const arranged = rawOrder.includes(definition.id) || customized
+    if (!arranged) continue
 
     const resolvedSources = own(rawSources, definition.id)
       ? sourceIds(rawSources[definition.id], rawCustomSourceIds)
       : sourceIds(definition.sourceIds, rawCustomSourceIds)
-    if (!resolvedSources.length) continue
+    // 内置源已被移除时 `resolvedSources` 会是空数组。这里不再整条丢弃分类：
+    // 空分类是合法容器（与 normalizeCustomCategories 的语义一致），
+    // 静默删掉会让用户升级后看不到自己原来排好的分栏。
 
     let id = legacyCustomId(definition.id)
     let suffix = 2

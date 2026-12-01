@@ -78,10 +78,6 @@ assert.strictEqual(
 // 4. 读到结尾就忘掉，下次从头开始
 assert.equal('a1' in withPosition(afterFirst, 'a1', { scrollTop: 3960, scrollRange: 4000 }), false)
 
-// 5. 墨水屏首页同样视为「没开始读」，非首页才记
-assert.deepEqual(withPosition({}, 'a1', { scrollTop: 0, pageIndex: 0 }), {})
-assert.equal(withPosition({}, 'a1', { scrollTop: 0, pageIndex: 3 }).a1?.pageIndex, 3)
-
 // 6. 容量上限按最近更新淘汰
 let big: Record<string, { scrollTop: number; updatedAt: number }> = {}
 for (let i = 0; i < READING_POSITION_LIMIT + 20; i += 1) {

@@ -360,8 +360,8 @@ export function SourceWatchScreen({
 
   const filteredSources = useMemo(() => {
     const term = query.trim().toLocaleLowerCase()
-    return sources.filter(source => !source.workspaceOnly
-      && (ruleMap.has(source.id) || !source.paused)
+    return sources.filter(source =>
+      (ruleMap.has(source.id) || !source.paused)
       && Boolean(source.url)
       && (group === 'all' || source.group === group)
       && (!term || [source.name, source.label, source.url].join(' ').toLocaleLowerCase().includes(term)))

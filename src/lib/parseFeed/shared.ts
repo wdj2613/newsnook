@@ -84,7 +84,7 @@ export function parseDate(raw: string): number | undefined {
   const parsed = Date.parse(raw)
   if (!Number.isNaN(parsed)) return parsed
 
-  // 知乎日报等：yyyyMMdd
+  // 部分源：yyyyMMdd
   if (/^\d{8}$/.test(raw)) {
     const year = Number(raw.slice(0, 4))
     const month = Number(raw.slice(4, 6)) - 1

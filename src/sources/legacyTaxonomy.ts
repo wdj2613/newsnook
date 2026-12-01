@@ -443,14 +443,6 @@ export const LEGACY_CATEGORY_DEFINITIONS = [
     ]
   },
   {
-    "id": "zhihu",
-    "label": "知乎日报",
-    "short": "知乎日报",
-    "sourceIds": [
-      "zhihu-daily"
-    ]
-  },
-  {
     "id": "astral-codex-ten",
     "label": "ACX",
     "short": "ACX",

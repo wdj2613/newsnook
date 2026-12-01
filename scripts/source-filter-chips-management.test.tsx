@@ -20,7 +20,7 @@ Object.defineProperty(window.Element.prototype, 'getBoundingClientRect', {
 const { createRoot } = await import('react-dom/client')
 const { SourceFilterChips } = await import('../src/components/SourceFilterChips')
 const root = createRoot(document.getElementById('root')!)
-const source = SOURCES.find((item) => !item.workspaceOnly)!
+const source = SOURCES[0]!
 const moved: Array<{ sourceId: string; categoryId: string }> = []
 
 async function click(element: HTMLElement): Promise<void> {

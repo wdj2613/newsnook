@@ -1,7 +1,6 @@
 import type { ParsedSpeedRead } from './types'
 import {
-  speedReadSectionTitles,
-  type SpeedReadProfile,
+  SPEED_READ_SECTION_TITLES,
   type SpeedReadSectionTitles,
 } from '../../features/speedRead/sections'
 
@@ -35,9 +34,8 @@ function appendText(current: string, next: string): string {
 /** 从速读 Markdown 提取结论、三评、要点与注意事项 */
 export function parseSpeedReadMarkdown(
   markdown: string,
-  profile: SpeedReadProfile = 'news',
 ): ParsedSpeedRead {
-  const sections = speedReadSectionTitles(profile)
+  const sections = SPEED_READ_SECTION_TITLES
   const result: ParsedSpeedRead = {
     conclusion: '',
     satire: '',

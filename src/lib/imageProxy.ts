@@ -2,7 +2,6 @@ const NETEASE_HOST_RE = /(?:^|\.)(?:126\.net|163\.com|netease\.com)$/i
 const WECHAT_IMAGE_HOST_RE = /(?:^|\.)(?:mmbiz\.qpic\.cn|mmecoa\.qpic\.cn|qlogo\.cn)$/i
 const BILIBILI_IMAGE_HOST_RE = /(?:^|\.)hdslb\.com$/i
 const JIQIZHIXIN_IMAGE_HOST_RE = /(?:^|\.)image\.jiqizhixin\.com$/i
-const ZHIHU_IMAGE_HOST_RE = /(?:^|\.)zhimg\.com$/i
 
 function httpUrl(raw: string): URL | null {
   try {
@@ -50,7 +49,6 @@ export function imageReferer(raw: string): string | undefined {
   if (NETEASE_HOST_RE.test(parsed.hostname)) return 'https://www.163.com/'
   if (WECHAT_IMAGE_HOST_RE.test(parsed.hostname)) return undefined
   if (BILIBILI_IMAGE_HOST_RE.test(parsed.hostname)) return 'https://www.bilibili.com/'
-  if (ZHIHU_IMAGE_HOST_RE.test(parsed.hostname)) return 'https://www.zhihu.com/'
   if (JIQIZHIXIN_IMAGE_HOST_RE.test(parsed.hostname)) return 'https://www.jiqizhixin.com/'
   return `${parsed.origin}/`
 }

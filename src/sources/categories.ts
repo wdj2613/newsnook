@@ -4,8 +4,6 @@
  * Built-in categories are deliberately preset-local: every non-workspace built-in source belongs to
  * exactly one category, and every category belongs to exactly one built-in preset. This keeps the
  * official information architecture mutually exclusive while user-created layouts remain free-form.
- *
- * Zhihu community is workspaceOnly and therefore intentionally excluded from the preset taxonomy.
  */
 
 
@@ -73,15 +71,12 @@ export function findCategory(id: CategoryId): NewsCategory {
   return CATEGORY_MAP.get(id) ?? CATEGORIES[0]
 }
 
-/** Fresh installs use 中国资讯. Presets own the rest of the taxonomy. */
-export const DEFAULT_PRESET_CATEGORY_IDS: readonly CategoryId[] = [
-  'cn-headlines',
-  'cn-select',
-  'cn-public',
-  'cn-dialogue',
-  'cn-opinion',
-  'cn-external',
-]
+/**
+ * Fresh installs show the single aggregate rail「全部」. 本分支没有内置源，
+ * 因此也没有内置主题分类：「全部」聚合用户手动添加的 RSS 订阅源，
+ * 其余分类一律由用户自建。改这里等于改新装默认布局与「恢复默认」的落点。
+ */
+export const DEFAULT_PRESET_CATEGORY_IDS: readonly CategoryId[] = [ALL_CATEGORY_ID]
 
 export const DEFAULT_PRESET_CATEGORY_SOURCES: Record<CategoryId, string[]> = Object.fromEntries(
   DEFAULT_PRESET_CATEGORY_IDS.map((id) => [id, [...(findCategory(id).sourceIds ?? [])]]),
@@ -96,11 +91,8 @@ export function sourceIdsForCategory(
   return found.sourceIds
 }
 
-/** Every non-workspace source must be assigned exactly once. */
+/** 内置源已移除，不再有未分类的内置源。 */
 export function uncoveredSourceIds(): string[] {
-  const covered = new Set<string>()
-  CATEGORIES.forEach((item) => item.sourceIds?.forEach((id) => covered.add(id)))
-  // 内置源已移除，不再有未分类的内置源。
   return []
 }
 

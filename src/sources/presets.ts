@@ -402,7 +402,7 @@ export function unassignedBuiltinPresetSourceIds(): string[] {
       sourceIds.forEach((sourceId) => assigned.add(sourceId))
     })
   }
-  return SOURCES.filter((source) => !source.workspaceOnly && !assigned.has(source.id))
+  return SOURCES.filter((source) => !assigned.has(source.id))
     .map((source) => source.id)
     .sort()
 }

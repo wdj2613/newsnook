@@ -29,24 +29,6 @@
   --ec-line-subtle: var(--ec-light-line-subtle);
   --ec-text: var(--ec-light-text);
 }
-[data-eink='1'] .editorial-scene-svg {
-  --ec-bg-grad: #ffffff;
-  --ec-accent: #000000;
-  --ec-accent-soft: #000000;
-  --ec-line: rgba(0, 0, 0, 0.45);
-  --ec-line-subtle: rgba(0, 0, 0, 0.15);
-  --ec-text: #000000;
-}
-[data-eink='1'] .editorial-cover-root {
-  background-color: #ffffff !important;
-  border-color: rgba(0,0,0,0.6) !important;
-}
-[data-eink='1'] .editorial-cover-tag,
-[data-eink='1'] .editorial-cover-watermark {
-  color: #000000 !important;
-  opacity: 0.9 !important;
-}
-
 /* Cover story — mobile: photograph and headline are separate surfaces.
    Unlike an image overlay, every headline stays readable on any photograph. */
 html .editorial-lead-mobile,
@@ -487,28 +469,28 @@ html .editorial-feed-day > .editorial-day-rule {
 
 /* Article detail uses a typographic title block and a quiet photo,
    while keeping user-selected font family, scale, indentation and line-height. */
-html:not([data-eink='1']) .editorial-reader-heading {
+.editorial-reader-heading {
   padding-bottom: 23px !important;
   border-bottom: 1px solid var(--ui-rule);
 }
 
-html:not([data-eink='1']) .editorial-reader-heading > span:first-child {
+.editorial-reader-heading > span:first-child {
   font-size: 11.5px !important;
   letter-spacing: 0.07em !important;
 }
 
-html:not([data-eink='1']) .editorial-reader-heading .reader-title {
+.editorial-reader-heading .reader-title {
   margin-top: 15px !important;
   font-weight: 550 !important;
   line-height: 1.27 !important;
   letter-spacing: -0.027em !important;
 }
 
-html:not([data-eink='1']) .editorial-reader-cover > * {
+.editorial-reader-cover > * {
   border-radius: 3px !important;
 }
 
-html:not([data-eink='1']) .editorial-reader-main {
+.editorial-reader-main {
   padding-top: 31px !important;
 }
 

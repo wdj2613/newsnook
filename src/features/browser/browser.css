@@ -646,7 +646,6 @@ html[data-scheme='buer'] .browser-workspace svg.lucide[fill='none'] { fill: none
 @media (prefers-reduced-motion: reduce) {
   .browser-media-address-hint { animation: none; }
 }
-[data-eink] .browser-media-address-hint { animation: none; }
 .browser-tools-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-gap: 6px 4px; }
 .browser-tools-grid > button { min-height: 82px; border-radius: 14px; }
 .browser-tools-grid > button > span:last-child { font-size: 14px; line-height: 1.5; }
@@ -713,7 +712,3 @@ html[data-scheme='buer'] .browser-workspace svg.lucide[fill='none'] { fill: none
   .browser-loading-stop-border { stroke-dasharray: none; opacity: 0.75; }
   .browser-workspace * { scroll-behavior: auto; transition-duration: 0ms; }
 }
-[data-eink] .browser-sheet, [data-eink] .browser-panel, [data-eink] .browser-start,
-[data-eink] .browser-user-agent-editor, [data-eink] .browser-loading-icon, [data-eink] .browser-loading-stop-border { animation: none; }
-[data-eink] .browser-loading-stop-border { stroke-dasharray: none; opacity: 0.75; }
-[data-eink] .browser-recent-collapsed { border-style: solid; }

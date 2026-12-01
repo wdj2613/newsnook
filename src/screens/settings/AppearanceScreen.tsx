@@ -8,7 +8,6 @@ const isModernWebView = () => {
 
 import { SettingsButton } from '../../components/SettingsButton'
 import { SettingsSection, SettingsShell } from '../../components/SettingsShell'
-import { ToggleSwitch } from '../../components/ToggleSwitch'
 import {
   deriveSchemeTokens,
   type CustomSchemeColors,
@@ -30,12 +29,10 @@ interface Props {
   scheme: ThemeScheme
   customScheme?: CustomSchemePrefs
   homeFeedLayout: HomeFeedLayout
-  einkMode: boolean
   onChange: (theme: ThemeMode) => void
   onSchemeChange: (scheme: ThemeScheme) => void
   onEditCustomScheme: () => void
   onHomeFeedLayoutChange: (layout: HomeFeedLayout) => void
-  onEinkModeChange: (enabled: boolean) => void
   onBack: () => void
 }
 
@@ -87,12 +84,10 @@ export function AppearanceScreen({
   scheme,
   customScheme,
   homeFeedLayout,
-  einkMode,
   onChange,
   onSchemeChange,
   onEditCustomScheme,
   onHomeFeedLayoutChange,
-  onEinkModeChange,
   onBack,
 }: Props) {
   const active = THEME_MODES.find((mode) => mode.id === theme)
@@ -331,24 +326,6 @@ export function AppearanceScreen({
         <p className="page-x mt-2 font-mono text-[9.5px] leading-relaxed text-paper-faint">
           新安装默认使用双栏卡片；从旧版本升级的用户继续保持经典列表，除非在这里手动切换。
         </p>
-      </SettingsSection>
-
-      <SettingsSection title="墨水屏">
-        <div className="page-x">
-          <div className="flex items-center justify-between gap-4 rounded-2xl border border-haze bg-ink-raised p-4 shadow-[var(--shadow-lift)]">
-            <div className="min-w-0 flex-1">
-              <span className="font-display text-[15px] font-medium text-paper">墨水屏模式</span>
-              <p className="mt-1 text-[12px] leading-relaxed text-paper-muted">
-                关闭动画与装饰效果；文章左右点击翻页，中间打开阅读菜单；音量键亦可翻页。颜色仍跟随上方主题。
-              </p>
-            </div>
-            <ToggleSwitch
-              checked={einkMode}
-              label="墨水屏模式"
-              onChange={() => onEinkModeChange(!einkMode)}
-            />
-          </div>
-        </div>
       </SettingsSection>
 
     </SettingsShell>

@@ -2,7 +2,6 @@
  * 长文阅读位置记忆：按文章 id 记住上次读到哪里，跨会话恢复。
  *
  * - 滚动阅读记 `scrollTop` 与当时的内容高度，换字号/换设备后按比例回落；
- * - 墨水屏分页记 `pageIndex`，重新分页时仍以比例为准兜底；
  * - 单键 `newsnook:reading-pos` 存整张表，按最近更新时间截断，避免无限增长。
  */
 
@@ -23,8 +22,6 @@ export interface ReadingPosition {
   scrollTop: number
   /** 记录时的可滚动高度（scrollHeight - clientHeight），用于按比例还原 */
   scrollRange?: number
-  /** 墨水屏分页模式的页码 */
-  pageIndex?: number
   updatedAt: number
 }
 
@@ -43,18 +40,13 @@ export function normalizeReadingPositions(raw: unknown): ReadingPositionMap {
     if (!id || !value || typeof value !== 'object') continue
     const entry = value as Partial<ReadingPosition>
     const scrollTop = isFiniteNumber(entry.scrollTop) ? Math.max(0, Math.round(entry.scrollTop)) : 0
-    const pageIndex =
-      isFiniteNumber(entry.pageIndex) && entry.pageIndex >= 0
-        ? Math.round(entry.pageIndex)
-        : undefined
-    if (!scrollTop && pageIndex === undefined) continue
+    if (!scrollTop) continue
 
     map[id] = {
       scrollTop,
       ...(isFiniteNumber(entry.scrollRange) && entry.scrollRange > 0
         ? { scrollRange: Math.round(entry.scrollRange) }
         : {}),
-      ...(pageIndex !== undefined ? { pageIndex } : {}),
       updatedAt: isFiniteNumber(entry.updatedAt) ? entry.updatedAt : 0,
     }
   }
@@ -97,7 +89,7 @@ export function withPosition(
       ? Math.round(patch.scrollRange)
       : undefined
   const nearEnd = scrollRange ? scrollTop / scrollRange >= NEAR_END_RATIO : false
-  const trivial = scrollTop < MIN_TRACKED_SCROLL_TOP && !patch.pageIndex
+  const trivial = scrollTop < MIN_TRACKED_SCROLL_TOP
 
   if (trivial || nearEnd) {
     if (!(articleId in map)) return map
@@ -110,8 +102,7 @@ export function withPosition(
   if (
     previous &&
     previous.scrollTop === scrollTop &&
-    previous.scrollRange === scrollRange &&
-    previous.pageIndex === patch.pageIndex
+    previous.scrollRange === scrollRange
   ) {
     return map
   }
@@ -122,7 +113,6 @@ export function withPosition(
       [articleId]: {
         scrollTop,
         ...(scrollRange ? { scrollRange } : {}),
-        ...(patch.pageIndex !== undefined ? { pageIndex: patch.pageIndex } : {}),
         updatedAt: now,
       },
     },

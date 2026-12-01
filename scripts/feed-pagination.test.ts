@@ -12,9 +12,10 @@ import {
   summarizePagination,
   trimLegacyCatalogCache,
 } from '../src/lib/feedPagination'
-import { neteasePageEntryCount, parseSourcePayload, zhihuEditionDate } from '../src/lib/parseFeed'
+import { neteasePageEntryCount, parseSourcePayload } from '../src/lib/parseFeed'
 import type { Article } from '../src/lib/types'
-import { findSource, pagingStrategyOf } from '../src/sources/registry'
+import type { NewsSource } from '../src/sources/registry'
+import { pagingStrategyOf } from '../src/sources/registry'
 
 function article(id: string, publishedAt: number, hasRealDate = true): Article {
   return {
@@ -70,17 +71,6 @@ assert.equal(summarizePagination([{ phase: 'uninitialized' }]), 'available')
 assert.equal(summarizePagination([{ phase: 'error', error: 'network' }]), 'error')
 assert.equal(summarizePagination([{ phase: 'exhausted' }]), 'exhausted')
 
-const zhihu = findSource('zhihu-daily')!
-const zhihuPayload = JSON.stringify({
-  date: '20260801',
-  stories: [
-    { id: 1, title: 'first', images: [] },
-    { id: 2, title: 'second', images: [] },
-  ],
-})
-const zhihuArticles = parseSourcePayload(zhihu, zhihuPayload)
-assert.equal(zhihuEditionDate(zhihuPayload), '20260801')
-assert.ok(zhihuArticles[0].publishedAt > zhihuArticles[1].publishedAt)
 assert.equal(neteasePageEntryCount(JSON.stringify({ list: [{}, {}, {}] })), 3)
 
 const catalog = [article('a', 30), article('b', 20), article('c', 10), article('d', 5)]
@@ -114,11 +104,12 @@ assert.deepEqual(
   ['a', 'b'],
 )
 
-assert.equal(pagingStrategyOf(findSource('netease')!), 'upstream-offset')
-assert.equal(pagingStrategyOf(findSource('zhihu-daily')!), 'upstream-cursor')
-assert.equal(pagingStrategyOf(findSource('openai-news')!), 'client-catalog')
-assert.equal(pagingStrategyOf(findSource('anthropic')!), 'client-catalog')
-assert.equal(pagingStrategyOf(findSource('arena')!), 'client-catalog')
-assert.equal(pagingStrategyOf(findSource('qbitai')!), 'client-catalog')
+const syntheticSource = (kind: NewsSource['kind']): NewsSource => ({
+  id: 'synthetic-' + kind, name: kind, label: kind, group: 'custom', kind,
+  url: 'https://example.org/' + kind, enabled: true,
+})
+assert.equal(pagingStrategyOf(syntheticSource('netease')), 'upstream-offset')
+assert.equal(pagingStrategyOf(syntheticSource('thepaper')), 'upstream-cursor')
+assert.equal(pagingStrategyOf(syntheticSource('feed')), 'client-catalog')
 
 console.log('feed-pagination: ok')

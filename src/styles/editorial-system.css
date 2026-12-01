@@ -202,119 +202,119 @@ html .editorial-article-cover {
 }
 
 /* 阅读器：让控制区更易辨认，保留阅读偏好中的字号、行距、缩进配置。 */
-html:not([data-eink='1']) .editorial-reader-toolbar {
+.editorial-reader-toolbar {
   padding-top: 7px !important;
   padding-bottom: 7px !important;
   background: var(--ui-surface) !important;
   border-bottom: 1px solid var(--ui-rule) !important;
 }
 
-html:not([data-eink='1']) .editorial-reader-toolbar > div {
+.editorial-reader-toolbar > div {
   max-width: 900px !important;
 }
 
-html:not([data-eink='1']) .editorial-reader-toolbar button {
+.editorial-reader-toolbar button {
   min-height: 38px;
   border-radius: 9px;
 }
 
-html:not([data-eink='1']) .editorial-reader-toolbar button:hover {
+.editorial-reader-toolbar button:hover {
   background-color: var(--ui-hover-surface);
 }
 
-html:not([data-eink='1']) .editorial-reader-toolbar button svg {
+.editorial-reader-toolbar button svg {
   width: 16px;
   height: 16px;
 }
 
-html:not([data-eink='1']) .editorial-reader-toolbar button > span {
+.editorial-reader-toolbar button > span {
   font-size: 11px !important;
   letter-spacing: 0.025em !important;
 }
 
-html:not([data-eink='1']) .editorial-reader-column {
+.editorial-reader-column {
   max-width: 836px !important;
   min-height: 100%;
   background: var(--ui-surface);
 }
 
 @media (min-width: 768px) {
-  html:not([data-eink='1']) .editorial-reader-column {
+  .editorial-reader-column {
     border-right: 1px solid var(--ui-rule);
     border-left: 1px solid var(--ui-rule);
   }
 
-  html:not([data-eink='1']) .editorial-reader-heading {
+  .editorial-reader-heading {
     padding-top: 29px !important;
   }
 }
 
-html:not([data-eink='1']) .editorial-reader-heading .reader-title {
+.editorial-reader-heading .reader-title {
   line-height: 1.28 !important;
   letter-spacing: -0.018em !important;
   font-weight: 650;
 }
 
-html:not([data-eink='1']) .editorial-reader-main {
+.editorial-reader-main {
   padding-top: 29px !important;
 }
 
-html:not([data-eink='1']) .reader-prose strong,
-html:not([data-eink='1']) .reader-prose b {
+.reader-prose strong,
+.reader-prose b {
   border-bottom: none !important;
   padding-bottom: 0 !important;
   font-weight: 700;
 }
 
-html:not([data-eink='1']) .reader-prose a {
+.reader-prose a {
   border-bottom: 1px solid var(--tone-cinnabar) !important;
   text-underline-offset: 3px;
 }
 
-html:not([data-eink='1']) .reader-prose blockquote {
+.reader-prose blockquote {
   background: var(--ui-quote-surface) !important;
   border-left: 3px solid var(--ui-quote-edge) !important;
   border-radius: 4px !important;
 }
 
-html:not([data-eink='1']) [data-reader-scroll-indicator] > span:last-child {
+[data-reader-scroll-indicator] > span:last-child {
   width: 2px !important;
   background-color: var(--ui-scroll-thumb) !important;
 }
 
-html:not([data-eink='1']) [data-reader-scroll-indicator]:hover > span:last-child {
+[data-reader-scroll-indicator]:hover > span:last-child {
   background-color: var(--tone-cinnabar) !important;
 }
 
 @media (max-width: 430px) {
-  html:not([data-eink='1']) .editorial-reader-toolbar > div {
+  .editorial-reader-toolbar > div {
     gap: 2px !important;
     padding-left: 9px !important;
     padding-right: 9px !important;
   }
 
-  html:not([data-eink='1']) .editorial-reader-toolbar > div > div {
+  .editorial-reader-toolbar > div > div {
     gap: 1px !important;
   }
 
   /* 图标按钮保留 aria-label，避免 390px 以下六七个文字标签争夺宽度。 */
-  html:not([data-eink='1']) .editorial-reader-toolbar > div > div > button > span {
+  .editorial-reader-toolbar > div > div > button > span {
     display: none !important;
   }
 
-  html:not([data-eink='1']) .editorial-reader-toolbar > div > div > button {
+  .editorial-reader-toolbar > div > div > button {
     min-width: 35px;
     padding-left: 5px !important;
     padding-right: 5px !important;
     justify-content: center;
   }
 
-  html:not([data-eink='1']) .editorial-reader-toolbar > div > span {
+  .editorial-reader-toolbar > div > span {
     font-size: 10.5px !important;
     letter-spacing: 0.025em !important;
   }
 
-  html:not([data-eink='1']) .editorial-reader-heading {
+  .editorial-reader-heading {
     padding-top: 22px !important;
   }
 }
@@ -353,9 +353,9 @@ html .editorial-article-item[data-read='true'][data-variant='card'] .row-title {
 }
 
 @media (min-width: 768px) {
-  html:not([data-eink='1']) .editorial-reader-heading,
-  html:not([data-eink='1']) .editorial-reader-cover,
-  html:not([data-eink='1']) .editorial-reader-main {
+  .editorial-reader-heading,
+  .editorial-reader-cover,
+  .editorial-reader-main {
     padding-left: 36px !important;
     padding-right: 36px !important;
   }
@@ -601,34 +601,6 @@ html .browser-workspace .browser-input-field {
 }
 html .browser-workspace .browser-action-button {
   border-radius: var(--ui-radius-control);
-}
-
-/* Community modules retain their native brand accent and interactions.
-   Only spacing, information clarity, and accessible hit targets are shared. */
-html .linuxdo-workspace .linuxdo-brand-header {
-  border-bottom-color: var(--ui-rule);
-}
-html .linuxdo-workspace .linuxdo-toolbar {
-  border-bottom-color: var(--ui-rule);
-}
-html .linuxdo-workspace .linuxdo-control:focus-visible {
-  outline-color: var(--tone-paper);
-}
-html .editorial-zhihu-workspace > header {
-  border-bottom-color: var(--ui-rule);
-}
-html .editorial-zhihu-workspace > header button {
-  min-width: 38px;
-  min-height: 38px;
-}
-html .editorial-zhihu-workspace .zhihu-search-capsule {
-  font-size: 14px;
-}
-html .editorial-zhihu-workspace > nav {
-  border-top-color: var(--ui-rule);
-}
-html .editorial-zhihu-workspace > nav button {
-  min-height: 52px;
 }
 
 @media (prefers-reduced-motion: reduce) {

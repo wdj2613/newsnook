@@ -10,7 +10,6 @@ import { setRuntimeProxyPrefs } from '../lib/http'
 import { setRuntimeRssHubInstances } from '../features/rsshub/fetch'
 import { setRuntimeWifiOnlyAutoLoadMedia } from '../lib/mediaLoadRuntime'
 import { loadPreferences, savePreferences } from '../lib/storage'
-import { applyEinkMode } from '../lib/eink'
 import {
   applyTheme,
   applyThemeScheme,
@@ -72,21 +71,17 @@ export function usePreferences(): PreferencesApi {
 
 
   useEffect(() => {
-    applyEinkMode(Boolean(prefs.einkMode))
-  }, [prefs.einkMode])
-
-  useEffect(() => {
     applyThemeScheme(prefs.scheme, {
-      animate: schemeApplied.current && !prefs.einkMode,
+      animate: schemeApplied.current,
       custom: prefs.customScheme,
     })
     schemeApplied.current = true
-  }, [prefs.scheme, prefs.customScheme, prefs.einkMode, resolvedTheme])
+  }, [prefs.scheme, prefs.customScheme, resolvedTheme])
 
   useEffect(() => {
     const sync = () => {
       const resolved = applyTheme(prefs.theme, {
-        animate: themeApplied.current && !prefs.einkMode,
+        animate: themeApplied.current,
       })
       themeApplied.current = true
       setResolvedTheme(resolved)
@@ -95,7 +90,7 @@ export function usePreferences(): PreferencesApi {
 
     sync()
     return prefs.theme === 'system' ? watchSystemTheme(sync) : undefined
-  }, [prefs.theme, prefs.einkMode])
+  }, [prefs.theme])
 
   const update = useCallback((updater: (prev: Preferences) => Preferences) => {
     setPrefs((prev) => updater(prev))
