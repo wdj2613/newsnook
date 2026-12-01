@@ -284,7 +284,11 @@ ReaderScreen / CommentsDrawer
 阅读位置  ReaderScreen 滚动 / usePagedReader 翻页
             → lib/readingPosition（内存表 + 800ms 节流落盘）
             → newsnook:reading-pos（单键整表，按 updatedAt 保留最近 240 篇）
-          重开文章：正文就绪后按「记录时可滚动高度 → 当前可滚动高度」等比折算回落
+          重开文章：优先按「段落锚点」回落（正文顶层块序号 + 块内偏移 + 文本指纹），
+          没有锚点的老记录退回「记录时可滚动高度 → 当前可滚动高度」等比折算
+          正文就绪时图片/嵌入块往往还没撑开，ReaderScreen 会盯住正文高度持续校准，
+          直到高度稳定或超时才收手；用户真实手势（wheel/touchmove/pointerdown/keydown）一接管就停止抢位
+          退出（卸载 / pagehide / 切到后台）会同步采一次位置并立即落盘，补上防抖窗口内丢的最后一段滚动
           顶部附近（<120px）与读到结尾（≥97%）视为无需记忆，会清掉旧记录
 
 分享      ReaderMoreMenu / ShareArticleSheet
@@ -453,7 +457,7 @@ GET /a/<token>/og.png[?src=<上游首图>]   ← 卡片首图的同域端点（�
 | `custom-sources` | 用户自建源 |
 | `later-items` | 稍后读文章 |
 | `read` | 已读 ID 集合 |
-| `reading-pos` | 阅读位置表 `{ [articleId]: { scrollTop, scrollRange?, pageIndex?, updatedAt } }`（仅 localStorage，上限 240 条） |
+| `reading-pos` | 阅读位置表 `{ [articleId]: { scrollTop, scrollRange?, anchor?, updatedAt } }`（仅 localStorage，上限 240 条）；`anchor` 为可选段落锚点 `{ block, offset, key? }`，旧版本读到会忽略，缺省时按比例恢复 |
 | `cache:v3:{sourceId}` | 列表元数据（约 7 天过期 / 12 小时标 stale） |
 | `body:v1:{id}` + `body:index` | 正文缓存（约 3MB 预算，稍后读 pin） |
 | `feed-translation:*` | 列表标题译文缓存 |
@@ -566,7 +570,7 @@ Android 侧由 `BrowserAgentSession`、`BrowserAgentRuntime`、`BrowserAgentInpu
 | `lib/bodyCache.ts` | 正文 LRU + pin |
 | `lib/opml.ts` | OPML 导入导出与 Feed 探测 |
 | `lib/backup.ts` | 配置备份 JSON 的采集、校验、迁移与恢复 |
-| `lib/readingPosition.ts` | 阅读位置表（节流落盘、容量淘汰、按比例还原） |
+| `lib/readingPosition.ts` | 阅读位置表（节流落盘、容量淘汰、段落锚点优先还原 + 比例兜底） |
 | `lib/shareToken.ts` | 分享 token 的编解码（纯函数，边缘 worker 共用，见 8.6.2） |
 | `lib/shareLink.ts` | 站内分享短链组装、深链识别与 Article 还原 |
 | `lib/shareArticle.ts` | 系统分享面板与剪贴板降级 |

@@ -39,11 +39,13 @@ import { shouldAutoLoadMedia } from '../lib/mediaLoadPolicy'
 import { revealReader } from '../lib/motion'
 import { SCROLL_SURFACE_ATTR } from '../lib/gestureStyles'
 import {
+  captureReadingPosition,
   flushReadingPositions,
   forgetReadingPosition,
   readingPositionOf,
   rememberReadingPosition,
-  resolveScrollTop,
+  resolveScrollTarget,
+  type ReadingPosition,
 } from '../lib/readingPosition'
 import { buildClipboardText, copyShareText, shareArticle } from '../lib/shareArticle'
 import { buildArticleMarkdown, exportMarkdownFile, markdownFileName } from '../lib/articleMarkdown'
@@ -242,6 +244,21 @@ export function ReaderScreen({
   const toastTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
   /** 已为哪篇文章恢复过位置，避免重排或重新测量时把人反复弹回去 */
   const restoredForRef = useRef<string | null>(null)
+  /**
+   * 用户是否已自己接管滚动。只有真实手势才算，程序化落位和图片撑开带来的
+   * scrollTop 变化不能据此判定「他不想恢复了」，否则正在进行的校正会被自己打断。
+   */
+  const userScrolledRef = useRef(false)
+  /** 本次恢复的落点：内容高度还在长时以它为基准反复校正 */
+  const restoreTargetRef = useRef(0)
+  /** 上次恢复时的 html 长度；正文由摘要升级为全文后要按锚点重新定位 */
+  const restoredHtmlLengthRef = useRef(-1)
+  /**
+   * 最近一次滚动时采到的位置。
+   * 卸载清理跑在 DOM 移除之后，此时 rootRef 已为 null，
+   * 不能靠读 DOM 采集（会读到下一篇文章），退回这份逐帧更新的快照。
+   */
+  const latestPositionRef = useRef<Omit<ReadingPosition, 'updatedAt'> | null>(null)
 
   const showToast = useCallback((message: string) => {
     setToast(message)
@@ -358,10 +375,11 @@ export function ReaderScreen({
 
       // 位置记忆只更新内存表，落盘由 readingPosition 自行节流
       if (restoredForRef.current === article.id) {
-        rememberReadingPosition(article.id, {
-          scrollTop: currentScrollTop,
-          scrollRange: Math.max(el.scrollHeight - el.clientHeight, 0),
-        })
+        const patch = captureReadingPosition(el, proseRef.current)
+        if (patch) {
+          latestPositionRef.current = patch
+          rememberReadingPosition(article.id, patch)
+        }
       }
     })
 
@@ -371,6 +389,37 @@ export function ReaderScreen({
     }, 450)
   }, [article.id])
 
+  /**
+   * 退出前同步采一次位置再落盘。
+   * 滚动记录走 800ms 防抖，快速退出时最后一段滚动会丢，这里补上；
+   * pagehide 与切后台也要走同一条路，Android 上返回键退出不一定触发卸载清理。
+   */
+  const persistReadingPositionNow = useCallback(() => {
+    if (restoredForRef.current !== article.id) return
+    const el = rootRef.current
+    // 组件还活着（pagehide / 切后台）就读当前 DOM；卸载后 DOM 已不在，用最后一帧的快照。
+    // 卸载时若仍去读 DOM，可能读到下一篇已渲染的正文，把位置记到旧文章头上。
+    const patch = el
+      ? captureReadingPosition(el, proseRef.current)
+      : latestPositionRef.current
+    if (patch) rememberReadingPosition(article.id, patch)
+    flushReadingPositions()
+  }, [article.id])
+
+  useEffect(() => {
+    const onHide = () => persistReadingPositionNow()
+    const onVisibilityChange = () => {
+      if (document.visibilityState === 'hidden') persistReadingPositionNow()
+    }
+
+    window.addEventListener('pagehide', onHide)
+    document.addEventListener('visibilitychange', onVisibilityChange)
+    return () => {
+      window.removeEventListener('pagehide', onHide)
+      document.removeEventListener('visibilitychange', onVisibilityChange)
+    }
+  }, [persistReadingPositionNow])
+
   useEffect(() => {
     return () => {
       if (scrollRafRef.current) {
@@ -379,62 +428,141 @@ export function ReaderScreen({
       if (scrollTimeoutRef.current) {
         clearTimeout(scrollTimeoutRef.current)
       }
-      flushReadingPositions()
+      persistReadingPositionNow()
     }
-  }, [])
+  }, [persistReadingPositionNow])
 
   useEffect(() => {
     restoredForRef.current = null
+    restoredHtmlLengthRef.current = -1
+    userScrolledRef.current = false
+    restoreTargetRef.current = 0
+    latestPositionRef.current = null
     setResumedPosition(false)
     setMoreMenuOpen(false)
   }, [article.id])
 
   /**
-   * 跨会话恢复滚动位置：正文就绪后内容高度还会随图片加载增长，
-   * 这里轮询几次直到可滚动区域出现，再按比例落回上次读到的位置。
+   * 用户接管滚动的唯一判定：真实手势。
+   * 单独用 scrollTop 判断会误判——图片撑高内容时浏览器会补偿滚动位置，
+   * 恢复落位本身也是程序化滚动，两者都不代表用户不想回到上次位置。
+   */
+  useEffect(() => {
+    const el = rootRef.current
+    if (!el) return
+
+    const mark = () => {
+      userScrolledRef.current = true
+    }
+
+    el.addEventListener('wheel', mark, { passive: true })
+    el.addEventListener('touchmove', mark, { passive: true })
+    el.addEventListener('pointerdown', mark, { passive: true })
+    el.addEventListener('keydown', mark)
+    return () => {
+      el.removeEventListener('wheel', mark)
+      el.removeEventListener('touchmove', mark)
+      el.removeEventListener('pointerdown', mark)
+      el.removeEventListener('keydown', mark)
+    }
+  }, [article.id, loadState])
+
+  /**
+   * 跨会话恢复滚动位置。
+   *
+   * 正文就绪时图片、嵌入块往往还没撑开，此时测到的内容高度偏小，一次性落位必然偏前。
+   * 所以先按段落锚点落一次，再用 ResizeObserver 盯住正文高度：只要高度还在变、
+   * 用户又没接管滚动，就重新按锚点校准；高度稳定一段时间（或到了时限）才收手。
    */
   useEffect(() => {
     if (loadState !== 'ready') return
-    if (restoredForRef.current === article.id) return
+
+    // 同一篇已经恢复过就跳过；但正文从摘要换成全文后块顺序会变，必须按锚点重找一次
+    const doneLength = restoredHtmlLengthRef.current
+    const sameContent =
+      doneLength >= 0 && Math.abs(html.length - doneLength) <= Math.max(400, doneLength * 0.2)
+    if (restoredForRef.current === article.id && sameContent) return
+    // 已经恢复过、且用户自己接管了滚动：正文再变（摘要升级全文）也不把他拉回旧位置
+    if (restoredForRef.current === article.id && userScrolledRef.current) return
+    restoredForRef.current = null
 
     const position = readingPositionOf(article.id)
     if (!position || position.scrollTop <= 0) {
       restoredForRef.current = article.id
+      restoredHtmlLengthRef.current = html.length
       return
     }
 
-    let attempts = 0
-    let timer: ReturnType<typeof setTimeout> | null = null
+    let settledTimer: ReturnType<typeof setTimeout> | null = null
+    let pollTimer: ReturnType<typeof setTimeout> | null = null
+    let observer: ResizeObserver | null = null
+    let done = false
+    /** 校正总时限：图片迟迟不加载完也不能一直抢滚动位置 */
+    const deadline = Date.now() + 6000
 
-    const attempt = () => {
-      timer = null
-      const el = rootRef.current
-      if (!el || restoredForRef.current === article.id) return
-
-      // 用户已经自己滚起来了就别再抢位置
-      if (el.scrollTop > 8) {
-        restoredForRef.current = article.id
-        return
-      }
-
-      const range = Math.max(el.scrollHeight - el.clientHeight, 0)
-      const target = range > 0 ? resolveScrollTop(position, range) : 0
-      if (target > 0) {
-        el.scrollTop = target
-        lastScrollTopRef.current = target
-        restoredForRef.current = article.id
-        setResumedPosition(true)
-        return
-      }
-
-      attempts += 1
-      if (attempts < 12) timer = setTimeout(attempt, 140)
-      else restoredForRef.current = article.id
+    const finish = (resumed: boolean) => {
+      if (done) return
+      done = true
+      if (settledTimer) clearTimeout(settledTimer)
+      if (pollTimer) clearTimeout(pollTimer)
+      observer?.disconnect()
+      restoredForRef.current = article.id
+      restoredHtmlLengthRef.current = html.length
+      if (resumed) setResumedPosition(true)
     }
 
-    attempt()
+    /** 按锚点/比例重算并落位；返回是否真的落到了非零位置 */
+    const applyTarget = (): boolean => {
+      const el = rootRef.current
+      if (!el) return false
+      const target = resolveScrollTarget(position, proseRef.current, el)
+      if (target <= 0) return false
+      el.scrollTop = target
+      restoreTargetRef.current = target
+      lastScrollTopRef.current = target
+      return true
+    }
+
+    // 首屏给两帧让布局落定，再开始校正，避免拿 0 高度白跑一轮
+    pollTimer = setTimeout(() => {
+      pollTimer = null
+      if (done) return
+      const el = rootRef.current
+      if (!el) return
+      if (applyTarget()) setResumedPosition(true)
+
+      if (typeof ResizeObserver !== 'undefined') {
+        observer = new ResizeObserver(() => {
+          if (done) return
+          if (userScrolledRef.current) {
+            finish(restoreTargetRef.current > 0)
+            return
+          }
+          const current = rootRef.current
+          if (!current) return
+          // 高度变化即重新校准；连续加载时只顺延收尾，不让计时器无限续命
+          applyTarget()
+          if (settledTimer) clearTimeout(settledTimer)
+          const remaining = Math.max(deadline - Date.now(), 0)
+          settledTimer = setTimeout(
+            () => finish(restoreTargetRef.current > 0),
+            Math.min(600, remaining),
+          )
+        })
+        if (proseRef.current) observer.observe(proseRef.current)
+        observer.observe(el)
+      }
+
+      settledTimer = setTimeout(
+        () => finish(restoreTargetRef.current > 0),
+        Math.min(1500, Math.max(deadline - Date.now(), 0)),
+      )
+    }, 32)
+
     return () => {
-      if (timer) clearTimeout(timer)
+      if (pollTimer) clearTimeout(pollTimer)
+      if (settledTimer) clearTimeout(settledTimer)
+      observer?.disconnect()
     }
   }, [article.id, html.length, loadState])
 
