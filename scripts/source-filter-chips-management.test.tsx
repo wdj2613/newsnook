@@ -3,7 +3,7 @@ import { parseHTML } from 'linkedom'
 import React, { act } from 'react'
 
 import { DEFAULT_PREFERENCES } from '../src/sources/preferences'
-import { SOURCES } from '../src/sources/registry'
+import { type NewsSource } from '../src/sources/registry'
 
 const { window } = parseHTML('<html><body><div id="root"></div></body></html>')
 Object.assign(globalThis, {
@@ -20,7 +20,17 @@ Object.defineProperty(window.Element.prototype, 'getBoundingClientRect', {
 const { createRoot } = await import('react-dom/client')
 const { SourceFilterChips } = await import('../src/components/SourceFilterChips')
 const root = createRoot(document.getElementById('root')!)
-const source = SOURCES[0]!
+// 内置源已移除；用自建源覆盖筛选芯片与移动菜单。
+const source: NewsSource = {
+  id: 'custom_chips01',
+  name: '筛选芯片测试源',
+  label: '筛选芯片',
+  group: 'custom',
+  kind: 'feed',
+  url: 'https://example.com/chips.xml',
+  enabled: true,
+  isCustom: true,
+}
 const moved: Array<{ sourceId: string; categoryId: string }> = []
 
 async function click(element: HTMLElement): Promise<void> {

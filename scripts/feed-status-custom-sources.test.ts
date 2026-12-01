@@ -29,6 +29,8 @@ const statuses: Record<string, SourceStatus> = {
 
 const list = buildFeedStatusList(SOURCES, [custom], statuses, new Map())
 assert.ok(list.some((s) => s.sourceId === custom.id && s.state === 'ready' && s.count === 3))
-assert.ok(list.some((s) => s.sourceId === SOURCES[0].id))
+// 内置源已移除（SOURCES 为空），列表应恰好只包含自建源，不出现占位项。
+assert.equal(SOURCES.length, 0)
+assert.deepEqual(list.map((s) => s.sourceId), [custom.id])
 
 console.log('feed-status-custom-sources tests passed')

@@ -30,19 +30,18 @@ import { SOURCES, findSource } from '../src/sources/registry'
 
 console.log('Testing Custom Sources & OPML Import/Export Lifecycle...')
 
-const builtin = SOURCES[0]!
-const originalBuiltinName = builtin.name
-const renamedBuiltin = normalizePreferences(renameSource(DEFAULT_PREFERENCES, builtin.id, '  自定义显示名称  '))
-const displayedBuiltin = allRegisteredSources(renamedBuiltin).find((source) => source.id === builtin.id)!
-assert.equal(displayedBuiltin.name, '自定义显示名称')
-assert.equal(displayedBuiltin.url, builtin.url)
-assert.equal(builtin.name, originalBuiltinName)
-assert.equal(renameSource(renamedBuiltin, builtin.id, '  '), renamedBuiltin)
+// 内置源已移除：registry 的 SOURCES 为空，改显示名只对自建源生效。
+assert.equal(SOURCES.length, 0, 'builtin source registry is intentionally empty')
+const unknownDisplayName = normalizePreferences(renameSource(DEFAULT_PREFERENCES, 'builtin-missing', '  自定义显示名称  '))
+assert.strictEqual(renameSource(DEFAULT_PREFERENCES, 'builtin-missing', '  自定义显示名称  '), DEFAULT_PREFERENCES)
+assert.equal(unknownDisplayName.sourceNames?.['builtin-missing'], undefined)
+
 const customDraft = addCustomSource(DEFAULT_PREFERENCES, { name: '原始名称', url: 'https://example.com/rename-feed' })
 const renamedCustom = normalizePreferences(renameSource(customDraft.nextPrefs, customDraft.newSourceId, '新名称'))
 assert.equal(renamedCustom.customSources?.[0].name, '新名称')
 assert.equal(renamedCustom.customSources?.[0].label, '新名称')
 assert.equal(renamedCustom.customSources?.[0].url, 'https://example.com/rename-feed')
+assert.strictEqual(renameSource(renamedCustom, customDraft.newSourceId, '  '), renamedCustom)
 
 // 1. Initial State
 assert.equal(DEFAULT_PREFERENCES.customSources?.length ?? 0, 0)
