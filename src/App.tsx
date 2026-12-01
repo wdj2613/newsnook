@@ -4,6 +4,7 @@ import { Capacitor } from '@capacitor/core'
 
 import { AppShell } from './components/AppShell'
 import { ReaderEntranceShell } from './components/ReaderEntranceShell'
+import { SettingsEntranceShell } from './components/SettingsEntranceShell'
 import { StartupPending } from './components/StartupReadiness'
 import { useStartupBlocker, useStartupReady } from './hooks/useStartupReadiness'
 import { BrowserLauncher } from './features/browser/BrowserLauncher'
@@ -222,7 +223,11 @@ const LinuxDoWorkspace = lazy(() =>
 const navigationScreens = [
   // Reader is the first destination from the feed. Warm its module graph before
   // settings screens so the first article tap never waits behind idle imports.
-  ReaderScreen, MeScreen, AppearanceScreen, TypographyScreen,
+  ReaderScreen, MeScreen,
+  // 首页右上角提醒按钮与「我的 → 划词百科」是进 App 后最先能点到的两个设置入口。
+  // 预热按顺序每次只取一个模块，排在尾部会晚于用户第一次点击，所以放在最前。
+  SourceWatchScreen, WikiSettingsScreen,
+  AppearanceScreen, TypographyScreen,
   CategorySettingsScreen, CustomSourcesScreen, LaterScreen, HistoryScreen,
   LocalSearchScreen, PresetListScreen, CategorySourcesScreen, CategoryEditScreen,
   CustomSchemeScreen, StorageScreen, TranslationScreen, ReadAloudScreen,
@@ -2035,9 +2040,7 @@ export default function App() {
               )}
 
               <Suspense fallback={
-                <StartupPending pending={mainSurfaceVisible}><div role="status" className="page-x py-4 text-sm text-paper-muted">
-                  正在打开设置…
-                </div></StartupPending>
+                <StartupPending pending={mainSurfaceVisible}><SettingsEntranceShell /></StartupPending>
               }>
                 {renderSettings()}
               </Suspense>
