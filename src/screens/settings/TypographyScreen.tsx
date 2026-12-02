@@ -1,3 +1,5 @@
+import { RotateCcw } from 'lucide-react'
+
 import { SegmentedControl } from '../../components/SegmentedControl'
 import { SettingsButton } from '../../components/SettingsButton'
 import { ToggleSwitch } from '../../components/ToggleSwitch'
@@ -32,15 +34,10 @@ export function TypographyScreen({ prefs, onChange, onReset, onBack }: Props) {
   return (
     <SettingsShell
       title="阅读字体"
-      caption={`${activeFamily?.label ?? '黑体'} · ${activeScale?.label ?? '自定义'} · 行高 ${lineHeight}${
+      meta={`${activeFamily?.label ?? '黑体'} · ${activeScale?.label ?? '自定义'} · 行高 ${lineHeight}${
         firstLineIndent ? ' · 首行缩进' : ''
       }`}
       onBack={onBack}
-      action={
-        <SettingsButton size="sm" onClick={onReset}>
-          恢复默认
-        </SettingsButton>
-      }
     >
       <div className="page-x pt-5">
         <div className="mx-auto max-w-3xl rounded-2xl border border-haze bg-ink-raised/60 px-5 py-5">
@@ -117,6 +114,17 @@ export function TypographyScreen({ prefs, onChange, onReset, onBack }: Props) {
             label={firstLineIndent ? '关闭首行缩进' : '开启首行缩进'}
             onChange={() => onChange({ firstLineIndent: !firstLineIndent })}
           />
+        </div>
+      </SettingsSection>
+
+      <SettingsSection title="重置">
+        <div className="page-x py-4">
+          <SettingsButton
+            icon={<RotateCcw size={13} strokeWidth={1.8} aria-hidden />}
+            onClick={onReset}
+          >
+            恢复默认字号与行距
+          </SettingsButton>
         </div>
       </SettingsSection>
     </SettingsShell>

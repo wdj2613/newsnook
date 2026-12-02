@@ -34,10 +34,12 @@ export function WikiSettingsScreen({ onBack }: { onBack: () => void }) {
   return (
     <SettingsShell
       title="划词百科"
-      caption="选中正文文字后查询词条与百科资料"
       onBack={onBack}
     >
       <SettingsSection title="查询设置">
+        <p className="page-x pt-4 pb-1 text-meta leading-relaxed text-paper-muted">
+          选中正文文字后查询词条与百科资料；关闭后保留系统选词菜单。
+        </p>
         <ul className="divide-y divide-haze border-y border-haze">
           <li className="bg-ink">
             <div className="page-x flex min-h-[56px] items-center justify-between gap-3 py-3 text-left">

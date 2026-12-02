@@ -15,7 +15,6 @@ import {
   Loader2,
   PauseCircle,
   PlayCircle,
-  Plus,
   Rss,
   Search,
   Trash2,
@@ -690,25 +689,12 @@ export function CustomSourcesScreen({
   return (
     <SettingsShell
       title="自定义订阅"
-      caption={
+      meta={
         selectionMode
-          ? `批量管理 · 已选 ${selectedSourceCount} / ${customSources.length}`
-          : `${customSources.length} 个自建信源 · 支持 OPML 导入导出`
+          ? `已选 ${selectedSourceCount} / ${customSources.length} 个订阅`
+          : `${customSources.length} 个订阅`
       }
       onBack={selectionMode ? exitSelectionMode : onBack}
-      action={
-        selectionMode ? (
-          <SettingsButton size="sm" onClick={exitSelectionMode}>
-            完成
-          </SettingsButton>
-        ) : (
-          <div className="flex items-center gap-2">
-            <SettingsButton size="sm" variant="primary" icon={<Plus size={13} strokeWidth={2.4} />} onClick={openAddModal}>
-              添加订阅
-            </SettingsButton>
-          </div>
-        )
-      }
     >
       {/* 隐藏的 OPML 文件上传 input */}
       <input
@@ -869,6 +855,9 @@ export function CustomSourcesScreen({
                       已选 <strong className="font-semibold text-paper">{selectedSourceCount}</strong> /{' '}
                       {customSources.length}
                     </span>
+                    <SettingsButton size="sm" onClick={exitSelectionMode}>
+                      完成
+                    </SettingsButton>
                     <SettingsButton size="sm" disabled={filteredSourceIds.length === 0} onClick={toggleAllFilteredSources}>
                       {allFilteredSelected
                         ? '取消全选'

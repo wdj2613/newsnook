@@ -53,8 +53,11 @@ function LicenseRow({ entry }: { entry: OssLicenseEntry }) {
 /** 关于 → 开源许可：本软件协议与直接依赖清单 */
 export function OpenSourceScreen({ onBack }: Props) {
   return (
-    <SettingsShell title="开源许可" caption="本软件与第三方组件" onBack={onBack}>
+    <SettingsShell title="开源许可" onBack={onBack}>
       <SettingsSection variant="plain" title="本软件">
+        <p className="page-x pt-4 pb-2 font-body text-meta leading-relaxed text-paper-muted">
+          本软件与第三方组件的许可清单。
+        </p>
         <ul className="divide-y divide-haze border-y border-haze bg-ink">
           <LicenseRow
             entry={{

@@ -12,17 +12,15 @@ interface Props {
 }
 
 export function AiSettingsScreen({ prefs, onChange, onBack }: Props) {
-  const caption = useMemo(() => {
+  const summary = useMemo(() => {
     const { providers, translation, speedRead } = prefs.ai
     const translationProvider = aiProviderById(prefs.ai, translation.providerId)
     const speedReadProvider = aiProviderById(prefs.ai, speedRead.providerId)
-    const translationModel = translation.model.trim() || '未选模型'
-    const speedReadModel = speedRead.model.trim() || '未选模型'
-    return `${providers.length} 个提供商 · 翻译 ${translationProvider.name}/${translationModel} · 速读 ${speedReadProvider.name}/${speedReadModel}`
+    return `${providers.length} 个提供商 · 翻译 ${translationProvider.name} · 速读 ${speedReadProvider.name}`
   }, [prefs.ai])
 
   return (
-    <SettingsShell title="AI" caption={caption} onBack={onBack}>
+    <SettingsShell title="AI" meta={summary} onBack={onBack}>
       <AiProviderSettings prefs={prefs} onChange={onChange} />
     </SettingsShell>
   )

@@ -501,23 +501,12 @@ export function CategorySettingsScreen({
   return (
     <SettingsShell
       title="分类与信源"
-      caption={
+      meta={
         presetLabel
-          ? `编辑「${presetLabel}」· ${visibleCount}/${categories.length}`
-          : `${visibleCount}/${categories.length} 个分类显示中`
+          ? `编辑「${presetLabel}」· ${visibleCount} / ${categories.length} 个分类`
+          : `${visibleCount} / ${categories.length} 个分类`
       }
       onBack={onBack}
-      action={
-        <SettingsButton
-          size="sm"
-          onClick={() => {
-            setRemoveCustomOnReset(false)
-            setShowResetConfirm(true)
-          }}
-        >
-          恢复默认
-        </SettingsButton>
-      }
     >
       <div
         ref={gridRef}
@@ -652,6 +641,18 @@ export function CategorySettingsScreen({
       <SettingsHint>
         长按排序，开关控制显隐。「综合」跟频道启用，其它分类单独选源。
       </SettingsHint>
+
+      <div className="page-x pt-2 pb-6">
+        <SettingsButton
+          icon={<RotateCcw size={13} strokeWidth={1.8} aria-hidden />}
+          onClick={() => {
+            setRemoveCustomOnReset(false)
+            setShowResetConfirm(true)
+          }}
+        >
+          恢复默认
+        </SettingsButton>
+      </div>
 
       {/* 恢复默认确认弹窗 */}
       {showResetConfirm && (

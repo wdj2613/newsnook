@@ -113,7 +113,7 @@ export function ProxyScreen({
   }
 
   return (
-    <SettingsShell title="网络与代理" caption={caption} onBack={onBack}>
+    <SettingsShell title="网络与代理" meta={caption} onBack={onBack}>
       {Capacitor.isNativePlatform() && (
         <SettingsSection title="流量">
           <div className="page-x">

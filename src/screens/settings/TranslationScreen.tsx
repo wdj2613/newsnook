@@ -203,7 +203,7 @@ export function TranslationScreen({ prefs, onChange, onBack, onOpenAiSettings }:
   }
 
   return (
-    <SettingsShell title="翻译" caption={`${providerName} · ${translationDisplayModeLabel(prefs.displayMode)}`} onBack={onBack}>
+    <SettingsShell title="翻译" meta={`${providerName} · ${translationDisplayModeLabel(prefs.displayMode)}`} onBack={onBack}>
       <SettingsSection title="信息流外文翻译">
         <div className="divide-y divide-haze border-y border-haze bg-ink">
           <div className="page-x flex items-center justify-between py-4">

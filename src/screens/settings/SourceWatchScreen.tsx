@@ -408,7 +408,7 @@ export function SourceWatchScreen({
 
   return (
     <>
-      <SettingsShell title="关注动态" caption="跨预设收集你关心的更新" toolbar={toolbar} onBack={onBack} className="sw-shell">
+      <SettingsShell title="关注动态" toolbar={toolbar} onBack={onBack} className="sw-shell">
         <div className="sw-page" key={tab}>
           {tab === 'inbox' && (
             <section className="sw-inbox-view">

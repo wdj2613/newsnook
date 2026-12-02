@@ -89,7 +89,7 @@ export function AboutScreen({
   return (
     <SettingsShell
       title="关于"
-      caption={`版本 ${ABOUT_CONFIG.version} · 构建 ${ABOUT_CONFIG.build}`}
+      meta={`v${ABOUT_CONFIG.version}`}
       onBack={onBack}
     >
       {/* 顶部概览卡片：内边距、标题与说明间距均按 φ 递进 */}
@@ -113,6 +113,10 @@ export function AboutScreen({
 
           <p className="gr-mt-3 text-meta leading-relaxed text-paper-muted">
             客户端直接请求各媒体源站 RSS / JSON 并解析全文。阅读记录及偏好设置均保存在本地设备。
+          </p>
+
+          <p className="gr-mt-2 font-mono text-label text-paper-faint">
+            构建 {ABOUT_CONFIG.build}
           </p>
         </div>
       </div>

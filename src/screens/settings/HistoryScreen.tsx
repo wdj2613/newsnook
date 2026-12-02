@@ -15,7 +15,6 @@ import { ConfirmDialog } from '../../components/ConfirmDialog'
 import { clockTime, dayBucket, relativeTime } from '../../lib/time'
 import { hasCachedBody } from '../../lib/bodyCache'
 import { haptics } from '../../lib/haptics'
-import { useHardwareBackLayer } from '../../hooks/useHardwareBackLayer'
 import type { ReadingHistoryEntry } from '../../features/readingHistory/store'
 
 interface Props {
@@ -207,30 +206,7 @@ export function HistoryScreen({
     }
   }, [history, onBatchRemove, onRemove, onRestore, selectedKeys])
 
-  const [headerMenuOpen, setHeaderMenuOpen] = useState(false)
   const [removeCandidate, setRemoveCandidate] = useState<ReadingHistoryEntry | null>(null)
-  const headerMenuRef = useRef<HTMLDivElement>(null)
-
-  useEffect(() => {
-    if (!headerMenuOpen) return
-    const closeOnOutside = (event: PointerEvent) => {
-      if (!headerMenuRef.current?.contains(event.target as Node)) setHeaderMenuOpen(false)
-    }
-    const closeOnEscape = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') setHeaderMenuOpen(false)
-    }
-    document.addEventListener('pointerdown', closeOnOutside)
-    document.addEventListener('keydown', closeOnEscape)
-    return () => {
-      document.removeEventListener('pointerdown', closeOnOutside)
-      document.removeEventListener('keydown', closeOnEscape)
-    }
-  }, [headerMenuOpen])
-
-  useHardwareBackLayer(headerMenuOpen, () => {
-    setHeaderMenuOpen(false)
-    return true
-  })
 
   const stopManaging = useCallback(() => {
     void haptics.tick()
@@ -239,63 +215,23 @@ export function HistoryScreen({
   }, [])
 
   const handleBack = useCallback(() => {
-    if (headerMenuOpen) {
-      setHeaderMenuOpen(false)
-      return
-    }
     if (isManaging) {
       stopManaging()
       return
     }
     onBack()
-  }, [headerMenuOpen, isManaging, onBack, stopManaging])
+  }, [isManaging, onBack, stopManaging])
 
-  const actions = history.length > 0 ? (
-    <div ref={headerMenuRef} className="history-archive-header-actions">
-      <button
-        type="button"
-        className={`history-archive-manage ${isManaging ? 'history-archive-manage--active' : ''}`}
-        onClick={() => {
-          if (isManaging) stopManaging()
-          else {
-            void haptics.tick()
-            setHeaderMenuOpen(false)
-            setIsManaging(true)
-          }
-        }}
-      >
-        {isManaging ? '完成' : '选择'}
-      </button>
-      {!isManaging && (
-        <div className="history-archive-header-menu-anchor">
-          <button
-            type="button"
-            className="history-archive-header-more"
-            aria-label="更多操作"
-            aria-haspopup="menu"
-            aria-expanded={headerMenuOpen}
-            onClick={() => setHeaderMenuOpen((open) => !open)}
-          >
-            <MoreHorizontal size={20} strokeWidth={1.7} />
-          </button>
-          {headerMenuOpen && (
-            <div className="history-archive-menu" role="menu">
-              <button
-                type="button"
-                role="menuitem"
-                onClick={() => {
-                  setHeaderMenuOpen(false)
-                  setConfirmClear(true)
-                }}
-              >
-                <Trash2 size={17} strokeWidth={1.7} aria-hidden />
-                清空阅读记录
-              </button>
-            </div>
-          )}
-        </div>
-      )}
-    </div>
+  // 标题栏右侧只留三点菜单；「选择」这类入口移到内容区工具条。
+  const more = history.length > 0 ? (
+    <button
+      type="button"
+      role="menuitem"
+      onClick={() => setConfirmClear(true)}
+    >
+      <Trash2 size={17} strokeWidth={1.7} aria-hidden />
+      清空阅读记录
+    </button>
   ) : undefined
 
   const toolbar = history.length > 0 ? (
@@ -349,18 +285,34 @@ export function HistoryScreen({
         <span>
           {query.trim() || filter !== 'all' ? `找到 ${current.length} 篇` : `${current.length} 篇记录`}
         </span>
-        <button
-          type="button"
-          className="history-archive-sort"
-          onClick={() => {
-            void haptics.tick()
-            setSortMode((mode) => (mode === 'recent' ? 'visits' : 'recent'))
-          }}
-          aria-label={sortMode === 'recent' ? '按翻阅次数排序' : '按最近浏览排序'}
-        >
-          <ArrowDownUp size={14} strokeWidth={1.6} aria-hidden />
-          <span>{sortMode === 'recent' ? '最近浏览' : '翻阅次数'}</span>
-        </button>
+        <div className="history-archive-header-actions">
+          <button
+            type="button"
+            className={`history-archive-manage ${isManaging ? 'history-archive-manage--active' : ''}`}
+            aria-pressed={isManaging}
+            onClick={() => {
+              if (isManaging) stopManaging()
+              else {
+                void haptics.tick()
+                setIsManaging(true)
+              }
+            }}
+          >
+            {isManaging ? '完成' : '选择'}
+          </button>
+          <button
+            type="button"
+            className="history-archive-sort"
+            onClick={() => {
+              void haptics.tick()
+              setSortMode((mode) => (mode === 'recent' ? 'visits' : 'recent'))
+            }}
+            aria-label={sortMode === 'recent' ? '按翻阅次数排序' : '按最近浏览排序'}
+          >
+            <ArrowDownUp size={14} strokeWidth={1.6} aria-hidden />
+            <span>{sortMode === 'recent' ? '最近浏览' : '翻阅次数'}</span>
+          </button>
+        </div>
       </div>
     </div>
   ) : undefined
@@ -387,13 +339,15 @@ export function HistoryScreen({
   return (
     <SettingsShell
       className="history-archive-shell"
-      title={
-        <>
-          <span>{isManaging ? '选择阅读记录' : '阅读历史'}</span>
-          {history.length > 0 && <span className="history-archive-head-count">{isManaging ? `已选 ${selectedKeys.size} 篇` : `共 ${history.length} 篇`}</span>}
-        </>
+      title="阅读历史"
+      meta={
+        history.length > 0 ? (
+          <span className="history-archive-head-count">
+            {isManaging ? `已选 ${selectedKeys.size} 篇` : `共 ${history.length} 篇`}
+          </span>
+        ) : undefined
       }
-      action={actions}
+      more={more}
       toolbar={toolbar}
       footer={footer}
       onBack={handleBack}

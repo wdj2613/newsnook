@@ -155,7 +155,10 @@ export function CustomSchemeScreen({ customScheme, resolved, onChange, onBack }:
     onChange(mode, { ...colors, ...colors_ })
 
   return (
-    <SettingsShell title="自定义配色" caption="只选底色与强调色，文字与层次自动按对比度生成" onBack={onBack}>
+    <SettingsShell title="自定义配色" onBack={onBack}>
+      <p className="page-x pt-4 font-body text-meta leading-relaxed text-paper-muted">
+        只选底色与强调色，文字与层次自动按对比度生成。
+      </p>
       <div className="page-x pt-5">
         <SegmentedControl
           label="编辑档位"

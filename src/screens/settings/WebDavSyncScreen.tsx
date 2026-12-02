@@ -163,11 +163,13 @@ export function WebDavSyncScreen({ onBack }: { onBack: () => void }) {
   return (
     <SettingsShell
       title="WebDAV 同步"
-      caption="用你自己的 WebDAV 网盘在多设备间同步订阅源与设置"
       onBack={onBack}
     >
       <SettingsSection title="服务器配置">
         <div className="page-x space-y-3.5 py-4">
+          <p className="text-meta leading-relaxed text-paper-muted">
+            用你自己的 WebDAV 网盘在多设备间同步订阅源与设置，本机数据仍是运行时真相。
+          </p>
           <Field label="服务器地址" value={url} placeholder={DEFAULT_WEBDAV_URL} onChange={setUrl} />
           <Field label="用户名" value={username} placeholder="注册邮箱" onChange={setUsername} />
           <Field

@@ -44,7 +44,7 @@ export function ChangelogScreen({ onBack }: Props) {
   const releaseUrl = releaseTagUrl(version)
 
   return (
-    <SettingsShell title="更新日志" caption={`当前版本 v${version}`} onBack={onBack}>
+    <SettingsShell title="更新日志" meta={`v${version}`} onBack={onBack}>
       <div className="page-x pt-4 pb-2">
         {state.status === 'loading' ? (
           <p className="font-body text-meta text-paper-faint">正在加载…</p>

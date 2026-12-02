@@ -15,7 +15,7 @@ export function LaterScreen({ later, onOpen, onRemoveLater, onBack }: Props) {
   return (
     <SettingsShell
       title="稍后读"
-      caption={later.length ? `共 ${later.length} 篇` : undefined}
+      meta={later.length ? `共 ${later.length} 篇` : undefined}
       onBack={onBack}
     >
       {later.length === 0 ? (

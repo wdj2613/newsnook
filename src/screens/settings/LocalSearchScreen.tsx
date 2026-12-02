@@ -77,7 +77,7 @@ export function LocalSearchScreen({
   return (
     <SettingsShell
       title="本地搜索"
-      caption={`共 ${corpus.length} 篇`}
+      meta={`共 ${corpus.length} 篇`}
       onBack={onBack}
     >
       <div className="page-x pt-4">

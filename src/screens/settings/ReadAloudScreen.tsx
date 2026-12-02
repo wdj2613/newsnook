@@ -262,7 +262,7 @@ export function ReadAloudScreen({
 
   return (
     <>
-      <SettingsShell title="朗读" caption={caption} onBack={onBack}>
+      <SettingsShell title="朗读" meta={caption} onBack={onBack}>
         <SettingsSection title="朗读引擎">
           <div className="page-x grid gap-2 sm:grid-cols-3">
             {(

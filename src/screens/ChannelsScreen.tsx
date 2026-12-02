@@ -58,7 +58,7 @@ export function ChannelsScreen({
   return (
     <SettingsShell
       title="综合频道"
-      caption={`${enabledIds.length} / ${allSources.length} 个来源已启用`}
+      meta={`${enabledIds.length} / ${allSources.length} 个来源`}
       onBack={onBack}
     >
       <div ref={rootRef}>

@@ -126,10 +126,10 @@ export function CategoryEditScreen({
   return (
     <SettingsShell
       title={isEditing ? '编辑分类' : '新建分类'}
-      caption={
+      meta={
         selectedIds.length
           ? `已选 ${selectedIds.length} 个信源 · ${describeSources(selectedIds, prefs.customSources)}`
-          : '自选信源组合'
+          : '已选 0 个信源'
       }
       onBack={onBack}
       action={

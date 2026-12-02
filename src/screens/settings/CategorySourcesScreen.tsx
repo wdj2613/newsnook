@@ -1,4 +1,5 @@
 import { useMemo } from 'react'
+import { RotateCcw } from 'lucide-react'
 
 import { SettingsButton } from '../../components/SettingsButton'
 import { SettingsHint, SettingsShell } from '../../components/SettingsShell'
@@ -7,7 +8,6 @@ import type { CategoryId } from '../../sources/categories'
 import {
   allRegisteredSources,
   categorySourceIds,
-  describeSources,
   hasSourceOverride,
   resolveCategory,
   sourceUsageByOtherCategories,
@@ -62,15 +62,8 @@ export function CategorySourcesScreen({
   return (
     <SettingsShell
       title={category.label}
-      caption={`${selected.length} 个信源 · ${describeSources(selected, prefs.customSources)}`}
+      meta={`已选 ${selected.length} 个信源`}
       onBack={onBack}
-      action={
-        customized ? (
-          <SettingsButton size="sm" onClick={() => onReset(categoryId)}>
-            恢复默认
-          </SettingsButton>
-        ) : undefined
-      }
     >
       <div className="pt-2">
         <SourcePicker
@@ -82,6 +75,17 @@ export function CategorySourcesScreen({
           onToggleGroup={handleToggleGroup}
         />
       </div>
+
+      {customized && (
+        <div className="page-x pt-3">
+          <SettingsButton
+            icon={<RotateCcw size={13} strokeWidth={1.8} aria-hidden />}
+            onClick={() => onReset(categoryId)}
+          >
+            恢复默认
+          </SettingsButton>
+        </div>
+      )}
 
       <SettingsHint>至少保留一个信源。</SettingsHint>
     </SettingsShell>

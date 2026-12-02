@@ -187,7 +187,7 @@ export function StorageScreen({ laterCount: _laterCount, usage, prestore, onCach
   return (
     <SettingsShell
       title="离线存储与备份"
-      caption={`可管理缓存约 ${formatBytes(total)}`}
+      meta={`可管理缓存约 ${formatBytes(total)}`}
       onBack={onBack}
     >
       <BackupPanel />

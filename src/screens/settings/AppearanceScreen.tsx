@@ -95,7 +95,7 @@ export function AppearanceScreen({
   return (
     <SettingsShell
       title="外观"
-      caption={`${activeScheme?.label ?? '墨问'} · ${active?.label ?? '夜读'} · 当前${resolved === 'dark' ? '深色' : '浅色'}`}
+      meta={`${activeScheme?.label ?? '墨问'} · ${active?.label ?? '夜读'} · 当前${resolved === 'dark' ? '深色' : '浅色'}`}
       onBack={onBack}
     >
       <div className="page-x pt-5">

@@ -551,7 +551,7 @@ export function PresetListScreen({
   return (
     <SettingsShell
       title="场景预设"
-      caption={`当前「${activePreset?.name ?? '场景预设'}」`}
+      meta={`当前「${activePreset?.name ?? '场景预设'}」`}
       onBack={onBack}
       action={
         <SettingsButton
