@@ -42,18 +42,17 @@
 
 ## 1. 产品一句话
 
-本地优先的 **Android / Web 新闻阅读客户端**：不登录即可完整使用；可选账户与云同步增强跨设备体验；主新闻/RSS 信息流不依赖平台式推荐算法。订阅源由用户配置，列表与正文由客户端直连上游，在应用内阅读。定位是**工具**，不是内容平台。
+本地优先的 **Android / Web 新闻阅读客户端**：无账户、无需登录即可完整使用；跨设备配置同步是可选的 **WebDAV 分区同步**。主新闻/RSS 信息流不依赖平台式推荐算法。订阅源由用户配置，列表与正文由客户端直连上游，在应用内阅读。定位是**工具**，不是内容平台。
 
 硬约束（改代码前先过一遍）：
 
 | 约束 | 含义 |
 |---|---|
-| Local-first | 核心阅读不依赖 NewsNook Cloud：未登录、断网、云端故障都不能阻止订阅浏览、正文解析与离线缓存阅读 |
-| 可选云同步 | 可有账户与配置同步（订阅 / 分类 / 跨设备设置 / Secret）；**不得**把列表拉取、正文解析、离线缓存做成云必经路径；不把业务逻辑下沉到服务端 |
+| Local-first | 核心阅读不依赖任何远端服务：断网、WebDAV 故障都不能阻止订阅浏览、正文解析与离线缓存阅读 |
+| 可选配置同步 | 跨设备配置经 WebDAV 按分区同步（订阅 / 分类 / 设置 / Secret）；**不得**把列表拉取、正文解析、离线缓存做成远端必经路径；不把业务逻辑下沉到服务端 |
 | 站内全文 | 打开条目必须在 App 内可读；「打开原文」只能是次要兜底 |
-| 本地持久化 | 偏好、稍后读、已读、预设、缓存先落本机；云端只是同步域的投影，不是运行时真相 |
-| 双变体 | `cloud`（轻量）与 `local`（含 ML Kit / Bergamot）；包名与签名相同 |
-| 依赖方向 | UI → hooks/features → lib → 原生/HTTP；源 URL/`kind` 只来自 `sources/registry.ts`（含自建源）。账户/同步：`UI → account/sync → 本地适配/contracts → cloud API`；阅读链路直连上游站点 |
+| 本地持久化 | 偏好、稍后读、已读、预设、缓存先落本机；WebDAV 只是同步域的投影，不是运行时真相 |
+| 依赖方向 | UI → hooks/features → lib → 原生/HTTP；源 URL/`kind` 只来自 `sources/registry.ts`（含自建源）。配置同步：`UI → features/webdav → 本地偏好/contracts`；阅读链路直连上游站点 |
 
 ## 2. 技术栈速览
 
@@ -82,26 +81,27 @@ newsnook/
 │   ├── hooks/                   # useFeeds / usePreferences / usePresets …
 │   ├── sources/                 # registry · categories · presets · preferences
 │   ├── features/                # 领域能力（按边界分包）
-│   │   ├── account/             # 可选登录 / Session / 设备身份
-│   │   ├── sync/                # SyncEngine · Outbox · 合并与冲突
+│   │   ├── account/             # Keystore 安全存储与 Secret 水合（无账户/登录）
+│   │   ├── webdav/              # WebDAV 分区同步 · 范围 · 冲突裁决
 │   │   ├── translation/         # TranslationService + Provider 接口
 │   │   ├── proxy/               # 智能分流 / 隧道 / 原生 HTTP
 │   │   ├── comments/            # 跟贴 Provider + 抽屉
+│   │   ├── mediaSniffer/        # 媒体候选 / HLS·DASH 清单 / DRM 状态
 │   │   └── appUpdate/           # GitHub Release 检测与应用内更新
 │   └── lib/                     # http · parseFeed · resolveBody · storage · sanitize …
 ├── android/                     # Capacitor Android 工程（入库）
-├── cloud/                       # 可选账户与同步 API（Fastify + PostgreSQL）
-├── packages/contracts/          # 客户端与 cloud 共享的同步协议 / DTO
+├── packages/contracts/          # 共享的同步协议 / DTO（zod schema）
 ├── functions/                   # Cloudflare Pages Functions（生产 Web 边缘代理）
 ├── scripts/                     # 构建脚本 + 单元/行为测试
 ├── public/ · assets/            # 静态资源 / 图标源图
 ├── docs/                        # 架构、用户手册、构建、设计稿
 │   ├── architecture.md
 │   ├── user-guide.md
-│   ├── local-recommend.md
 │   ├── android-build.md
 │   ├── news-sources.md
-│   └── superpowers/{specs,plans}/
+│   ├── sync-webdav.md
+│   ├── cms-catalog.md
+│   └── features/
 ├── vite.config.ts               # 开发态 /api 代理
 ├── capacitor.config.ts
 └── package.json
@@ -117,14 +117,12 @@ newsnook/
 | 在线发现 / 网址发现 | `features/feedDiscovery/`（`onlineSearch.ts` · `siteDiscovery.ts` · `preview.ts`）· `features/rsshub/`；目录已移除，不再有内置源商店 |
 | 分类 / 场景预设 | `sources/categories.ts` · `presets.ts` · `hooks/usePresets.ts` |
 | 列表拉取与缓存 | `hooks/useFeeds.ts` · `lib/http.ts` · `lib/storage.ts` |
-| 配置备份与恢复 | `lib/backup.ts` · `components/BackupPanel.tsx`（入口在 `screens/settings/StorageScreen.tsx`）；与云同步并存，本地文件备份不依赖账号 |
-| 账户（登录 / Session / SecureStore） | `features/account/`：`authClient.ts`（Better Auth HTTP + Web Cookie / Android Bearer） · `useAccount.ts` · `secureStore.ts` + `secretStore.ts`（Keystore 与 Secret 水合） · `mobileCallback.ts`（`newsnook://auth/callback`） · `screenModel.ts`（页面状态机） |
-| 云同步（客户端） | `features/sync/`：`projection.ts`（本地态 → 同步实体） · `reconcile.ts`（影子对账 + Outbox） · `SyncEngine.ts`（push/pull/apply/退避） · `merge.ts` · `runtimeAdapter.ts` + `useCloudSync.ts`（接 React） · `notifier.ts`（Toast / 通知分寸） · `firstSync.ts` · `devices.ts` |
-| 云同步（服务端与协议） | `cloud/`（Fastify + PostgreSQL + Better Auth；push 用 `sync_heads ... FOR UPDATE` 行锁串行化） · `packages/contracts/`（zod schema；`./protocol` 子路径供客户端免 zod 引用）；部署见 [`docs/cloud-deploy.md`](./docs/cloud-deploy.md)，规格见 [`docs/superpowers/specs/2026-08-27-account-cloud-sync-design.md`](./docs/superpowers/specs/2026-08-27-account-cloud-sync-design.md) |
+| 配置备份与恢复 | `lib/backup.ts` · `components/BackupPanel.tsx`（入口在 `screens/settings/StorageScreen.tsx`）；本地文件备份不依赖任何远端服务 |
+| WebDAV 配置同步 | `features/webdav/`：`client.ts`（WebDAV 读写） · `scopes.ts`（同步分区与键白名单） · `syncDocument.ts`（文档合并与冲突裁决） · `useWebDavSync.ts`（接 React）；入口在 `screens/settings/WebDavSyncScreen.tsx`，说明见 [`docs/sync-webdav.md`](./docs/sync-webdav.md)，测试 `test:webdav-sync-scopes` / `test:webdav-config` |
+| Secret 安全存储 | `features/account/`：`secureStore.ts`（Android Keystore 加密） · `secretStore.ts`（运行时 Secret 水合） · `secretFields.ts` · `native.ts`；**本目录不再包含账户/登录**，仅作密码学存储层被 WebDAV 与偏好复用 |
 | 阅读位置记忆 | `lib/readingPosition.ts`（`newsnook:reading-pos`；按文章记滚动位置） |
 | 分享 / 阅读器溢出菜单 | `lib/shareToken.ts`（v2 token 编解码，App 与边缘 worker 共用） · `lib/shareLink.ts`（站内短链 `news.aizeek.com/a/<token>` 组装 + 深链冷启动） · `lib/articleId.ts`（收发两端共用的条目 id 规则） · `lib/shareArticle.ts` · `components/ShareArticleSheet.tsx` · `components/ReaderMoreMenu.tsx` · `functions/lib/shareCard.ts`（爬虫抓 `/a/*` 时的 Open Graph 卡片） |
 | 本地离线搜索 | `lib/localSearch.ts` · `screens/settings/LocalSearchScreen.tsx`（与 `web-catalog` 的联网站内搜索无关） |
-| 本地推荐（动态分类） | 原理与效果见 [`docs/local-recommend.md`](./docs/local-recommend.md)；代码：`lib/recommend.ts`（排序 + 阅读阈值） · `lib/articleId.ts`（信源归属） · `sources/categories.ts`（`RECOMMEND_CATEGORY` · 保留名） · `sources/preferences/categoryPrefs.ts`（候选池 / 轨道拼装）；接线在 `App.tsx` |
 | 功能引导 | `features/productTour/`（steps 纯定义 · Service 封装 driver.js · useProductTour 接 App）；目标元素用 `data-tour` 锚定；重看入口在 `screens/settings/AboutScreen.tsx` |
 | 站内正文 | `lib/resolveBody.ts` · `lib/sanitize.ts` · `lib/bodyCache.ts` · `screens/ReaderScreen.tsx` |
 | 视频悬浮播放 | `features/floatingVideo/`（会话 / 稳定宿主 / 窗口手势） · `components/InkVideoPlayer.tsx` · `BootstrapRoot.tsx`；`test:floating-video`，原生鉴权隔离见 `PlaybackSessionTest` |
@@ -137,7 +135,7 @@ newsnook/
 | 应用更新 | `features/appUpdate/` |
 | 日志 / 调试输出 | `lib/logger.ts`（`log.*` 命名空间；禁止 `src/` 直接 `console.*`） |
 | Android 构建 / 签名 | `docs/android-build.md` · `scripts/android-*.mjs` |
-| 产品设计背景 | `docs/superpowers/specs/` |
+| 产品设计背景 | [`docs/architecture.md`](./docs/architecture.md) · [`docs/fork-customization.md`](./docs/fork-customization.md) |
 
 ## 4. 架构要点（AI 必读）
 
@@ -148,10 +146,10 @@ newsnook/
    - Web dev：Vite `/api/*` 代理
    - Web prod：`functions/` 边缘代理（**无** App 内 SOCKS/HTTP 隧道）
    - Android：`CapacitorHttp` 或用户代理隧道
-5. **翻译**：Reader 只依赖 `TranslationService`；`cloud` 变体对 ML Kit/Bergamot 给空实现，勿把 JNI 逻辑编进轻量包。
+5. **翻译**：Reader 只依赖 `TranslationService`；新增引擎实现 `TranslationProvider` 并在工厂注册，Reader 侧零改动。
 6. **持久化前缀** `newsnook:`，见 `lib/storage.ts`；小配置可镜像 Capacitor Preferences，大缓存走 localStorage。
-7. **依赖方向**：UI 不直接拼上游 URL；不要在 `components/` 里硬编码源协议细节。现有业务模块不得直接调云 API——先写本地，再由 Sync Engine 经 Outbox 异步上传。
-8. **可选账户与云同步**：登录可选；V1 同步订阅 / 分类排序启停 / 跨设备设置 / Secret；**不同步**正文、列表/正文缓存、稍后读、已读、阅读位置与历史。设备本地项不上传。细节见架构文档与同步规格。
+7. **依赖方向**：UI 不直接拼上游 URL；不要在 `components/` 里硬编码源协议细节。业务模块一律先写本地偏好，再由 WebDAV 同步层异步推送，不得直接操作远端文档。
+8. **可选 WebDAV 配置同步**：无账户体系；同步订阅 / 分类排序启停 / 跨设备设置 / Secret 分区；**不同步**正文、列表/正文缓存、稍后读、已读、阅读位置与历史。设备本地项不上传。细节见 [`docs/sync-webdav.md`](./docs/sync-webdav.md)。
 9. **日志**：`src/` 业务代码统一走 `lib/logger.ts` 的 `log.<namespace>`；`scripts/` 测试脚本可继续 `console.log` 输出结果。
 
 ## 5. AI 工作规范
@@ -168,9 +166,9 @@ newsnook/
 
 ### 5.2 明确不要做的事
 
-- 普通新闻/RSS 主路径不要引入平台式「热度排序强推」或服务端推荐依赖，也不要把正文/离线缓存上云做成阅读必经路径。
-- 不要强制登录；不要让未登录/断网/云故障阻断本地订阅浏览与站内正文。
-- 不要在 V1 同步正文、列表缓存、稍后读、已读、阅读位置；不要为此预埋 CRDT / Event Sourcing / Redis / MQ。
+- 普通新闻/RSS 主路径不要引入平台式「热度排序强推」或服务端推荐依赖，也不要把正文/离线缓存同步做成阅读必经路径。
+- 不要引入账户或强制登录；不要让断网/WebDAV 故障阻断本地订阅浏览与站内正文。
+- 不要同步正文、列表缓存、稍后读、已读、阅读位置；不要为此预埋 CRDT / Event Sourcing / Redis / MQ。
 - 不要用外链浏览器替代站内正文主路径（错误态可提示打开原文，但不能变成默认阅读方式）。
 - 不要把 keystore、`.env.android.local`、用户 API Key、真实代理凭证、OAuth Client Secret 写进仓库或示例；日志中永不打印明文 Secret。
 - 不要为了「优雅」引入新的全局状态库或路由库，除非任务明确要求且已讨论。
@@ -188,7 +186,7 @@ newsnook/
 | UI 文案 | 与现有「我的 / 设置」语气一致；避免营销腔与平台化话术 |
 | 应用内选择与提示 | 复用 `OptionPickerDialog` / `ConfirmDialog` 等主题组件；不新增原生 `select`、`alert`、`confirm`、`prompt` 默认对话框 |
 | 分享链接 | 主链接必须是站内 `/a/<token>` 深链（`lib/shareLink.ts`），原站地址只用于「打开原文」；token 自解释，不得为此新增服务端存储或短链服务。v2 载荷只放原文地址 + 信源 id，别再往里塞中文（标题打开后由 `resolveBody` 补） |
-| 账户 / 云同步 | 改动落在 `features/account`、`features/sync`、`cloud/`、`packages/contracts/`；业务写本地再进 Outbox；UI 不直接调云 API；协议变更走共享 contracts |
+| WebDAV 配置同步 | 改动落在 `features/webdav/` 与 `packages/contracts/`；业务先写本地偏好，再由同步层推文档；UI 不直接读写 WebDAV；同步分区变更须同步更新 `docs/sync-webdav.md` 与 `test:webdav-sync-scopes` |
 | 调试日志 | 见 **5.4**；新增模块优先复用已有命名空间，必要时在 `LogNamespace` 扩展 |
 
 ### 5.4 日志（`lib/logger.ts`）
@@ -233,37 +231,23 @@ npm run test:logger
 npm run test:share-og
 npm run test:config-backup
 npm run test:local-search
-npm run test:recommend
 npm run test:product-tour
 
-# 账户与云同步（客户端）
-npm run test:sync-projection
-npm run test:sync-engine
-npm run test:account-auth
+# WebDAV 配置同步与 Secret 存储
+npm run test:webdav-config
+npm run test:webdav-sync-scopes
 npm run test:secure-secret-hydration
-npm run test:cloud-sync-runtime
-npm run test:account-sync-ui
-npm run test:sync-notifier
 
-# 账户与云同步（协议与服务端；cloud 需要 TEST_DATABASE_URL 指向真实 PostgreSQL）
-npm run test:cloud-contracts
-npm run test:cloud            # 或 test:cloud-{health,auth,secrets,sync}
-npm run cloud:migrate         # 显式迁移，API 启动不自动跑
-# Docker：cd cloud && ./deploy db migrate
-npm run cloud:build
-
-npm run android:run         # 轻量 cloud
-npm run android:run:local   # 完整 local（Bergamot 需先 bergamot:init）
-npm run bergamot:init
+npm run android:run         # 构建并安装到已连接的 Android 设备
 ```
 
 Android SDK / 签名 / 发版细节：[`docs/android-build.md`](./docs/android-build.md)。
-Cloud 单机部署：[`docs/cloud-deploy.md`](./docs/cloud-deploy.md)（`cloud/deploy` CLI）。
+WebDAV 同步说明：[`docs/sync-webdav.md`](./docs/sync-webdav.md)。
 
 ## 7. 验证清单（改完再声称完成）
 
-1. 改动是否仍满足「本地优先 / 站内全文」？核心阅读路径是否仍可不依赖 NewsNook Cloud？
-2. 是否只碰了必要文件？有无误改 `cloud`/`local` 变体边界，或把业务逻辑下沉到同步服务？
+1. 改动是否仍满足「本地优先 / 站内全文」？核心阅读路径是否仍可不依赖任何远端服务？
+2. 是否只碰了必要文件？有无把业务逻辑下沉到同步层，或让阅读路径依赖远端？
 3. 解析 / 缓存 / 翻译 / 代理 / 同步类改动：是否跑过对应 `npm run test:*`？
 4. 是否引入密钥、新依赖或存储格式破坏？Secret 是否避免明文日志与入库示例？
 5. 用户可见文案是否为中文且语气一致？
@@ -280,16 +264,11 @@ Cloud 单机部署：[`docs/cloud-deploy.md`](./docs/cloud-deploy.md)（`cloud/d
 | [`CONTRIBUTING.md`](./CONTRIBUTING.md) | 人类贡献与 PR 约定 |
 | [`docs/architecture.md`](./docs/architecture.md) | 分层、数据流、持久化、风险 |
 | [`docs/user-guide.md`](./docs/user-guide.md) | 用户操作手册 |
-| [`docs/local-recommend.md`](./docs/local-recommend.md) | 本地推荐：原理、权重与效果（与代码同步） |
 | [`docs/android-build.md`](./docs/android-build.md) | 构建、签名、CI |
-| [`docs/cloud-deploy.md`](./docs/cloud-deploy.md) | NewsNook Cloud 部署、迁移、备份与冒烟 |
 | [`docs/news-sources.md`](./docs/news-sources.md) | 源探测与频道笔记 |
 | [`docs/legal.md`](./docs/legal.md) | 法律与声明 |
 | [`SECURITY.md`](./SECURITY.md) | 安全报告 |
-| [`docs/superpowers/specs/`](./docs/superpowers/specs/) | 历史设计规格 |
-| [`docs/superpowers/specs/2026-08-27-account-cloud-sync-design.md`](./docs/superpowers/specs/2026-08-27-account-cloud-sync-design.md) | 可选账户与云同步设计 |
-| [`docs/superpowers/plans/`](./docs/superpowers/plans/) | 历史实现计划 |
-| [`docs/superpowers/plans/2026-08-27-account-cloud-sync.md`](./docs/superpowers/plans/2026-08-27-account-cloud-sync.md) | 账户与云同步实现计划 |
+| [`docs/sync-webdav.md`](./docs/sync-webdav.md) | WebDAV 配置同步：分区、冲突与安全 |
 
 ---
 

@@ -4,7 +4,7 @@
 
 > 日期：2026-08-27（2026-12 更新同步章节）  
 > 范围：仓库根目录主工程（Vite + React + Capacitor Android）  
-> 相关文档：[信源探测笔记](./news-sources.md)、[构建说明](./android-build.md)、[用户手册](./user-guide.md)、[本地推荐](./local-recommend.md)、[性能基线](./performance.md)、[WebDAV 同步](./sync-webdav.md)
+> 相关文档：[信源探测笔记](./news-sources.md)、[构建说明](./android-build.md)、[用户手册](./user-guide.md)、[性能基线](./performance.md)、[WebDAV 同步](./sync-webdav.md)
 
 ## 1. 一句话
 
@@ -17,7 +17,7 @@ News Nook（有所闻）是**本地优先**的移动新闻阅读客户端：静�
 | Local-first | 断网、WebDAV 不可用均不能阻止订阅浏览、正文解析与离线缓存阅读 |
 | 可选同步 | 可按勾选范围同步订阅 / 分组 / 跨设备设置 / 预设；列表与正文仍由客户端直连上游；正文与缓存永不同步 |
 | 站内全文 | 点开条目必须在 App 内呈现可读正文；「打开原文」只能是次要操作 |
-| 双运行时 | Web 端（开发态靠 Vite 代理，生产态靠 Cloudflare Pages Functions 边缘代理）；App 运行态靠 `CapacitorHttp` 与用户可选代理隧道 |
+| 单运行时 | Web 端（开发态靠 Vite 代理，生产态靠 Cloudflare Pages Functions 边缘代理）；App 运行态靠 `CapacitorHttp` 与用户可选代理隧道 |
 | 本地持久化 | 偏好、稍后读、已读、场景预设、列表/正文缓存先落本机；云端是同步域投影，运行时真相仍在本地 |
 
 ## 3. 仓库布局
@@ -71,23 +71,23 @@ newsnook/
 │  Data                                                        │
 │  lib/http · parseFeed · resolveBody · bodyCache · storage    │
 │  lib/opml · sanitize · normalizeImages                       │
-│  packages/contracts/     与 cloud 共享的同步协议 / DTO         │
+│  packages/contracts/     共享的同步协议 / DTO（zod schema）     │
 ├──────────────────────────────────────────────────────────────┤
-│  Runtime / Native / Cloud                                    │
+│  Runtime / Native / Sync                                     │
 │  Web: Vite /api 代理（开发）/ Cloudflare Functions（生产）      │
-│  App: CapacitorHttp + Preferences + 可选 ML Kit / Bergamot    │
-│  Cloud（可选）: cloud/ Fastify + PostgreSQL + Better Auth     │
+│  App: CapacitorHttp + Preferences + Keystore                   │
+│  WebDAV（可选）: 用户自备网盘，按分区同步配置文档               │
 └──────────────────────────────────────────────────────────────┘
 ```
 
 依赖方向严格自上而下：
 
 ```text
-UI → account/sync features → local adapters / contracts → cloud API
+UI → features/webdav → local adapters / contracts → 用户 WebDAV
 reading / feed / body path ------------------------------------→ upstream sites
 ```
 
-UI 不直接拼上游 URL；源 URL 与 kind 只来自 `sources/registry.ts`（含用户自建源）。现有业务模块不得直接依赖云 API：变更先写本地，再由 Sync Engine 经 Outbox 异步上传。
+UI 不直接拼上游 URL；源 URL 与 kind 只来自 `sources/registry.ts`（含用户自建源）。现有业务模块不得直接读写 WebDAV：变更先写本地偏好，再由同步层异步推送。
 
 ## 6. 信息架构与导航
 
@@ -125,11 +125,10 @@ Android 物理返回键由 `@capacitor/app` 在 `App.tsx` 统一处理：阅读�
 分类轨（`sources/categories.ts`）：
 
 - **综合**：跟随用户启用的全部源
-- **推荐**（`recommend`）：动态聚合栏位，**不进注册表、不落分类布局偏好**——每个预设的候选池严格为该预设启用的全部信源（可见分类并集，综合贡献频道启用列表），预设内阅读量达到 `lib/recommend.ts` 的阈值后才在轨道最前出现，且默认焦点永远是第一个普通分类；条目由本机已读画像重排（纯本地，冷启动退化为按时间），推荐栏内下拉刷新即基于最新已读重建画像并重排。偏好里的 `recommendEnabled` 总开关（默认开启，设置入口在「分类与信源」）可整体关闭该栏位。「推荐」为自建分类保留名。原理、权重与效果见 [本地推荐](./local-recommend.md)
 - **历史**（内部 id `ignored`，固定最左）：离开信息流条目的统一归档，内容 = 本机已读集合 `read` ∪ 滚动归档集合 `ignored`；普通分组只展示不在该并集里的条目。系统分组：不可改名/删除/排序、不接受逐分类信源编辑、默认焦点永不落在它上面。集合不进 WebDAV 同步与备份；id 与存储键沿用 `ignored` 以免老数据迁移
 - 其余分类：绑定默认 `sourceIds`，可由偏好覆盖；内置分类重命名只写当前预设的 `categoryNames` 显示覆盖，不改变稳定分类 id 与信源契约；主题栏按正文语言拆成中文栏与「·外刊」栏，内置预设默认隐藏「综合」
 
-场景预设（`sources/presets.ts` + `hooks/usePresets.ts`）：快照分类顺序/显隐/显示名称、各类别选源与综合频道启用列表。内置可就地改并覆盖存储，另存为才复制成用户预设；`activePresetId` 可直接指向内置 id。推荐栏不进预设快照——它按各预设的阅读行为在运行时动态出现。
+场景预设（`sources/presets.ts` + `hooks/usePresets.ts`）：快照分类顺序/显隐/显示名称、各类别选源与综合频道启用列表。内置可就地改并覆盖存储，另存为才复制成用户预设；`activePresetId` 可直接指向内置 id。
 
 ### 7.3 用户偏好
 
@@ -146,7 +145,7 @@ Android 物理返回键由 `@capacitor/app` 在 `App.tsx` 统一处理：阅读�
 ### 7.4 RSS 订阅商店
 
 
-`features/feedDiscovery/onlineSearch.ts` 使用 Feedly 按关键词检索少量 Feed 地址；输入网址时，经 `siteDiscovery.ts` 直连目标网站发现，必要时调用 Feedsearch，同时按需读取 RSSHub Radar 官方规则进行网址→路由模板匹配。沿已有原生 HTTP / Web 代理路径联网，搜索不依赖登录或 NewsNook Cloud；订阅前用 `preview.ts` 实际验证。远端 Radar 规则仅在需要时下载、放入有界进程内缓存，不恢复先前离线 RSSHub/RSS-Bridge 全量目录快照。未订阅候选仅留页面/导航内存。订阅仍使用 `kind: 'feed'`，同时在 `discovery.generator = 'rsshub'` 保存逻辑路由与实例 ID；实例设置作为 Preferences 普通同步设置随可选 WebDAV 同步及本地备份保存。
+`features/feedDiscovery/onlineSearch.ts` 使用 Feedly 按关键词检索少量 Feed 地址；输入网址时，经 `siteDiscovery.ts` 直连目标网站发现，必要时调用 Feedsearch，同时按需读取 RSSHub Radar 官方规则进行网址→路由模板匹配。沿已有原生 HTTP / Web 代理路径联网，搜索不依赖任何账户或远端服务；订阅前用 `preview.ts` 实际验证。远端 Radar 规则仅在需要时下载、放入有界进程内缓存，不恢复先前离线 RSSHub/RSS-Bridge 全量目录快照。未订阅候选仅留页面/导航内存。订阅仍使用 `kind: 'feed'`，同时在 `discovery.generator = 'rsshub'` 保存逻辑路由与实例 ID；实例设置作为 Preferences 普通同步设置随可选 WebDAV 同步及本地备份保存。
 
 `features/rsshub/` 独立处理公开/自定义实例配置、静态 Radar 匹配、手动更换绑定和同信任组内的限次故障回退；不执行远端 JS 路由逻辑、不接受任意私网实例地址。`fetchSourceText` 复用现有 RSS 网络与缓存入口，URL 更换不更换 sourceId（保持阅读状态与预设引用），普通 RSS 刷新不触发 RSSHub 目录请求。
 
@@ -262,7 +261,7 @@ ReaderScreen（只依赖 TranslationService）
 
 译文呈现：`replace`（只显示译文）或 `compare`（段落下附译文）。列表标题可单独缓存翻译（`features/translation/feedTranslationStorage.ts`）。
 
-`features/translation/types.ts` 是稳定边界；新增提供商只需实现 `TranslationProvider` 并在工厂注册。`local` 构建变体注册 ML Kit 与 Bergamot 原生插件；`cloud` 变体提供空实现，保证轻量包不含 JNI 翻译库。
+`features/translation/types.ts` 是稳定边界；新增提供商只需实现 `TranslationProvider` 并在工厂注册。本分支为单一构建，不再区分 `cloud`/`local` 变体。
 
 ### 8.5 跟贴评论
 
@@ -589,14 +588,11 @@ Android 侧由 `BrowserAgentSession`、`BrowserAgentRuntime`、`BrowserAgentInpu
 npm run android:apk | android:aab
   → tsc -b && vite build          # dist/
   → cap sync android
-  ├→ Gradle assembleCloudRelease | bundleCloudRelease
-  │    # 不编译 ML Kit / Bergamot SDK 与 JNI
-  └→ Gradle assembleLocalRelease | bundleLocalRelease
-       # 编译 ML Kit、Bergamot 与本地翻译插件
-  → 拷贝到 artifacts/android/newsnook-<version>-<cloud|local>-release.{apk|aab}
+  → Gradle assembleRelease | bundleRelease
+  → 拷贝到 artifacts/android/newsnook-<version>-release.{apk|aab}
 ```
 
-`android/app` 以 `translation` flavor 提供 `cloud` / `local` 两变体。`cloud` source set 对 `TranslationPluginRegistrar` 提供空实现；`local` 注册 `MlKitTranslationPlugin` 与 `BergamotTranslationPlugin`。
+本分支为单一构建，不再提供 `cloud` / `local` 变体，构建产物也不再带变体后缀。
 
 共用 `main` source set 插件：
 
@@ -654,7 +650,6 @@ npm run android:apk | android:aab
 | 阅读位置 | `src/lib/readingPosition.ts` |
 | 分享 | `src/lib/shareLink.ts` · `src/lib/shareToken.ts` · `src/lib/articleId.ts` · `src/lib/shareArticle.ts` · `src/components/ShareArticleSheet.tsx` · `functions/lib/shareCard.ts` |
 | 本地搜索 | `src/lib/localSearch.ts` · `src/screens/settings/LocalSearchScreen.tsx` |
-| 本地推荐 | [docs/local-recommend.md](./local-recommend.md) · `src/lib/recommend.ts` · `src/lib/articleId.ts` · `src/sources/categories.ts`（`RECOMMEND_CATEGORY`） · `src/sources/preferences/categoryPrefs.ts` |
 | 主题 | `src/lib/theme.ts` · `src/styles/theme.css` · `src/styles/accessibility.css` |
 | HTTP / 代理 | `src/lib/http.ts` · `src/features/proxy/` |
 | 翻译 | `src/features/translation/` |
@@ -673,7 +668,7 @@ npm run android:apk | android:aab
 
 `features/siteCatalog` 是站点浏览、单源搜索、主列表与预存共用的页面服务。引擎身份独立于页面能力；分类/排序/筛选/分页使用实际链接，搜索使用已观察的 GET/POST 表单。`catalogEngine` 抽取语义卡片与 JSON-LD，并始终使用真实 sourceId 映射 Article。错误保留上次成功页面，请求取消与过期响应不影响新的会话。
 
-可选 `catalogProfile` 配置保存在本机并兼容备份/同步；未来合法配置保留为 `catalogProfileOpaque`，仅运行时退化。列表新增可选 nextUrl 与目录专用版本标识，旧全视频元信息在本机迁移；正文缓存、已读与稍后读身份不变。读取继续直连上游，Cloud 不参与解析。具体模块、规则矩阵、网络预算与限制见 [网页目录与 CMS 适配](./cms-catalog.md)。
+可选 `catalogProfile` 配置保存在本机并兼容备份/同步；未来合法配置保留为 `catalogProfileOpaque`，仅运行时退化。列表新增可选 nextUrl 与目录专用版本标识，旧全视频元信息在本机迁移；正文缓存、已读与稍后读身份不变。读取继续直连上游，远端服务不参与解析。具体模块、规则矩阵、网络预算与限制见 [网页目录与 CMS 适配](./cms-catalog.md)。
 
 ## Cross-source reading history (v1)
 
