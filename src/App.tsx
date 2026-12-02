@@ -32,7 +32,7 @@ import {
   setBodyPinned,
   syncBodyPins,
 } from './lib/bodyCache'
-import { sortArticles } from './lib/feedPagination'
+import { sortArticles, sortHistoryArticles } from './lib/feedPagination'
 import { recoverAppScrollAfterNavigation } from './lib/gestureStyles'
 import { dismissTopHardwareBackLayer } from './lib/hardwareBackStack'
 import { useLaterArticles } from './hooks/useLaterArticles'
@@ -62,6 +62,7 @@ import {
 } from './lib/storage'
 import { chineseDate } from './lib/time'
 import type { Article } from './lib/types'
+import { backfillHistoryStamps, listHistoryStamps, stampHistoryEntries } from './lib/historyStamps'
 import { shouldShowSchemeOnboarding } from './lib/schemeOnboarding'
 import { THEME_MODES, THEME_SCHEMES, schemeSeedColors } from './lib/theme'
 import { FeedScreen } from './screens/FeedScreen'
@@ -548,13 +549,34 @@ export default function App() {
    * 「历史」分组同时包含已读条目（`readIds`），见下方 `historyIds`。
    */
   const [ignoredIds, setIgnoredIds] = useState<Set<string>>(() => loadIdSet('ignored'))
+  const ignoredIdsRef = useRef(ignoredIds)
+  ignoredIdsRef.current = ignoredIds
+  /**
+   * 「历史」分组的归档时间表：`{ [articleId]: 归档时间 }`。首页历史分组按它倒序排列，
+   * 新归档的条目排在最前，方便及时找回老文章；只在首次归档时写入，重读不刷新顺序。
+   * 与 read / ignored 集合分开存，不进 WebDAV 同步与备份。
+   */
+  const [historyStamps, setHistoryStamps] = useState<Readonly<Record<string, number>>>(() =>
+    listHistoryStamps(),
+  )
+  /** 升级回填只跑一次，避免每次切回历史分组都重读阅读历史表 */
+  const historyStampsBackfilledRef = useRef(false)
   const [readingHistory, setReadingHistory] = useState<ReadingHistoryEntry[]>(() => listReadingHistory())
   const [cacheSnapshot, setCacheSnapshot] = useState(emptyCacheSnapshot)
   const cacheSnapshotReadyRef = useRef(false)
   const refreshCacheSnapshot = useCallback(() => {
     cacheSnapshotReadyRef.current = true
     setCacheSnapshot(readCacheSnapshot())
-    setReadingHistory(migrateCachedReadingHistory(listCachedArticles(500), readIdsRef.current))
+    const migrated = migrateCachedReadingHistory(listCachedArticles(500), readIdsRef.current)
+    setReadingHistory(migrated)
+    // 老数据回填：用「最近阅读」里的真实 readAt 给已读条目补归档时间，
+    // 避免升级后所有历史条目都退回按发布时间排、看不出「什么时候进来的」。
+    const backfilled = backfillHistoryStamps(
+      migrated
+        .filter((entry) => entry.kind === 'article')
+        .map((entry) => ({ id: entry.article.id, readAt: entry.readAt })),
+    )
+    if (backfilled) setHistoryStamps(backfilled)
   }, [])
   const notifyCacheChange = useCallback(() => {
     // 首屏不主动扫正文/列表统计；等「我的 / 存储 / 历史」真正需要时再计算
@@ -574,6 +596,23 @@ export default function App() {
     refreshCacheSnapshot()
   }, [tab, settingsRoute, refreshCacheSnapshot])
 
+  /**
+   * 升级回填：老版本只有 read / ignored 集合、没有归档时间。
+   * 首次进历史分组时用「最近阅读」里真实的 readAt 补一次，之后不再重复。
+   * 只在真正需要时跑，避免冷启动就去读整张阅读历史表。
+   */
+  useEffect(() => {
+    if (categoryId !== IGNORED_CATEGORY_ID) return
+    if (historyStampsBackfilledRef.current) return
+    historyStampsBackfilledRef.current = true
+    const backfilled = backfillHistoryStamps(
+      listReadingHistory()
+        .filter((entry) => entry.kind === 'article')
+        .map((entry) => ({ id: entry.article.id, readAt: entry.readAt })),
+    )
+    if (backfilled) setHistoryStamps(backfilled)
+  }, [categoryId])
+
   const regularCategories = useMemo(() => visibleCategories(prefs), [prefs])
 
   /**
@@ -588,9 +627,11 @@ export default function App() {
   /**
    * 批量忽略：只登记「未读且未忽略」的 id，一次提交。
    * 已读文章不因滚动被移出信息流——忽略的意思只是「没看、也不打算现在看」。
+   * 同时记下归档时间，历史分组据此把新归档的条目排在最前（已登记时间的条目不变）。
    */
   const ignoreArticles = useCallback((ids: readonly string[]) => {
     if (!ids.length) return
+    const archived: string[] = []
     setIgnoredIds((prev) => {
       let next: Set<string> | null = null
       for (const id of ids) {
@@ -600,6 +641,14 @@ export default function App() {
       }
       return next ?? prev
     })
+    // 用同一套判定算出真正新归档的 id（updater 里只改状态，不放副作用）。
+    for (const id of ids) {
+      if (!id || ignoredIdsRef.current.has(id) || readIdsRef.current.has(id)) continue
+      archived.push(id)
+    }
+    if (!archived.length) return
+    const stamped = stampHistoryEntries(archived)
+    if (stamped) setHistoryStamps(stamped)
   }, [])
 
   // 当前分类失效（被隐藏 / 推荐熄灭 / 首次进入不可见）时退回第一个普通分类，绝不自动落到推荐
@@ -832,16 +881,16 @@ export default function App() {
     [ignoredIds, readIds],
   )
   const viewingHistory = categoryId === IGNORED_CATEGORY_ID
-  const articles = useMemo(
-    () =>
-      availableArticles.filter(
-        (item) =>
-          categorySourceSet.has(item.sourceId) &&
-          // 「历史」反向过滤：普通分组只展示未读条目，该分组只展示已读/已忽略的条目。
-          viewingHistory ? historyIds.has(item.id) : !historyIds.has(item.id),
-      ),
-    [availableArticles, categorySourceSet, historyIds, viewingHistory],
-  )
+  const articles = useMemo(() => {
+    const visible = availableArticles.filter(
+      (item) =>
+        categorySourceSet.has(item.sourceId) &&
+        // 「历史」反向过滤：普通分组只展示未读条目，该分组只展示已读/已忽略的条目。
+        viewingHistory ? historyIds.has(item.id) : !historyIds.has(item.id),
+    )
+    // 历史分组按「归档时间」倒序：新加入的排最前，老文章不必翻到底部才能找回。
+    return viewingHistory ? sortHistoryArticles(visible, historyStamps) : visible
+  }, [availableArticles, categorySourceSet, historyIds, historyStamps, viewingHistory])
 
   const availableArticlesRef = useRef(availableArticles)
   availableArticlesRef.current = availableArticles
@@ -856,13 +905,15 @@ export default function App() {
   const articlesForCategory = useCallback(
     (id: CategoryId) => {
       const ids = new Set(sourceIdsForCategoryWithPrefs(id, prefs, enabledIds))
-      return availableArticles.filter(
+      const visible = availableArticles.filter(
         (item) =>
           ids.has(item.sourceId) &&
           (id === IGNORED_CATEGORY_ID ? historyIds.has(item.id) : !historyIds.has(item.id)),
       )
+      // 横滑预览与正式列表保持同一套历史排序，滑过去不会先看到另一种顺序再跳。
+      return id === IGNORED_CATEGORY_ID ? sortHistoryArticles(visible, historyStamps) : visible
     },
-    [availableArticles, prefs, enabledIds, historyIds],
+    [availableArticles, prefs, enabledIds, historyIds, historyStamps],
   )
 
   const handleCategoryChange = useCallback((newId: CategoryId) => {
@@ -1001,6 +1052,9 @@ export default function App() {
       setReadIds((prev) => prev.has(article.id) ? prev : new Set(prev).add(article.id))
       markWatchArticleRead(article)
       setReadingHistory(recordArticleRead(article, historyOrigin))
+      // 历史分组按归档时间倒序：首次读过时记下时间，再次阅读不刷新，列表不会跳动。
+      const stamped = stampHistoryEntries([article.id])
+      if (stamped) setHistoryStamps(stamped)
     })
   }, [])
 
@@ -1721,6 +1775,7 @@ export default function App() {
         onCategoryChange={handleCategoryChange}
         ignoredIds={ignoredIds}
         onIgnoreArticles={ignoreArticles}
+        historyStamps={historyStamps}
         availableSources={availableCategorySources}
         selectedSourceId={categoryFilterSourceId}
         onSelectSource={setCategoryFilterSourceId}

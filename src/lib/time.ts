@@ -27,6 +27,32 @@ export function articleRelativeTime(
   return relativeTime(article.publishedAt, now)
 }
 
+/**
+ * 历史分组的日期分桶：有归档时间就用它（「今天 / 昨天 / 更早」按加入时间算），
+ * 没有则回落到发布时间。历史分组按归档时间倒序，分桶必须用同一把尺子，
+ * 否则会出现「今天」组里躺着一条上月发布的条目。
+ */
+export function articleGroupBucket(
+  article: { publishedAt: number },
+  archivedAt?: number,
+  now = Date.now(),
+): string {
+  return dayBucket(archivedAt ?? article.publishedAt, now)
+}
+
+/**
+ * 历史分组行内的时间标注。
+ * 归档时间优先：用户在这个分组里关心的是「什么时候加进来的」；
+ * 缺归档时间的老数据仍显示原文时间，不臆造时间。
+ */
+export function articleArchivedLabel(
+  article: { publishedAt: number; hasRealDate: boolean },
+  archivedAt: number | undefined,
+  now = Date.now(),
+): string {
+  return archivedAt ? relativeTime(archivedAt, now) : articleRelativeTime(article, now)
+}
+
 export function clockTime(timestamp: number): string {
   const date = new Date(timestamp)
   return `${pad(date.getHours())}:${pad(date.getMinutes())}`

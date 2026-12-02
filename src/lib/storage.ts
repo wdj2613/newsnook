@@ -29,6 +29,13 @@ export const SCHEME_ONBOARDING_KEY = 'scheme-onboarding-seen'
 export const SYNC_SAFETY_SNAPSHOT_KEY = 'sync-safety-snapshot:v1'
 
 /**
+ * 「历史」分组每个条目的归档时间（`{ [articleId]: timestamp }`）。
+ * 首页历史分组按它倒序，让新归档的条目排在最前；与 read / ignored 集合分开存，
+ * 所以既不改变既有键形状，也不进 WebDAV 同步与备份（与「历史只存本机」一致）。
+ */
+export const HISTORY_AT_KEY = 'history-at:v1'
+
+/**
  * 冷启动只镜像这些键。列表/正文缓存已是 localOnly，其余键延后清理即可。
  * 全量 Preferences.keys() + 逐 key get 会明显拖慢 Android 复启。
  */
@@ -40,6 +47,7 @@ const BOOTSTRAP_MIRROR_KEYS = [
   'later-items',
   'later',
   'read',
+  HISTORY_AT_KEY,
   'appUpdate',
   SYNC_STATE_KEY,
   SYNC_JOURNAL_KEY,
@@ -496,8 +504,46 @@ export function saveIdSet(key: IdSetKey, ids: Set<string>): void {
   }, 250)
 }
 
-export function loadLaterArticles(): Article[] {
-  const stored = read<Article[]>('later-items', [])
+/**
+ * 「历史」归档时间表的保留上限。已读 / 已忽略各留 1000 条，取两者并集后再留 2000 条余量；
+ * 超限时按时间淘汰最老的条目，老条目在历史分组里退回按发布时间排序。
+ */
+const HISTORY_AT_LIMIT = 2000
+
+/** 读入归档时间表；脏条目直接丢弃，坏数据不该让历史分组失效 */
+export function loadHistoryStamps(): Record<string, number> {
+  const stored = read<Record<string, unknown> | null>(HISTORY_AT_KEY, null)
+  if (!stored || typeof stored !== 'object' || Array.isArray(stored)) return {}
+  const stamps: Record<string, number> = {}
+  for (const [id, value] of Object.entries(stored)) {
+    if (!id || typeof value !== 'number' || !Number.isFinite(value) || value <= 0) continue
+    stamps[id] = value
+  }
+  return stamps
+}
+
+/** 按最近归档时间裁剪到上限，避免时间表无限增长 */
+export function pruneHistoryStamps(
+  stamps: Record<string, number>,
+  limit = HISTORY_AT_LIMIT,
+): Record<string, number> {
+  const ids = Object.keys(stamps)
+  if (ids.length <= limit) return stamps
+  const kept: Record<string, number> = {}
+  ids
+    .sort((a, b) => (stamps[b] ?? 0) - (stamps[a] ?? 0))
+    .slice(0, limit)
+    .forEach((id) => {
+      kept[id] = stamps[id]!
+    })
+  return kept
+}
+
+export function saveHistoryStamps(stamps: Record<string, number>): void {
+  write(HISTORY_AT_KEY, pruneHistoryStamps(stamps))
+}
+
+export function loadLaterArticles(): Article[] {  const stored = read<Article[]>('later-items', [])
   const items = stored.map(compactCachedArticle)
   if (stored.some((item) => Boolean(item.contentHtml))) write('later-items', items)
   return items

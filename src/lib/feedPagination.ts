@@ -43,6 +43,36 @@ export function sortArticles(items: Article[]): Article[] {
     .map(({ item }) => item)
 }
 
+/**
+ * 「历史」分组专用排序：按**归档时间**倒序——刚归进来的排最前，方便及时找回。
+ *
+ * - 有归档时间的条目一律在前，按时间从新到旧；
+ * - 没有归档时间的老数据（升级前的已读 / 已忽略集合）排在后面，内部沿用发布时间倒序，
+ *   既不丢失也一眼能看出是「更早的归档」；
+ * - 同一条目在同一份 stamps 下排序结果稳定（无时间戳段回落到 `sortArticles` 的规则）。
+ *
+ * 普通分组不受影响：它们仍走 `sortArticles`，保持原有的发布时间时间线。
+ */
+export function sortHistoryArticles(
+  items: Article[],
+  stamps: Readonly<Record<string, number | undefined>>,
+): Article[] {
+  const fallback = sortArticles(items)
+  const rank = new Map(fallback.map((item, index) => [item.id, index]))
+  return [...items].sort((a, b) => {
+    const at = stamps[a.id]
+    const bt = stamps[b.id]
+    if (at !== undefined && bt !== undefined) {
+      if (bt !== at) return bt - at
+    } else if (at !== undefined) {
+      return -1
+    } else if (bt !== undefined) {
+      return 1
+    }
+    return (rank.get(a.id) ?? 0) - (rank.get(b.id) ?? 0)
+  })
+}
+
 /** Refresh replaces the head page but retains pages already loaded below it. */
 export function mergeHeadPage(existing: Article[], incoming: Article[]): Article[] {
   const incomingIds = new Set(incoming.map((item) => item.id))

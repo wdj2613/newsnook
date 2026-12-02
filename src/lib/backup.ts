@@ -23,10 +23,12 @@ import {
   loadPresetsState,
   loadReadingPositions,
   loadSyncSafetySnapshot,
+  saveHistoryStamps,
   saveSyncSafetySnapshot,
   writeRestoredKeys,
 } from './storage'
 import { normalizeReadingPositions, resetReadingPositionCache } from './readingPosition'
+import { resetHistoryStampsCache } from './historyStamps'
 import { normalizePreferences } from '../sources/preferences'
 import { normalizePresetsState } from '../sources/presets'
 import type { Article } from './types'
@@ -297,6 +299,11 @@ export async function restoreBackup(
   if (entries.length) {
     await writeRestoredKeys(entries)
     resetReadingPositionCache()
+    // 恢复「已读标记」会换掉整张 id 集合，归档时间表里对应的旧条目已无意义
+    if (restored.includes('readIds')) {
+      resetHistoryStampsCache()
+      saveHistoryStamps({})
+    }
     log.storage.info('backup restored', { sections: restored })
   }
 

@@ -24,7 +24,7 @@ import {
 } from '../lib/feedArchive'
 import { SCROLL_SURFACE_ATTR } from '../lib/gestureStyles'
 import type { PaginationViewState } from '../lib/feedPagination'
-import { chineseDate, dayBucket, relativeTime } from '../lib/time'
+import { articleGroupBucket, chineseDate, dayBucket, relativeTime } from '../lib/time'
 import type { Article, RefreshProgress, SourceStatus } from '../lib/types'
 import { DEFAULT_TRANSLATION_PREFS } from '../features/translation/config'
 import { useFeedTranslation } from '../features/translation/useFeedTranslation'
@@ -71,6 +71,11 @@ interface Props {
   ignoredIds?: ReadonlySet<string>
   /** 把滚动离开上方且未读的条目归档进「历史」 */
   onIgnoreArticles?: (ids: readonly string[]) => void
+  /**
+   * 历史分组的归档时间表 `{ [articleId]: 归档时间 }`。
+   * 传入后该分组的日期分桶与条目时间都改用「加入历史的时间」，与分组排序自洽。
+   */
+  historyStamps?: Readonly<Record<string, number | undefined>>
   /** 当前分类下选中的单个信源 ID（null 为全部） */
   selectedSourceId?: string | null
   /** 切换选中的单个信源 */
@@ -223,6 +228,7 @@ export const FeedScreen = memo(function FeedScreen({
   onMoveSourceToCategory,
   ignoredIds = EMPTY_ARTICLE_IDS,
   onIgnoreArticles,
+  historyStamps,
   selectedSourceId,
   onSelectSource,
   favoriteSourceIds,
@@ -396,16 +402,25 @@ export const FeedScreen = memo(function FeedScreen({
   // 头条大卡已移除：所有条目统一走卡片/列表渲染，归档后版式不会因「谁被提拔成头条」而跳动
   const rest = articles
 
+  /**
+   * 历史分组按归档时间分桶：否则会出现「今天」组里躺着一条上个月发布的文章，
+   * 与按归档时间排好的顺序互相矛盾。没有归档时间的条目回落到发布时间。
+   */
+  const inHistory = categoryId === IGNORED_CATEGORY_ID
+  const groupStampOf = useCallback(
+    (article: Article) => (inHistory ? historyStamps?.[article.id] : undefined),
+    [historyStamps, inHistory],
+  )
   const grouped = useMemo(() => {
     const map = new Map<string, Article[]>()
     rest.forEach((article) => {
-      const key = dayBucket(article.publishedAt)
+      const key = articleGroupBucket(article, groupStampOf(article))
       const list = map.get(key)
       if (list) list.push(article)
       else map.set(key, [article])
     })
     return Array.from(map.entries())
-  }, [rest])
+  }, [groupStampOf, rest])
 
   // 同一分组内列表内容更新（刷新/分页/已读）时执行优雅入场交错；
   // 切换分组时内容已整页换新，直接从透明淡入会先空一屏，改为就地就绪。
@@ -813,6 +828,7 @@ export const FeedScreen = memo(function FeedScreen({
                   prestored={prestoredIds.has(article.id)}
                   translated={translations.get(article.id)}
                   displayMode={activeTranslationPrefs.displayMode}
+                  archivedAt={groupStampOf(article)}
                   onOpen={onOpen}
                   onSourceClick={onSelectSource}
                   variant="compact-card"
@@ -837,6 +853,7 @@ export const FeedScreen = memo(function FeedScreen({
                       prestored={prestoredIds.has(article.id)}
                       translated={translations.get(article.id)}
                       displayMode={activeTranslationPrefs.displayMode}
+                      archivedAt={groupStampOf(article)}
                       onOpen={onOpen}
                       onSourceClick={onSelectSource}
                       variant="row"
@@ -864,6 +881,7 @@ export const FeedScreen = memo(function FeedScreen({
                         prestored={prestoredIds.has(article.id)}
                         translated={translations.get(article.id)}
                         displayMode={activeTranslationPrefs.displayMode}
+                        archivedAt={groupStampOf(article)}
                         onOpen={onOpen}
                         onSourceClick={onSelectSource}
                         variant="row"
@@ -885,6 +903,7 @@ export const FeedScreen = memo(function FeedScreen({
                   prestored={prestoredIds.has(article.id)}
                   translated={translations.get(article.id)}
                   displayMode={activeTranslationPrefs.displayMode}
+                  archivedAt={groupStampOf(article)}
                   onOpen={onOpen}
                   onSourceClick={onSelectSource}
                   variant="card"

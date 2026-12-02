@@ -7,7 +7,7 @@ import { EditorialCoverPlaceholder } from './EditorialCoverPlaceholder'
 import { feedDisplayTitle } from '../lib/articleTitle'
 import { cleanSummaryText } from '../lib/cleanSummary'
 import type { Article } from '../lib/types'
-import { articleRelativeTime } from '../lib/time'
+import { articleArchivedLabel, articleRelativeTime } from '../lib/time'
 
 interface RowProps {
   /** The legacy feed window observes the actual LI without adding layout wrappers. */
@@ -31,6 +31,11 @@ interface RowProps {
   onCoverResolved?: (article: Article, imageUrl: string) => void
   /** 布局变体：单列横排 (row) / 移动端双栏卡片 (compact-card) / 桌面网格卡片 (card) / 自适应 (auto) */
   variant?: 'row' | 'compact-card' | 'card' | 'auto'
+  /**
+   * 行内时间改用「加入历史的时间」（历史分组传入，未传则显示原文发布时间）。
+   * 分组排序与日期分桶都按归档时间，行内标注也跟着走，三处才自洽。
+   */
+  archivedAt?: number
 }
 
 export const ArticleRow = memo(function ArticleRow({
@@ -48,6 +53,7 @@ export const ArticleRow = memo(function ArticleRow({
   recoverMissingCover = false,
   onCoverResolved,
   variant = 'auto',
+  archivedAt,
 }: RowProps) {
   const [showOriginal, setShowOriginal] = useState(false)
   const showRow = variant === 'row' || variant === 'auto'
@@ -62,6 +68,9 @@ export const ArticleRow = memo(function ArticleRow({
   )
   const originalDisplayTitle = feedDisplayTitle(article.title, article.summary)
   const displaySummary = cleanSummaryText(activeSummary, activeTitle)
+  const timeLabel = archivedAt
+    ? articleArchivedLabel(article, archivedAt)
+    : articleRelativeTime(article)
   const { cover, hasOriginal, onFailed } = useArticleCover(article, {
     recoverMissing: recoverMissingCover,
     onResolved: onCoverResolved,
@@ -145,7 +154,7 @@ export const ArticleRow = memo(function ArticleRow({
                 {article.sourceLabel}
               </span>
               <span aria-hidden className="text-paper-faint/45">·</span>
-              <span className="tabular-nums">{articleRelativeTime(article)}</span>
+              <span className="tabular-nums">{timeLabel}</span>
               {saved && <BookmarkCheck size={11} strokeWidth={1.8} className="text-cinnabar ml-0.5" />}
               {prestored && (
                 <Cloud
@@ -300,7 +309,7 @@ export const ArticleRow = memo(function ArticleRow({
                 {article.sourceLabel}
               </span>
               <span aria-hidden className="shrink-0 text-paper-faint/45">·</span>
-              <span className="shrink-0">{articleRelativeTime(article)}</span>
+              <span className="shrink-0">{timeLabel}</span>
               <span className="ml-auto flex shrink-0 items-center gap-1 text-paper-faint/75">
                 {saved && <BookmarkCheck size={11} strokeWidth={1.65} className="text-cinnabar/85" aria-label="已收藏" />}
                 {prestored && <Cloud size={10.5} strokeWidth={1.35} aria-label="已预存，可离线阅读" />}
@@ -383,7 +392,7 @@ export const ArticleRow = memo(function ArticleRow({
                 {renderTranslateBadge()}
               </div>
               <div className="flex items-center gap-1.5 shrink-0">
-                <span>{articleRelativeTime(article)}</span>
+                <span>{timeLabel}</span>
                 {saved && <BookmarkCheck size={12} strokeWidth={1.8} className="text-cinnabar" />}
                 {prestored && (
                   <Cloud
