@@ -210,12 +210,14 @@ html .editorial-feed-day > .editorial-day-rule {
 }
 
 /* Utility screens speak the same typographic language, but stay functional:
-   editorial headings and simple rules, not oversized imagery or flourishes. */
+   editorial headings and simple rules, not oversized imagery or flourishes.
+   标题栏的大字标题只有一套取值（22px/650/-0.024em，见 design-system.md「标题栏」）：
+   这里只做对齐，不再把设置域标题压到 570 字重、-0.03em 字距。 */
 html .paper-settings-root .paper-settings-header h1,
 html .paper-settings-shell .paper-settings-shell-title {
   font-family: var(--font-display);
-  font-weight: 570;
-  letter-spacing: -0.03em;
+  font-weight: 650;
+  letter-spacing: -0.024em;
 }
 
 html .paper-settings-root .paper-settings-panel {

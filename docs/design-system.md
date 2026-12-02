@@ -1,6 +1,6 @@
 # 色彩与字体统一规范（设计令牌体系）
 
-本文是全 App**视觉层唯一标准**：颜色从哪来、字号有哪几档、字体怎么分工。
+本文是全 App**视觉层唯一标准**：颜色从哪来、字号有哪几档、字体怎么分工、标题栏怎么排。
 新增页面或组件先读本文；间距仍遵循 [`design-spacing.md`](./design-spacing.md)，设置页结构见 [`settings-ui-standard.md`](./settings-ui-standard.md)。
 
 2026-12 完成了一次全量治理，起因是四个真实症状：
@@ -89,7 +89,53 @@
 
 ---
 
-## 4. 校验
+## 4. 标题栏：全 App 只有一个结构
+
+实现只有一份：`src/components/TitleBar.tsx` + `src/styles/editorial-system.css` 的 `.titlebar*`。
+设置域的 `SettingsShell` 已经在内部改用 `TitleBar`，因此二级设置页、历史、收藏与其它页面共用同一行几何、同一套字号与同一列宽。
+
+| 位置 | 内容 | 规格 |
+|---|---|---|
+| 最左 | 返回按钮（有下级才出现） | 44×44 命中区，图标 19–20px、1.6 描边 |
+| 中左 | **大字标题** | `text-title` 22px、`font-display`、字重 650、字距 `-0.024em`、单行省略 |
+| 紧接标题 | **同行小字**（可选） | `text-meta` 12px、`--text-tertiary`、`align-items: baseline`，**不得换到第二行** |
+| 最右 | **至多一个元素** | 提交类按钮（保存／创建），或三点菜单「⋯」，或空 |
+
+列宽与内边距唯一：`max-width: 800px` + 黄金比例 `page-x`（`--gr-3` / `--gr-4` / `--gr-5`）。页面不得再写自己的标题栏高度（如 `68px`）、私有 gap 或第二套字号。
+
+### 允许
+
+- 标题 + 一行小字（篇数、当前预设、版本号、已选数量这类**状态**）。
+- 右侧一个提交动作：保存、创建、完成。
+- 右侧一个三点菜单；菜单内容由调用方传入 `more`，开合、点击外部关闭、Esc 与 Android 返回键都由 `TitleBar` 处理。
+
+### 禁止
+
+- 品牌行、品牌圆点、标语（「更大的世界，更好的判断」这类）。
+- 独立成行的解释性副标题（旧 `.paper-settings-shell-caption` 的下行副文案；该类名现在是同行小字的别名）。
+- 两个及以上并排的功能按钮（搜索 + 切换 + 更多这类）；只留一个，其余进内容分组或三点菜单。
+- 页面私有的标题栏高度、间距、字号、字距覆盖。
+
+### 字号档位
+
+标题只用 `text-title`（22px），同行小字只用 `text-meta`（12px）。这两档之外的取值都会被 `npm run test:design-token` 拦下。
+
+### 复用
+
+```tsx
+<TitleBar
+  back={<button type="button" aria-label="返回" className="titlebar-back-button">…</button>}
+  title="阅读历史"
+  meta="共 12 篇"
+  action={<SettingsButton variant="primary">保存</SettingsButton>}
+/>
+```
+
+`SettingsShell` 的便捷写法：`caption`（旧名，现在同行）、`meta`、`count` 三者等价，`meta` 优先；`action` 与 `more` 二选一，同时给出时以 `action` 为准。
+
+---
+
+## 5. 校验
 
 ```bash
 npm run test:design-token   # 字号越档、调色板残留、mono 包中文、第二块画布

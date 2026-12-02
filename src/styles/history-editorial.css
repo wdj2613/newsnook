@@ -26,74 +26,25 @@
 }
 .history-archive-shell :is(button,input) { font-family: inherit; -webkit-tap-highlight-color:transparent; }
 .history-archive-shell :is(button,input):focus-visible { outline:2px solid var(--history-accent); outline-offset:2px; }
+/*
+ * 标题栏不再由本页私有定义：历史/收藏与其它页面共用 .titlebar
+ * （editorial-system.css）。这里只保留属于本页内容的列表、搜索与底栏样式，
+ * 否则就会出现「历史页顶栏 68px、其它页 44px」这类第二块画布。
+ */
 .history-archive-shell .paper-settings-shell-header {
   position:relative;
   z-index:15;
   flex:none;
-  height:68px;
-  padding:0;
   background:var(--history-bg);
   border:0;
   -webkit-backdrop-filter:none;
   backdrop-filter:none;
 }
-.history-archive-shell .paper-settings-shell-header-inner {
-  display:flex;
-  align-items:center;
-  height:100%;
-  max-width:760px;
-  padding-inline:18px 13px;
-}
-.history-archive-shell .paper-settings-shell-header-inner > div {
-  display:flex;
-  align-items:center;
-  width:100%;
-  min-width:0;
-  gap:9px;
-}
-.history-archive-shell .paper-settings-shell-header-inner > div > button[aria-label="返回"] {
-  margin-left:-9px;
-  margin-right:0;
-  width:42px;
-  height:42px;
-  border-radius:12px;
-  color:var(--history-soft);
-}
-.history-archive-shell .paper-settings-shell-header-inner > div > div {
-  min-width:0;
-  flex:1;
-}
-.history-archive-shell .paper-settings-shell-header-inner > div > div > div {
-  align-items:center;
-  gap:8px;
-}
-.history-archive-shell .paper-settings-shell-header .paper-settings-shell-title {
-  display:flex;
-  min-width:0;
-  align-items:baseline;
-  gap:9px;
-  margin:0;
-  font-family:var(--font-display);
-  font-size: 22.0px;
-  line-height:1.3;
-  font-weight:650;
-  letter-spacing:-.05em;
-  overflow:visible;
-  text-overflow:clip;
-  white-space:nowrap;
-  color:var(--history-fg);
-}
-.history-archive-head-count {
-  flex:none;
-  font-family:var(--font-body);
-  font-size: 12.0px;
-  font-weight:500;
-  letter-spacing:0;
-  color:var(--history-faint);
-}
+/* 篇数 / 已选：与标题同行的小字，沿用共享 .titlebar-meta 的字号与颜色。 */
+.history-archive-head-count { flex:none; }
 .history-archive-header-actions { display:flex; align-items:center; flex:none; gap:0; }
 .history-archive-manage {
-  height:42px;
+  height:44px;
   padding:0 9px;
   border:0;
   border-radius:10px;
@@ -108,8 +59,8 @@
 .history-archive-header-more {
   display:grid;
   place-items:center;
-  height:42px;
-  width:38px;
+  height:44px;
+  width:44px;
   padding:0;
   border:0;
   border-radius:10px;
@@ -119,7 +70,7 @@
 .history-archive-manage:active,.history-archive-header-more:active { background:var(--history-surface); }
 .history-archive-menu {
   position:absolute;
-  top:44px;
+  top:46px;
   right:0;
   z-index:30;
   width:180px;
@@ -145,7 +96,7 @@
 }
 .history-archive-menu button:active { background:var(--history-field); }
 .history-archive-shell .paper-settings-shell-toolbar { z-index:10; background:var(--history-bg); }
-.history-archive-toolbar { width:100%; max-width:760px; margin:0 auto; padding:0 18px; }
+.history-archive-toolbar { width:100%; max-width:800px; margin:0 auto; padding:0 var(--gr-3); }
 .history-archive-search {
   display:flex;
   align-items:center;
@@ -175,13 +126,13 @@
 .history-archive-search-clear { display:grid; place-items:center; flex:none; width:24px; height:24px; border:0; border-radius:50%; background:var(--history-rule); color:var(--history-soft); }
 .history-archive-filter-scroll {
   margin-top:17px;
-  margin-right:-18px;
+  margin-right:calc(var(--gr-3) * -1);
   overflow-x:auto;
   overscroll-behavior-x:contain;
   scrollbar-width:none;
 }
 .history-archive-filter-scroll::-webkit-scrollbar { display:none; }
-.history-archive-filters { display:flex; gap:7px; width:max-content; min-height:42px; padding:0 18px 1px 0; }
+.history-archive-filters { display:flex; gap:7px; width:max-content; min-height:42px; padding:0 var(--gr-3) 1px 0; }
 .history-archive-filter {
   display:flex;
   align-items:center;
@@ -203,7 +154,8 @@
 .history-archive-sort { display:flex; align-items:center; gap:4px; min-height:44px; border:0; border-radius:8px; padding:0 0 0 9px; color:var(--history-soft); background:transparent; font-size: 12.0px; white-space:nowrap; }
 .history-archive-sort:active { color:var(--history-accent); }
 .history-archive-shell .paper-settings-shell-scroll { background:var(--history-bg); }
-.history-archive-shell .paper-settings-shell-scroll > div { max-width:760px; padding:0 0 26px; }
+/* 与 .titlebar-row 同一列宽、同一左右基线：标题与列表不能各缩进一次。 */
+.history-archive-shell .paper-settings-shell-scroll > div { max-width:800px; padding:0 0 26px; }
 .history-archive-content { min-height:100%; }
 .history-archive-day {
   position:sticky;
@@ -249,7 +201,7 @@
 .history-archive-check { position:absolute; top:20px; left:18px; display:flex; align-items:center; justify-content:center; width:21px; height:21px; border:1.5px solid var(--history-faint); border-radius:7px; color:transparent; }
 .history-archive-entry--selected .history-archive-check { background:var(--history-accent); border-color:var(--history-accent); color:var(--history-accent-on); }
 .history-archive-shell > footer { background:var(--history-glass); border-top:1px solid var(--history-rule); }
-.history-archive-shell > footer > div { max-width:760px; padding:10px 20px; }
+.history-archive-shell > footer > div { max-width:800px; padding:10px var(--gr-3); }
 .history-archive-manage-footer { display:flex; align-items:center; justify-content:space-between; min-height:46px; gap:10px; }
 .history-archive-select-all { padding:10px 0; border:0; background:none; color:var(--history-soft); font-size: 14.0px; font-weight:550; white-space:nowrap; }
 .history-archive-manage-right { display:flex; align-items:center; gap:10px; color:var(--history-muted); font-size: 12.0px; white-space:nowrap; }
@@ -274,8 +226,7 @@
 /* 明色方案的弹层遮罩取当前主题的墨色；夜间从底色取遮罩。 */
 html[data-theme='light'] .history-archive-sheet-backdrop { background:rgb(var(--tone-paper-rgb) / .55); }
 @media(max-width:360px) {
-  .history-archive-shell .paper-settings-shell-header-inner { padding-right:10px; padding-left:15px; }
-  .history-archive-shell .paper-settings-shell-header .paper-settings-shell-title { font-size: 22.0px; gap:6px; }
+  /* 标题栏本身不再有本页私有覆盖；窄屏只收紧本页工具栏与列表留白。 */
   .history-archive-manage { padding-inline:5px; }
   .history-archive-toolbar { padding-inline:16px; }
   .history-archive-filter-scroll { margin-right:-16px; }

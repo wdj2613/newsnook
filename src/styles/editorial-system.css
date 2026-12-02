@@ -404,6 +404,171 @@ html [data-surface='tabbar'] button[aria-current='page'] {
   font-weight: 600;
 }
 
+/* -------------------------------------------------------------------------
+ * 标题栏（全 App 唯一结构，见 docs/design-system.md「标题栏」）
+ * 返回（有则最左）+ 大字标题 + 同行小字 + 右侧至多一个元素。
+ * 这里同时是字号、字距、内边距与最大宽度的唯一来源：页面不得再覆盖标题栏
+ * 的 22px/650/-0.024em、内边距或列宽，否则又会出现第二块「画布」。
+ * ---------------------------------------------------------------------- */
+.titlebar {
+  flex: none;
+  /* 上下留白也只有一份：页面不再各自写 68px 顶栏或私有 py。 */
+  padding: 12px 0 13px;
+  background: var(--surface-canvas);
+  color: var(--text-primary);
+}
+.titlebar-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  max-width: 800px;
+  min-height: 44px;
+  margin-inline: auto;
+  padding-inline: var(--gr-3);
+}
+/* 与 .page-x 完全同档：标题栏与正文用同一条左右基线，不各自缩进。 */
+@media (min-width: 640px) {
+  .titlebar-row { padding-inline: var(--gr-4); }
+}
+@media (min-width: 768px) {
+  .titlebar-row { padding-inline: var(--gr-4); }
+}
+@media (min-width: 1024px) {
+  .titlebar-row { padding-inline: var(--gr-5); }
+}
+@media (min-width: 1280px) {
+  .titlebar-row { padding-inline: var(--gr-5); }
+}
+/* 返回按钮保留 44×44 可点面积，图标视觉居中；负外边距抵消图标四周留白。 */
+.titlebar-back {
+  display: flex;
+  flex: none;
+  align-items: center;
+}
+.titlebar-back-button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin-left: -8px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--text-primary);
+  transition: background 160ms ease;
+}
+.titlebar-back-button:active {
+  background: var(--pressed-surface);
+}
+.titlebar-main {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  align-items: baseline;
+  gap: 10px;
+}
+.titlebar-title {
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
+  font-family: var(--font-display);
+  font-size: 22.0px;
+  font-weight: 650;
+  letter-spacing: -0.024em;
+  line-height: 1.3;
+  color: var(--text-primary);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* 同行小字：12px / 次级色，永远与标题同一基线，不换行、不另起一行。
+   .paper-settings-shell-* 与 .history-archive-head-count 是历史类名别名。
+   允许压缩并省略（计数本身很短，实际不会缩），避免长文案把一行顶出屏幕。 */
+.titlebar-meta,
+.paper-settings-shell-meta,
+.paper-settings-shell-count,
+.paper-settings-shell-caption,
+.history-archive-head-count {
+  flex: 0 1 auto;
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
+  font-family: var(--font-body);
+  font-size: 12.0px;
+  font-weight: 500;
+  letter-spacing: 0;
+  line-height: 1.4;
+  color: var(--text-tertiary);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* 页面把计数塞在标题里（旧写法）时仍保持同行、同一基线。 */
+.titlebar-title > .titlebar-meta,
+.titlebar-title > .history-archive-head-count,
+.titlebar-title > .paper-settings-shell-meta,
+.titlebar-title > .paper-settings-shell-count {
+  margin-left: 10px;
+}
+.titlebar-trailing {
+  display: flex;
+  flex: none;
+  align-items: center;
+}
+.titlebar-more {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+.titlebar-more-trigger {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin-right: -8px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--text-secondary);
+  transition: background 160ms ease, color 160ms ease;
+}
+.titlebar-more-trigger:hover,
+.titlebar-more-trigger[aria-expanded='true'] {
+  background: var(--hover-surface);
+  color: var(--text-primary);
+}
+.titlebar-more-menu {
+  position: absolute;
+  top: 46px;
+  right: 0;
+  z-index: 30;
+  min-width: 180px;
+  padding: 5px;
+  border: 1px solid var(--rule-strong);
+  border-radius: 13px;
+  background: var(--surface-overlay);
+  box-shadow: var(--shadow-lift);
+}
+.titlebar-more-menu button {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: 100%;
+  min-height: 44px;
+  padding: 10px;
+  border: 0;
+  border-radius: 9px;
+  background: none;
+  color: var(--text-primary);
+  font-family: var(--font-body);
+  font-size: 14.0px;
+  text-align: left;
+}
+.titlebar-more-menu button:active {
+  background: var(--surface-sunken);
+}
+
 /* Main settings and all nested routes use the same type hierarchy and column. */
 html .paper-settings-root,
 html .paper-settings-shell {
@@ -412,9 +577,26 @@ html .paper-settings-shell {
 html .paper-settings-container {
   max-width: 960px;
 }
-html .paper-settings-shell-header-inner,
 html .paper-settings-shell-scroll > div {
   max-width: 800px;
+}
+/* 设置页标题栏 = 共享 .titlebar 的同一列宽与同一字级，不再单独开一套尺寸。
+   优先级高于各页面自带的 `.sw-shell ...` / 历史页私有覆盖，防止出现第二块画布。 */
+html .paper-settings-shell .paper-settings-shell-header-inner {
+  max-width: 800px;
+  padding-inline: var(--gr-3);
+}
+@media (min-width: 640px) {
+  html .paper-settings-shell .paper-settings-shell-header-inner { padding-inline: var(--gr-4); }
+}
+@media (min-width: 768px) {
+  html .paper-settings-shell .paper-settings-shell-header-inner { padding-inline: var(--gr-4); }
+}
+@media (min-width: 1024px) {
+  html .paper-settings-shell .paper-settings-shell-header-inner { padding-inline: var(--gr-5); }
+}
+@media (min-width: 1280px) {
+  html .paper-settings-shell .paper-settings-shell-header-inner { padding-inline: var(--gr-5); }
 }
 html .paper-settings-shell-header {
   border-bottom: 1px solid var(--ui-rule);

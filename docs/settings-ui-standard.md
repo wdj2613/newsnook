@@ -68,6 +68,18 @@
 
 不归为按钮的控件：`ToggleSwitch`（38×22 开关）、`SegmentedControl`（等分分段）、`OptionPickerDialog` 的列表项（整行列表，min-h 44+）、整行入口（`page-x w-full`，min-h 55+）。
 
+### 按钮位置规则（标题栏只剩一个动作位）
+
+二级页标题栏的结构唯一（见 [`design-system.md`](./design-system.md#4-标题栏全-app-只有一个结构)）：返回 + 大字标题 + 同行小字 + **右侧至多一个元素**。
+
+- **标题栏的按钮位只留给单一提交动作**：保存、创建、完成、同步这一档。它是"离开本页前必须做的事"，放右上角用户才找得到。
+- 其余动作一律进**内容分组**（自己的行、自己的按钮，走 `SettingsButton`），或收进**三点菜单**（`TitleBar` 的 `more`）。
+- 搜索、切换视图、批量选择这类"浏览辅助"不是提交动作：放内容区顶部的 `toolbar`，不要和提交按钮并排塞进标题栏。
+- 标题栏里出现第二个按钮即违规。"全选 + 排序 + 更多"并排是历史遗留写法，改为「一个『⋯』菜单」。
+- 破坏性动作（删除、清空）不放标题栏，即使它是单一动作——它需要二次确认，属于内容分组。
+
+`SettingsShell` 的对应 props：`action`（提交动作）与 `more`（三点菜单内容）二选一；同时给出时以 `action` 为准，`more` 不渲染。
+
 ## 4. 背景与边框
 
 - 页面底色只能引用 `--surface-canvas`（透过 `.paper-settings-root` 的 `--paper-bg`）：设置域**不再**为任何主题方案写死纸色，否则「我的」、其它设置页与阅读历史会出现三段不同底色。
@@ -87,9 +99,12 @@
 - 不新增原生 `select` / `alert` / `confirm` / `prompt`。
 - 不把设置做成底部弹窗、手风琴或就地展开面板。
 - 不在 `src/` 里写 `console.*`；日志走 `lib/logger.ts`。
+- 不给标题栏加第二个右侧元素，也不把解说文字挪到标题下方另起一行（`.paper-settings-shell-caption` 现在就是同行小字的别名）。
+- 不写页面私有的标题栏高度、内边距、字号或字距覆盖：历史和收藏页曾经把顶栏写成 `68px` + `-0.05em`，与其它页并排就是两块画布。
 
 ## 6. 本次迁移清单
 
+- 标题栏归一：`SettingsShell` 内部改用 `src/components/TitleBar.tsx`；`caption` 从"标题下方说明"改为"与标题同行的小字"，并新增 `meta` / `count` 便捷写法。历史页与收藏页删除私有的 68px 顶栏、`-0.05em` 字距与私有 gap，走共享 `.titlebar`。
 - `WebDavSyncScreen`：7 个按钮全量迁移；凭据/同步/冲突分组补 `page-x py-4`；并排按钮改 `.settings-btn-row`（越界修复）。
 - `WikiSettingsScreen`（新增）：划词百科改为标准二级页，复用 `SettingsShell` / `SettingsSection` / `ToggleSwitch` / `OptionPickerDialog`；原浮层设置视图与下拉删除。
 - `CategoryEditScreen`：删除确认从 rose 改 `danger` 标准按钮。
@@ -104,6 +119,8 @@ npm run lint                       # 不得新增 error
 npx tsc -b --pretty false
 npm run test:wiki                  # 含 wiki-settings-ui.test.tsx
 npm run test:settings-paper && npm run test:settings-back && npm run test:settings-section-plain
+npm run test:settings-pages && npm run test:reading-history-ui && npm run test:favorites
+npm run test:design-token
 npm run test:webview-css-compat
 npm run build
 ```
