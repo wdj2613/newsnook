@@ -38,7 +38,8 @@ assert.doesNotMatch(
 
 // Reader toolbar regressions explicitly named by product requirements.
 assert.match(reader, /aria-label=\{speedReadState[\s\S]*?<span[\s\S]*?速读/)
-assert.match(reader, /aria-label=\{saved \? '取消收藏' : '收藏'\}/)
+assert.match(reader, /aria-label=\{favorited \? '取消收藏' : '收藏文章'\}/)
+assert.match(reader, /aria-label=\{saved \? '移出稍后读' : '加入稍后读'\}/)
 assert.match(speedRead, /aria-label="AI 速读"/)
 
 // Long-press category/source controls also suppress the Android native callout.
