@@ -8,7 +8,7 @@ import assert from 'node:assert/strict'
 import {
   createMemorySecureStore,
   secureSecretKey,
-} from '../src/features/account/secureStore'
+} from '../src/features/secureStorage/secureStore'
 import {
   getRuntimeSecrets,
   hydrateRuntimeSecrets,
@@ -18,7 +18,7 @@ import {
   sanitizeForPersistence,
   setNativeSecretsForTests,
   withRuntimeSecrets,
-} from '../src/features/account/secretStore'
+} from '../src/features/secureStorage/secretStore'
 import {
   PROXY_URL_SECRET_KEY,
   SECRET_FIELDS,
@@ -26,7 +26,7 @@ import {
   collectSecrets,
   stripSecrets,
   translationSecretKey,
-} from '../src/features/account/secretFields'
+} from '../src/features/secureStorage/secretFields'
 import { loadPreferences, savePreferences } from '../src/lib/storage'
 import { DEFAULT_PREFERENCES, normalizePreferences, type Preferences } from '../src/sources/preferences'
 

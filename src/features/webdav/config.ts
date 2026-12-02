@@ -13,7 +13,7 @@
 import { Capacitor } from '@capacitor/core'
 
 import { readRaw, writeRawOrThrow } from '../../lib/storage'
-import { SecureStoreNative, isSecureStoreAvailable } from '../account/native'
+import { SecureStoreNative, isSecureStoreAvailable } from '../secureStorage/native'
 import {
   DEFAULT_SYNC_SCOPES,
   normalizeSyncScopes,

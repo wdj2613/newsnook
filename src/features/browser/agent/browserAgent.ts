@@ -1,5 +1,5 @@
 import {Capacitor, CapacitorHttp, registerPlugin, type PluginListenerHandle} from '@capacitor/core'
-import {getSecureStore} from '../../account/secureStore'
+import {getSecureStore} from '../../secureStorage/secureStore'
 import {normalizeOpenAiBaseUrl} from '../../translation/openai'
 import {validateBrowserConfigRequest} from './browserConfig'
 

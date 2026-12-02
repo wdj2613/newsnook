@@ -81,7 +81,7 @@ newsnook/
 │   ├── hooks/                   # useFeeds / usePreferences / usePresets …
 │   ├── sources/                 # registry · categories · presets · preferences
 │   ├── features/                # 领域能力（按边界分包）
-│   │   ├── account/             # Keystore 安全存储与 Secret 水合（无账户/登录）
+│   │   ├── secureStorage/       # Keystore 安全存储与 Secret 水合（无账户/登录）
 │   │   ├── webdav/              # WebDAV 分区同步 · 范围 · 冲突裁决
 │   │   ├── translation/         # TranslationService + Provider 接口
 │   │   ├── proxy/               # 智能分流 / 隧道 / 原生 HTTP
@@ -119,7 +119,7 @@ newsnook/
 | 列表拉取与缓存 | `hooks/useFeeds.ts` · `lib/http.ts` · `lib/storage.ts` |
 | 配置备份与恢复 | `lib/backup.ts` · `components/BackupPanel.tsx`（入口在 `screens/settings/StorageScreen.tsx`）；本地文件备份不依赖任何远端服务 |
 | WebDAV 配置同步 | `features/webdav/`：`client.ts`（WebDAV 读写） · `scopes.ts`（同步分区与键白名单） · `syncDocument.ts`（文档合并与冲突裁决） · `useWebDavSync.ts`（接 React）；入口在 `screens/settings/WebDavSyncScreen.tsx`，说明见 [`docs/sync-webdav.md`](./docs/sync-webdav.md)，测试 `test:webdav-sync-scopes` / `test:webdav-config` |
-| Secret 安全存储 | `features/account/`：`secureStore.ts`（Android Keystore 加密） · `secretStore.ts`（运行时 Secret 水合） · `secretFields.ts` · `native.ts`；**本目录不再包含账户/登录**，仅作密码学存储层被 WebDAV 与偏好复用 |
+| Secret 安全存储 | `features/secureStorage/`：`secureStore.ts`（Android Keystore 加密） · `secretStore.ts`（运行时 Secret 水合） · `secretFields.ts` · `native.ts`；**不含账户/登录**，仅作密码学存储层被 WebDAV、浏览器代理与偏好复用 |
 | 阅读位置记忆 | `lib/readingPosition.ts`（`newsnook:reading-pos`；按文章记滚动位置） |
 | 分享 / 阅读器溢出菜单 | `lib/shareToken.ts`（v2 token 编解码，App 与边缘 worker 共用） · `lib/shareLink.ts`（站内短链 `news.aizeek.com/a/<token>` 组装 + 深链冷启动） · `lib/articleId.ts`（收发两端共用的条目 id 规则） · `lib/shareArticle.ts` · `components/ShareArticleSheet.tsx` · `components/ReaderMoreMenu.tsx` · `functions/lib/shareCard.ts`（爬虫抓 `/a/*` 时的 Open Graph 卡片） |
 | 本地离线搜索 | `lib/localSearch.ts` · `screens/settings/LocalSearchScreen.tsx`（与 `web-catalog` 的联网站内搜索无关） |

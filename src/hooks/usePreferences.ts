@@ -5,7 +5,7 @@ import {
   persistRuntimeSecrets,
   sanitizeForPersistence,
   withRuntimeSecrets,
-} from '../features/account/secretStore'
+} from '../features/secureStorage/secretStore'
 import { setRuntimeProxyPrefs } from '../lib/http'
 import { setRuntimeRssHubInstances } from '../features/rsshub/fetch'
 import { setRuntimeWifiOnlyAutoLoadMedia } from '../lib/mediaLoadRuntime'

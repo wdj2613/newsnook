@@ -8,7 +8,7 @@ import { WebAppDownloadBanner } from './components/WebAppDownloadBanner'
 import {
   hydrateRuntimeSecrets,
   migrateLegacyNativeSecretsOnce,
-} from './features/account/secretStore'
+} from './features/secureStorage/secretStore'
 import { initCompositorWakeListener } from './lib/compositorWake'
 import { ANDROID_APP_DOWNLOAD_URL, shouldShowWebAppDownloadBanner } from './lib/appDownload'
 import { applyNativeChrome } from './lib/nativeChrome'
