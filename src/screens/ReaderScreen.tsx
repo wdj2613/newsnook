@@ -1,6 +1,6 @@
 import { memo, useCallback, useEffect, useMemo, useRef, useState, type MutableRefObject, type RefObject } from 'react'
 import { Capacitor } from '@capacitor/core'
-import { ArrowLeft, BookmarkCheck, BookmarkPlus, ChevronDown, Globe, Languages, LoaderCircle, MessageSquare, MoreHorizontal, RefreshCw, ScrollText, Star, Volume2, X } from 'lucide-react'
+import { ArrowLeft, BookmarkCheck, BookmarkPlus, Globe, LoaderCircle, MessageSquare, MoreHorizontal, RefreshCw, ScrollText, Star, Volume2, X } from 'lucide-react'
 
 import { AiSpeedReadPanel } from '../components/AiSpeedReadPanel'
 import { ImageLightbox } from '../components/ImageLightbox'
@@ -1414,193 +1414,73 @@ export function ReaderScreen({
       >
         <header
           data-surface="reader-chrome"
-          className={`editorial-reader-toolbar shrink-0 pt-1 pb-1 border-b border-haze/30 bg-ink/90 backdrop-blur-md sticky top-0 z-20 ${
+          className={`editorial-reader-toolbar titlebar shrink-0 sticky top-0 z-20 ${
             !chromeVisible ? 'hidden' : ''
           }`}
         >
-          <div className="page-x lg:px-8 max-w-4xl mx-auto w-full flex items-center justify-between gap-2">
-            <button type="button" onClick={onClose} aria-label="返回列表" className="flex h-9 w-9 shrink-0 items-center justify-center hover:text-paper">
-              <ArrowLeft size={18} strokeWidth={1.6} className="text-paper" />
-            </button>
-            <span className="min-w-0 flex-1 truncate text-center font-mono text-label lg:text-meta tracking-[0.18em] text-paper-faint">
-              {article.sourceName}
-            </span>
-            <div className="flex shrink-0 items-center gap-1">
+          <div className="titlebar-row">
+            <div className="titlebar-back">
               <button
                 type="button"
-                disabled={loadState !== 'ready'}
-                onClick={() => void toggleTranslation()}
-                aria-expanded={translationMenuOpen}
-                aria-haspopup="dialog"
-                aria-label={
-                  translationState === 'loading'
-                    ? '取消翻译'
-                    : translationState === 'error'
-                      ? '重新翻译'
-                      : translated
-                        ? `译文显示方式（当前：${currentTranslationMode === 'original' ? '原文' : currentTranslationMode === 'compare' ? '双语对照' : '仅显示译文'}）`
-                        : '翻译正文'
-                }
-                className={`flex h-9 items-center gap-1 px-1.5 rounded-lg transition-colors duration-200 disabled:opacity-40 ${
-                  translationMenuOpen ? 'bg-paper/10' : 'hover:bg-paper/5'
-                }`}
+                onClick={onClose}
+                aria-label="返回列表"
+                className="titlebar-back-button"
               >
-                {translationState === 'loading' ? (
-                  <LoaderCircle size={14} strokeWidth={1.7} className="animate-spin text-cinnabar-soft" />
-                ) : (
-                  <Languages
-                    size={14}
-                    strokeWidth={1.7}
-                    className={showTranslation ? 'text-cinnabar' : 'text-paper-muted'}
-                  />
-                )}
-                <span
-                  className={`font-mono text-label tracking-[0.08em] ${
-                    showTranslation ? 'text-cinnabar-soft font-medium' : 'text-paper-muted'
-                  }`}
-                >
-                  {translationState === 'loading'
-                    ? '翻译中'
-                    : translationState === 'error'
-                      ? '重试'
-                      : !translated
-                        ? '翻译'
-                        : currentTranslationMode === 'original'
-                          ? '原文'
-                          : currentTranslationMode === 'compare'
-                            ? '双语'
-                            : '译文'}
-                </span>
-                {translated && (
-                  <ChevronDown
-                    size={11}
-                    strokeWidth={2}
-                    className={`text-paper-faint transition-transform duration-200 ${
-                      translationMenuOpen ? 'rotate-180 text-cinnabar-soft' : ''
-                    }`}
-                  />
-                )}
+                <ArrowLeft size={19} strokeWidth={1.6} aria-hidden />
               </button>
-              {canSpeedRead && (
-                <button
-                  type="button"
-                  onClick={openSpeedRead}
-                  aria-expanded={speedReadOpen}
-                  aria-label={speedReadState === 'loading' ? '速读生成中' : speedReadOpen ? '查看速读' : '打开速读'}
-                  className="flex h-9 items-center gap-1 px-1 transition-colors duration-200"
-                >
-                  {speedReadState === 'loading' ? (
-                    <LoaderCircle size={14} strokeWidth={1.7} className="animate-spin text-cinnabar-soft" />
-                  ) : (
-                    <ScrollText
-                      size={14}
-                      strokeWidth={1.7}
-                      className={speedReadOpen ? 'text-cinnabar' : 'text-paper-muted'}
-                    />
-                  )}
-                  <span
-                    className={`font-mono text-label tracking-[0.08em] ${
-                      speedReadOpen || speedReadState === 'loading' ? 'text-cinnabar-soft' : 'text-paper-muted'
-                    }`}
-                  >
-                    {speedReadState === 'loading' ? '速读中' : '速读'}
-                  </span>
-                </button>
-              )}
-              <button
-                type="button"
-                disabled={loadState !== 'ready' || !readAloudDocument?.segments.length}
-                onClick={toggleReadAloud}
-                aria-label={readAloudBusy ? '暂停朗读' : readAloudCurrent && readAloudState === 'paused' ? '继续朗读' : '朗读文章'}
-                aria-pressed={readAloudBusy}
-                className="flex h-9 items-center gap-1 px-1 transition-colors duration-200 disabled:opacity-35"
-              >
-                {readAloudCurrent && readAloudState === 'loading' ? (
-                  <LoaderCircle size={14} strokeWidth={1.7} className="animate-spin text-cinnabar-soft" />
-                ) : (
-                  <Volume2
-                    size={14}
-                    strokeWidth={1.7}
-                    className={readAloudCurrent && readAloudState !== 'idle' ? 'text-cinnabar' : 'text-paper-muted'}
-                  />
-                )}
-                <span
-                  className={`hidden font-mono text-label tracking-[0.08em] min-[430px]:inline ${
-                    readAloudCurrent && readAloudState !== 'idle' ? 'text-cinnabar-soft' : 'text-paper-muted'
-                  }`}
-                >
-                  {readAloudCurrent && readAloudState === 'loading'
-                    ? '准备中'
-                    : readAloudBusy
-                      ? '暂停'
-                      : readAloudCurrent && readAloudState === 'paused'
-                        ? '继续'
-                        : '朗读'}
-                </span>
-              </button>
+            </div>
+            <div className="titlebar-main">
+              <h1 className="titlebar-title">{article.sourceName}</h1>
+              <p className="titlebar-meta">
+                {originHost || articleRelativeTime(article)}
+              </p>
+            </div>
+            <div className="titlebar-trailing">
               <button
                 type="button"
                 onClick={() => onToggleFavorite(laterArticle)}
                 aria-pressed={favorited}
                 aria-label={favorited ? '取消收藏' : '收藏文章'}
-                className="flex h-9 items-center gap-1 px-1 transition-colors duration-200"
+                className={`flex h-9 items-center gap-1.5 rounded-[9px] px-2 text-meta font-medium transition-colors ${
+                  favorited ? 'text-cinnabar-soft' : 'text-paper-muted hover:text-paper'
+                }`}
               >
                 <Star
-                  size={14}
+                  size={16}
                   strokeWidth={1.7}
                   fill={favorited ? 'currentColor' : 'none'}
-                  className={favorited ? 'text-cinnabar' : 'text-paper-muted'}
+                  aria-hidden
                 />
-                <span
-                  className={`hidden font-mono text-label tracking-[0.08em] min-[390px]:inline ${
-                    favorited ? 'text-cinnabar-soft' : 'text-paper-muted'
-                  }`}
-                >
-                  {favorited ? '已收藏' : '收藏'}
-                </span>
+                <span className="hidden min-[430px]:inline">{favorited ? '已收藏' : '收藏'}</span>
               </button>
               <button
                 type="button"
                 onClick={() => onToggleLater(laterArticle)}
                 aria-pressed={saved}
                 aria-label={saved ? '移出稍后读' : '加入稍后读'}
-                className="flex h-9 items-center gap-1 px-1 transition-colors duration-200"
+                className={`flex h-9 items-center gap-1.5 rounded-[9px] px-2 text-meta font-medium transition-colors ${
+                  saved ? 'text-cinnabar-soft' : 'text-paper-muted hover:text-paper'
+                }`}
               >
                 {saved ? (
-                  <BookmarkCheck size={14} strokeWidth={1.7} className="text-cinnabar" />
+                  <BookmarkCheck size={16} strokeWidth={1.7} aria-hidden />
                 ) : (
-                  <BookmarkPlus size={14} strokeWidth={1.7} className="text-paper-muted" />
+                  <BookmarkPlus size={16} strokeWidth={1.7} aria-hidden />
                 )}
-                <span className={`hidden font-mono text-label tracking-[0.08em] min-[390px]:inline ${saved ? 'text-cinnabar-soft' : 'text-paper-muted'}`}>
-                  {saved ? '已稍后读' : '稍后读'}
-                </span>
+                <span className="hidden min-[430px]:inline">{saved ? '已稍后读' : '稍后读'}</span>
               </button>
-              {canComment && (
+              <div className="titlebar-more">
                 <button
                   type="button"
-                  onClick={() => setCommentsOpen(true)}
-                  aria-label="查看跟贴与评论"
-                  className="flex h-9 items-center gap-1 px-1 text-paper-muted hover:text-cinnabar transition-colors duration-200"
+                  onClick={() => setMoreMenuOpen(true)}
+                  aria-label="更多操作：翻译、跟贴、分享、复制链接、浏览器核对原文"
+                  aria-haspopup="dialog"
+                  aria-expanded={moreMenuOpen}
+                  className="titlebar-more-trigger"
                 >
-                  <MessageSquare size={14} strokeWidth={1.7} className={commentsOpen ? 'text-cinnabar' : 'text-paper-muted'} />
-                  <span className={`font-mono text-label tracking-[0.08em] ${commentsOpen ? 'text-cinnabar-soft' : 'text-paper-muted'}`}>
-                    {commentCount != null && commentCount > 0 ? commentCount : '跟贴'}
-                  </span>
+                  <MoreHorizontal size={20} strokeWidth={1.7} aria-hidden />
                 </button>
-              )}
-              <button
-                type="button"
-                onClick={() => setMoreMenuOpen(true)}
-                aria-label="更多操作：分享、复制链接、浏览器核对原文"
-                aria-expanded={moreMenuOpen}
-                className="flex h-9 w-9 shrink-0 items-center justify-center hover:text-paper"
-              >
-                <MoreHorizontal
-                  size={16}
-                  strokeWidth={1.7}
-                  className={moreMenuOpen ? 'text-cinnabar' : 'text-paper-muted'}
-                />
-              </button>
+              </div>
             </div>
           </div>
         </header>
@@ -1943,6 +1823,79 @@ export function ReaderScreen({
         hasOriginUrl={Boolean(originUrl)}
         canExportMarkdown={loadState === 'ready' && Boolean(html.trim())}
         exportingMarkdown={exportingMarkdown}
+        translation={{
+          ready: loadState === 'ready',
+          state: translationState,
+          // 生成中/失败时不暴露显示方式切换，避免和「取消翻译」抢同一个入口。
+          mode: translated && translationState === 'idle' ? currentTranslationMode : null,
+        }}
+        canComment={canComment}
+        commentCount={commentCount}
+        extraActions={
+          <>
+            {canSpeedRead && (
+              <button
+                type="button"
+                onClick={() => {
+                  setMoreMenuOpen(false)
+                  openSpeedRead()
+                }}
+                aria-label={speedReadState === 'loading' ? '速读生成中' : speedReadOpen ? '查看速读' : '打开速读'}
+                className="group flex min-h-[72px] w-full items-center gap-3.5 px-4 py-3 text-left transition-colors hover:bg-paper/5 active:bg-paper/8"
+              >
+                {speedReadState === 'loading' ? (
+                  <LoaderCircle size={18} strokeWidth={1.7} className="shrink-0 animate-spin text-cinnabar-soft" aria-hidden />
+                ) : (
+                  <ScrollText
+                    size={18}
+                    strokeWidth={1.65}
+                    className={`shrink-0 transition-colors group-hover:text-paper ${
+                      speedReadOpen ? 'text-cinnabar-soft' : 'text-paper-muted'
+                    }`}
+                    aria-hidden
+                  />
+                )}
+                <span className="min-w-0 flex-1">
+                  <span className="block text-ui font-medium leading-[1.4] text-paper">
+                    {speedReadState === 'loading' ? '速读中' : '速读'}
+                  </span>
+                  <span className="mt-1 block text-meta leading-[1.5] text-paper-muted">
+                    把长文压缩成要点与脉络
+                  </span>
+                </span>
+              </button>
+            )}
+            <button
+              type="button"
+              disabled={loadState !== 'ready' || !readAloudDocument?.segments.length}
+              onClick={() => {
+                setMoreMenuOpen(false)
+                toggleReadAloud()
+              }}
+              aria-label={
+                readAloudBusy
+                  ? '暂停朗读'
+                  : readAloudCurrent && readAloudState === 'paused'
+                    ? '继续朗读'
+                    : '朗读文章'
+              }
+              aria-pressed={readAloudBusy}
+              className="group flex min-h-[72px] w-full items-center gap-3.5 px-4 py-3 text-left transition-colors hover:bg-paper/5 active:bg-paper/8 disabled:cursor-default disabled:opacity-40"
+            >
+              <Volume2 size={18} strokeWidth={1.65} className="shrink-0 text-paper-muted transition-colors group-hover:text-paper" aria-hidden />
+              <span className="min-w-0 flex-1">
+                <span className="block text-ui font-medium leading-[1.4] text-paper">
+                  {readAloudBusy ? '暂停' : readAloudCurrent && readAloudState === 'paused' ? '继续' : '朗读'}
+                </span>
+                <span className="mt-1 block text-meta leading-[1.5] text-paper-muted">
+                  {loadState === 'ready' && readAloudDocument?.segments.length
+                    ? '用系统语音把正文读出来'
+                    : '正文加载完成后可朗读'}
+                </span>
+              </span>
+            </button>
+          </>
+        }
         onClose={() => setMoreMenuOpen(false)}
         onShare={openShareSheet}
         onCopyLink={() => void handleCopyLink()}
@@ -1955,6 +1908,15 @@ export function ReaderScreen({
           setMoreMenuOpen(false)
           setRetryToken((token) => token + 1)
         }}
+        onTranslation={() => {
+          setMoreMenuOpen(false)
+          void toggleTranslation()
+        }}
+        onComments={() => {
+          setMoreMenuOpen(false)
+          setCommentsOpen(true)
+        }}
+        onSelectTranslationMode={handleSelectTranslationMode}
       />
 
       <ReaderTranslationMenu

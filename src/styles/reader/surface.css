@@ -1,3 +1,59 @@
+/*
+ * 阅读器顶栏已改用全局 .titlebar 结构：返回 / 大字来源 / 同行小字 / 收藏 · 稍后读 / 三点。
+ * .editorial-reader-toolbar 的私有布局（900px 列宽、9px 圆角、16px 图标、窄屏 1px 间隙）
+ * 属于旧的多按钮工具条，这里按更高优先级让位，不修改全局样式文件。
+ */
+.editorial-reader-toolbar.titlebar {
+  padding-top: 12px !important;
+  padding-bottom: 13px !important;
+}
+
+.editorial-reader-toolbar.titlebar > .titlebar-row {
+  max-width: 800px !important;
+  gap: 8px !important;
+  padding-inline: var(--gr-3) !important;
+}
+
+@media (min-width: 640px) {
+  .editorial-reader-toolbar.titlebar > .titlebar-row {
+    padding-inline: var(--gr-4) !important;
+  }
+}
+
+@media (min-width: 1024px) {
+  .editorial-reader-toolbar.titlebar > .titlebar-row {
+    padding-inline: var(--gr-5) !important;
+  }
+}
+
+/* 圆形控件保持 44×44 与设计图标尺寸，不被工具条的 9px 圆角 / 16px 图标压扁。 */
+.editorial-reader-toolbar.titlebar .titlebar-back-button,
+.editorial-reader-toolbar.titlebar .titlebar-more-trigger {
+  min-height: 44px;
+  border-radius: 50%;
+}
+
+.editorial-reader-toolbar.titlebar .titlebar-back-button svg {
+  width: 19px;
+  height: 19px;
+}
+
+.editorial-reader-toolbar.titlebar .titlebar-more-trigger svg {
+  width: 20px;
+  height: 20px;
+}
+
+/* 窄屏只收「收藏 / 稍后读」的文字标签（aria-label 仍在），标题与小字仍同行同基线。 */
+@media (max-width: 430px) {
+  .editorial-reader-toolbar.titlebar .titlebar-main {
+    gap: 6px !important;
+  }
+
+  .editorial-reader-toolbar.titlebar .titlebar-trailing {
+    gap: 2px !important;
+  }
+}
+
 /* The shadow is only painted while the reader is revealing the page beneath it. */
 .reader-swipe-surface {
   touch-action: pan-y;

@@ -1,4 +1,13 @@
-import { Copy, FileDown, Globe, RefreshCw, Share2, X, type LucideIcon } from 'lucide-react'
+import type { ReactNode } from 'react'
+import { Copy, FileDown, Globe, Languages, MessageSquare, RefreshCw, Share2, X, type LucideIcon } from 'lucide-react'
+
+/** 翻译这一行的状态：正文是否就绪、当前是否在翻、有没有译文以及用哪种显示方式。 */
+export interface ReaderMoreMenuTranslation {
+  ready: boolean
+  state: 'idle' | 'loading' | 'error'
+  /** null 表示还没有译文；否则是当前的显示方式。 */
+  mode: 'original' | 'compare' | 'replace' | null
+}
 
 interface Props {
   open: boolean
@@ -6,12 +15,20 @@ interface Props {
   hasOriginUrl: boolean
   canExportMarkdown: boolean
   exportingMarkdown: boolean
+  translation: ReaderMoreMenuTranslation
+  canComment: boolean
+  commentCount?: number
+  /** 朗读、速读这类仍需与顶栏同一套状态的动作，按菜单行的样子接在列表末尾。 */
+  extraActions?: ReactNode
   onClose: () => void
   onShare: () => void
   onCopyLink: () => void
   onExportMarkdown: () => void
   onOpenOriginal: () => void
   onReextract: () => void
+  onTranslation: () => void
+  onComments: () => void
+  onSelectTranslationMode: (mode: 'original' | 'compare' | 'replace') => void
 }
 
 interface ActionRowProps {
@@ -39,21 +56,34 @@ function ActionRow({ icon: Icon, title, caption, disabled, onClick }: ActionRowP
   )
 }
 
+const TRANSLATION_MODE_LABEL: Record<'original' | 'compare' | 'replace', string> = {
+  original: '查看原文',
+  compare: '双语对照',
+  replace: '仅显示译文',
+}
+
 /**
- * 阅读器溢出菜单：顶栏只留翻译 / 收藏 / 稍后读 / 跟贴这些高频动作，
- * 分享、导出、核对原文、重新抽取收到这里，避免小屏顶栏挤到点不准。
+ * 阅读器溢出菜单：顶栏只留返回 / 大字来源 / 同行小字 / 收藏 / 稍后读 / 三点，
+ * 翻译、跟贴、分享、导出、核对原文、重新抽取都收到这里，避免小屏顶栏挤到点不准。
  */
 export function ReaderMoreMenu({
   open,
   hasOriginUrl,
   canExportMarkdown,
   exportingMarkdown,
+  translation,
+  canComment,
+  commentCount,
+  extraActions,
   onClose,
   onShare,
   onCopyLink,
   onExportMarkdown,
   onOpenOriginal,
   onReextract,
+  onTranslation,
+  onComments,
+  onSelectTranslationMode,
 }: Props) {
   if (!open) return null
 
@@ -85,6 +115,57 @@ export function ReaderMoreMenu({
           </div>
 
           <div className="divide-y divide-haze/75 overflow-hidden rounded-[16px] border border-haze bg-ink-raised/45">
+            <ActionRow
+              icon={Languages}
+              title={translation.mode ? '译文显示方式' : '翻译正文'}
+              caption={
+                translation.state === 'loading'
+                  ? '正在生成译文，再点一次可取消'
+                  : translation.state === 'error'
+                    ? '上次翻译没成功，可重试或换引擎'
+                    : translation.mode
+                      ? `${TRANSLATION_MODE_LABEL[translation.mode]} · 原文 / 双语 / 译文随时切换`
+                      : translation.ready
+                        ? '生成译文，支持双语对照与仅看译文'
+                        : '正文加载完成后可翻译'
+              }
+              disabled={!translation.ready}
+              onClick={onTranslation}
+            />
+            {translation.mode && (
+              <div className="flex items-center gap-1 px-4 py-3" role="group" aria-label="译文显示方式">
+                {(['original', 'compare', 'replace'] as const).map((mode) => {
+                  const selected = translation.mode === mode
+                  return (
+                    <button
+                      key={mode}
+                      type="button"
+                      aria-pressed={selected}
+                      onClick={() => onSelectTranslationMode(mode)}
+                      className={`min-h-9 flex-1 rounded-[9px] border px-2 text-meta font-medium transition-colors ${
+                        selected
+                          ? 'border-cinnabar/45 bg-cinnabar/15 text-cinnabar-soft'
+                          : 'border-haze text-paper-muted hover:bg-paper/5 hover:text-paper'
+                      }`}
+                    >
+                      {TRANSLATION_MODE_LABEL[mode]}
+                    </button>
+                  )
+                })}
+              </div>
+            )}
+            {canComment && (
+              <ActionRow
+                icon={MessageSquare}
+                title="跟贴"
+                caption={
+                  commentCount != null && commentCount > 0
+                    ? `${commentCount} 条跟贴`
+                    : '查看这篇的跟贴与讨论'
+                }
+                onClick={onComments}
+              />
+            )}
             <ActionRow
               icon={Share2}
               title="分享文章"
@@ -124,6 +205,7 @@ export function ReaderMoreMenu({
               caption="排版异常或内容缺失时再抓一次"
               onClick={onReextract}
             />
+            {extraActions}
           </div>
         </div>
       </div>
