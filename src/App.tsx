@@ -104,7 +104,6 @@ import {
   resetCategoryLayout,
   resetCategorySources,
   resetTypography,
-  setAutoRefreshOnCategorySwitch,
   setCategoryOrder,
   moveCategory,
   moveSourceBetweenCategories,
@@ -813,30 +812,8 @@ export default function App() {
 
   const runRefresh = useCallback(() => refresh(listScopeIds), [refresh, listScopeIds])
 
-  // 进入分类 / 信源集合变化时，预拉该分类已开启的源（受 autoRefreshOnCategorySwitch 开关控制）
-  const bootstrapKey = automaticFetchIds.join('|')
-  const refreshRef = useRef(refresh)
-  refreshRef.current = refresh
-  const isInitialMountRef = useRef(true)
-  const prevCategoryIdRef = useRef(categoryId)
-
-  useEffect(() => {
-    if (!automaticFetchIds.length) return
-    const isCategoryChange = prevCategoryIdRef.current !== categoryId
-    prevCategoryIdRef.current = categoryId
-
-    if (isInitialMountRef.current) {
-      isInitialMountRef.current = false
-      void refreshRef.current(automaticFetchIds)
-      return
-    }
-
-    if (isCategoryChange && prefs.autoRefreshOnCategorySwitch === false) {
-      return
-    }
-
-    void refreshRef.current(automaticFetchIds)
-  }, [automaticFetchIds, bootstrapKey, categoryId, prefs.autoRefreshOnCategorySwitch])
+  // 进入列表页不自动联网：首次挂载、切换分类、信源集合变化都只读本地缓存，
+  // 更新一律由下拉刷新 / 顶栏刷新 / 双击速闻手动触发。
 
   const categorySourceSet = useMemo(() => new Set(categorySourceIds), [categorySourceIds])
   /**
@@ -1593,9 +1570,6 @@ export default function App() {
         restoreFactory={false}
         onReorder={(order) => update((prev) => setCategoryOrder(prev, order))}
         onToggleVisible={(id) => update((prev) => toggleCategoryVisible(prev, id))}
-        onToggleAutoRefresh={(enabled) =>
-          update((prev) => setAutoRefreshOnCategorySwitch(prev, enabled))
-        }
         onEditSources={(id) => setSettingsRoute({ name: 'category-sources', categoryId: id, returnTo: 'me' })}
         onEditCategory={(id) => setSettingsRoute({ name: 'category-edit', categoryId: id, returnTo: 'me' })}
         onNewCategory={() => setSettingsRoute({ name: 'category-edit', returnTo: 'me' })}
@@ -1653,9 +1627,7 @@ export default function App() {
           historyCount={readingHistory.length}
           readCount={readIds.size}
           customSourcesSummary={customSourcesSummary}
-          categoriesSummary={`${regularCategories.length} 个启用分类 · ${
-            prefs.autoRefreshOnCategorySwitch !== false ? '切换自动刷新开启' : '切换自动刷新已关闭'
-          }`}
+          categoriesSummary={`${regularCategories.length} 个启用分类`}
           typographySummary={typographySummary}
           appearanceSummary={appearanceSummary}
           translationSummary={translationSummary}

@@ -27,12 +27,12 @@ export const PRODUCT_TOUR_STEPS: ProductTourStepDefinition[] = [
     selector: tourSelector('category-rail'),
     title: '分类频道',
     description:
-      '点选分类或左右横滑列表即可切换。在「我的 → 分类与自动刷新」调整信源，也能关闭「推荐」栏；它在积累阅读后出现，只在本机重排已订阅内容。',
+      '点选分类或左右横滑列表即可切换。在「我的 → 分组管理」调整信源，也能关闭「推荐」栏；它在积累阅读后出现，只在本机重排已订阅内容。',
     side: 'bottom',
     desktop: {
       selector: tourSelector('desktop-category-rail'),
       description:
-        '点左侧频道分类切换信息流。在「偏好与设置 → 分类与自动刷新」调整信源，也能关闭「推荐」栏；它只在本机重排已订阅内容。',
+        '点左侧频道分类切换信息流。在「偏好与设置 → 分组管理」调整信源，也能关闭「推荐」栏；它只在本机重排已订阅内容。',
       side: 'right',
     },
   },

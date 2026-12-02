@@ -263,10 +263,7 @@ export function normalizePreferences(raw: unknown): Preferences {
     readAloud: normalizeReadAloudPrefs(input.readAloud),
     proxy: normalizeProxyPrefs(input.proxy),
     rsshubInstances: normalizeRssHubInstances(input.rsshubInstances),
-    autoRefreshOnCategorySwitch:
-      typeof input.autoRefreshOnCategorySwitch === 'boolean'
-        ? input.autoRefreshOnCategorySwitch
-        : true,
+    // 列表页不再自动刷新（旧数据里的 autoRefreshOnCategorySwitch 直接忽略）
     // 旧数据无此字段（含旧备份导入）时默认开启推荐栏
     recommendEnabled:
       typeof input.recommendEnabled === 'boolean' ? input.recommendEnabled : true,

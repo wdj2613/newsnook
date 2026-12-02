@@ -86,7 +86,6 @@ export {
   resetProxyPrefs,
   resetTypography,
   selectThemeScheme,
-  setAutoRefreshOnCategorySwitch,
   setCustomSchemeColors,
   setHomeFeedLayout,
   setPrestoreEnabled,

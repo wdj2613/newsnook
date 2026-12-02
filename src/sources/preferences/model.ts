@@ -107,8 +107,6 @@ export interface Preferences {
   proxy: ProxyPrefs
   /** RSSHub 公共/自定义实例，随偏好、备份与云同步保存。 */
   rsshubInstances: RssHubInstance[]
-  /** 切换/滑动到分类页时是否自动刷新（关闭时保留滚动阅读位置） */
-  autoRefreshOnCategorySwitch?: boolean
   /**
    * 推荐栏总开关：关闭后所有预设都不显示动态「推荐」分类，普通分类不受影响；
    * 重新打开且预设内阅读仍达标时推荐栏自动恢复。默认开启。
@@ -153,7 +151,6 @@ export const DEFAULT_PREFERENCES: Preferences = {
   readAloud: DEFAULT_READ_ALOUD_PREFS,
   proxy: DEFAULT_PROXY_PREFS,
   rsshubInstances: [...DEFAULT_RSSHUB_INSTANCES],
-  autoRefreshOnCategorySwitch: true,
   recommendEnabled: true,
   wifiOnlyAutoLoadMedia: false,
   prestore: DEFAULT_PRESTORE_PREFS,

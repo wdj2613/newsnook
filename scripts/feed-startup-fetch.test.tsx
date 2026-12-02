@@ -34,12 +34,21 @@ async function scenario(name:string,body:(root:ReturnType<typeof createRoot>)=>P
   try{await body(root);console.log('PASS '+name)}finally{await act(async()=>root.unmount());node.remove()}
 }
 try{
- await scenario('one production mount dispatches one source request, not prefetch plus aborted refresh',async root=>{
-  const sources=[source('owned_'+(++sequence))]
+ await scenario('entering the list dispatches one silent prefetch and never a refresh animation',async root=>{
+  const sources=[source('silent_'+(++sequence))]
+  await act(async()=>{root.render(<Harness sources={sources} />)})
+  assert.equal(requests.length,1,'Entering the list must dispatch exactly one request for the uncached source')
+  assert.equal(requests[0].signal?.aborted,false)
+  assert.equal(result!.refreshing,false,'The automatic load must stay silent: no refreshing state, no progress UI')
+  assert.equal(result!.refreshProgress,null,'The automatic load must not publish refresh progress')
+ })
+ await scenario('a manual refresh in the same commit reuses the silent prefetch instead of double fetching',async root=>{
+  const sources=[source('manual_'+(++sequence))]
   await act(async()=>{root.render(<Harness sources={sources} ownerRefresh />)})
-  assert.equal(requests.length,1,'The owning App refresh must prevent the hook from dispatching a duplicate request first')
+  assert.equal(requests.length,1,'The in-flight guard must prevent the manual refresh from dispatching a duplicate request')
   assert.equal(requests[0].signal?.aborted,false)
  })
+
  await scenario('standalone hook still automatically loads an uncached source',async root=>{
   const sources=[source('standalone_'+(++sequence))]
   await act(async()=>{root.render(<Harness sources={sources} />)})
@@ -69,4 +78,4 @@ try{
   assert.equal(result!.articles[0]?.title,'Strict current')
  })
 }finally{globalThis.fetch=originalFetch}
-console.log('feed-startup-fetch: all 5 behavior scenarios passed')
+console.log('feed-startup-fetch: all 6 behavior scenarios passed')

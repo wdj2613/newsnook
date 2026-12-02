@@ -75,7 +75,6 @@ export const SETTINGS_PREF_KEYS = [
   'readAloud',
   'proxy',
   'rsshubInstances',
-  'autoRefreshOnCategorySwitch',
   'recommendEnabled',
   'wifiOnlyAutoLoadMedia',
   'prestore',

@@ -776,7 +776,7 @@ export const FeedScreen = memo(function FeedScreen({
                 <p>
                   还没有取到内容。
                   <br />
-                  下拉刷新，或切换其他分类。
+                  下拉刷新试试。
                 </p>
               )}
             </div>

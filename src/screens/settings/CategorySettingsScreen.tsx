@@ -36,7 +36,6 @@ interface Props {
   }
   onReorder: (order: CategoryId[]) => void
   onToggleVisible: (categoryId: CategoryId) => void
-  onToggleAutoRefresh?: (enabled: boolean) => void
   onEditSources: (categoryId: CategoryId) => void
   onEditCategory: (categoryId: CategoryId) => void
   onNewCategory: () => void
@@ -98,7 +97,6 @@ export function CategorySettingsScreen({
   recommend,
   onReorder,
   onToggleVisible,
-  onToggleAutoRefresh,
   onEditSources,
   onEditCategory,
   onNewCategory,
@@ -534,27 +532,6 @@ export function CategorySettingsScreen({
       }
     >
       <div className="page-x pt-4">
-        <div className="flex items-center justify-between gap-4 rounded-2xl border border-haze bg-ink-raised p-4 shadow-[var(--shadow-lift)]">
-          <div className="min-w-0 flex-1">
-            <div className="flex items-center gap-2">
-              <span className="font-display text-[15px] font-medium text-paper">切换分类时自动刷新</span>
-              <span className="rounded-full bg-paper/5 px-2 py-0.5 font-mono text-[10px] text-paper-muted border border-haze/60">
-                {prefs.autoRefreshOnCategorySwitch !== false ? '已开启' : '已关闭'}
-              </span>
-            </div>
-            <p className="mt-1 text-[12px] leading-relaxed text-paper-muted">
-              关闭后只保留阅读位置，不自动联网。
-            </p>
-          </div>
-          <ToggleSwitch
-            checked={prefs.autoRefreshOnCategorySwitch !== false}
-            label="切换分类时自动刷新"
-            onChange={() =>
-              onToggleAutoRefresh?.(prefs.autoRefreshOnCategorySwitch === false)
-            }
-          />
-        </div>
-
         {recommend && (
           <div className="mt-3 flex items-center justify-between gap-4 rounded-2xl border border-haze bg-ink-raised p-4 shadow-[var(--shadow-lift)]">
             <div className="min-w-0 flex-1">

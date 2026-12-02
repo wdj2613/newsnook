@@ -333,7 +333,6 @@ export function useFeeds(
   const [loadingMore, setLoadingMore] = useState(false)
   const [pagingTick, setPagingTick] = useState(0)
   const [updatedAtBySource, setUpdatedAtBySource] = useState(initialRef.current.updatedAt)
-  const [lastRefreshSucceeded, setLastRefreshSucceeded] = useState(false)
 
   const pagingRef = useRef(initialRef.current.paging)
   const bucketsRef = useRef(buckets)
@@ -578,7 +577,6 @@ export function useFeeds(
     refreshControllerRef.current = controller
     setRefreshing(true)
     setRefreshProgress(createRefreshProgress(ids))
-    setLastRefreshSucceeded(false)
 
     setStatuses((prev) => {
       const next = { ...prev }
@@ -655,7 +653,6 @@ export function useFeeds(
       refreshControllerRef.current = null
       refreshInFlightRef.current = false
       setRefreshing(false)
-      setLastRefreshSucceeded(anySucceeded)
       setRefreshProgress((progress) =>
         progress ? finishRefreshProgress(progress) : progress,
       )
@@ -1003,6 +1000,22 @@ export function useFeeds(
     }
   }, [])
 
+  // 列表页不再自动刷新，是否「离线」只看设备真实网络状态，避免冷启动读缓存被误标为离线。
+  const [online, setOnline] = useState(
+    () => typeof navigator === 'undefined' || navigator.onLine !== false,
+  )
+  useEffect(() => {
+    if (typeof window === 'undefined') return
+    const sync = () => setOnline(typeof navigator === 'undefined' || navigator.onLine !== false)
+    sync()
+    window.addEventListener('online', sync)
+    window.addEventListener('offline', sync)
+    return () => {
+      window.removeEventListener('online', sync)
+      window.removeEventListener('offline', sync)
+    }
+  }, [])
+
   useEffect(() => {
     let cancelled = false
     // The owning App can start its explicit refresh later in this same effect
@@ -1046,7 +1059,7 @@ export function useFeeds(
     refreshProgress,
     loadingMore,
     lastUpdated,
-    offline: !lastRefreshSucceeded && articles.length > 0,
+    offline: !online && articles.length > 0,
     paginationState,
     refresh,
     loadMore,
