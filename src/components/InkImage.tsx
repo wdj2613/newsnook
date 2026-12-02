@@ -134,9 +134,16 @@ const InkImageFrame = memo(function InkImageFrame({
     }
   }, [deferLoad, initialPlayable, native, normalizedSrc, phase])
 
+  /**
+   * 挂载时图片已经在内存缓存里（切分组、返回列表时常见）：此时没有「加载」
+   * 过程可言，再播一次 520ms 淡入会让整屏封面同时闪一下，直接显示即可。
+   */
+  const [instantEntry, setInstantEntry] = useState(false)
+
   const attach = useCallback((node: HTMLImageElement | null) => {
     if (!node || !node.complete) return
     if (node.naturalWidth > 0) {
+      setInstantEntry(true)
       setState('loaded')
       setPhase('loaded')
     } else {
@@ -257,7 +264,7 @@ const InkImageFrame = memo(function InkImageFrame({
           className="absolute inset-0 h-full w-full object-cover"
           style={{
             // Release the image transform after entry; retained layers can be clipped on WebView re-entry.
-            animation: state === 'loaded' ? 'ink-image-in 520ms var(--ease-ink) backwards' : undefined,
+            animation: state === 'loaded' && !instantEntry ? 'ink-image-in 520ms var(--ease-ink) backwards' : undefined,
             opacity: state === 'loaded' ? 1 : 0,
           }}
         />

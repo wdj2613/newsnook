@@ -113,6 +113,12 @@ interface Props {
   wifiOnlyAutoLoadMedia?: boolean
   /** A covering browser owns the initial surface while this reader restores in the background. */
   startupVisible?: boolean
+  /**
+   * 入场方式。列表点开时第一帧已经显示了不透明的 ReaderEntranceShell，
+   * 完整阅读页再播一次淡入会把底下的信息流透出来一两帧，所以那种情况用
+   * `instant`；深链、分享、通知等直接冷启动的入口仍用 `fade`。
+   */
+  entrance?: 'fade' | 'instant'
 }
 
 type LoadState = 'loading' | 'ready' | 'error'
@@ -134,8 +140,14 @@ export function ReaderScreen({
   onOpenRelated,
   wifiOnlyAutoLoadMedia = false,
   startupVisible = true,
+  entrance = 'fade',
 }: Props) {
   const reduced = useReducedMotion()
+  /**
+   * 入场方式只在本次挂载时决定一次。若跟着 props 变化，站在阅读页里点「相关
+   * 文章」时会重新触发一次淡入，等于把已经在读的页面又闪一遍。
+   */
+  const [playEntrance] = useState(() => !reduced && entrance === 'fade')
   const { connectionType } = useNetworkStatus()
   const shellRef = useRef<HTMLDivElement>(null)
   const rootRef = useRef<HTMLDivElement>(null)
@@ -1371,10 +1383,10 @@ export function ReaderScreen({
       style={{
         paddingTop: 'var(--sat)',
         paddingBottom: 'var(--sab)',
-        animation: reduced ? undefined : 'reader-in 360ms var(--ease-ink) both',
+        animation: playEntrance ? 'reader-in 360ms var(--ease-ink) both' : undefined,
       }}
       onAnimationEnd={(e) => {
-        if (e.target === shellRef.current && e.animationName === 'reader-in') {
+        if (playEntrance && e.target === shellRef.current && e.animationName === 'reader-in') {
           e.currentTarget.style.animation = 'none'
         }
       }}

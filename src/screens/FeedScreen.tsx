@@ -322,8 +322,14 @@ export const FeedScreen = memo(function FeedScreen({
   const loadRequestedForRef = useRef('')
   const inkLineRef = useRef<HTMLDivElement>(null)
   const scrollFrameRef = useRef(0)
-  /** 横滑提交后跳过列表入场动画，避免预览→正式页闪白/闪透明 */
-  const skipRevealAfterSwipe = useRef(false)
+  /**
+   * 上一次已经播过入场动画的分类。切换分组（点击分类或横滑）时整页内容已经
+   * 换过一遍，再让前 8 行从 opacity:0 淡入就会先空一屏，所以只在「同一分组
+   * 内列表内容更新」（刷新、分页、已读变化）时保留错落入场。
+   */
+  const entranceCategoryRef = useRef<CategoryId | undefined>(undefined)
+  /** 首次提交只负责记录分类，是否播入场交给下一帧的 listRef 可用性判断 */
+  const entranceSeededRef = useRef(false)
 
   const activeTranslationPrefs = translationPrefs ?? DEFAULT_TRANSLATION_PREFS
   /** 「历史」分组本身不参与归档；刷新中列表在重建，也不归档 */
@@ -381,7 +387,6 @@ export const FeedScreen = memo(function FeedScreen({
     onCommit: (direction) => {
       const target = neighbourOf(direction)
       if (!target) return
-      skipRevealAfterSwipe.current = true
       onCategoryChange?.(target.id)
     },
     onHorizontalLock: cancelPull,
@@ -402,16 +407,18 @@ export const FeedScreen = memo(function FeedScreen({
     return Array.from(map.entries())
   }, [rest])
 
-  // 列表内容变更时（分类切换/刷新）执行优雅入场交错；横滑翻页后跳过，避免闪动
+  // 同一分组内列表内容更新（刷新/分页/已读）时执行优雅入场交错；
+  // 切换分组时内容已整页换新，直接从透明淡入会先空一屏，改为就地就绪。
   useLayoutEffect(() => {
-    if (skipRevealAfterSwipe.current) {
-      skipRevealAfterSwipe.current = false
-      if (listRef.current) markRevealedAll(listRef.current)
+    const switched = entranceSeededRef.current && entranceCategoryRef.current !== categoryId
+    entranceSeededRef.current = true
+    entranceCategoryRef.current = categoryId
+    if (!listRef.current) return
+    if (switched) {
+      markRevealedAll(listRef.current)
       return
     }
-    if (listRef.current) {
-      revealItems(listRef.current, reduced)
-    }
+    revealItems(listRef.current, reduced)
   }, [categoryId, articles, reduced])
 
   // 分类切换时，恢复该分类上次记住的滚动位置（若初次访问则平滑归零）

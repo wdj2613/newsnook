@@ -490,6 +490,11 @@ export default function App() {
   readingRef.current = reading
   const [readerShellOnly, setReaderShellOnly] = useState(false)
   const readerEntranceSeq = useRef(0)
+  /**
+   * 本次打开文章是否先渲染过不透明的 ReaderEntranceShell。若为真，完整阅读页
+   * 不能再播一次淡入，否则会有几帧露出底下的信息流。
+   */
+  const readerShellHandoff = useRef(false)
   const [deepLinkError, setDeepLinkError] = useState(sharedEntry?.payload === null)
 
   const [readAloudUiEnabled, setReadAloudUiEnabled] = useState(() => Boolean(reading))
@@ -704,6 +709,9 @@ export default function App() {
   const restoreReaderFromSettings = useCallback(() => {
     if (!readerReturnArticle) return
     setSettingsRoute(null)
+    // Returning from Settings shows no entrance shell first, so let the reader
+    // fade in instead of hard-cutting over the settings page.
+    readerShellHandoff.current = false
     setReading(readerReturnArticle)
     setReaderReturnArticle(null)
   }, [readerReturnArticle, setSettingsRoute])
@@ -974,6 +982,7 @@ export default function App() {
     // The full ReaderScreen initializes media, translation and article hooks.
     // Render the inexpensive title shell in the first click commit; mount those
     // heavy hooks only after the browser has painted that immediate feedback.
+    readerShellHandoff.current = fromFeed
     setReaderShellOnly(fromFeed)
     setReading(article)
     if (fromFeed) {
@@ -1860,6 +1869,7 @@ export default function App() {
           <ReaderScreen
             article={reading}
             startupVisible={!browserOpen}
+            entrance={readerShellHandoff.current ? 'instant' : 'fade'}
             saved={laterIds.has(reading.id)}
             onClose={closeReader}
             onToggleLater={toggleLater}
