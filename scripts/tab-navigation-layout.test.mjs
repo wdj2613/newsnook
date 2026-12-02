@@ -37,6 +37,14 @@ try {
   await dock.waitFor({ state: 'visible' })
   const initialDock = await dock.boundingBox()
   assert.ok(initialDock.y > 650, 'the dock initially sits at the bottom')
+  // 「关注动态」底栏入口默认关闭（偏好 showWatchTab 缺省 false）：底栏必须仍是
+  // 「速闻 / 我的」两个居中 Tab，不能因为新增了入口就默认多出一格。
+  const dockLabels = await dock.getByRole('button').evaluateAll(nodes =>
+    nodes.map(node => node.textContent?.trim()))
+  assert.deepEqual(dockLabels, ['速闻', '我的'],
+    `default dock must stay 速闻/我的 with the watch entry off (got ${JSON.stringify(dockLabels)})`)
+  assert.equal(await dock.getByRole('button', { name: /动态/ }).count(), 0,
+    'watch entry must not appear while showWatchTab is off by default')
   const pageRequested = page.waitForRequest('**/src/screens/MeScreen.tsx*')
   await page.getByRole('button', { name: '我的', exact: true }).click()
   await pageRequested

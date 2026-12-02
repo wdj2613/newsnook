@@ -77,8 +77,27 @@ try {
   assert.ok(!scroller!.contains(toolbar), '搜索筛选区不能随条目滚动消失')
 
   // 2. 文案：标题、篇数、搜索占位与筛选
-  assert.match(window.document.querySelector('.paper-settings-shell-title')!.textContent!, /收藏/)
+  const titleNode = window.document.querySelector('.paper-settings-shell-title')!
+  assert.equal(titleNode.textContent, '收藏', '标题只保留「收藏」这一档大字，不再拼篇数')
   assert.ok(window.document.querySelector('.history-archive-head-count')?.textContent?.includes('共 2 篇'), '篇数应与标题同一行')
+  // 篇数与大字必须同处一条 baseline 行（.titlebar-row 内的 .titlebar-main），
+  // 而不是旧版标题下方的独立一行。
+  const titleRow = titleNode.closest('.titlebar-row')
+  assert.ok(titleRow, '标题必须位于共享 .titlebar-row 内')
+  const meta = window.document.querySelector('.titlebar-meta')
+  assert.ok(meta, '同行小字必须是共享 .titlebar-meta')
+  assert.equal(meta!.parentElement?.classList.contains('titlebar-main'), true,
+    '同行小字与大字同属 .titlebar-main，保证同一行基线')
+  assert.equal(meta!.querySelector('.history-archive-head-count')?.textContent, '共 2 篇')
+  // 标题栏右侧恰一个元素：三点菜单（清空收藏）；「选择/完成」已移入内容区工具条。
+  const trailing = titleRow!.querySelector('.titlebar-trailing')
+  assert.ok(trailing, '有清空入口时标题栏右侧必须渲染唯一动作位')
+  assert.equal(trailing!.children.length, 1, '标题栏右侧只允许一个元素')
+  assert.ok(trailing!.querySelector('.titlebar-more-trigger'), '唯一元素是三点菜单触发器')
+  assert.equal(titleRow!.querySelectorAll('.settings-btn, button:not(.titlebar-back-button):not(.titlebar-more-trigger)').length, 0,
+    '标题栏不得再出现「选择」等第二个按钮')
+  assert.ok(window.document.querySelector('.history-archive-toolbar .history-archive-manage'),
+    '「选择」入口移到了内容区工具条')
   assert.equal(
     (window.document.querySelector('.history-archive-search input') as HTMLInputElement).placeholder,
     '搜索收藏',
@@ -135,9 +154,18 @@ try {
   await act(async () => confirmButtons[0].dispatchEvent(new window.Event('click', { bubbles: true })))
   assert.deepEqual([...batch].sort(), ['a', 'b'], '批量取消收藏传递全部选中 id')
 
-  // 9. 清空收藏走确认弹窗
-  await click('.history-archive-header-more')
-  await click('.history-archive-menu button')
+  // 9. 清空收藏走确认弹窗：入口是共享 TitleBar 的三点菜单（不再是页面私有的 .history-archive-header-more）
+  assert.equal(window.document.querySelector('.history-archive-header-more'), null,
+    '页面不再自建私有更多按钮，统一由 TitleBar 渲染')
+  assert.equal(window.document.querySelector('.history-archive-menu'), null,
+    '页面不再自建私有菜单容器')
+  await click('.titlebar-more-trigger')
+  assert.ok(window.document.querySelector('.titlebar-more-menu'), '三点菜单由 TitleBar 展开')
+  const clearEntry = [...window.document.querySelectorAll('.titlebar-more-menu button')]
+  assert.equal(clearEntry.length, 1, '菜单里只有「清空收藏」一项')
+  assert.match(clearEntry[0].textContent!, /清空收藏/)
+  await click('.titlebar-more-menu button')
+  assert.equal(window.document.querySelector('.titlebar-more-menu'), null, '点中菜单项后菜单收起')
   const clearButtons = [...window.document.querySelectorAll('.history-archive-sheet-danger')]
   await act(async () => clearButtons[0].dispatchEvent(new window.Event('click', { bubbles: true })))
   assert.equal(cleared, 1, '清空收藏需要确认后才执行')

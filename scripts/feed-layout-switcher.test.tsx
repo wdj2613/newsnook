@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
 import { parseHTML } from 'linkedom'
 import React, { act } from 'react'
 
@@ -96,97 +97,71 @@ window.matchMedia = ((_query: string) => ({
 Object.assign(globalThis, { MutationObserver: window.MutationObserver })
 
 const { FeedScreen } = await import('../src/screens/FeedScreen')
-let feedLayoutState = 'cards' as const
-let feedLayoutChanged: string | null = null
 
-await act(async () => {
-  root.render(
-    <FeedScreen
-      title="有所闻X"
-      caption="科技资讯"
-      articles={[]}
-      statuses={[]}
-      refreshing={false}
-      readIds={new Set()}
-      laterIds={new Set()}
-      homeFeedLayout={feedLayoutState}
-      onHomeFeedLayoutChange={(next) => {
-        feedLayoutChanged = next
-      }}
-      onOpen={() => {}}
-      onRefresh={async () => {}}
-    />,
+// 速闻顶栏重建（t3）：布局切换器与品牌标语已从 FeedScreen 顶栏移除。
+// 组件本体的行为（上面第 1–4 段）继续保留断言；这里改为断言「顶栏不再渲染它们」，
+// 布局切换入口仍在 设置 → 外观「首页布局」。
+const renderFeed = async (layout: 'cards' | 'classic') => {
+  await act(async () => {
+    root.render(
+      <FeedScreen
+        title="有所闻X"
+        caption="科技资讯"
+        articles={[]}
+        statuses={[]}
+        refreshing={false}
+        readIds={new Set()}
+        laterIds={new Set()}
+        homeFeedLayout={layout}
+        onOpen={() => {}}
+        onRefresh={async () => {}}
+      />,
+    )
+  })
+}
+
+for (const layout of ['cards', 'classic'] as const) {
+  await renderFeed(layout)
+  assert.equal(
+    container.querySelector('[role="radiogroup"][aria-label="视图布局"]'),
+    null,
+    `${layout} 模式下速闻顶栏都不得再渲染视图布局切换器`,
   )
-})
-
-const feedSwitcher = container.querySelector('[role="radiogroup"][aria-label="视图布局"]')
-assert.ok(feedSwitcher, 'FeedScreen 顶部必须渲染视图布局切换器')
-
-const feedRadioButtons = feedSwitcher.querySelectorAll('button[role="radio"]')
-assert.equal(feedRadioButtons.length, 2)
-assert.equal(feedRadioButtons[0]?.getAttribute('aria-checked'), 'true')
-
-await act(async () => {
-  (feedRadioButtons[1] as HTMLButtonElement).click()
-})
-assert.equal(feedLayoutChanged, 'classic', '在 FeedScreen 顶部点击列表选项应触发布局变更')
-
-// 验证无论卡片还是列表模式，顶部均统一保持品牌标题与「更大的世界，更好的判断」标语
-await act(async () => {
-  root.render(
-    <FeedScreen
-      title="有所闻X"
-      caption="科技资讯"
-      articles={[]}
-      statuses={[]}
-      refreshing={false}
-      readIds={new Set()}
-      laterIds={new Set()}
-      homeFeedLayout="classic"
-      onHomeFeedLayoutChange={() => {}}
-      onOpen={() => {}}
-      onRefresh={async () => {}}
-    />,
+  assert.equal(
+    container.querySelectorAll('button[role="radio"]').length,
+    0,
+    `${layout} 模式下顶栏不得残留布局选项按钮`,
   )
-})
-
-assert.ok(
-  container.textContent?.includes('更大的世界，更好的判断'),
-  '经典列表模式下顶部标语「更大的世界，更好的判断」也必须始终展示',
-)
-
-await act(async () => {
-  root.render(
-    <FeedScreen
-      title="有所闻X"
-      caption="科技资讯"
-      articles={[]}
-      statuses={[]}
-      refreshing={false}
-      readIds={new Set()}
-      laterIds={new Set()}
-      homeFeedLayout="cards"
-      onHomeFeedLayoutChange={() => {}}
-      onOpen={() => {}}
-      onRefresh={async () => {}}
-    />,
+  assert.equal(
+    container.textContent?.includes('更大的世界，更好的判断'),
+    false,
+    `${layout} 模式下顶栏标语「更大的世界，更好的判断」必须已移除`,
   )
-})
+  assert.equal(
+    container.querySelector('.items-end.gap-1\\.5'),
+    null,
+    `${layout} 模式下不得再渲染品牌标语容器`,
+  )
+  assert.equal(
+    container.querySelector('svg[data-brand-logo="tight"]'),
+    null,
+    `${layout} 模式下速闻顶栏不得再渲染 tight BrandLogo（组件本体测试见 test:home-feed-layout）`,
+  )
+  // 顶栏现在是共享 TitleBar：大字 + 同行小字，右侧至多一个元素。
+  const row = container.querySelector('.titlebar-row')
+  assert.ok(row, `${layout} 模式下速闻顶栏必须使用共享 .titlebar-row 结构`)
+  assert.ok(row!.querySelector('h1.titlebar-title'), `${layout} 模式下顶栏必须有大字标题`)
+  assert.ok(row!.querySelector('p.titlebar-meta'), `${layout} 模式下顶栏必须有同行小字（篇数）`)
+  assert.ok(
+    (row!.querySelector('.titlebar-trailing')?.children.length ?? 0) <= 1,
+    `${layout} 模式下顶栏右侧至多一个元素`,
+  )
+}
 
-assert.ok(
-  container.textContent?.includes('更大的世界，更好的判断'),
-  '卡片模式下顶部标语「更大的世界，更好的判断」也必须始终展示',
-)
+// 布局切换入口没有消失，只是搬到 设置 → 外观「首页布局」：
+// 保留对源码的接线断言，避免「顶栏删掉后功能也跟着丢了」。
+const appearanceSource = readFileSync('src/screens/settings/AppearanceScreen.tsx', 'utf8')
+assert.match(appearanceSource, /title="首页布局"/, '设置 → 外观必须仍有「首页布局」分组')
+assert.match(appearanceSource, /onHomeFeedLayoutChange/, '外观页仍接线布局切换回调')
 
-// 验证顶部品牌区域视觉平衡设计：使用紧贴图形边界的 tight logo 与底部对齐
-// 品牌彩蛋（返回顶部 / onBrandTap）已移除，顶部品牌区现为纯展示容器。
-const brandBanner = container.querySelector('.items-end.gap-1\\.5')
-assert.ok(brandBanner, '顶部应渲染品牌标语容器')
-assert.ok(brandBanner.className.includes('items-end'), '品牌区 Logo 与标语应底部对齐')
-assert.ok(brandBanner.className.includes('gap-1.5'), '品牌区 Logo 与标语间距应紧凑平衡')
-assert.ok(
-  brandBanner.querySelector('svg[data-brand-logo="tight"]'),
-  '品牌区内应使用精确贴合图形边界的 tight BrandLogo',
-)
-
-console.log('feed-layout-switcher: ok')
+console.log('feed-layout-switcher: 组件行为保留 + 速闻顶栏不再渲染切换器/标语/品牌行 OK')

@@ -48,6 +48,11 @@ try {
   await renderScreen()
   await click('.history-archive-open')
   assert.equal(opened, 'first', '正常模式点击文章必须进入原业务阅读器')
+  // 「选择」已从标题栏移到内容区工具条，仍是同一批 .history-archive-manage 控件。
+  assert.equal(window.document.querySelector('.titlebar-row .history-archive-manage'), null,
+    '「选择」不得再出现在标题栏内')
+  assert.ok(window.document.querySelector('.history-archive-toolbar .history-archive-manage'),
+    '「选择」入口位于内容区工具条')
   await click('.history-archive-manage')
   assert.ok(window.document.querySelector('.history-archive-check'), '管理模式有复选框')
   await click('.history-archive-check')
@@ -59,12 +64,24 @@ try {
   await click('.history-archive-select-all')
   assert.ok(window.document.querySelector('.history-archive-head-count')?.textContent?.includes('已选 2 篇'),
     '全选保留')
+  // 篇数小字一直是共享 .titlebar-meta（与大字同行），管理模式只换文案不换位置。
+  const meta = window.document.querySelector('.titlebar-meta')
+  assert.ok(meta, '同行小字必须是共享 .titlebar-meta')
+  assert.equal(meta!.querySelector('.history-archive-head-count')?.textContent, '已选 2 篇')
+  assert.equal(meta!.closest('.titlebar-row')?.querySelector('.titlebar-title')?.textContent, '阅读历史',
+    '大字标题固定为「阅读历史」，计数只出现在同行小字')
   await click('.history-archive-delete-selected')
   assert.ok(window.document.body.textContent?.includes('删除选中的 2 篇记录'), '批量删除确认仍存在')
   await click('.history-archive-sheet-danger')
   assert.deepEqual(removed.sort(), ['first','second'], '批量删除必须回调既有业务')
-  await click('.history-archive-header-more')
-  await click('.history-archive-menu button')
+  // 清空入口改由共享 TitleBar 三点菜单承载。
+  assert.equal(window.document.querySelector('.history-archive-header-more'), null,
+    '页面不再自建私有更多按钮')
+  await click('.titlebar-more-trigger')
+  const menuItems = [...window.document.querySelectorAll('.titlebar-more-menu button')]
+  assert.equal(menuItems.length, 1, '菜单只有「清空阅读记录」一项')
+  assert.match(menuItems[0].textContent!, /清空阅读记录/)
+  await click('.titlebar-more-menu button')
   assert.ok(window.document.body.textContent?.includes('清空全部阅读记录'), '清空仍需确认')
   await click('.history-archive-sheet-danger')
   assert.equal(cleared, 1, '清空回调仍存在')

@@ -33,9 +33,30 @@ const scroller = document.querySelector('.paper-settings-shell-scroll')
 assert.ok(toolbar && scroller, '必须存在固定检索工具栏和单独滚动的阅读列表')
 assert.equal(toolbar.closest('.paper-settings-shell-toolbar')?.nextElementSibling, scroller, '工具栏应当位于滚动列表之前')
 assert.ok(!scroller.contains(toolbar), '搜索筛选区不能随文章滚动消失')
-assert.ok(document.querySelector('.history-archive-head-count')?.textContent?.includes('2'), '篇数应与标题位于同一行')
+// 标题栏收敛：大字「阅读历史」+ 同行小字「共 2 篇」，两者同属 .titlebar-main，
+// 保证同一条基线；旧版「标题下再跟一行副文案」的 .paper-settings-shell-caption 位置不再使用。
+const titleNode = document.querySelector('.titlebar-title')
+assert.equal(titleNode?.textContent, '阅读历史', '大字标题只有「阅读历史」，不拼计数')
+const metaNode = document.querySelector('.titlebar-meta')
+assert.ok(metaNode, '同行小字必须是共享 .titlebar-meta')
+assert.equal(metaNode!.parentElement?.classList.contains('titlebar-main'), true,
+  '同行小字与大字同在 .titlebar-main 内')
+assert.ok(metaNode!.querySelector('.history-archive-head-count')?.textContent?.includes('2'),
+  '篇数应与标题位于同一行')
+assert.equal(metaNode!.closest('.titlebar-row'), titleNode!.closest('.titlebar-row'),
+  '大字与篇数必须在同一个 .titlebar-row 里')
 assert.equal(document.querySelector('.paper-settings-shell-caption'), null, '去掉旧版标题下解释性副文案')
 assert.ok(document.querySelector('button[aria-label="更多操作"]'), '清空入口收起到顶部更多菜单')
+assert.ok(document.querySelector('.titlebar-more-trigger'), '三点菜单由共享 TitleBar 渲染')
+assert.equal(document.querySelector('.history-archive-header-more'), null,
+  '页面不再自建私有更多按钮')
+// 标题栏右侧恰一个元素（三点菜单）；「选择」等入口移到内容区工具条。
+const titleRow = titleNode!.closest('.titlebar-row')!
+assert.equal(titleRow.querySelector('.titlebar-trailing')?.children.length, 1,
+  '标题栏右侧只允许一个元素')
+assert.equal(titleRow.querySelector('.history-archive-manage'), null, '「选择」不再位于标题栏')
+assert.ok(document.querySelector('.history-archive-toolbar .history-archive-manage'),
+  '「选择」入口移到了内容区工具条')
 assert.ok(document.querySelector('.history-archive-search'), '搜索使用示意稿的全宽布局')
 assert.equal(document.querySelectorAll('.history-archive-filter').length, 3)
 assert.equal(document.querySelectorAll('.history-archive-entry').length, 2)
