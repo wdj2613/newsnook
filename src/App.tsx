@@ -1714,6 +1714,13 @@ export default function App() {
     }
 
     if (tab === 'me') {
+      // 「关注动态」行的小字只放真实状态：关注了几个源、还有几篇没看。
+      // 计数与底栏徽标同源（loadWatchState + useWatchUnreadCount），不在两处各算一套。
+      const watchState = loadWatchState()
+      const watchFollowed = watchState.rules.filter((rule) => rule.enabled).length
+      const watchSummary = watchFollowed
+        ? `${watchFollowed} 个信源${watchUnreadCount ? ` · ${watchUnreadCount} 篇未读` : ''}`
+        : '未关注信源'
       return (
         <MeScreen
           favoriteCount={favorites.length}
@@ -1737,6 +1744,8 @@ export default function App() {
           onOpenLater={() => setSettingsRoute({ name: 'later' })}
           onOpenHistory={() => setSettingsRoute({ name: 'history' })}
           onOpenLocalSearch={() => setSettingsRoute({ name: 'local-search' })}
+          watchSummary={watchSummary}
+          onOpenSourceWatch={() => setSettingsRoute({ name: 'source-watch' })}
           onOpenCustomSources={() => setSettingsRoute({ name: 'custom-sources' })}
           onOpenCategories={() => setSettingsRoute({ name: 'categories', returnTo: 'me' })}
           onOpenTypographySettings={() => setSettingsRoute({ name: 'typography' })}

@@ -1,6 +1,7 @@
 import { useEffect, useRef, type ReactNode } from 'react'
 import {
   ArrowLeft,
+  Bell,
   Bookmark,
   BookmarkCheck,
   ChevronRight,
@@ -30,6 +31,8 @@ interface Props {
   historyCount: number
   readCount: number
   customSourcesSummary?: string
+  /** 「关注动态」行的真实状态（N 个信源 · M 篇未读），由 App 计算，本页不读存储 */
+  watchSummary?: string
   categoriesSummary?: string
   typographySummary: string
   appearanceSummary: string
@@ -45,6 +48,7 @@ interface Props {
   onOpenLater: () => void
   onOpenHistory: () => void
   onOpenLocalSearch: () => void
+  onOpenSourceWatch: () => void
   onOpenCustomSources: () => void
   onOpenCategories: () => void
   onOpenTypographySettings: () => void
@@ -92,6 +96,7 @@ export function MeScreen({
   later,
   historyCount,
   customSourcesSummary,
+  watchSummary,
   categoriesSummary,
   typographySummary,
   appearanceSummary,
@@ -107,6 +112,7 @@ export function MeScreen({
   onOpenLater,
   onOpenHistory,
   onOpenLocalSearch,
+  onOpenSourceWatch,
   onOpenCustomSources,
   onOpenCategories,
   onOpenTypographySettings,
@@ -153,6 +159,7 @@ export function MeScreen({
         <Group title="订阅与内容">
           <Entry icon={Rss} title="RSS 订阅源" subtitle={customSourcesSummary} onClick={onOpenCustomSources} dataTour="me-custom-sources"/>
           <Entry icon={LayoutGrid} title="分组管理" subtitle={categoriesSummary ?? '订阅源分组与展示顺序'} onClick={onOpenCategories}/>
+          <Entry icon={Bell} title="关注动态" subtitle={watchSummary ?? '未关注信源'} onClick={onOpenSourceWatch}/>
           <Entry icon={History} title="阅读历史" subtitle={historyCount ? `${historyCount} 篇 · 本机保存最近打开的文章` : '打开过的文章会出现在这里'} onClick={onOpenHistory}/>
         </Group>
         <Group title="阅读体验">
