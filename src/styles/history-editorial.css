@@ -1,4 +1,4 @@
-/* 最近阅读：和独立原型一致的编辑式阅读档案。所有样式均限制在历史页。 */
+/* 阅读历史 / 收藏：和独立原型一致的编辑式档案页。所有样式均限制在 .history-archive-shell 内。 */
 /* 与 theme.css 的语义 token 绑定：支持所有 data-scheme、自定义主题及系统明暗。 */
 /* 选择器高于 settings-paper.css 的 ink 特例；页面不再定义自己的色板。 */
 :root .paper-settings-shell.history-archive-shell,

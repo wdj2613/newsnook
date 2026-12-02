@@ -72,7 +72,7 @@ export const PRODUCT_TOUR_STEPS: ProductTourStepDefinition[] = [
       selector: tourSelector('desktop-navigation'),
       title: '侧栏导航',
       description:
-        '左侧「速闻」看更新，「稍后读」与「最近阅读」回到已保存或读过的内容；「偏好与设置」管理订阅与偏好。',
+        '左侧「速闻」看更新，「收藏」「稍后读」与「阅读历史」回到存下或读过的内容；「偏好与设置」管理订阅与偏好。',
       side: 'right',
     },
   },
@@ -80,9 +80,9 @@ export const PRODUCT_TOUR_STEPS: ProductTourStepDefinition[] = [
     id: 'me-reading',
     tab: 'me',
     selector: tourSelector('me-reading'),
-    title: '稍后读与足迹',
+    title: '收藏、稍后读与足迹',
     description:
-      '阅读页中收藏的「稍后读」会自动缓存正文，离线也能读；最近阅读与不联网的本地搜索也在这里。',
+      '点阅读页顶栏「收藏」会永久保存文章，不受缓存清理影响；「稍后读」会自动缓存正文，离线也能读。阅读历史与不联网的本地搜索也都在这里。',
     side: 'bottom',
   },
   {

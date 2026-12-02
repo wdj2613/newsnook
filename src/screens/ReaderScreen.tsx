@@ -1,6 +1,6 @@
 import { memo, useCallback, useEffect, useMemo, useRef, useState, type MutableRefObject, type RefObject } from 'react'
 import { Capacitor } from '@capacitor/core'
-import { ArrowLeft, BookmarkCheck, BookmarkPlus, ChevronDown, Globe, Languages, LoaderCircle, MessageSquare, MoreHorizontal, RefreshCw, ScrollText, Volume2, X } from 'lucide-react'
+import { ArrowLeft, BookmarkCheck, BookmarkPlus, ChevronDown, Globe, Languages, LoaderCircle, MessageSquare, MoreHorizontal, RefreshCw, ScrollText, Star, Volume2, X } from 'lucide-react'
 
 import { AiSpeedReadPanel } from '../components/AiSpeedReadPanel'
 import { ImageLightbox } from '../components/ImageLightbox'
@@ -93,9 +93,13 @@ import type { InkVideoPlayerFullscreenHandle } from '../components/InkVideoPlaye
 
 interface Props {
   article: Article
+  /** 在「稍后读」里 */
   saved: boolean
+  /** 在「收藏」里（永久书架，与稍后读相互独立） */
+  favorited: boolean
   onClose: () => void
   onToggleLater: (article: Article) => void
+  onToggleFavorite: (article: Article) => void
   onCacheChange: (article?: Article) => void
   /** 返回 true 表示已消费系统返回（例如关闭大图），供 App 回退栈使用 */
   overlayCloserRef?: MutableRefObject<(() => boolean) | null>
@@ -126,8 +130,10 @@ type LoadState = 'loading' | 'ready' | 'error'
 export function ReaderScreen({
   article,
   saved,
+  favorited,
   onClose,
   onToggleLater,
+  onToggleFavorite,
   onCacheChange,
   overlayCloserRef,
   translationPrefs,
@@ -1534,9 +1540,30 @@ export function ReaderScreen({
               </button>
               <button
                 type="button"
+                onClick={() => onToggleFavorite(laterArticle)}
+                aria-pressed={favorited}
+                aria-label={favorited ? '取消收藏' : '收藏文章'}
+                className="flex h-9 items-center gap-1 px-1 transition-colors duration-200"
+              >
+                <Star
+                  size={14}
+                  strokeWidth={1.7}
+                  fill={favorited ? 'currentColor' : 'none'}
+                  className={favorited ? 'text-cinnabar' : 'text-paper-muted'}
+                />
+                <span
+                  className={`hidden font-mono text-[10px] tracking-[0.08em] min-[390px]:inline ${
+                    favorited ? 'text-cinnabar-soft' : 'text-paper-muted'
+                  }`}
+                >
+                  {favorited ? '已收藏' : '收藏'}
+                </span>
+              </button>
+              <button
+                type="button"
                 onClick={() => onToggleLater(laterArticle)}
                 aria-pressed={saved}
-                aria-label={saved ? '取消收藏' : '收藏'}
+                aria-label={saved ? '移出稍后读' : '加入稍后读'}
                 className="flex h-9 items-center gap-1 px-1 transition-colors duration-200"
               >
                 {saved ? (
@@ -1545,7 +1572,7 @@ export function ReaderScreen({
                   <BookmarkPlus size={14} strokeWidth={1.7} className="text-paper-muted" />
                 )}
                 <span className={`hidden font-mono text-[10px] tracking-[0.08em] min-[390px]:inline ${saved ? 'text-cinnabar-soft' : 'text-paper-muted'}`}>
-                  {saved ? '已收藏' : '收藏'}
+                  {saved ? '已稍后读' : '稍后读'}
                 </span>
               </button>
               {canComment && (

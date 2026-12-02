@@ -18,7 +18,7 @@ News Nook（有所闻）是**本地优先**的移动新闻阅读客户端：静�
 | 可选同步 | 可按勾选范围同步订阅 / 分组 / 跨设备设置 / 预设；列表与正文仍由客户端直连上游；正文与缓存永不同步 |
 | 站内全文 | 点开条目必须在 App 内呈现可读正文；「打开原文」只能是次要操作 |
 | 单运行时 | Web 端（开发态靠 Vite 代理，生产态靠 Cloudflare Pages Functions 边缘代理）；App 运行态靠 `CapacitorHttp` 与用户可选代理隧道 |
-| 本地持久化 | 偏好、稍后读、已读、场景预设、列表/正文缓存先落本机；云端是同步域投影，运行时真相仍在本地 |
+| 本地持久化 | 偏好、收藏、稍后读、已读、场景预设、列表/正文缓存先落本机；云端是同步域投影，运行时真相仍在本地 |
 
 ## 3. 仓库布局
 
@@ -96,7 +96,7 @@ UI 不直接拼上游 URL；源 URL 与 kind 只来自 `sources/registry.ts`（�
 | 界面 | 职责 |
 |---|---|
 | 速闻 `FeedScreen` | 分类轨 + 多源混合时间线 + 下拉刷新 + 场景预设切换 |
-| 我的 `MeScreen` | 稍后读、最近阅读、本地搜索、设置入口 |
+| 我的 `MeScreen` | 收藏、稍后读、阅读历史、本地搜索、设置入口 |
 | 阅读器 `ReaderScreen`（lazy） | 站内全文 / 视频 / 翻译 / 跟贴 / 分享 / 错误重试 |
 | 设置栈 | 自定义订阅、分类与信源、场景预设、排版、外观、翻译、代理、存储与备份、本地搜索、关于 |
 
@@ -304,8 +304,8 @@ ReaderScreen / CommentsDrawer
 
 本地搜索  LocalSearchScreen
             → lib/localSearch.loadCachedListArticles（枚举 cache:v3:* 列表缓存）
-              + 稍后读 + 最近阅读（正文缓存元数据）
-            → buildLocalSearchCorpus（按 id 去重，稍后读 > 最近阅读 > 列表缓存）
+              + 稍后读 + 阅读历史（正文缓存元数据）
+            → buildLocalSearchCorpus（按 id 去重，稍后读 > 阅读历史 > 列表缓存）
             → searchLocalArticles（空格切片 AND 子串匹配，标题/摘要/信源名加权，默认取前 80 条）
 ```
 
@@ -437,9 +437,9 @@ GET /a/<token>/og.png[?src=<上游首图>]   ← 卡片首图的同域端点（�
 ```
 
 - **校验与迁移**：`parseBackup` 检查 `format` / `version` / `data` 形状，逐分区做与运行态相同的 normalize；版本高于当前会拒绝导入，低版本走 `migrate` 补齐（当前仅 v1，新增字段一律「缺省即默认」以保持可逆）。
-- **范围**：只搬配置，不搬缓存——正文缓存、列表缓存、预存正文都可再生，稍后读只留元数据（`contentHtml` 被剥掉）。
-- **与 OPML 的分工**：`lib/opml.ts` 只覆盖自建订阅源，可与其它阅读器互通；备份是「有所闻」自有格式，覆盖偏好、预设、启用信源、稍后读、已读与阅读位置。
-- **与 WebDAV 同步的分工**：本地文件备份是离线/导出路径，不依赖任何配置；WebDAV 同步是可选的跨设备投影，范围由用户勾选，默认不含稍后读/已读/阅读位置。两者可并存，互不替代。
+- **范围**：只搬配置，不搬缓存——正文缓存、列表缓存、预存正文都可再生，收藏与稍后读只留元数据（`contentHtml` 被剥掉）。
+- **与 OPML 的分工**：`lib/opml.ts` 只覆盖自建订阅源，可与其它阅读器互通；备份是「有所闻」自有格式，覆盖偏好、预设、启用信源、收藏、稍后读、已读与阅读位置。
+- **与 WebDAV 同步的分工**：本地文件备份是离线/导出路径，不依赖任何配置；WebDAV 同步是可选的跨设备投影，范围由用户勾选，默认含收藏、不含稍后读/已读/阅读位置。两者可并存，互不替代。
 - **落地方式**：Android 写入 `Directory.Cache` 后交给系统分享面板；Web 走 Blob 下载。导入两端都用 `<input type="file">`。备份本身全程本地文件。
 - 恢复通过 `storage.writeRestoredKeys` 整段写回；该函数会等原生 Preferences 也落盘再 resolve（否则冷启动的 `hydrateNativeStorage` 会用旧值盖回来），随后由 UI 重载应用让内存态跟上。
 
@@ -453,6 +453,7 @@ GET /a/<token>/og.png[?src=<上游首图>]   ← 卡片首图的同域端点（�
 | `preferences` | 分类/排版/主题/翻译/代理等偏好与 API 配置 |
 | `presets` | 场景预设：`activePresetId`、用户预设、内置覆盖 |
 | `custom-sources` | 用户自建源 |
+| `favorites:v1` | 收藏：`{ version: 1, items: [{ article, addedAt, origin }] }`；只存元数据（剥掉 `contentHtml`），**不** pin 正文缓存，参与 WebDAV 同步与本地备份 |
 | `later-items` | 稍后读文章 |
 | `read` | 已读 ID 集合（上限 1000 条；打开即已读，条目随即离开普通分组、进入首页「历史」） |
 | `ignored` | 滚动归档 ID 集合（上限 1000 条）；与 `read` 并集构成「历史」分组，键名沿用旧名以兼容老数据，不进同步与备份 |
@@ -482,6 +483,7 @@ GET /a/<token>/og.png[?src=<上游首图>]   ← 卡片首图的同域端点（�
 | `subscriptions` | 自建源、自建分类、顺序与显隐、选源、启用状态 | 开 |
 | `settings` | 外观、排版、翻译、朗读、代理、RSSHub、预读 | 开 |
 | `presets` | 场景预设 | 开 |
+| `favorites` | 收藏（仅元数据） | 开 |
 | `laterItems` | 稍后读（仅元数据） | 关 |
 | `readIds` | 已读 ID | 关 |
 | `readingPositions` | 阅读位置 | 关 |

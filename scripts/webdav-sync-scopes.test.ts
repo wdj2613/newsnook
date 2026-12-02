@@ -24,15 +24,15 @@ import {
   serializeSyncDocument,
 } from '../src/features/webdav/syncDocument'
 
-// 默认只同步跨设备必要的三类，阅读痕迹留在本机
-assert.deepEqual(DEFAULT_SYNC_SCOPES, ['subscriptions', 'settings', 'presets'])
+// 默认同步订阅 / 设置 / 预设与收藏；稍后读、已读与阅读位置属于阅读痕迹，留在本机
+assert.deepEqual(DEFAULT_SYNC_SCOPES, ['subscriptions', 'settings', 'presets', 'favorites'])
 
 // 用户选择：去重、按固定顺序、非法值丢弃、空选择回落默认
 assert.deepEqual(normalizeSyncScopes(['presets', 'subscriptions', 'presets']), ['subscriptions', 'presets'])
 assert.deepEqual(normalizeSyncScopes(['bogus']), DEFAULT_SYNC_SCOPES)
 assert.deepEqual(normalizeSyncScopes([]), DEFAULT_SYNC_SCOPES)
 assert.deepEqual(normalizeSyncScopes('subscriptions'), DEFAULT_SYNC_SCOPES)
-assert.equal(SYNC_SCOPES.length, 6)
+assert.equal(SYNC_SCOPES.length, 7)
 assert.equal(describeSyncScopes(['settings', 'subscriptions']), '订阅与分组 / 应用设置')
 
 // 偏好按范围拆分：订阅字段不混进设置，设置字段不混进订阅
@@ -127,6 +127,27 @@ assert.equal(
   'dark',
 )
 assert.deepEqual(legacy.document.sections.laterItems?.data, [{ id: 'x', title: '稍后读' }])
+
+// 收藏分区：文档里是条目数组，写回本机时包成 { version: 1, items } 并走校验
+const favoritesDoc = buildSyncDocument({
+  remote: null,
+  push: {
+    favorites: [
+      {
+        addedAt: 5_000,
+        origin: 'cms',
+        article: { id: 'fav-1', title: '收藏文章', originUrl: 'https://example.com/f', sourceId: 'demo' },
+      },
+      { addedAt: 4_000, article: { id: '', title: '脏数据' } },
+    ],
+  },
+})
+assert.equal(favoritesDoc.sections.favorites?.data instanceof Array, true)
+assert.equal(
+  describeSyncScopes(['favorites', 'subscriptions']),
+  '订阅与分组 / 收藏',
+  '收藏出现在同步范围摘要里',
+)
 
 // 错误格式给出可读原因
 assert.throws(() => parseSyncDocument('not json'), /有效 JSON/)

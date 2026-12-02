@@ -270,7 +270,7 @@ export function AboutScreen({
             </div>
             <p className="gr-mt-2 font-display text-[13px] text-paper">数据本地化</p>
             <p className="gr-mt-2 text-[10.5px] leading-relaxed text-paper-faint">
-              历史、稍后读与配置只保存在本机。
+              阅读痕迹与配置默认只保存在本机；收藏可按需随 WebDAV 同步。
             </p>
           </div>
 

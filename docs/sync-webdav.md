@@ -15,6 +15,7 @@
 | `subscriptions` | 自建订阅源、自建分类、分类顺序/显隐、分类选源、启用状态、源改名 | 开 |
 | `settings` | 外观、排版、翻译、朗读、代理、RSSHub 实例、预读设置 | 开 |
 | `presets` | 场景预设状态 | 开 |
+| `favorites` | 收藏（只存条目元数据，不含正文） | 开 |
 | `laterItems` | 稍后读（只存条目元数据，不含正文） | 关 |
 | `readIds` | 已读 ID | 关 |
 | `readingPositions` | 阅读位置 | 关 |
@@ -35,6 +36,7 @@
     "subscriptions": { "updatedAt": 1760000000000, "data": { "preferences": {}, "enabledSources": [] } },
     "settings":      { "updatedAt": 1760000000000, "data": { "preferences": {} } },
     "presets":       { "updatedAt": 1760000000000, "data": {} },
+    "favorites":     { "updatedAt": 1760000000000, "data": [] },
     "laterItems":    { "updatedAt": 1760000000000, "data": [] }
   }
 }
@@ -73,6 +75,14 @@
 - 凭据（地址/用户名/应用密码）存 Android Keystore 支撑的 `SecureStore`，不进 localStorage、不进日志、不上传。
 - 同步文件只含配置与条目元数据，不含正文、缓存、API Key 之外的凭据；AI Key 等 Secret 是否随 `settings` 同步由既有偏好决定，日志与错误提示不打印明文。
 - 只有 Android 原生包启用；Web 端不显示入口（WebDAV 服务通常不允许跨域）。
+
+## 6.1 收藏分区的取舍
+
+`favorites` 默认勾选，理由是收藏是跨设备的长期书架：在手机存下的文章，平板上应该也能找到。它与阅读痕迹分区（`laterItems` / `readIds` / `readingPositions`）不同：
+
+- 只同步条目元数据（标题、来源、摘要、原文地址、加入时间），正文仍由各设备自行缓存；
+- 写回本机时统一落到 `newsnook:favorites:v1`，形状是 `{ version: 1, items }`，与备份、渲染共用同一份校验（`normalizeFavoriteEntries`），脏数据不会落地；
+- 老版本客户端读到未知分区会原样忽略，不会回写，也不会报错。
 
 ## 7. 测试
 

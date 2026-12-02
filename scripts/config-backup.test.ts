@@ -140,6 +140,31 @@ memory.setItem(
   ]),
 )
 memory.setItem(
+  'newsnook:favorites:v1',
+  JSON.stringify({
+    version: 1,
+    items: [
+      {
+        addedAt: 1_700_000_000_000,
+        origin: 'feed',
+        article: {
+          id: 'fav-1',
+          title: '一篇收藏',
+          summary: '收藏摘要',
+          contentHtml: '<p>正文不该进备份</p>',
+          publishedAt: 1,
+          hasRealDate: true,
+          sourceId: 'demo',
+          sourceName: '示例',
+          sourceLabel: '示例',
+          sourceGroup: 'cn',
+          originUrl: 'https://example.com/fav-1',
+        },
+      },
+    ],
+  }),
+)
+memory.setItem(
   'newsnook:reading-pos',
   JSON.stringify({ 'later-1': { scrollTop: 640, scrollRange: 3000, updatedAt: 12 } }),
 )
@@ -152,8 +177,10 @@ assert.equal(payload.appVersion, '9.9.9')
 assert.deepEqual(payload.data.enabledSources, ['sspai', 'ithome'])
 assert.equal(payload.data.readIds?.length, 3)
 assert.equal(payload.data.laterItems?.length, 1)
+assert.equal(payload.data.favorites?.length, 1)
 // 正文可再生，备份只留元数据
 assert.equal('contentHtml' in payload.data.laterItems![0], false)
+assert.equal('contentHtml' in payload.data.favorites![0].article, false, '收藏正文同样不进备份')
 assert.ok(payload.data.readingPositions)
 
 // 9. 序列化 → 解析 往返无损
@@ -166,6 +193,7 @@ const summary = summarizeBackup(parsed)
 assert.equal(summary.customSourceCount, 1)
 assert.equal(summary.enabledSourceCount, 2)
 assert.equal(summary.laterCount, 1)
+assert.equal(summary.favoriteCount, 1)
 assert.equal(summary.readCount, 3)
 assert.equal(summary.readingPositionCount, 1)
 assert.equal(summary.present.preferences, true)
@@ -196,12 +224,18 @@ assert.deepEqual(JSON.parse(memory.getItem('newsnook:read')!), [])
 // 12. 全量恢复覆盖所有存在的分区
 const full = await restoreBackup(parsed, BACKUP_SECTIONS)
 assert.ok(full.restored.includes('preferences'))
+assert.ok(full.restored.includes('favorites'))
 assert.ok(full.restored.includes('readIds'))
 assert.ok(full.restored.includes('readingPositions'))
 // 备份里没有预设，跳过而不是写空壳
 assert.ok(full.skipped.includes('presets'))
 assert.equal(memory.getItem('newsnook:presets'), null)
 assert.deepEqual(JSON.parse(memory.getItem('newsnook:read')!), ['r1', 'r2', 'r3'])
+// 收藏恢复后仍是存储形状 { version, items }，不是裸数组
+const restoredFavorites = JSON.parse(memory.getItem('newsnook:favorites:v1')!)
+assert.equal(restoredFavorites.version, 1)
+assert.equal(restoredFavorites.items.length, 1)
+assert.equal(restoredFavorites.items[0].article.id, 'fav-1')
 const restoredPrefs = JSON.parse(memory.getItem('newsnook:preferences')!)
 assert.equal(restoredPrefs.customSources.length, 1)
 assert.equal(restoredPrefs.customSources[0].name, '阮一峰的网络日志')

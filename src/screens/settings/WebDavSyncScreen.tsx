@@ -239,7 +239,7 @@ export function WebDavSyncScreen({ onBack }: { onBack: () => void }) {
           </p>
         </div>
         <SettingsHint>
-          默认同步「订阅与分组 / 应用设置 / 场景预设」。稍后读、已读与阅读位置属于阅读痕迹，默认留在本机；需要跨设备续读时再打开。
+          默认同步「订阅与分组 / 应用设置 / 场景预设 / 收藏」。收藏只上传条目元数据，正文仍由各设备自行缓存；稍后读、已读与阅读位置属于阅读痕迹，默认留在本机，需要跨设备续读时再打开。
         </SettingsHint>
       </SettingsSection>
 
@@ -280,11 +280,11 @@ export function WebDavSyncScreen({ onBack }: { onBack: () => void }) {
             </p>
             <div className="rounded-xl border border-haze bg-ink px-3.5 py-3 text-[12px] leading-relaxed text-paper-muted">
               <p className="mb-1 font-medium text-paper">云端数据</p>
-              <p>标题/分组 {state.conflict.remoteSummary.presetCount} · 信源 {state.conflict.remoteSummary.enabledSourceCount} · 稍后读 {state.conflict.remoteSummary.laterCount} · 已读 {state.conflict.remoteSummary.readCount}</p>
+              <p>标题/分组 {state.conflict.remoteSummary.presetCount} · 信源 {state.conflict.remoteSummary.enabledSourceCount} · 收藏 {state.conflict.remoteSummary.favoriteCount} · 稍后读 {state.conflict.remoteSummary.laterCount} · 已读 {state.conflict.remoteSummary.readCount}</p>
             </div>
             <div className="rounded-xl border border-haze bg-ink px-3.5 py-3 text-[12px] leading-relaxed text-paper-muted">
               <p className="mb-1 font-medium text-paper">本地数据</p>
-              <p>标题/分组 {state.conflict.localSummary.presetCount} · 信源 {state.conflict.localSummary.enabledSourceCount} · 稍后读 {state.conflict.localSummary.laterCount} · 已读 {state.conflict.localSummary.readCount}</p>
+              <p>标题/分组 {state.conflict.localSummary.presetCount} · 信源 {state.conflict.localSummary.enabledSourceCount} · 收藏 {state.conflict.localSummary.favoriteCount} · 稍后读 {state.conflict.localSummary.laterCount} · 已读 {state.conflict.localSummary.readCount}</p>
             </div>
             <div className="settings-btn-row">
               <SettingsButton

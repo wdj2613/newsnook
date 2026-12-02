@@ -2,6 +2,7 @@ import { useEffect, useRef, type ReactNode } from 'react'
 import {
   ArrowLeft,
   Bookmark,
+  BookmarkCheck,
   ChevronRight,
   CloudUpload,
   Contrast,
@@ -24,6 +25,7 @@ import { revealItems } from '../lib/motion'
 import type { Article } from '../lib/types'
 
 interface Props {
+  favoriteCount: number
   later: Article[]
   historyCount: number
   readCount: number
@@ -39,6 +41,7 @@ interface Props {
   accountSummary: string
   hasUpdate?: boolean
   availableVersion?: string
+  onOpenFavorites: () => void
   onOpenLater: () => void
   onOpenHistory: () => void
   onOpenLocalSearch: () => void
@@ -85,6 +88,7 @@ function Group({ title, children }: { title: string; children: ReactNode }) {
 }
 
 export function MeScreen({
+  favoriteCount,
   later,
   historyCount,
   readCount,
@@ -100,6 +104,7 @@ export function MeScreen({
   accountSummary,
   hasUpdate,
   availableVersion,
+  onOpenFavorites,
   onOpenLater,
   onOpenHistory,
   onOpenLocalSearch,
@@ -119,7 +124,7 @@ export function MeScreen({
 }: Props) {
   const reduced = useReducedMotion()
   const rootRef = useRef<HTMLDivElement>(null)
-  useEffect(() => { revealItems(rootRef.current, reduced) }, [historyCount, later.length, reduced])
+  useEffect(() => { revealItems(rootRef.current, reduced) }, [historyCount, later.length, favoriteCount, reduced])
   return <section className="paper-settings-root flex min-h-0 flex-1 flex-col">
     <header className="paper-settings-header">
       <div className="paper-settings-container">
@@ -132,14 +137,15 @@ export function MeScreen({
         <section className="paper-settings-group" data-tour="me-reading">
           <h2 className="paper-settings-group-title">阅读与收藏</h2>
           <div className="paper-settings-shortcuts">
+            <button type="button" className="paper-settings-shortcut" onClick={onOpenFavorites}><span className="paper-settings-icon paper-settings-shortcut-icon"><BookmarkCheck size={19}/></span><span><strong>收藏</strong><small>{favoriteCount ? `${favoriteCount} 篇` : '暂无收藏'}</small></span></button>
             <button type="button" className="paper-settings-shortcut" onClick={onOpenLater}><span className="paper-settings-icon paper-settings-shortcut-icon"><Bookmark size={19}/></span><span><strong>稍后读</strong><small>{later.length ? `${later.length} 篇` : '暂无内容'}</small></span></button>
-            <button type="button" className="paper-settings-shortcut" onClick={onOpenHistory}><span className="paper-settings-icon paper-settings-shortcut-icon"><History size={19}/></span><span><strong>最近阅读</strong><small>{historyCount ? `${historyCount} 篇` : '暂无记录'}</small></span></button>
           </div>
           <ul className="paper-settings-panel paper-settings-search-panel"><Entry icon={Search} title="本地搜索" onClick={onOpenLocalSearch}/></ul>
         </section>
         <Group title="订阅与内容">
           <Entry icon={Rss} title="RSS 订阅源" subtitle={customSourcesSummary ?? '手动添加 · RSS / Atom · OPML 导入导出'} onClick={onOpenCustomSources} dataTour="me-custom-sources"/>
           <Entry icon={LayoutGrid} title="分组管理" subtitle={categoriesSummary ?? '订阅源分组与展示顺序'} onClick={onOpenCategories}/>
+          <Entry icon={History} title="阅读历史" subtitle={historyCount ? `${historyCount} 篇 · 本机保存最近打开的文章` : '打开过的文章会出现在这里'} onClick={onOpenHistory}/>
         </Group>
         <Group title="阅读体验">
           <Entry icon={Type} title="阅读字体" subtitle={typographySummary} onClick={onOpenTypographySettings}/>

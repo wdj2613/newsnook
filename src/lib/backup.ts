@@ -2,7 +2,7 @@
  * 本地配置备份与恢复：把本机关键配置导出成一个 JSON 文件，换机或重装时导回来。
  *
  * 与 OPML 的分工：OPML 只覆盖订阅源本身（可与其它阅读器互通）；
- * 本备份覆盖偏好、场景预设、启用信源、稍后读、已读与阅读位置，是「有所闻X」自有格式。
+ * 本备份覆盖偏好、场景预设、启用信源、收藏、稍后读、已读与阅读位置，是「有所闻X」自有格式。
  *
  * 边界：只搬配置，不搬缓存。正文缓存、列表缓存、预存正文都可再生，不进备份文件。
  * 全程本地文件，无账号、无云同步。
@@ -14,9 +14,11 @@ import { Share } from '@capacitor/share'
 
 import { log } from './logger'
 import {
+  FAVORITES_KEY,
   READING_POSITION_KEY,
   clearSyncSafetySnapshot,
   loadEnabledSources,
+  loadFavoriteItems,
   loadIdSet,
   loadLaterArticles,
   loadPreferences,
@@ -28,9 +30,11 @@ import {
   writeRestoredKeys,
 } from './storage'
 import { normalizeReadingPositions, resetReadingPositionCache } from './readingPosition'
+import { normalizeFavoriteEntries } from '../features/favorites/store'
 import { resetHistoryStampsCache } from './historyStamps'
 import { normalizePreferences } from '../sources/preferences'
 import { normalizePresetsState } from '../sources/presets'
+import type { FavoriteItem } from './storage'
 import type { Article } from './types'
 
 export const BACKUP_FORMAT = 'newsnook-backup'
@@ -41,6 +45,7 @@ export type BackupSection =
   | 'preferences'
   | 'presets'
   | 'enabledSources'
+  | 'favorites'
   | 'laterItems'
   | 'readIds'
   | 'readingPositions'
@@ -49,6 +54,7 @@ export const BACKUP_SECTIONS: BackupSection[] = [
   'preferences',
   'presets',
   'enabledSources',
+  'favorites',
   'laterItems',
   'readIds',
   'readingPositions',
@@ -58,6 +64,7 @@ export const BACKUP_SECTION_LABELS: Record<BackupSection, string> = {
   preferences: '偏好与自建订阅',
   presets: '场景预设',
   enabledSources: '启用信源',
+  favorites: '收藏',
   laterItems: '稍后读',
   readIds: '已读标记',
   readingPositions: '阅读位置',
@@ -68,6 +75,7 @@ export interface BackupData {
   preferences?: unknown
   presets?: unknown
   enabledSources?: string[]
+  favorites?: FavoriteItem[]
   laterItems?: Article[]
   readIds?: string[]
   readingPositions?: unknown
@@ -92,6 +100,7 @@ export interface BackupSummary {
   customCategoryCount: number
   presetCount: number
   enabledSourceCount: number
+  favoriteCount: number
   laterCount: number
   readCount: number
   readingPositionCount: number
@@ -101,6 +110,7 @@ const STORAGE_KEY_BY_SECTION: Record<BackupSection, string> = {
   preferences: 'preferences',
   presets: 'presets',
   enabledSources: 'enabled',
+  favorites: FAVORITES_KEY,
   laterItems: 'later-items',
   readIds: 'read',
   readingPositions: READING_POSITION_KEY,
@@ -136,6 +146,7 @@ export function collectBackup(appVersion?: string): BackupPayload {
   const preferences = loadPreferences()
   const presets = loadPresetsState()
   const enabled = loadEnabledSources()
+  const favorites = loadFavoriteItems()
   const laterItems = loadLaterArticles()
   const readIds = [...loadIdSet('read')]
   const readingPositions = normalizeReadingPositions(loadReadingPositions())
@@ -144,6 +155,7 @@ export function collectBackup(appVersion?: string): BackupPayload {
   if (preferences != null) data.preferences = preferences
   if (presets != null) data.presets = presets
   if (enabled?.length) data.enabledSources = enabled
+  if (favorites.length) data.favorites = favorites
   if (laterItems.length) data.laterItems = laterItems.map(compactArticle)
   if (readIds.length) data.readIds = readIds
   if (Object.keys(readingPositions).length) data.readingPositions = readingPositions
@@ -205,6 +217,9 @@ export function parseBackup(text: string): BackupPayload {
   const enabled = stringArray(source.enabledSources)
   if (enabled.length) data.enabledSources = enabled
 
+  const favorites = normalizeFavoriteEntries(source.favorites)
+  if (favorites.length) data.favorites = favorites
+
   const laterItems = articleArray(source.laterItems)
   if (laterItems.length) data.laterItems = laterItems
 
@@ -242,6 +257,7 @@ export function summarizeBackup(payload: BackupPayload): BackupSummary {
       preferences: data.preferences != null,
       presets: data.presets != null,
       enabledSources: Boolean(data.enabledSources?.length),
+      favorites: Boolean(data.favorites?.length),
       laterItems: Boolean(data.laterItems?.length),
       readIds: Boolean(data.readIds?.length),
       readingPositions: Object.keys(positions).length > 0,
@@ -250,6 +266,7 @@ export function summarizeBackup(payload: BackupPayload): BackupSummary {
     customCategoryCount: prefs?.customCategories?.length ?? 0,
     presetCount: presets?.userPresets.length ?? 0,
     enabledSourceCount: data.enabledSources?.length ?? 0,
+    favoriteCount: data.favorites?.length ?? 0,
     laterCount: data.laterItems?.length ?? 0,
     readCount: data.readIds?.length ?? 0,
     readingPositionCount: Object.keys(positions).length,
@@ -290,6 +307,11 @@ export async function restoreBackup(
   push('preferences', data.preferences != null ? normalizePreferences(data.preferences) : null)
   push('presets', data.presets != null ? normalizePresetsState(data.presets) : null)
   push('enabledSources', data.enabledSources?.length ? data.enabledSources : null)
+  // 收藏的存储形状是 { version, items }，备份里只存条目数组，恢复时再包一层
+  push(
+    'favorites',
+    data.favorites?.length ? { version: 1, items: normalizeFavoriteEntries(data.favorites) } : null,
+  )
   push('laterItems', data.laterItems?.length ? data.laterItems : null)
   push('readIds', data.readIds?.length ? data.readIds : null)
 

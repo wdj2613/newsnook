@@ -5,6 +5,7 @@
  *   subscriptions 自建订阅源 / 自建分类 / 分类布局 / 启用信源
  *   settings      外观、排版、翻译、朗读、代理、RSSHub 等跨设备设置
  *   presets       场景预设
+ *   favorites     收藏
  *   laterItems    稍后读
  *   readIds       已读标记
  *   readingPositions 阅读位置
@@ -19,6 +20,7 @@ export type SyncScope =
   | 'subscriptions'
   | 'settings'
   | 'presets'
+  | 'favorites'
   | 'laterItems'
   | 'readIds'
   | 'readingPositions'
@@ -27,6 +29,7 @@ export const SYNC_SCOPES: SyncScope[] = [
   'subscriptions',
   'settings',
   'presets',
+  'favorites',
   'laterItems',
   'readIds',
   'readingPositions',
@@ -36,6 +39,7 @@ export const SYNC_SCOPE_LABELS: Record<SyncScope, string> = {
   subscriptions: '订阅与分组',
   settings: '应用设置',
   presets: '场景预设',
+  favorites: '收藏',
   laterItems: '稍后读',
   readIds: '已读标记',
   readingPositions: '阅读位置',
@@ -45,13 +49,17 @@ export const SYNC_SCOPE_HINTS: Record<SyncScope, string> = {
   subscriptions: '自建订阅源、自建分类、分类顺序与显隐、启用状态',
   settings: '外观、排版、翻译、朗读、网络代理、RSSHub 实例等跨设备设置',
   presets: '场景预设及其启用的信源组合',
+  favorites: '收藏列表（只同步条目元数据，不同步正文）',
   laterItems: '稍后读列表（只同步条目元数据，不同步正文）',
   readIds: '已读条目 ID，用于多设备保持一致',
   readingPositions: '每篇文章的阅读进度',
 }
 
-/** 默认只同步跨设备真正需要的三类；阅读痕迹默认留在本机。 */
-export const DEFAULT_SYNC_SCOPES: SyncScope[] = ['subscriptions', 'settings', 'presets']
+/**
+ * 默认同步跨设备真正需要的分区：收藏是长期书架，值得跨设备一致；
+ * 稍后读、已读与阅读位置属于阅读痕迹，默认留在本机，需要时再手动勾选。
+ */
+export const DEFAULT_SYNC_SCOPES: SyncScope[] = ['subscriptions', 'settings', 'presets', 'favorites']
 
 export const SUBSCRIPTION_PREF_KEYS = [
   'categoryTaxonomyVersion',

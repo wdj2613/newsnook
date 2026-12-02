@@ -20,6 +20,7 @@ export type SettingsRoute =
   | { name: 'ai'; returnTo?: 'translation' | 'read-aloud' }
   | { name: 'proxy' }
   | { name: 'later' }
+  | { name: 'favorites' }
   | { name: 'history' }
   | { name: 'local-search' }
   | { name: 'webdav-sync' }

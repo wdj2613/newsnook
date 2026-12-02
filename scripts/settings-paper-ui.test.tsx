@@ -16,6 +16,7 @@ const { MeScreen } = await import('../src/screens/MeScreen')
 
 const noop = () => {}
 const html = renderToStaticMarkup(createElement(MeScreen, {
+  favoriteCount: 0,
   later: [],
   historyCount: 17,
   readCount: 21,
@@ -30,6 +31,7 @@ const html = renderToStaticMarkup(createElement(MeScreen, {
   proxySummary: '直连',
   storageSummary: '预存与缓存',
   accountSummary: '未登录',
+  onOpenFavorites: noop,
   onOpenLater: noop,
   onOpenHistory: noop,
   onOpenLocalSearch: noop,
@@ -53,13 +55,13 @@ const { document } = parseHTML(html)
 const root = document.querySelector('.paper-settings-root')
 assert.ok(root, '实际设置页必须使用隔离样式根')
 assert.equal(document.querySelectorAll('.paper-settings-group').length, 4)
-assert.equal(document.querySelectorAll('button').length, 15, '保留全部十五个真实业务入口')
-assert.equal(document.querySelectorAll('.paper-settings-item').length, 13)
-for (const label of ['稍后读', '最近阅读', '本地搜索', 'RSS 订阅源', '分组管理', '阅读字体', '外观', '翻译', '划词百科', '朗读', 'AI', '网络与代理', '离线存储与备份', 'WebDAV 同步', '关于有所闻']) {
+assert.equal(document.querySelectorAll('button').length, 16, '保留全部十六个真实业务入口')
+assert.equal(document.querySelectorAll('.paper-settings-item').length, 14)
+for (const label of ['收藏', '稍后读', '阅读历史', '本地搜索', 'RSS 订阅源', '分组管理', '阅读字体', '外观', '翻译', '划词百科', '朗读', 'AI', '网络与代理', '离线存储与备份', 'WebDAV 同步', '关于有所闻']) {
   assert.ok([...document.querySelectorAll('button')].some((button) => button.textContent?.includes(label)),
     `入口不可丢失：${label}`)
 }
-assert.match(html, /最近阅读.*17 篇/)
+assert.match(html, /阅读历史.*17 篇/)
 assert.match(html, /已读 21 篇/)
 assert.match(html, /1 个自建订阅/)
 for (const key of ['me-reading', 'me-custom-sources', 'me-translation', 'me-about']) {
@@ -67,7 +69,7 @@ for (const key of ['me-reading', 'me-custom-sources', 'me-translation', 'me-abou
 }
 
 const handlers = [
-  'onOpenLater', 'onOpenHistory', 'onOpenLocalSearch',
+  'onOpenFavorites', 'onOpenLater', 'onOpenHistory', 'onOpenLocalSearch',
   'onOpenCustomSources', 'onOpenCategories',
   'onOpenTypographySettings', 'onOpenAppearanceSettings',
   'onOpenTranslationSettings', 'onOpenWikiSettings', 'onOpenReadAloudSettings', 'onOpenAiSettings',

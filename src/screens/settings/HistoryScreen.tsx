@@ -389,7 +389,7 @@ export function HistoryScreen({
       className="history-archive-shell"
       title={
         <>
-          <span>{isManaging ? '选择阅读记录' : '最近阅读'}</span>
+          <span>{isManaging ? '选择阅读记录' : '阅读历史'}</span>
           {history.length > 0 && <span className="history-archive-head-count">{isManaging ? `已选 ${selectedKeys.size} 篇` : `共 ${history.length} 篇`}</span>}
         </>
       }
@@ -527,7 +527,7 @@ export function HistoryScreen({
 
         <ConfirmDialog
           open={Boolean(removeCandidate)}
-          title="移出最近阅读？"
+          title="移出阅读历史？"
           message={removeCandidate?.title ?? ''}
           confirmLabel="移出记录"
           danger
@@ -541,7 +541,7 @@ export function HistoryScreen({
         <ConfirmDialog
           open={confirmClear}
           title="清空全部阅读记录？"
-          message="将从本机移除全部最近阅读。稍后读、订阅与缓存不受影响。"
+          message="将从本机移除全部阅读历史。收藏、稍后读、订阅与缓存不受影响。"
           confirmLabel="清空记录"
           danger
           placement="bottom"
@@ -558,7 +558,7 @@ export function HistoryScreen({
         <ConfirmDialog
           open={confirmBatchDelete}
           title={`删除选中的 ${selectedKeys.size} 篇记录？`}
-          message="删除后可在短时间内撤销。稍后读和订阅不受影响。"
+          message="删除后可在短时间内撤销。收藏、稍后读和订阅不受影响。"
           confirmLabel="删除记录"
           danger
           placement="bottom"

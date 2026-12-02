@@ -1,6 +1,7 @@
 import { memo } from 'react'
 import {
   Bookmark,
+  BookmarkCheck,
   History,
   Info,
   Moon,
@@ -23,6 +24,7 @@ interface Props {
   activeTab: TabKey
   settingsRouteName: string | null
   laterCount: number
+  favoriteCount: number
   historyCount: number
   theme: ThemeMode
   resolvedTheme: 'light' | 'dark'
@@ -30,6 +32,7 @@ interface Props {
   hasUpdate?: boolean
   presetSwitcher?: Omit<PresetSwitcherProps, 'variant'>
   onNavigateHome: () => void
+  onNavigateFavorites: () => void
   onNavigateLater: () => void
   onNavigateHistory: () => void
   onNavigateSettings: () => void
@@ -43,18 +46,21 @@ export const DesktopSidebar = memo(function DesktopSidebar({
   activeTab,
   settingsRouteName,
   laterCount,
+  favoriteCount,
   historyCount,
   resolvedTheme,
   onToggleTheme,
   hasUpdate,
   presetSwitcher,
   onNavigateHome,
+  onNavigateFavorites,
   onNavigateLater,
   onNavigateHistory,
   onNavigateSettings,
   onNavigateAbout,
 }: Props) {
   const isHomeActive = activeTab === 'today' && !settingsRouteName
+  const isFavoritesActive = settingsRouteName === 'favorites'
   const isLaterActive = settingsRouteName === 'later'
   const isHistoryActive = settingsRouteName === 'history'
   const isAboutBranch =
@@ -64,6 +70,7 @@ export const DesktopSidebar = memo(function DesktopSidebar({
   const isSettingsActive =
     activeTab === 'me' ||
     (Boolean(settingsRouteName) &&
+      settingsRouteName !== 'favorites' &&
       settingsRouteName !== 'later' &&
       settingsRouteName !== 'history' &&
       !isAboutBranch)
@@ -140,6 +147,32 @@ export const DesktopSidebar = memo(function DesktopSidebar({
             <li>
               <button
                 type="button"
+                onClick={onNavigateFavorites}
+                className={`group flex w-full items-center justify-between rounded-xl px-3 py-2 text-left transition-all duration-200 ${
+                  isFavoritesActive
+                    ? 'bg-ink-raised text-paper font-medium shadow-xs border border-haze'
+                    : 'text-paper-muted hover:bg-ink-raised/50 hover:text-paper'
+                }`}
+              >
+                <div className="flex items-center gap-2.5 min-w-0">
+                  <BookmarkCheck
+                    size={16}
+                    strokeWidth={isFavoritesActive ? 2 : 1.6}
+                    className={isFavoritesActive ? 'text-cinnabar' : 'text-paper-faint group-hover:text-paper-muted'}
+                  />
+                  <span className="text-[13.5px] tracking-wide">收藏</span>
+                </div>
+                {favoriteCount > 0 && (
+                  <span className="font-mono text-[10px] text-paper-faint">
+                    {favoriteCount} 篇
+                  </span>
+                )}
+              </button>
+            </li>
+
+            <li>
+              <button
+                type="button"
                 onClick={onNavigateLater}
                 className={`group flex w-full items-center justify-between rounded-xl px-3 py-2 text-left transition-all duration-200 ${
                   isLaterActive
@@ -179,7 +212,7 @@ export const DesktopSidebar = memo(function DesktopSidebar({
                     strokeWidth={isHistoryActive ? 2 : 1.6}
                     className={isHistoryActive ? 'text-cinnabar' : 'text-paper-faint group-hover:text-paper-muted'}
                   />
-                  <span className="text-[13.5px] tracking-wide">最近阅读</span>
+                  <span className="text-[13.5px] tracking-wide">阅读历史</span>
                 </div>
                 {historyCount > 0 && (
                   <span className="font-mono text-[10px] text-paper-faint">

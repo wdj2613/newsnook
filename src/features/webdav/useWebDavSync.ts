@@ -1,8 +1,8 @@
 /**
  * WebDAV 同步 hook（分区文档 + 手动冲突裁决）。
  *
- * 同步文档 v2 把数据分成 subscriptions / settings / presets / laterItems /
- * readIds / readingPositions 六个分区；用户勾选哪些就只同步哪些：
+ * 同步文档 v2 把数据分成 subscriptions / settings / presets / favorites /
+ * laterItems / readIds / readingPositions 七个分区；用户勾选哪些就只同步哪些：
  *   - 每个分区单独比对「本机 vs 上次基线 vs 云端」；
  *   - 只有一方改动 → 自动采用改动方；
  *   - 同一分区两边都改 → 冲突，交给用户整份选择；
@@ -109,6 +109,7 @@ function summarizeRemote(document: SyncDocument): BackupSummary {
     }
   }
   if (sections.presets) backupData.presets = sectionValue(sections.presets)
+  if (sections.favorites) backupData.favorites = sectionValue(sections.favorites)
   if (sections.laterItems) backupData.laterItems = sectionValue(sections.laterItems)
   if (sections.readIds) backupData.readIds = sectionValue(sections.readIds)
   if (sections.readingPositions) backupData.readingPositions = sectionValue(sections.readingPositions)

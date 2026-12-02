@@ -9,6 +9,7 @@
 
 import {
   loadEnabledSources,
+  loadFavoriteItems,
   loadIdSet,
   loadLaterArticles,
   loadPreferences,
@@ -19,6 +20,7 @@ import {
   writeRestoredKeys,
 } from '../../lib/storage'
 import { normalizeReadingPositions } from '../../lib/readingPosition'
+import { normalizeFavoriteEntries } from '../favorites/store'
 import { normalizePresetsState } from '../../sources/presets'
 import { normalizePreferences, type Preferences } from '../../sources/preferences'
 import {
@@ -52,6 +54,7 @@ export interface LocalSections {
   subscriptions: { preferences: Record<string, unknown>; enabledSources: string[] }
   settings: { preferences: Record<string, unknown> }
   presets: unknown
+  favorites: unknown[]
   laterItems: unknown[]
   readIds: string[]
   readingPositions: Record<string, unknown>
@@ -77,6 +80,17 @@ export function collectLocalSections(scopes: SyncScope[]): Partial<LocalSections
   }
   if (scopes.includes('presets')) {
     result.presets = normalizePresetsState(loadPresetsState())
+  }
+  if (scopes.includes('favorites')) {
+    // 收藏只同步元数据；正文属于本机缓存，不同步也不进同步文件
+    result.favorites = loadFavoriteItems().map(({ article, addedAt, origin }) => ({
+      addedAt,
+      origin,
+      article: (() => {
+        const { contentHtml: _contentHtml, feedBodyEvidence: _evidence, ...meta } = article
+        return meta
+      })(),
+    }))
   }
   if (scopes.includes('laterItems')) {
     result.laterItems = loadLaterArticles().map(({ contentHtml: _contentHtml, ...meta }) => meta)
@@ -125,6 +139,7 @@ function sectionsFromLegacyBackup(raw: Record<string, unknown>): SyncDocument['s
   }
 
   if (data.presets != null) sections.presets = { updatedAt: exportedAt, data: data.presets }
+  if (Array.isArray(data.favorites)) sections.favorites = { updatedAt: exportedAt, data: data.favorites }
   if (Array.isArray(data.laterItems)) sections.laterItems = { updatedAt: exportedAt, data: data.laterItems }
   if (Array.isArray(data.readIds)) sections.readIds = { updatedAt: exportedAt, data: data.readIds }
   if (data.readingPositions != null) {
@@ -255,6 +270,13 @@ export async function applySyncSections(
     if (data != null) {
       entries.push(['presets', normalizePresetsState(data)])
       applied.push('presets')
+    }
+  }
+  if (wanted.has('favorites') && sections.favorites) {
+    const data = normalizeSectionData(sections.favorites.data)
+    if (Array.isArray(data)) {
+      entries.push(['favorites:v1', { version: 1, items: normalizeFavoriteEntries(data) }])
+      applied.push('favorites')
     }
   }
   if (wanted.has('laterItems') && sections.laterItems) {

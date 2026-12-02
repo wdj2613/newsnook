@@ -48,6 +48,8 @@ const BOOTSTRAP_MIRROR_KEYS = [
   'later',
   'read',
   HISTORY_AT_KEY,
+  // 收藏要参与 WebDAV 同步，冷启动就得还原到 localStorage
+  'favorites:v1',
   'appUpdate',
   SYNC_STATE_KEY,
   SYNC_JOURNAL_KEY,
@@ -541,6 +543,88 @@ export function pruneHistoryStamps(
 
 export function saveHistoryStamps(stamps: Record<string, number>): void {
   write(HISTORY_AT_KEY, pruneHistoryStamps(stamps))
+}
+
+/**
+ * 收藏：与稍后读相互独立的长期保存列表。
+ *
+ * 存 `{ version: 1, items: [{ article, addedAt }] }`，一条元数据只出现一次：
+ * 备份、WebDAV `favorites` 分区与原生镜像写的都是这个形状，恢复时不再包一层。
+ * `later-items` 是裸数组（历史原因），这里是对象，两者不要混用。
+ */
+export const FAVORITES_KEY = 'favorites:v1'
+/** 正常使用远达不到；只在存储吃紧时兜底，避免一次写入撑爆 WebView 配额。 */
+export const MAX_FAVORITES = 2000
+const FAVORITES_MAX_BYTES = 6_000_000
+
+export type FavoriteOrigin = 'feed' | 'cms'
+
+export interface FavoriteItem {
+  article: Article
+  /** 加入收藏的时间；列表按它倒序 */
+  addedAt: number
+  /** 来源大类，只用于收藏页的「资讯 / RSS · 专栏 / CMS」筛选 */
+  origin: FavoriteOrigin
+}
+
+const isFavoriteArticle = (value: unknown): value is Article => {
+  if (!value || typeof value !== 'object') return false
+  const article = value as Record<string, unknown>
+  return (
+    typeof article.id === 'string' && article.id.length > 0 &&
+    typeof article.title === 'string' && article.title.length > 0 &&
+    typeof article.originUrl === 'string' && article.originUrl.length > 0 &&
+    typeof article.sourceId === 'string' && article.sourceId.length > 0
+  )
+}
+
+/** 校验脏条目：坏文章、坏时间与重复 id 一律丢弃，按加入时间倒序。 */
+export function normalizeFavoriteItems(value: unknown): FavoriteItem[] {
+  if (!Array.isArray(value)) return []
+  const seen = new Set<string>()
+  const items: FavoriteItem[] = []
+  for (const raw of value) {
+    if (!raw || typeof raw !== 'object') continue
+    const item = raw as { article?: unknown; addedAt?: unknown }
+    if (!isFavoriteArticle(item.article)) continue
+    if (typeof item.addedAt !== 'number' || !Number.isFinite(item.addedAt) || item.addedAt <= 0) continue
+    if (seen.has(item.article.id)) continue
+    seen.add(item.article.id)
+    items.push({
+      article: compactCachedArticle(item.article),
+      addedAt: item.addedAt,
+      origin: (item as { origin?: unknown }).origin === 'cms' ? 'cms' : 'feed',
+    })
+  }
+  return items.sort((a, b) => b.addedAt - a.addedAt).slice(0, MAX_FAVORITES)
+}
+
+export function loadFavoriteItems(): FavoriteItem[] {
+  const stored = read<unknown>(FAVORITES_KEY, null)
+  if (!stored || typeof stored !== 'object') return []
+  const shape = stored as { version?: unknown; items?: unknown }
+  if (shape.version !== 1) return []
+  const items = normalizeFavoriteItems(shape.items)
+  // 老版本或外部写入可能带上正文，读时原位压缩，避免正文挤占配额
+  const rawItems = Array.isArray(shape.items) ? shape.items : []
+  const hasBody = rawItems.some((item) => {
+    if (!item || typeof item !== 'object') return false
+    const article = (item as { article?: unknown }).article
+    return Boolean(article) && typeof article === 'object' && 'contentHtml' in (article as Record<string, unknown>)
+  })
+  if (hasBody) write(FAVORITES_KEY, { version: 1, items })
+  return items
+}
+
+/** 整表覆盖写；返回真正落盘的条目（配额不足时可能被截断）。 */
+export function saveFavoriteItems(items: FavoriteItem[]): FavoriteItem[] {
+  let entries = normalizeFavoriteItems(items)
+  const encode = (list: FavoriteItem[]) => JSON.stringify({ version: 1, items: list })
+  while (entries.length > 1 && encode(entries).length > FAVORITES_MAX_BYTES) {
+    entries = entries.slice(0, Math.max(1, entries.length - 50))
+  }
+  write(FAVORITES_KEY, { version: 1, items: entries })
+  return entries
 }
 
 export function loadLaterArticles(): Article[] {  const stored = read<Article[]>('later-items', [])

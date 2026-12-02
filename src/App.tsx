@@ -36,6 +36,8 @@ import { sortArticles, sortHistoryArticles } from './lib/feedPagination'
 import { recoverAppScrollAfterNavigation } from './lib/gestureStyles'
 import { dismissTopHardwareBackLayer } from './lib/hardwareBackStack'
 import { useLaterArticles } from './hooks/useLaterArticles'
+import { useFavoriteArticles } from './hooks/useFavoriteArticles'
+import { clearFavorites, restoreFavorites } from './features/favorites/store'
 import { log } from './lib/logger'
 import { scheduleAfterPaint, scheduleIdleWork } from './lib/idleWork'
 import { withArticlePreviewImage } from './lib/articlePreview'
@@ -157,6 +159,10 @@ const HistoryScreen = lazyScreen(() => Promise.all([
   import('./styles/history-editorial.css'),
 ]).then(([module]) => ({ default: module.HistoryScreen })))
 const LaterScreen = lazyScreen(() => import('./screens/settings/LaterScreen').then(module => ({ default: module.LaterScreen })))
+const FavoritesScreen = lazyScreen(() => Promise.all([
+  import('./screens/settings/FavoritesScreen'),
+  import('./styles/history-editorial.css'),
+]).then(([module]) => ({ default: module.FavoritesScreen })))
 const LocalSearchScreen = lazyScreen(() => import('./screens/settings/LocalSearchScreen').then(module => ({ default: module.LocalSearchScreen })))
 const SourceWatchScreen = lazyScreen(() => Promise.all([
   import('./screens/settings/SourceWatchScreen'),
@@ -212,7 +218,7 @@ const navigationScreens = [
   // 预热按顺序每次只取一个模块，排在尾部会晚于用户第一次点击，所以放在最前。
   SourceWatchScreen, WikiSettingsScreen,
   AppearanceScreen, TypographyScreen,
-  CategorySettingsScreen, CustomSourcesScreen, LaterScreen, HistoryScreen,
+  CategorySettingsScreen, CustomSourcesScreen, LaterScreen, FavoritesScreen, HistoryScreen,
   LocalSearchScreen, PresetListScreen, CategorySourcesScreen, CategoryEditScreen,
   CustomSchemeScreen, StorageScreen, TranslationScreen, ReadAloudScreen,
   AiSettingsScreen, ProxyScreen, WebDavSyncScreen, AboutScreen,
@@ -584,6 +590,7 @@ export default function App() {
     setCacheSnapshot(readCacheSnapshot())
   }, [])
   const { later, laterRef, toggleLater, removeLater } = useLaterArticles(notifyCacheChange)
+  const { favorites, favoriteIdSet, toggleFavorite, removeFavorite, removeFavorites, replaceFavorites } = useFavoriteArticles()
 
   useEffect(() => {
     const needsSnapshot =
@@ -591,6 +598,7 @@ export default function App() {
       settingsRoute?.name === 'storage' ||
       settingsRoute?.name === 'history' ||
       settingsRoute?.name === 'later' ||
+      settingsRoute?.name === 'favorites' ||
       settingsRoute?.name === 'local-search'
     if (!needsSnapshot) return
     refreshCacheSnapshot()
@@ -1561,6 +1569,20 @@ export default function App() {
       )
     }
 
+    if (settingsRoute.name === 'favorites') {
+      return (
+        <FavoritesScreen
+          favorites={favorites}
+          onOpen={(entry) => openArticle(entry.article)}
+          onRemove={removeFavorite}
+          onBatchRemove={removeFavorites}
+          onRestore={(entries) => replaceFavorites(restoreFavorites(entries))}
+          onClear={() => replaceFavorites(clearFavorites())}
+          onBack={() => setSettingsRoute(null)}
+        />
+      )
+    }
+
     if (settingsRoute.name === 'history') {
       return (
         <HistoryScreen
@@ -1684,6 +1706,7 @@ export default function App() {
     if (tab === 'me') {
       return (
         <MeScreen
+          favoriteCount={favorites.length}
           later={later}
           historyCount={readingHistory.length}
           readCount={readIds.size}
@@ -1700,6 +1723,7 @@ export default function App() {
           hasUpdate={appUpdate.hasUpdate}
           availableVersion={appUpdate.availableVersion}
           onBackToReading={readerReturnArticle ? restoreReaderFromSettings : undefined}
+          onOpenFavorites={() => setSettingsRoute({ name: 'favorites' })}
           onOpenLater={() => setSettingsRoute({ name: 'later' })}
           onOpenHistory={() => setSettingsRoute({ name: 'history' })}
           onOpenLocalSearch={() => setSettingsRoute({ name: 'local-search' })}
@@ -1840,6 +1864,7 @@ export default function App() {
           activeTab={tab}
           settingsRouteName={settingsRoute ? settingsRoute.name : null}
           laterCount={later.length}
+          favoriteCount={favorites.length}
           historyCount={readingHistory.length}
           theme={prefs.theme}
           resolvedTheme={resolvedTheme}
@@ -1852,6 +1877,7 @@ export default function App() {
             setSettingsRoute(null)
             setFocusSourceId(null)
           }}
+          onNavigateFavorites={() => setSettingsRoute({ name: 'favorites' })}
           onNavigateLater={() => setSettingsRoute({ name: 'later' })}
           onNavigateHistory={() => setSettingsRoute({ name: 'history' })}
           onNavigateSettings={() => {
@@ -1921,8 +1947,15 @@ export default function App() {
             startupVisible={!browserOpen}
             entrance={readerShellHandoff.current ? 'instant' : 'fade'}
             saved={laterIds.has(reading.id)}
+            favorited={favoriteIdSet.has(reading.id)}
             onClose={closeReader}
             onToggleLater={toggleLater}
+            onToggleFavorite={(article) =>
+              toggleFavorite(
+                article,
+                findSource(article.sourceId, customSourcesRef.current)?.kind === 'web-catalog' ? 'cms' : 'feed',
+              )
+            }
             onCacheChange={handleBodyCacheChange}
             overlayCloserRef={readerOverlayCloserRef}
             translationPrefs={prefs.translation}

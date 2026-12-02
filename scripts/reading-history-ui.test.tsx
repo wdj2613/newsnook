@@ -46,7 +46,7 @@ assert.equal(document.querySelectorAll('.history-editorial-summary').length, 0, 
 for (const button of document.querySelectorAll('button')) {
   assert.equal(button.querySelector('button'), null, '不能在按钮内部嵌套按钮')
 }
-for (const label of ['最近阅读', '选择', '资讯 / RSS', '专栏 / CMS', '最近浏览', '重温 3 次']) {
+for (const label of ['阅读历史', '选择', '资讯 / RSS', '专栏 / CMS', '最近浏览', '重温 3 次']) {
   assert.ok(shell.textContent?.includes(label), `业务 UI 丢失：${label}`)
 }
 const styles = readFileSync('src/styles/history-editorial.css', 'utf8')

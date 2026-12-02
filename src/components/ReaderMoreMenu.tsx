@@ -40,7 +40,7 @@ function ActionRow({ icon: Icon, title, caption, disabled, onClick }: ActionRowP
 }
 
 /**
- * 阅读器溢出菜单：顶栏只留翻译 / 收藏 / 跟贴这些高频动作，
+ * 阅读器溢出菜单：顶栏只留翻译 / 收藏 / 稍后读 / 跟贴这些高频动作，
  * 分享、导出、核对原文、重新抽取收到这里，避免小屏顶栏挤到点不准。
  */
 export function ReaderMoreMenu({

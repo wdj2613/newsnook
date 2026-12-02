@@ -76,7 +76,7 @@
 | Local-first | 核心阅读不依赖任何远端服务：断网、WebDAV 故障都不能阻止订阅浏览、正文解析与离线缓存阅读 |
 | 可选配置同步 | 跨设备配置经 WebDAV 按分区同步（订阅 / 分类 / 设置 / Secret）；**不得**把列表拉取、正文解析、离线缓存做成远端必经路径；不把业务逻辑下沉到服务端 |
 | 站内全文 | 打开条目必须在 App 内可读；「打开原文」只能是次要兜底 |
-| 本地持久化 | 偏好、稍后读、已读、预设、缓存先落本机；WebDAV 只是同步域的投影，不是运行时真相 |
+| 本地持久化 | 偏好、收藏、稍后读、已读、预设、缓存先落本机；WebDAV 只是同步域的投影，不是运行时真相 |
 | 依赖方向 | UI → hooks/features → lib → 原生/HTTP；源 URL/`kind` 只来自 `sources/registry.ts`（含自建源）。配置同步：`UI → features/webdav → 本地偏好/contracts`；阅读链路直连上游站点 |
 
 ## 2. 技术栈速览
@@ -174,7 +174,7 @@ newsnook/
 5. **翻译**：Reader 只依赖 `TranslationService`；新增引擎实现 `TranslationProvider` 并在工厂注册，Reader 侧零改动。
 6. **持久化前缀** `newsnook:`，见 `lib/storage.ts`；小配置可镜像 Capacitor Preferences，大缓存走 localStorage。
 7. **依赖方向**：UI 不直接拼上游 URL；不要在 `components/` 里硬编码源协议细节。业务模块一律先写本地偏好，再由 WebDAV 同步层异步推送，不得直接操作远端文档。
-8. **可选 WebDAV 配置同步**：无账户体系；同步订阅 / 分类排序启停 / 跨设备设置 / Secret 分区；**不同步**正文、列表/正文缓存、稍后读、已读、阅读位置与历史。设备本地项不上传。细节见 [`docs/sync-webdav.md`](./docs/sync-webdav.md)。
+8. **可选 WebDAV 配置同步**：无账户体系；同步订阅 / 分类排序启停 / 跨设备设置 / Secret 分区 / **收藏（仅条目元数据，默认开）**；**不同步**正文、列表/正文缓存、稍后读、已读、阅读位置与历史。设备本地项不上传。细节见 [`docs/sync-webdav.md`](./docs/sync-webdav.md)。
 9. **日志**：`src/` 业务代码统一走 `lib/logger.ts` 的 `log.<namespace>`；`scripts/` 测试脚本可继续 `console.log` 输出结果。
 
 ## 5. AI 工作规范
@@ -193,7 +193,7 @@ newsnook/
 
 - 普通新闻/RSS 主路径不要引入平台式「热度排序强推」或服务端推荐依赖，也不要把正文/离线缓存同步做成阅读必经路径。
 - 不要引入账户或强制登录；不要让断网/WebDAV 故障阻断本地订阅浏览与站内正文。
-- 不要同步正文、列表缓存、稍后读、已读、阅读位置；不要为此预埋 CRDT / Event Sourcing / Redis / MQ。
+- 不要同步正文、列表缓存、稍后读、已读、阅读位置；收藏只同步条目元数据，正文同样不同步。不要为此预埋 CRDT / Event Sourcing / Redis / MQ。
 - 不要用外链浏览器替代站内正文主路径（错误态可提示打开原文，但不能变成默认阅读方式）。
 - 不要把 keystore、`.env.android.local`、用户 API Key、真实代理凭证、OAuth Client Secret 写进仓库或示例；日志中永不打印明文 Secret。
 - 不要为了「优雅」引入新的全局状态库或路由库，除非任务明确要求且已讨论。
