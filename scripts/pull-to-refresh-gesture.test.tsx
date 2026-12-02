@@ -181,6 +181,35 @@ await check('horizontal movement cancels refresh ownership', async () => {
   await touch('touchend')
   assert.equal(refreshes, 0)
 })
+const stripHeight = (indicator = host.querySelector<HTMLElement>('[data-phase]')) => {
+  const raw = indicator?.style.getPropertyValue('--pull-height') ?? ''
+  return raw ? Number.parseFloat(raw) : 0
+}
+/**
+ * 提示条高度不能超过内容层位移——否则「正在取回」等文案会越过内容顶部压在文章上。
+ * 这条不变式要在每一帧成立，而不只是松手瞬间。
+ */
+function assertStripWithinContentOffset(label: string, surface: HTMLElement, indicator?: HTMLElement) {
+  const offset = translateY(surface)
+  const height = stripHeight(indicator)
+  assert.ok(
+    height <= offset + 0.01,
+    `${label}: indicator height ${height} must not exceed content offset ${offset}`,
+  )
+}
+await check('the indicator never grows beyond the content offset it pushes down', async () => {
+  const indicator = host.querySelector<HTMLElement>('[data-phase]')!
+  await touch('touchstart')
+  await touch('touchmove', 200)
+  flushFrames()
+  assert.ok(stripHeight(indicator) > 0, 'a ready pull must show the indicator')
+  assertStripWithinContentOffset('ready', content(), indicator)
+  await touch('touchend')
+  assert.equal(refreshes, 1)
+  assert.equal(phase(), 'idle')
+  assert.equal(stripHeight(indicator), 0, 'the indicator collapses with the content on release')
+  assert.equal(translateY(content()), 0)
+})
 // Exercise the news screen's actual wiring too: removing its surfaceRef must fail this check.
 window.matchMedia = ((query: string) => ({ matches: query.includes('reduced-motion'), addEventListener() {}, removeEventListener() {} })) as any
 Object.assign(globalThis, { MutationObserver: window.MutationObserver })
@@ -197,14 +226,17 @@ assert.ok(scroller)
 scroller.scrollTop = 0
 Object.defineProperty(scroller, 'clientTop', { value: 0 })
 const listBody = scroller.firstElementChild as HTMLElement
+const feedIndicator = host.querySelector<HTMLElement>('[data-phase]')!
 await touch('touchstart', 0, true, listBody)
 await touch('touchmove', 200, true, listBody)
 flushFrames()
 assert.ok(!scroller.style.transform, 'FeedScreen must not translate its native scroll viewport')
 assert.ok(listBody.style.transform, 'FeedScreen must translate the content layer')
+assertStripWithinContentOffset('while pulling', listBody, feedIndicator)
 await touch('touchend', 200, true, listBody)
 assert.equal(refreshes, 1)
 console.log('ok: FeedScreen refresh translates content while keeping the native viewport stationary')
 await act(async () => { root.unmount() })
-assert.equal(failures, 0, `${failures} gesture regressions failed`)
+
 console.log('pull-to-refresh-gesture: ok')
+assert.equal(failures, 0, `${failures} gesture regressions failed`)

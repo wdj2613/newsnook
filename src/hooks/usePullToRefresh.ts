@@ -4,6 +4,8 @@ import type { RefObject } from 'react'
 import {
   MAX_PULL_PX,
   PULL_THRESHOLD_PX,
+  REFRESH_HOLD_PX,
+  pullStripFrame,
   resistedPullDistance,
 } from '../lib/pullToRefresh'
 import { clearGestureCompositorStyles } from '../lib/gestureStyles'
@@ -13,7 +15,6 @@ export type PullPhase = 'idle' | 'pulling' | 'ready' | 'refreshing'
 
 const DIRECTION_LOCK_PX = 6
 const DIRECTION_BIAS = 1.08
-const REFRESH_HOLD_PX = 72
 const SETTLE_MS = 240
 const HOLD_MS = 180
 const PULL_EASING = 'cubic-bezier(0.25, 0.8, 0.25, 1)'
@@ -118,12 +119,14 @@ export function usePullToRefresh({
     const render = (value: number) => {
       distance = value
       const progress = Math.min(1, value / PULL_THRESHOLD_PX)
-      const height = Math.max(value, phaseRef.current === 'refreshing' ? REFRESH_HOLD_PX : 0)
+      // 位移与条高来自同一个函数：条只占内容让出的那段空间，绝不越过内容顶部。
+      const strip = pullStripFrame(value)
 
-      surface.style.transform = value
-        ? `translate3d(0, ${value}px, 0)`
+      surface.style.transform = strip.offset
+        ? `translate3d(0, ${strip.offset}px, 0)`
         : 'translate3d(0, 0, 0)'
-      indicator.style.setProperty('--pull-height', `${height}px`)
+      indicator.style.setProperty('--pull-height', `${strip.height}px`)
+      indicator.style.setProperty('--pull-content-opacity', String(strip.contentOpacity))
       indicator.style.setProperty('--pull-glow-opacity', String(progress * 0.9))
       indicator.style.setProperty('--pull-glow-scale', String((0.4 + progress * 0.6) * 1.6))
       indicator.style.setProperty('--pull-dot-scale', String(0.4 + progress * 0.6))
@@ -172,6 +175,7 @@ export function usePullToRefresh({
       clearGestureCompositorStyles(surface)
       indicator.style.transition = ''
       indicator.style.removeProperty('--pull-height')
+      indicator.style.removeProperty('--pull-content-opacity')
       indicator.style.removeProperty('--pull-glow-opacity')
       indicator.style.removeProperty('--pull-glow-scale')
       indicator.style.removeProperty('--pull-dot-scale')

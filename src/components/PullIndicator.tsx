@@ -34,13 +34,16 @@ export function PullIndicator({ phase, indicatorRef, progress, customSources }: 
   return (
     <div
       ref={indicatorRef}
-      className="pointer-events-none absolute inset-x-0 top-0 z-10 flex flex-col items-center justify-end overflow-hidden"
+      className="pointer-events-none absolute inset-x-0 top-0 z-10 flex flex-col items-center justify-end overflow-hidden border-b border-haze/40 bg-ink"
       style={{ height: 'var(--pull-height, 0px)' }}
       aria-hidden={phase === 'idle'}
       aria-live="polite"
       role="status"
     >
-      <div className="flex w-[min(82vw,320px)] flex-col items-center gap-1.5 pb-2.5">
+      <div
+        className="flex w-[min(82vw,320px)] flex-col items-center gap-1.5 pb-2.5"
+        style={{ opacity: 'var(--pull-content-opacity, 0)' }}
+      >
         <div className="flex h-6 items-center justify-center gap-2">
           <span className="relative flex h-6 w-6 items-center justify-center">
             <span
