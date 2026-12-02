@@ -61,13 +61,41 @@ stable = core * 1000 + 999
 
 ## 发布前检查
 
-至少执行：
+至少执行（与 `.github/workflows/android-release.yml` 的校验步骤一致）：
 
 ```bash
-npm run test:app-update
 npm run lint
 npm run build
+npm run test:app-update
+npm run test:webview-runtime-compat
+npm run test:react-innerhtml-stability
+npm run test:hardware-back
+npm run test:control-text-selection
 git diff --check
 ```
 
+另外必须满足：
+
+- `package.json` 与 `package-lock.json`（顶层与 `packages[""].version`）三处版本一致。
+- `CHANGELOG.md` 已写好本次版本小节（含对比链接），并与版本提交一起入库。
+
 全部通过后，再由维护者决定构建 release APK、推送远端并创建 Release。
+
+## CHANGELOG
+
+每次发版默认都要写 `CHANGELOG.md`，不因改动小或属内部重构而省略。
+
+- 新版本小节插在文件顶部说明之后，版本从新到旧排列。
+- 写法面向用户：说明修了哪个入口的什么问题、行为变成什么样，不抄 commit 标题、不列文件清单。
+- 内部重构 / 测试接线也要写，并注明「不改行为」之类的边界。
+- 破坏性变化（存储键、同步分区、备份格式、安装包命名）单独一条，写明老数据是否需要迁移。
+- 每节末尾附 `**完整对比**` 链接：`https://github.com/wdj2613/newsnook/compare/v<上一版>...v<本版>`。
+
+## 发布顺序
+
+```text
+写 CHANGELOG + 三处版本号 → commit(chore(release): 发布 X.Y.Z)
+→ git push origin main → git tag -a vX.Y.Z → git push origin vX.Y.Z
+```
+
+tag 必须是 annotated tag，指向 `main` 上已推送的版本提交；工作流会复校版本一致性与分支归属。

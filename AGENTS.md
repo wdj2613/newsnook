@@ -40,6 +40,31 @@
 - 风格：沿用仓库 Conventional Commits 与中文描述，如 `docs(agents): 说明任务完成后主动提交`、`fix(feed): …`。
 - 例外：验证未通过、仍有未决问题，或用户明确要求先不提交时，不提交，并在回复中说明原因与当前 `git status`。
 
+### E. 发版（版本号 / tag / Release）
+
+发版是一条固定流水线，任何一步不满足都会让 `Android Release` 工作流失败或产出错误元数据。
+
+- 版本号唯一源是 `package.json` 的 `version`。改版本必须三处同时一致：`package.json` 的 `version`、`package-lock.json` 顶层 `version`、`package-lock.json` 的 `packages[""].version`。工作流 `Resolve and validate release contract` 会校验三处，不一致直接失败。
+- 递增规则：小版本递增第三位（`0.1.7` → `0.1.8`），大版本递增第二位（`0.2.0`）。只发单一稳定流，不造 `-beta.N`、不做预发布。
+- 不要手改 `android/` 里的 `versionName` / `versionCode`：它们由 `package.json` 派生（规则见 `scripts/release-contract.mjs`）。
+- 发版前必须全绿（与 `.github/workflows/android-release.yml` 的校验步骤一一对应，本地先跑一遍，别把失败留给 CI）：
+  `npm run lint`、`npm run build`、`npm run test:app-update`、`npm run test:webview-runtime-compat`、`npm run test:react-innerhtml-stability`、`npm run test:hardware-back`、`npm run test:control-text-selection`；再加上本次改动相关的 `test:*` 与 `git diff --check`。
+- 顺序固定，不许调换：① 更新 `CHANGELOG.md`（见 **F**）与三处版本号 → ② 提交 `chore(release): 发布 X.Y.Z`（CHANGELOG 进同一个提交）→ ③ `git push origin main` → ④ `git tag -a vX.Y.Z -m "有所闻X X.Y.Z"` → ⑤ `git push origin vX.Y.Z` 触发发布。
+- tag 必须是 **annotated tag**（`-a`），且指向 `main` 上已推送的版本提交；工作流会校验 tag 版本等于 `package.json`，且该提交属于 `main`。
+- `push` / `tag` 属于 **A** 列出的动作，没有用户明确批准不得执行；**D** 只授权 `commit`。
+- 发版后必须核对并报告：Release 已发布且 `draft=false`、`prerelease=false`；资产含 `newsnook-<version>-release.apk` 与 `newsnook-<version>-release.aab`；工作流全部步骤 success。产物命名契约见 `docs/release-channels.md`，改产物名要同步 `apkFileNameCandidates()` 与 `scripts/app-update.test.ts`。
+- 严禁：改工作流或测试绕过版本/元数据校验、复用或移动已发布的历史 tag、把旧 tag 重指到新提交、删除已发布的 Release、在版本与 CHANGELOG 不一致的情况下硬发。
+
+### F. CHANGELOG 默认必写
+
+- 默认动作：**每次发版都必须更新 `CHANGELOG.md`**，不需要用户提醒，也不因为「改动小」「都是内部重构」而跳过。
+- 位置与顺序：在文件顶部说明文字之后插入最新版本小节，版本号从新到旧排列。
+- 每节格式：`## vX.Y.Z` 标题 + 若干条面向用户的要点（加粗小标题 + 说明），末尾一行 `**完整对比**：[v前一版...vX.Y.Z](https://github.com/wdj2613/newsnook/compare/v前一版...vX.Y.Z)`。
+- 写「用户能感知到什么」：修了哪个入口的什么问题、行为变成什么样。不要抄 commit 标题，不要写文件清单与实现细节。
+- 内部重构 / 测试接线 / 依赖清理也要写，但要说清影响面（例如「不改行为」），不要把内部改动写成用户功能。
+- 破坏性变化（存储键、同步分区、备份格式、产物名）必须单独一条写明，并说明老数据是否需要迁移。
+- 例外：纯 CI / 文档维护且无发版的提交不需要改 CHANGELOG；一旦要发版，就必须有对应小节，不得留空或事后补。补写历史小节时单独提交 `docs(changelog): …`。
+
 ## 1. 产品一句话
 
 本地优先的 **Android / Web 新闻阅读客户端**：无账户、无需登录即可完整使用；跨设备配置同步是可选的 **WebDAV 分区同步**。主新闻/RSS 信息流不依赖平台式推荐算法。订阅源由用户配置，列表与正文由客户端直连上游，在应用内阅读。定位是**工具**，不是内容平台。
@@ -63,7 +88,7 @@
 
 版本号唯一源：`package.json` 的 `version`（Gradle `versionName` / `versionCode` 同源）。
 
-**本项目当前基线（精简版）**：品牌名「有所闻X」；版本 **0.1.1**，采用三段式 `主.次.补丁`——小版本递增第三位（`0.1.2`），大版本递增第二位（`0.2.0`）。改版本只改 `package.json`，Vite 注入 `__APP_VERSION__`、Android `versionName/versionCode` 自动派生，关于页随之同步。
+**本项目当前基线（精简版）**：品牌名「有所闻X」；当前发版版本见 `package.json`（0.1.x 线），采用三段式 `主.次.补丁`——小版本递增第三位（`0.1.2`），大版本递增第二位（`0.2.0`）。改版本时 `package.json` 与 `package-lock.json` 两处三值必须一致（见 **0.E**），Vite 注入 `__APP_VERSION__`、Android `versionName/versionCode` 自动派生，关于页随之同步。
 
 **精简范围（相对上游）**：只保留手动添加 RSS 订阅源 + 用户自建分组；已移除内置源、内置分类体系、场景预设、订阅商店/发现、关注动态、推荐栏、站点工作区（知乎/Linux.do）、墨水屏模式与品牌彩蛋。首页「全部」聚合所有手动源，下方为「速闻 / 我的」两个居中 Tab，「我的」保留全部设置页与其他原有功能（浏览器、AI、翻译、同步等）。改代码前先确认不触碰这些已删除能力的残留引用。
 
@@ -242,8 +267,21 @@ npm run test:webdav-config
 npm run test:webdav-sync-scopes
 npm run test:secure-secret-hydration
 
+# 发版前必跑（与 Android Release 工作流校验步骤一致）
+npm run test:app-update
+npm run test:webview-runtime-compat
+npm run test:react-innerhtml-stability
+npm run test:hardware-back
+npm run test:control-text-selection
+git diff --check
+
+# 版本号规则自检（输出 versionCode，如 0.1.8 -> 108999）
+node scripts/release-contract.mjs 0.1.8
+
 npm run android:run         # 构建并安装到已连接的 Android 设备
 ```
+
+发版流水线的完整顺序与禁区见 **0.E**，CHANGELOG 写法见 **0.F**。
 
 Android SDK / 签名 / 发版细节：[`docs/android-build.md`](./docs/android-build.md)。
 WebDAV 同步说明：[`docs/sync-webdav.md`](./docs/sync-webdav.md)。
@@ -253,8 +291,10 @@ WebDAV 同步说明：[`docs/sync-webdav.md`](./docs/sync-webdav.md)。
 1. 改动是否仍满足「本地优先 / 站内全文」？核心阅读路径是否仍可不依赖任何远端服务？
 2. 是否只碰了必要文件？有无把业务逻辑下沉到同步层，或让阅读路径依赖远端？
 3. 解析 / 缓存 / 翻译 / 代理 / 同步类改动：是否跑过对应 `npm run test:*`？
-4. 是否引入密钥、新依赖或存储格式破坏？Secret 是否避免明文日志与入库示例？
+4. 是否引入密钥、新依赖或存储格式破坏？Secret 是否只落在本机 Keystore 与 `.env.*`，没进仓库、示例或日志？
 5. 用户可见文案是否为中文且语气一致？
+6. 本次是否要发版？要发版就必须有 `CHANGELOG.md` 小节、三处版本号一致，并按 **0.E** 的固定顺序走。
+7. 提交前 `git status` 是否只含本任务文件？没有 `dist/`、`artifacts/`、密钥被误加入？
 
 ## 8. 文档索引
 
