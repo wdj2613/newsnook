@@ -1,8 +1,9 @@
 import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
-import { ChevronLeft, Loader2, RotateCw, Search, X } from 'lucide-react'
+import { Archive, ChevronLeft, Loader2, RotateCw, Search, X } from 'lucide-react'
 import { WatchInboxButton } from '../features/sourceWatch/WatchInboxButton'
 
 import { ArticleRow } from '../components/ArticleItem'
+import { ConfirmDialog } from '../components/ConfirmDialog'
 import { ViewportArticleRow } from '../components/ViewportArticleRow'
 import { BrandLogo } from '../components/BrandLogo'
 import { CategoryRail, type CategoryRailGestureHandle } from '../components/CategoryRail'
@@ -15,6 +16,7 @@ import { usePullToRefresh } from '../hooks/usePullToRefresh'
 import { useReducedMotion } from '../hooks/useReducedMotion'
 import { useSwipeCategory, type SwipeDirection } from '../hooks/useSwipeCategory'
 import { inkPulse, markRevealedAll, revealItems } from '../lib/motion'
+import { haptics } from '../lib/haptics'
 import {
   ARCHIVE_RECHECK_MS,
   groupByVisualRow,
@@ -639,6 +641,35 @@ export const FeedScreen = memo(function FeedScreen({
     return map
   }, [articles])
 
+  /**
+   * 列表末端的「忽略全部」：只出现在普通分组（历史分组本身不归档），
+   * 把当前这一屏列表里的条目一次性归进「历史」，省得靠滚动逐行划出。
+   * 二次确认走主题内 ConfirmDialog，不弹原生 confirm。
+   */
+  const canIgnoreAll = !inHistory && Boolean(onIgnoreArticles)
+  /** 刷新中列表正在重建：保留入口但禁用，避免按旧列表提交 */
+  const ignoreAllBusy = ignoreDisabled
+  const listIds = useMemo(() => rest.map((article) => article.id), [rest])
+  const [ignoreAllAsking, setIgnoreAllAsking] = useState(false)
+  /** 刚「忽略全部」清空列表：空态改成「已归入历史」，别显示「下拉刷新」误导用户 */
+  const [justArchivedAll, setJustArchivedAll] = useState(false)
+  const handleIgnoreAll = useCallback(() => {
+    if (!listIds.length || !onIgnoreArticles) return
+    setIgnoreAllAsking(false)
+    setJustArchivedAll(true)
+    void haptics.snap()
+    onIgnoreArticles(listIds)
+    // 整屏归档后列表会空掉，滚动位置一并归零，切回本分组时从头开始。
+    const scroller = containerRef.current
+    if (scroller) scroller.scrollTop = 0
+    scrollTopRef.current = 0
+    if (categoryId) scrollByCategory.current[categoryId] = 0
+  }, [categoryId, containerRef, listIds, onIgnoreArticles])
+  // 有新内容回到列表时把「刚清空」的空态复位，下次空列表仍用通用文案。
+  useEffect(() => {
+    if (articles.length > 0) setJustArchivedAll(false)
+  }, [articles.length])
+
   const listBody = (
     <div ref={listRef} className="editorial-feed-list w-full max-w-[2400px] mx-auto pb-12">
       {searchTemplate && (
@@ -795,6 +826,24 @@ export const FeedScreen = memo(function FeedScreen({
                   <br />
                   打开读过的文章，以及向下滚动时划出屏幕、没读过的条目，都会自动归到这里。
                 </p>
+              ) : justArchivedAll ? (
+                <p>
+                  这些文章都已归入「历史」。
+                  <br />
+                  随时可以在历史分组里找回。
+                  {onCategoryChange && (
+                    <>
+                      <br />
+                      <button
+                        type="button"
+                        onClick={() => onCategoryChange(IGNORED_CATEGORY_ID)}
+                        className="mt-3 inline-flex items-center gap-1 rounded-full border border-haze bg-ink-raised px-3.5 py-1 text-[11.5px] text-paper-muted transition-colors hover:text-paper hover:border-paper-faint"
+                      >
+                        去历史看看
+                      </button>
+                    </>
+                  )}
+                </p>
               ) : (
                 <p>
                   还没有取到内容。
@@ -901,6 +950,25 @@ export const FeedScreen = memo(function FeedScreen({
             </ul>
           )}
         </>
+      )}
+
+      {canIgnoreAll && listIds.length > 0 && catalogMode === null && (
+        <div className="page-x lg:px-6 xl:px-8 2xl:px-10 pt-8">
+          <button
+            type="button"
+            disabled={ignoreAllBusy}
+            onClick={() => setIgnoreAllAsking(true)}
+            className="mx-auto flex items-center justify-center gap-2 rounded-full border border-haze bg-ink-raised/50 px-5 py-2 font-mono text-[11.5px] text-paper-muted transition-colors hover:border-cinnabar/50 hover:text-paper active:scale-[0.99] disabled:opacity-40 disabled:hover:border-haze disabled:hover:text-paper-muted"
+          >
+            <Archive size={14} strokeWidth={1.7} aria-hidden />
+            忽略全部
+          </button>
+          <p className="mt-2.5 text-center font-mono text-[10px] leading-relaxed text-paper-faint">
+            {ignoreAllBusy
+              ? '刷新中，稍后可一次性归入「历史」'
+              : `将上方 ${listIds.length} 篇移到「历史」，之后可在历史分组找回`}
+          </p>
+        </div>
       )}
 
       <footer
@@ -1218,6 +1286,15 @@ export const FeedScreen = memo(function FeedScreen({
           )}
         </div>
       </div>
+
+      <ConfirmDialog
+        open={ignoreAllAsking && canIgnoreAll && !ignoreAllBusy && listIds.length > 0}
+        title="忽略全部文章"
+        message={`将上方 ${listIds.length} 篇文章一起移到「历史」分组。它们只是离开信息流，随时可以在历史里找回。`}
+        confirmLabel="移到历史"
+        onConfirm={handleIgnoreAll}
+        onCancel={() => setIgnoreAllAsking(false)}
+      />
     </section>
   )
 })
