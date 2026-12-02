@@ -80,7 +80,6 @@ import { readAloudEngineLabel } from './features/readAloud/config'
 import {
   FAVORITES_CATEGORY_ID,
   IGNORED_CATEGORY_ID,
-  RECOMMEND_CATEGORY_ID,
   type CategoryId,
 } from './sources/categories'
 import { applySnapshotToPrefs } from './sources/presets'
@@ -878,7 +877,7 @@ export default function App() {
 
   const handleRemoveCategorySource = useCallback(
     (sourceId: string) => {
-      if (categoryId === FAVORITES_CATEGORY_ID || categoryId === RECOMMEND_CATEGORY_ID) return
+      if (categoryId === FAVORITES_CATEGORY_ID) return
       if (categoryId === FOLLOWS_ENABLED_SOURCES) {
         setEnabledIds((prev) => prev.filter((id) => id !== sourceId))
       } else {
@@ -891,7 +890,7 @@ export default function App() {
 
   const handleMoveSourceToCategory = useCallback(
     (sourceId: string, targetCategoryId: CategoryId) => {
-      if (categoryId === FAVORITES_CATEGORY_ID || categoryId === RECOMMEND_CATEGORY_ID) return
+      if (categoryId === FAVORITES_CATEGORY_ID) return
       if (categoryId === FOLLOWS_ENABLED_SOURCES) {
         // Moving out of 综合 means removing the source from the enabled-channel
         // aggregate and assigning it to the chosen ordinary category.
@@ -1729,23 +1728,19 @@ export default function App() {
         onToggleFavoriteSource={handleToggleFavoriteSource}
         onRenameSource={handleRenameSource}
         onRemoveSource={
-          categoryId === FAVORITES_CATEGORY_ID ||
-          categoryId === RECOMMEND_CATEGORY_ID ||
-          categoryId === IGNORED_CATEGORY_ID
+          categoryId === FAVORITES_CATEGORY_ID || categoryId === IGNORED_CATEGORY_ID
             ? undefined
             : handleRemoveCategorySource
         }
         moveTargetCategories={
-          categoryId === FAVORITES_CATEGORY_ID || categoryId === RECOMMEND_CATEGORY_ID
+          categoryId === FAVORITES_CATEGORY_ID
             ? []
             : regularCategories.filter(
                 (category) => category.id !== categoryId && !isAggregateCategoryId(category.id),
               )
         }
         onMoveSourceToCategory={
-          categoryId === FAVORITES_CATEGORY_ID ||
-          categoryId === RECOMMEND_CATEGORY_ID ||
-          categoryId === IGNORED_CATEGORY_ID
+          categoryId === FAVORITES_CATEGORY_ID || categoryId === IGNORED_CATEGORY_ID
             ? undefined
             : handleMoveSourceToCategory
         }

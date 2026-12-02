@@ -9,7 +9,6 @@ import { buildPrestorePlan, seedPrestoreWindows } from '../src/features/prestore
 import {
   DEFAULT_PREFERENCES,
   automaticSourceIds,
-  recommendationScopeSourceIds,
   sourceIdsForCategoryWithPrefs,
   type Preferences,
 } from '../src/sources/preferences'
@@ -51,12 +50,10 @@ const prefs: Preferences = {
   },
 }
 assert.deepEqual(sourceIdsForCategoryWithPrefs('cn-headlines', prefs, []), [customId])
-assert.deepEqual(recommendationScopeSourceIds(prefs, [customId]).filter((id) => id === customId), [customId])
 
 const paused = setCustomSourcePaused(prefs, customId, true)
 assert.deepEqual(sourceIdsForCategoryWithPrefs('cn-headlines', paused, []), [customId])
 assert.deepEqual(automaticSourceIds([customId], paused), [])
-assert.equal(recommendationScopeSourceIds(paused, [customId]).includes(customId), false)
 assert.equal(buildPrestorePlan('p', paused, [customId]).sources.some((item) => item.source.id === customId), false)
 const retained = seedPrestoreWindows(buildPrestorePlan('p', paused, [customId]), {
   sources: { [customId]: { categoryId: 'cn-headlines', articleIds: ['cached'] } },

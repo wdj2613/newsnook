@@ -17,7 +17,6 @@ export const CATEGORY_TAXONOMY_VERSION = 4
 
 /** Dynamic categories are not part of the static taxonomy. */
 export const FAVORITES_CATEGORY_ID: CategoryId = 'favorites'
-export const RECOMMEND_CATEGORY_ID: CategoryId = 'recommend'
 /**
  * 「历史」是固定系统分组，永远排在轨道最左（「全部」左边）。
  * 它是离开信息流条目的统一归档：滚动离开屏幕且未读的条目（`newsnook:ignored`）
@@ -42,13 +41,6 @@ export const FAVORITES_CATEGORY: NewsCategory = {
   caption: '当前预设收藏的信源',
 }
 
-export const RECOMMEND_CATEGORY: NewsCategory = {
-  id: RECOMMEND_CATEGORY_ID,
-  label: '推荐',
-  short: '推荐',
-  caption: '基于本机已读记录对预设内信源做个性化排序 · 数据不出本机',
-}
-
 export const IGNORED_CATEGORY: NewsCategory = {
   id: IGNORED_CATEGORY_ID,
   label: '历史',
@@ -59,7 +51,6 @@ export const IGNORED_CATEGORY: NewsCategory = {
 export function isReservedCategoryLabel(label: string): boolean {
   const normalized = label.trim()
   return (
-    normalized === RECOMMEND_CATEGORY.label ||
     normalized === FAVORITES_CATEGORY.label ||
     normalized === IGNORED_CATEGORY.label
   )

@@ -32,7 +32,7 @@ import type { TranslationPrefs } from '../features/translation/types'
 import { useCatalogSession } from '../features/siteCatalog/useCatalogSession'
 import { catalogProfileFor } from '../features/siteCatalog/profile'
 import { catalogSearchRequest } from '../features/siteCatalog/requests'
-import { IGNORED_CATEGORY_ID, RECOMMEND_CATEGORY_ID, type CategoryId, type NewsCategory } from '../sources/categories'
+import { IGNORED_CATEGORY_ID, type CategoryId, type NewsCategory } from '../sources/categories'
 import type { HomeFeedLayout } from '../sources/preferences'
 import { findSource, type NewsSource } from '../sources/registry'
 import type { ResolvedTheme } from '../lib/theme'
@@ -785,12 +785,6 @@ export const FeedScreen = memo(function FeedScreen({
                     查看分类全部信源
                   </button>
                 </>
-              ) : categoryId === RECOMMEND_CATEGORY_ID ? (
-                <p>
-                  暂时没有可推荐的新内容：可能这批候选都读过了，或还没取到列表。
-                  <br />
-                  下拉刷新会拉取新内容并重算推荐。
-                </p>
               ) : categoryId === IGNORED_CATEGORY_ID ? (
                 <p>
                   历史里还没有文章。

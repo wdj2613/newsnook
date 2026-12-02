@@ -6,7 +6,6 @@ import type { Point } from '../lib/contextActions'
 import {
   FAVORITES_CATEGORY_ID,
   isReservedCategoryLabel,
-  RECOMMEND_CATEGORY_ID,
   type CategoryId,
   type NewsCategory,
 } from '../sources/categories'
@@ -74,9 +73,8 @@ export const CategoryRail = forwardRef<CategoryRailGestureHandle, Props>(functio
   const renameCategory = renameCategoryId
     ? categories.find((category) => category.id === renameCategoryId)
     : undefined
-  const isDynamicCategory = (id: CategoryId) =>
-    id === FAVORITES_CATEGORY_ID || id === RECOMMEND_CATEGORY_ID
-  // 推荐、收藏是系统固定入口；与隐藏分类都不应参与快捷排序的相邻索引。
+  const isDynamicCategory = (id: CategoryId) => id === FAVORITES_CATEGORY_ID
+  // 收藏是系统固定入口；与隐藏分类都不应参与快捷排序的相邻索引。
   const movableCategories = categories.filter((category) => !isDynamicCategory(category.id))
   const actionIndex = actionCategory && !isDynamicCategory(actionCategory.id)
     ? movableCategories.findIndex((category) => category.id === actionCategory.id)

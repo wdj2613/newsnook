@@ -36,7 +36,6 @@ const BOOTSTRAP_MIRROR_KEYS = [
   'preferences',
   'enabled',
   'presets',
-  'splash-seen',
   'tour-seen',
   'later-items',
   'later',
@@ -247,20 +246,6 @@ export function loadEnabledSources(): string[] | undefined {
 
 export function saveEnabledSources(ids: string[]): void {
   write('enabled', ids)
-}
-
-/** 首启动画只完整播放一次，之后启动改用静态启动页 */
-export function hasSeenStartupSplash(): boolean {
-  return read<boolean>('splash-seen', false)
-}
-
-export function markStartupSplashSeen(): void {
-  write('splash-seen', true)
-}
-
-/** 清除「已看过完整开场」标记，下次冷启动会再播完整动画（播完后仍会重新标记） */
-export function clearStartupSplashSeen(): void {
-  removeKeys(['splash-seen'])
 }
 
 /** 功能引导只自动播放一次；完成或跳过都算看过，「关于」页可随时重看（不清标记） */

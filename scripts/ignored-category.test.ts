@@ -21,7 +21,6 @@ import {
   sourceIdsForCategoryWithPrefs,
   withFavoriteCategory,
   withIgnoredCategory,
-  withRecommendCategory,
 } from '../src/sources/preferences'
 import type { NewsCategory } from '../src/sources/categories'
 
@@ -39,15 +38,11 @@ const CUSTOM: NewsCategory = {
   isCustom: true,
 }
 
-// 1. 固定最左：无论推荐/收藏怎么插，「历史」都在第一个
-const rail = withFavoriteCategory(
-  withRecommendCategory(withIgnoredCategory([ALL, CUSTOM]), true),
-  ['src-1'],
-)
+// 1. 固定最左：无论收藏怎么插，「历史」都在第一个
+const rail = withFavoriteCategory(withIgnoredCategory([ALL, CUSTOM]), ['src-1'])
 assert.equal(rail[0].id, IGNORED_CATEGORY_ID, '历史分组应在轨道最左')
-assert.equal(rail[1].id, 'recommend', '推荐紧随其后')
-assert.equal(rail[2].id, 'favorites', '收藏在推荐之后')
-assert.equal(rail[3].id, 'mix', '「全部」仍在常规分组首位')
+assert.equal(rail[1].id, 'favorites', '收藏紧随历史之后')
+assert.equal(rail[2].id, 'mix', '「全部」仍在常规分组首位')
 
 // 2. 幂等：重复拼装不会插入两次
 const twice = withIgnoredCategory(withIgnoredCategory([ALL]))

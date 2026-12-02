@@ -11,7 +11,6 @@ import assert from 'node:assert/strict'
 import {
   FAVORITES_CATEGORY_ID,
   IGNORED_CATEGORY_ID,
-  RECOMMEND_CATEGORY_ID,
   type CategoryId,
 } from '../src/sources/categories'
 import {
@@ -127,7 +126,6 @@ assert.equal(moveCategory(prefs, 'custom_books', 1), prefs, '隐藏分类不接�
 assert.equal(moveCategory(prefs, 'custom_sports', -1), prefs, '隐藏分类不接受首页快捷移动')
 assert.equal(moveCategory(prefs, 'mix', 1), prefs, '「全部」是聚合分类，不接受快捷移动')
 assert.equal(moveCategory(prefs, FAVORITES_CATEGORY_ID, 1), prefs, '收藏是固定的系统入口')
-assert.equal(moveCategory(prefs, RECOMMEND_CATEGORY_ID, -1), prefs, '推荐是固定的系统入口')
 assert.equal(moveCategory(prefs, IGNORED_CATEGORY_ID, 1), prefs, '历史是固定的系统入口')
 
 console.log('category quick reorder: ok')

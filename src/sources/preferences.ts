@@ -53,7 +53,6 @@ export {
   orderedCategories,
   removeCategorySource,
   renameCategory,
-  recommendationScopeSourceIds,
   reorderCategories,
   resetCategoryLayout,
   resetCategorySources,
@@ -69,7 +68,6 @@ export {
   visibleCategories,
   withFavoriteCategory,
   withIgnoredCategory,
-  withRecommendCategory,
 } from './preferences/categoryPrefs'
 
 export {
@@ -90,7 +88,6 @@ export {
   setHomeFeedLayout,
   setPrestoreEnabled,
   setPrestorePerSourceLimit,
-  setRecommendEnabled,
   setThemeMode,
   setThemeScheme,
   setWifiOnlyAutoLoadMedia,

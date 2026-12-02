@@ -13,8 +13,6 @@ import {
   isReservedCategoryLabel,
   DEFAULT_PRESET_CATEGORY_IDS,
   DEFAULT_PRESET_CATEGORY_SOURCES,
-  RECOMMEND_CATEGORY,
-  RECOMMEND_CATEGORY_ID,
   type CategoryId,
   type NewsCategory,
 } from '../categories'
@@ -186,33 +184,7 @@ export function isCategoryVisible(categoryId: CategoryId, prefs: Preferences): b
 }
 
 /**
- * 「推荐」分类的候选范围：严格取当前预设启用的全部信源——
- * 可见分类的信源并集，综合贡献频道启用列表；不引入未订阅源，也不回落到池外列表。
- * 并集为空（如空白预设）时返回空数组，此时推荐分类不会亮起。
- */
-export function recommendationScopeSourceIds(
-  prefs: Preferences,
-  enabledIds: string[],
-): string[] {
-  const ids: string[] = []
-  const seen = new Set<string>()
-  const push = (sourceId: string) => {
-    if (seen.has(sourceId)) return
-    seen.add(sourceId)
-    ids.push(sourceId)
-  }
-  for (const category of visibleCategories(prefs)) {
-    if (category.id === FOLLOWS_ENABLED_SOURCES) {
-      automaticSourceIds(enabledIds, prefs).forEach(push)
-      continue
-    }
-    automaticSourceIds(categorySourceIds(category.id, prefs), prefs).forEach(push)
-  }
-  return ids
-}
-
-/**
- * 「历史」固定排在轨道最左（绝对先于「全部」与「推荐」）。
+ * 「历史」固定排在轨道最左（绝对先于「全部」）。
  * 它不是普通分组：不进偏好、不可改名删除、不参与排序；内容由「已读 ∪ 已忽略」集合决定。
  */
 export function withIgnoredCategory(categories: NewsCategory[]): NewsCategory[] {
@@ -221,21 +193,7 @@ export function withIgnoredCategory(categories: NewsCategory[]): NewsCategory[] 
 }
 
 /**
- * 首页轨道最终列表：推荐达标时插到最前，普通分类顺序不变；
- * 若已有「历史」，推荐插在它之后，保证历史分组始终最左。
- * 推荐分类不进注册表与偏好，只在展示层拼装。
- */
-export function withRecommendCategory(
-  categories: NewsCategory[],
-  recommendReady: boolean,
-): NewsCategory[] {
-  if (!recommendReady) return categories
-  const insertAt = categories[0]?.id === IGNORED_CATEGORY_ID ? 1 : 0
-  return [...categories.slice(0, insertAt), RECOMMEND_CATEGORY, ...categories.slice(insertAt)]
-}
-
-/**
- * 默认选中与回退目标：跳过动态「推荐」与「历史」，永远取第一个普通分类。
+ * 默认选中与回退目标：跳过「收藏」与「历史」，永远取第一个普通分类。
  * 进入软件、切换预设或当前分类失效时都以此为准，历史分组只能由用户手动横滑或点选进入。
  */
 export function withFavoriteCategory(
@@ -248,12 +206,8 @@ export function withFavoriteCategory(
     caption: `当前预设收藏的 ${favoriteSourceIds.length} 个信源`,
     sourceIds: [...favoriteSourceIds],
   }
-  // 收藏插在「推荐」之后；「历史」永远保持在最左。
-  const insertAt = categories[0]?.id === RECOMMEND_CATEGORY_ID
-    ? 1
-    : categories[0]?.id === IGNORED_CATEGORY_ID
-      ? (categories[1]?.id === RECOMMEND_CATEGORY_ID ? 2 : 1)
-      : 0
+  // 收藏插在「历史」之后；「历史」永远保持在最左。
+  const insertAt = categories[0]?.id === IGNORED_CATEGORY_ID ? 1 : 0
   return [...categories.slice(0, insertAt), favoriteCategory, ...categories.slice(insertAt)]
 }
 
@@ -261,7 +215,6 @@ export function defaultFeedCategoryId(categories: NewsCategory[]): CategoryId {
   return (
     categories.find(
       (category) =>
-        category.id !== RECOMMEND_CATEGORY_ID &&
         category.id !== FAVORITES_CATEGORY_ID &&
         category.id !== IGNORED_CATEGORY_ID,
     )?.id ?? FOLLOWS_ENABLED_SOURCES
@@ -269,8 +222,7 @@ export function defaultFeedCategoryId(categories: NewsCategory[]): CategoryId {
 }
 
 /**
- * 当前分类的展示成员关系。暂停不会改动分类/综合/收藏成员，因而缓存内容仍可读取；
- * 只有推荐候选天然属于自动计算范围，会排除暂停源。
+ * 当前分类的展示成员关系。暂停不会改动分类/综合/收藏成员，因而缓存内容仍可读取。
  */
 export function sourceIdsForCategoryWithPrefs(
   categoryId: CategoryId,
@@ -278,9 +230,6 @@ export function sourceIdsForCategoryWithPrefs(
   enabledIds: string[],
 ): string[] {
   if (categoryId === FAVORITES_CATEGORY_ID) return prefs.favoriteSourceIds
-  if (categoryId === RECOMMEND_CATEGORY_ID) {
-    return recommendationScopeSourceIds(prefs, enabledIds)
-  }
   if (categoryId === FOLLOWS_ENABLED_SOURCES) {
     // 「全部」聚合页展示所有手动添加的 RSS 源，不依赖旧的「综合频道」启用表。
     const ids = [...enabledIds]
@@ -304,7 +253,7 @@ function currentOrder(prefs: Preferences): CategoryId[] {
 
 /**
  * 首页快捷前移/后移只能跨越当前可见的普通分类。
- * 系统派生的「推荐」「收藏」固定位置，不属于 Preferences.categoryOrder；
+ * 系统派生的「收藏」「历史」固定位置，不属于 Preferences.categoryOrder；
  * 跳过隐藏分类，确保一次操作对应首页轨道上一次真实的相邻交换。
  */
 export function moveCategory(
@@ -557,7 +506,7 @@ export function addCustomCategory(
   prefs: Preferences,
   draft: { label: string; short?: string; sourceIds: string[] },
 ): { nextPrefs: Preferences; newCategoryId: CategoryId } {
-  // 「推荐」是动态栏位保留名：自建分类不得占用（界面同步拦截，此处兜底）
+  // 「收藏」「历史」是系统保留名：自建分类不得占用（界面同步拦截，此处兜底）
   if (isReservedCategoryLabel(draft.label) || isReservedCategoryLabel(draft.short ?? '')) {
     return { nextPrefs: prefs, newCategoryId: '' }
   }
@@ -605,7 +554,7 @@ export function updateCustomCategory(
   categoryId: CategoryId,
   patch: { label?: string; short?: string; sourceIds?: string[] },
 ): Preferences {
-  // 编辑路径同样不得改名为保留名「推荐」
+  // 编辑路径同样不得改名为系统保留名
   if (isReservedCategoryLabel(patch.label ?? '') || isReservedCategoryLabel(patch.short ?? '')) {
     return prefs
   }

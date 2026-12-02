@@ -23,7 +23,6 @@ import {
   DEFAULT_PRESET_CATEGORY_SOURCES,
   FAVORITES_CATEGORY_ID,
   IGNORED_CATEGORY_ID,
-  RECOMMEND_CATEGORY_ID,
   type CategoryId,
   type NewsCategory,
 } from '../categories'
@@ -107,11 +106,6 @@ export interface Preferences {
   proxy: ProxyPrefs
   /** RSSHub 公共/自定义实例，随偏好、备份与云同步保存。 */
   rsshubInstances: RssHubInstance[]
-  /**
-   * 推荐栏总开关：关闭后所有预设都不显示动态「推荐」分类，普通分类不受影响；
-   * 重新打开且预设内阅读仍达标时推荐栏自动恢复。默认开启。
-   */
-  recommendEnabled?: boolean
   /** Android：仅 Wi-Fi 下自动加载阅读页图片和视频；默认 false */
   wifiOnlyAutoLoadMedia: boolean
   /** 当前预设的正文预存策略；关闭仅停止更新，不主动删除已预存正文 */
@@ -151,7 +145,6 @@ export const DEFAULT_PREFERENCES: Preferences = {
   readAloud: DEFAULT_READ_ALOUD_PREFS,
   proxy: DEFAULT_PROXY_PREFS,
   rsshubInstances: [...DEFAULT_RSSHUB_INSTANCES],
-  recommendEnabled: true,
   wifiOnlyAutoLoadMedia: false,
   prestore: DEFAULT_PRESTORE_PREFS,
 }
@@ -168,7 +161,6 @@ export function isAggregateCategoryId(categoryId: CategoryId): boolean {
   return (
     categoryId === FOLLOWS_ENABLED_SOURCES ||
     categoryId === FAVORITES_CATEGORY_ID ||
-    categoryId === RECOMMEND_CATEGORY_ID ||
     categoryId === IGNORED_CATEGORY_ID
   )
 }

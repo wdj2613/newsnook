@@ -10,14 +10,13 @@ import {
   toggleFavoriteSource,
   visibleCategories,
   withFavoriteCategory,
-  withRecommendCategory,
 } from '../src/sources/preferences'
 import { applySnapshotToPrefs, normalizeSnapshot, snapshotFromRuntime } from '../src/sources/presets'
 
 const base = normalizePreferences(DEFAULT_PREFERENCES)
 const favorited = toggleFavoriteSource(base, 'netease')
 assert.deepEqual(favorited.favoriteSourceIds, ['netease'])
-const categories = withFavoriteCategory(withRecommendCategory(visibleCategories(favorited), false), favorited.favoriteSourceIds)
+const categories = withFavoriteCategory(visibleCategories(favorited), favorited.favoriteSourceIds)
 assert.equal(categories[0]?.id, FAVORITES_CATEGORY_ID)
 assert.deepEqual(sourceIdsForCategoryWithPrefs(FAVORITES_CATEGORY_ID, favorited, []), ['netease'])
 

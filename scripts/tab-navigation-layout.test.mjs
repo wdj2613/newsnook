@@ -15,7 +15,7 @@ try {
   })
   const page = await browser.newPage({ viewport: { width: 420, height: 800 } })
   await page.addInitScript(() => {
-    for (const key of ['splash-seen', 'tour-seen', 'scheme-onboarding-seen', 'sync-onboarding-seen']) {
+    for (const key of ['tour-seen', 'scheme-onboarding-seen', 'sync-onboarding-seen']) {
       localStorage.setItem(`newsnook:${key}`, 'true')
     }
   })

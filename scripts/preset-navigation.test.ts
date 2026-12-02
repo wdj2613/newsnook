@@ -60,8 +60,8 @@ assert.match(
 )
 assert.doesNotMatch(
   presetResetEffect,
-  /categoryId === RECOMMEND_CATEGORY_ID/,
-  '不能仅在旧分类为推荐栏时才重置',
+  /categoryId === FAVORITES_CATEGORY_ID/,
+  '切换预设时必须无条件重置，不能仅在特定动态分类下才重置',
 )
 assert.match(
   appSource,
