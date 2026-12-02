@@ -1674,8 +1674,6 @@ export default function App() {
     if (focusSource) {
       return (
         <FeedScreen
-          watchUnreadCount={watchUnreadCount}
-          onOpenWatch={() => setSettingsRoute({ name: 'source-watch' })}
           title={focusSource.name}
           caption={focusSource.url.replace(/^https?:\/\//, '').slice(0, 38)}
           articles={focusArticles}
@@ -1689,7 +1687,6 @@ export default function App() {
           laterIds={laterIds}
           prestoredIds={prestore.articleIds}
           homeFeedLayout={prefs.homeFeedLayout}
-          onHomeFeedLayoutChange={(layout) => update((prev) => setHomeFeedLayout(prev, layout))}
           offline={offline}
           translationPrefs={prefs.translation}
           customSources={prefs.customSources}
@@ -1697,7 +1694,6 @@ export default function App() {
           onLoadMore={() => void loadMore([focusSource.id])}
           onOpen={openArticle}
           onBack={closeSourceFeed}
-          resolvedTheme={resolvedTheme}
           catalogSource={focusSource.kind === 'web-catalog' ? focusSource : undefined}
         />
       )
@@ -1772,8 +1768,6 @@ export default function App() {
     return (
       <FeedScreen
         key={`preset:${activePresetId}`}
-        watchUnreadCount={watchUnreadCount}
-        onOpenWatch={() => setSettingsRoute({ name: 'source-watch' })}
         title="有所闻X"
         caption={
           activeFilterSource
@@ -1791,8 +1785,6 @@ export default function App() {
         laterIds={laterIds}
         prestoredIds={prestore.articleIds}
         homeFeedLayout={prefs.homeFeedLayout}
-        onHomeFeedLayoutChange={(layout) => update((prev) => setHomeFeedLayout(prev, layout))}
-        resolvedTheme={resolvedTheme}
         offline={offline}
         categories={categories}
         categoryId={categoryId}

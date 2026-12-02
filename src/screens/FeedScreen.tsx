@@ -1,21 +1,19 @@
 import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
-import { Archive, ChevronLeft, Loader2, RotateCw, Search, X } from 'lucide-react'
-import { WatchInboxButton } from '../features/sourceWatch/WatchInboxButton'
+import { Archive, ArrowLeft, Loader2, Search, X } from 'lucide-react'
 
 import { ArticleRow } from '../components/ArticleItem'
 import { ConfirmDialog } from '../components/ConfirmDialog'
 import { ViewportArticleRow } from '../components/ViewportArticleRow'
-import { BrandLogo } from '../components/BrandLogo'
 import { CategoryRail, type CategoryRailGestureHandle } from '../components/CategoryRail'
-import { FeedLayoutSwitcher } from '../components/FeedLayoutSwitcher'
 import { FeedSkeleton } from '../components/FeedSkeleton'
 import { PullIndicator } from '../components/PullIndicator'
 import { SourceFilterChips } from '../components/SourceFilterChips'
+import { TitleBar } from '../components/TitleBar'
 import { useIsDesktop } from '../hooks/useMediaQuery'
 import { usePullToRefresh } from '../hooks/usePullToRefresh'
 import { useReducedMotion } from '../hooks/useReducedMotion'
 import { useSwipeCategory, type SwipeDirection } from '../hooks/useSwipeCategory'
-import { feedEntranceMode, inkPulse, markRevealedAll, revealItems } from '../lib/motion'
+import { feedEntranceMode, markRevealedAll, revealItems } from '../lib/motion'
 import { haptics } from '../lib/haptics'
 import {
   ARCHIVE_RECHECK_MS,
@@ -37,12 +35,13 @@ import { catalogSearchRequest } from '../features/siteCatalog/requests'
 import { IGNORED_CATEGORY_ID, type CategoryId, type NewsCategory } from '../sources/categories'
 import type { HomeFeedLayout } from '../sources/preferences'
 import { findSource, type NewsSource } from '../sources/registry'
-import type { ResolvedTheme } from '../lib/theme'
 
 const EMPTY_ARTICLE_IDS: ReadonlySet<string> = new Set()
 
 interface Props {
+  /** 页面标题；主速闻流传品牌名用于 `isBrandedHome` 判定，大字标题改用当前分组名。 */
   title: string
+  /** 旧的整句副标题（日期/域名等）。标题栏收敛后不再渲染；保留入参以免调用方改动。 */
   caption: string
   articles: Article[]
   statuses: SourceStatus[]
@@ -57,8 +56,6 @@ interface Props {
   prestoredIds?: ReadonlySet<string>
   /** 主首页信息流版式；未传时保持历史经典列表。 */
   homeFeedLayout?: HomeFeedLayout
-  /** 切换首页信息流版式 */
-  onHomeFeedLayoutChange?: (layout: HomeFeedLayout) => void
   /** 内容全部来自本地缓存，尚未拿到本次联网结果 */
   offline?: boolean
   categories?: NewsCategory[]
@@ -98,16 +95,11 @@ interface Props {
   onLoadMore?: () => void
   onOpen: (article: Article) => void
   onBack?: () => void
-  /** 仅主今日流品牌名「有所闻X」时传入；单源标题不启用 */
   /** 打开本地离线搜索；与 searchTemplate 的站内联网搜索是两回事 */
   onOpenLocalSearch?: () => void
-  /** 全局关注动态收件箱。未读数量跨预设计算，不依赖当前信息流。 */
-  onOpenWatch?: () => void
-  watchUnreadCount?: number
   /** 递增时触发与下拉相同的刷新动画与加载（底栏双击速闻） */
   pullRefreshSeq?: number
   catalogSource?: NewsSource
-  resolvedTheme?: ResolvedTheme
 }
 
 /**
@@ -223,7 +215,6 @@ const CategoryPeek = memo(function CategoryPeek({
 
 export const FeedScreen = memo(function FeedScreen({
   title,
-  caption,
   articles,
   statuses,
   refreshing,
@@ -235,7 +226,6 @@ export const FeedScreen = memo(function FeedScreen({
   laterIds,
   prestoredIds = EMPTY_ARTICLE_IDS,
   homeFeedLayout = 'classic',
-  onHomeFeedLayoutChange,
   offline,
   categories,
   categoryId,
@@ -263,24 +253,19 @@ export const FeedScreen = memo(function FeedScreen({
   onOpen,
   onBack,
   onOpenLocalSearch,
-  onOpenWatch,
-  watchUnreadCount = 0,
   pullRefreshSeq = 0,
   catalogSource,
-  resolvedTheme,
 }: Props) {
   const isDesktop = useIsDesktop()
   const reduced = useReducedMotion()
   const isBrandedHome = title === '有所闻X'
   const useCompactCards = !isDesktop && homeFeedLayout === 'cards'
   const listRef = useRef<HTMLDivElement>(null)
-  const pulseRef = useRef<HTMLSpanElement>(null)
   const trackRef = useRef<HTMLDivElement>(null)
   const categoryRailGestureRef = useRef<CategoryRailGestureHandle>(null)
   const followSwipe = useCallback((offset: number, width: number, animationMs: number) => {
     categoryRailGestureRef.current?.followSwipe(offset, width, animationMs)
   }, [])
-  const wasRefreshing = useRef(refreshing)
   /** 各分类独立记住滚动位置，避免共用滚动容器时互相串位 */
   const scrollByCategory = useRef<Partial<Record<CategoryId, number>>>({})
   const activeCategoryRef = useRef(categoryId)
@@ -470,13 +455,6 @@ export const FeedScreen = memo(function FeedScreen({
   }, [categoryId, containerRef])
 
   useEffect(() => {
-    if (wasRefreshing.current && !refreshing && pulseRef.current) {
-      inkPulse(pulseRef.current, reduced)
-    }
-    wasRefreshing.current = refreshing
-  }, [refreshing, reduced])
-
-  useEffect(() => {
     loadRequestedForRef.current = ''
   }, [categoryId, selectedSourceId])
 
@@ -518,6 +496,13 @@ export const FeedScreen = memo(function FeedScreen({
 
   const failed = statuses.filter((status) => status.state === 'error')
   const activeCategory = categories?.find((item) => item.id === categoryId)
+
+  /**
+   * 大字标题只写「当前分组名」：主速闻流不再出现品牌名与标语，单源页沿用信源名。
+   * 主速闻流的 caption 是「日期 · 分组 · N 源」这类整句说明，不能当标题用，
+   * 分类还没传进来时统一退回「速闻」。
+   */
+  const displayTitle = isBrandedHome ? activeCategory?.label ?? '速闻' : title
 
   const swipeTransition =
     transitionMs > 0 ? `transform ${transitionMs}ms var(--ease-ink)` : 'none'
@@ -1066,104 +1051,14 @@ export const FeedScreen = memo(function FeedScreen({
 
   return (
     <section className="editorial-feed-shell relative flex min-h-0 flex-1 flex-col">
-      <header className="editorial-feed-header relative z-20 shrink-0 pt-2 pb-1.5 border-b border-haze/30">
-        <div className="page-x lg:px-6 xl:px-8 2xl:px-10 max-w-[2400px] mx-auto flex items-center justify-between gap-3">
-          <div className="flex min-w-0 items-center gap-2">
-            {onBack && (
-              <button type="button" onClick={onBack} aria-label="返回" className="-ml-1 p-1 hover:text-paper">
-                <ChevronLeft size={18} strokeWidth={1.5} className="text-paper-muted" />
-              </button>
-            )}
-            {isBrandedHome ? (
-              <div className="flex min-w-0 items-center gap-2.5">
-                <div className="flex min-w-0 items-end gap-1.5 py-1">
-                    <BrandLogo
-                      resolvedTheme={resolvedTheme}
-                      tight
-                      size={18}
-                      className="h-[18px] w-auto shrink-0"
-                    />
-                    <span className="truncate font-display text-ui sm:text-meta font-normal tracking-[0.03em] text-paper-muted leading-none pb-[1px]">
-                      更大的世界，更好的判断
-                    </span>
-                    <span className="sr-only">有所闻X</span>
-                  </div>
-                <div className="hidden lg:flex items-center gap-2.5 pl-2.5 border-l border-haze/60">
-                  <p className="min-w-0 truncate font-mono text-meta lg:text-meta tracking-[0.12em] text-paper-faint">
-                    {activeCategory?.caption || caption}
-                  </p>
-                  <span className="inline-flex items-center px-1.5 py-0.5 rounded-full border border-haze/80 bg-ink-raised/60 text-label lg:text-label font-mono text-paper-faint">
-                    {articles.length} 篇
-                  </span>
-                </div>
-              </div>
-            ) : (
-              <div className="flex min-w-0 items-center gap-2">
-                <h1 className="min-w-0 truncate font-display text-heading sm:text-title leading-tight text-paper md:text-title lg:text-title">
-                  {title}
-                </h1>
-                <p className="hidden md:inline-block min-w-0 truncate font-mono text-meta lg:text-meta tracking-[0.12em] text-paper-faint">
-                  {activeCategory?.caption || caption}
-                </p>
-                <span className="inline-flex items-center px-1.5 py-0.5 rounded-full border border-haze/80 bg-ink-raised/60 text-label lg:text-label font-mono text-paper-faint">
-                  {articles.length} 篇
-                </span>
-              </div>
-            )}
-          </div>
-
-          <div className="flex shrink-0 items-center gap-2">
-            <span className="hidden lg:inline-block font-mono text-meta text-paper-faint">
-              {lastUpdated ? `更新于 ${relativeTime(lastUpdated)}` : ''}
-            </span>
-
-            {onHomeFeedLayoutChange && (
-              <FeedLayoutSwitcher
-                layout={homeFeedLayout}
-                onChange={onHomeFeedLayoutChange}
-              />
-            )}
-
-            {onOpenWatch && <WatchInboxButton unreadCount={watchUnreadCount} onOpen={onOpenWatch} />}
-
-            {onOpenLocalSearch && (
-              <button
-                type="button"
-                onClick={onOpenLocalSearch}
-                aria-label="本地搜索已缓存内容"
-                className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-transparent hover:border-haze/60 hover:bg-ink-raised/50 lg:rounded-lg lg:border-haze/70 lg:bg-ink-raised/50 lg:hover:bg-ink-raised lg:hover:border-paper-faint/30 transition-all text-paper-muted hover:text-paper active:scale-95"
-              >
-                <Search size={16} strokeWidth={1.7} />
-              </button>
-            )}
-
-            <button
-              type="button"
-              onClick={() => void onRefresh()}
-              aria-label="刷新"
-              className={`relative h-8 w-8 shrink-0 items-center justify-center gap-1.5 rounded-full border border-transparent hover:border-haze/60 hover:bg-ink-raised/50 text-paper-muted transition-all hover:text-paper active:scale-95 lg:h-8 lg:w-auto lg:rounded-lg lg:border-haze/70 lg:bg-ink-raised/50 lg:px-2.5 lg:hover:border-paper-faint/30 lg:hover:bg-ink-raised ${
-                isBrandedHome ? 'hidden lg:flex' : 'flex'
-              }`}
-            >
-              <RotateCw
-                size={15.5}
-                strokeWidth={1.7}
-                className={`text-paper-muted ${refreshing ? 'animate-spin text-cinnabar' : ''}`}
-              />
-              <span className="hidden lg:inline font-mono text-meta text-paper-muted">
-                {refreshing ? '刷新中' : '刷新'}
-              </span>
-              <span
-                ref={pulseRef}
-                className="pointer-events-none absolute h-2 w-2 rounded-full bg-cinnabar opacity-0"
-                aria-hidden
-              />
-            </button>
-          </div>
-        </div>
-
+      {/*
+        顶栏结构唯一（见 docs/design-system.md「标题栏」）：分类栏是第一行，
+        下面是共享 TitleBar —— 大字标题 + 同行小字「N 篇」+ 右侧至多一个三点菜单。
+        品牌行、标语、布局切换、关注入口与顶栏刷新按钮都已移除：刷新只靠下拉或底栏双击。
+      */}
+      <div className="editorial-feed-header relative z-20 shrink-0">
         {categoryId && categories && categories.length > 0 && onCategoryChange && (
-          <div className="mt-1 lg:hidden" data-tour="category-rail">
+          <div className="lg:hidden" data-tour="category-rail">
             <CategoryRail
               ref={categoryRailGestureRef}
               categories={categories}
@@ -1179,6 +1074,27 @@ export const FeedScreen = memo(function FeedScreen({
             />
           </div>
         )}
+
+        <TitleBar
+          back={onBack ? (
+            <button
+              type="button"
+              onClick={onBack}
+              aria-label="返回"
+              className="titlebar-back-button"
+            >
+              <ArrowLeft size={19} strokeWidth={1.6} aria-hidden />
+            </button>
+          ) : undefined}
+          title={displayTitle}
+          meta={`${articles.length} 篇`}
+          more={onOpenLocalSearch ? (
+            <button type="button" role="menuitem" onClick={onOpenLocalSearch}>
+              <Search size={15} strokeWidth={1.7} aria-hidden />
+              本地搜索已缓存内容
+            </button>
+          ) : undefined}
+        />
 
         {availableSources && availableSources.length > 0 && onSelectSource && (
           <div className="mt-1 lg:mt-1.5">
@@ -1218,7 +1134,7 @@ export const FeedScreen = memo(function FeedScreen({
           </div>
         )}
 
-      </header>
+      </div>
 
       <div className="relative min-h-0 flex-1 overflow-hidden" data-tour="feed-list">
         <PullIndicator
