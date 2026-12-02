@@ -3,10 +3,11 @@ import { createPortal } from 'react-dom'
 import { Capacitor } from '@capacitor/core'
 import {
   Bell, BellRing, Check, CheckCheck, ChevronRight, Clock3, Info,
-  LoaderCircle, Plus, Radio, Search, Send, ShieldCheck, Wifi, X, Eye,
+  LoaderCircle, PanelBottom, Plus, Radio, Search, Send, ShieldCheck, Wifi, X, Eye,
 } from 'lucide-react'
 
 import { SettingsShell } from '../../components/SettingsShell'
+import { ToggleSwitch } from '../../components/ToggleSwitch'
 import { OptionPickerDialog } from '../../components/ConfirmDialog'
 import { useHardwareBackLayer } from '../../hooks/useHardwareBackLayer'
 import { haptics } from '../../lib/haptics'
@@ -24,7 +25,13 @@ import {
 } from '../../features/sourceWatch/native'
 import { loadWatchState, saveWatchState, watchArticleKey, normalizeWatchInterval, type WatchMode, type WatchState } from '../../features/sourceWatch/store'
 import type { NewsSource, SourceGroup } from '../../sources/registry'
-import type { HomeFeedLayout } from '../../sources/preferences'
+import {
+  normalizePreferences,
+  setShowWatchTab,
+  type HomeFeedLayout,
+} from '../../sources/preferences'
+import { loadPreferences, savePreferences } from '../../lib/storage'
+import { sanitizeForPersistence } from '../../features/secureStorage/secretStore'
 import type { TranslationPrefs } from '../../features/translation/types'
 
 interface Props {
@@ -34,6 +41,10 @@ interface Props {
   savedIds?: ReadonlySet<string>
   prestoredIds?: ReadonlySet<string>
   translationPrefs?: TranslationPrefs
+  /** 偏好 `showWatchTab`：底栏「动态」入口是否显示；宿主未接线时由本页自行读写 */
+  showWatchTab?: boolean
+  /** 宿主提供的偏好写入通道；缺省时本页直接落盘（见 changeBottomEntry） */
+  onShowWatchTabChange?: (enabled: boolean) => void
   onBack: () => void
   onOpenArticle: (article: Article) => void
 }
@@ -212,6 +223,8 @@ export function SourceWatchScreen({
   savedIds = EMPTY_IDS,
   prestoredIds = EMPTY_IDS,
   translationPrefs,
+  showWatchTab,
+  onShowWatchTabChange,
   onBack,
   onOpenArticle,
 }: Props) {
@@ -245,6 +258,29 @@ export function SourceWatchScreen({
     setState(next)
     saveWatchState(next)
   }, [])
+
+  /**
+   * 底栏「动态」入口开关。主路径是把变更交给宿主（App 的 `usePreferences`）：
+   * 那里的 prefs 是唯一真值，改完立刻生效并统一落盘，底栏与桌面侧栏同步更新。
+   */
+  const [bottomEntryLocal, setBottomEntryLocal] = useState<boolean>(
+    () => showWatchTab ?? normalizePreferences(loadPreferences()).showWatchTab === true,
+  )
+  const bottomEntryEnabled = showWatchTab ?? bottomEntryLocal
+  const changeBottomEntry = useCallback((enabled: boolean) => {
+    // 乐观更新：宿主没有把新值传回来时，开关自身仍然跟着手指走。
+    setBottomEntryLocal(enabled)
+    if (onShowWatchTabChange) {
+      onShowWatchTabChange(enabled)
+      return
+    }
+    // 兜底：只在没有宿主回调时执行（独立渲染本页的测试或异常场景）。
+    // 注意它并不构成闭环——App 内存里的 prefs 仍是旧值，之后任何其它偏好写入都会
+    // 用旧值整包覆写，把这个开关悄悄改回去。真实入口必须由 App 传 onShowWatchTabChange。
+    savePreferences(
+      sanitizeForPersistence(setShowWatchTab(normalizePreferences(loadPreferences()), enabled)),
+    )
+  }, [onShowWatchTabChange])
 
   useEffect(() => {
     const reload = () => setState(loadWatchState())
@@ -555,6 +591,15 @@ export function SourceWatchScreen({
                     <span className="sw-setting-icon"><Wifi size={19} strokeWidth={1.7}/></span>
                     <span className="sw-setting-copy"><strong>仅在 Wi-Fi 后台检测</strong><small>避免在移动网络中主动检查</small></span>
                     <Toggle label="仅在 Wi-Fi 后台检测" checked={state.wifiOnly} onChange={() => commit({ ...state, wifiOnly: !state.wifiOnly })} />
+                  </div>
+                  <div className="sw-setting-row">
+                    <span className="sw-setting-icon"><PanelBottom size={19} strokeWidth={1.7}/></span>
+                    <span className="sw-setting-copy"><strong>在底栏显示入口</strong><small>底栏多一个「动态」，关掉只是不再显示</small></span>
+                    <ToggleSwitch
+                      label="在底栏显示入口"
+                      checked={bottomEntryEnabled}
+                      onChange={() => changeBottomEntry(!bottomEntryEnabled)}
+                    />
                   </div>
                 </div>
               </div>
