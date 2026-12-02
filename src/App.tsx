@@ -113,6 +113,7 @@ import {
   setHomeFeedLayout,
   setPrestoreEnabled,
   setPrestorePerSourceLimit,
+  setShowWatchTab,
   setWifiOnlyAutoLoadMedia,
   selectThemeScheme,
   setCustomSchemeColors,
@@ -1448,6 +1449,8 @@ export default function App() {
         savedIds={laterIds}
         prestoredIds={prestore.articleIds}
         translationPrefs={prefs.translation}
+        showWatchTab={prefs.showWatchTab === true}
+        onShowWatchTabChange={(enabled) => update((prev) => setShowWatchTab(prev, enabled))}
         onBack={() => setSettingsRoute(null)}
         onOpenArticle={(article) => { setSettingsRoute(null); openArticle(article) }}
       />
@@ -1759,6 +1762,8 @@ export default function App() {
           savedIds={laterIds}
           prestoredIds={prestore.articleIds}
           translationPrefs={prefs.translation}
+          showWatchTab={prefs.showWatchTab === true}
+          onShowWatchTabChange={(enabled) => update((prev) => setShowWatchTab(prev, enabled))}
           onBack={() => setTab('today')}
           onOpenArticle={(article) => {
             setTab('today')
