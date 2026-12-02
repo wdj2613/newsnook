@@ -11,6 +11,26 @@
 
 代码中的 URL 常量集中在 `src/features/appUpdate/github.ts`。任何更新链路的改动都必须保证不回退到原项目的分发地址。
 
+## 安装包命名契约
+
+Release 上的 APK 产物名固定为：
+
+```text
+newsnook-<version>-release.apk
+```
+
+不带变体段，也不带 ABI 段（`scripts/android-build.mjs` 生成，Release 工作流原样上传）。
+
+客户端选包按 `apkFileNameCandidates()` 的顺序匹配：
+
+1. `newsnook-<version>-release.apk` — 当前契约
+2. `newsnook-<version>-<flavor>-release.apk` — 兼容 ≤0.1.1 的旧变体名
+3. 指定 ABI 时先试 `newsnook-<version>-<abi>-release.apk` 再回退通用包
+
+精确名全部落空时还有一层兜底：挑「本版本号 + `.apk` 结尾」的 asset。兜底会排除 `.aab`（不能直接安装）、预发布标记不匹配的包、其他变体的包，以及标注了其他 ABI 的包。
+
+> 改动构建产物名时必须同步更新 `apkFileNameCandidates()` 与 `scripts/app-update.test.ts`。0.1.2 曾把产物名里的 `-cloud-` 去掉却没同步客户端，导致此后所有版本的「检查更新」都提示「未找到适合当前设备的更新文件」——这类漂移不会在构建期暴露，只能靠上面的回归用例拦住。
+
 ## 版本与 Tag
 
 版本号唯一源是 `package.json` 的 `version`，采用三段式 `X.Y.Z`（无 `-beta.N`）。发布时在 `main` 创建同名 tag `vX.Y.Z`，并触发 Release 工作流构建 Android APK。

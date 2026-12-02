@@ -10,6 +10,7 @@ import {
   releaseTrackForVersion,
 } from '../src/features/appUpdate/semver'
 import {
+  apkFileNameCandidates,
   buildApkFileName,
   pickReleaseAsset,
   releaseApkFromTagPayload,
@@ -83,15 +84,78 @@ console.log('✓ semver / release contract ok')
 
 console.log('--- app-update asset / gate ---')
 
-assert.equal(
-  buildApkFileName('1.8.7-beta.2', 'cloud'),
-  'newsnook-1.8.7-beta.2-cloud-release.apk',
-)
-assert.equal(buildApkFileName('1.8.7', 'local'), 'newsnook-1.8.7-local-release.apk')
+// 发布产物命名契约：不带变体段（见 scripts/android-build.mjs）。
+assert.equal(buildApkFileName('1.8.7-beta.2', 'cloud'), 'newsnook-1.8.7-beta.2-release.apk')
+assert.equal(buildApkFileName('1.8.7', 'local'), 'newsnook-1.8.7-release.apk')
 assert.equal(
   buildApkFileName('1.8.7', 'local', 'arm64-v8a'),
-  'newsnook-1.8.7-local-arm64-v8a-release.apk',
+  'newsnook-1.8.7-arm64-v8a-release.apk',
 )
+
+// 候选名：当前契约优先，旧变体名兜底；指定 ABI 时先取分包。
+assert.deepEqual(apkFileNameCandidates('0.1.6', 'cloud'), [
+  'newsnook-0.1.6-release.apk',
+  'newsnook-0.1.6-cloud-release.apk',
+])
+assert.deepEqual(apkFileNameCandidates('0.1.6', 'local', 'arm64-v8a'), [
+  'newsnook-0.1.6-arm64-v8a-release.apk',
+  'newsnook-0.1.6-local-arm64-v8a-release.apk',
+  'newsnook-0.1.6-release.apk',
+  'newsnook-0.1.6-local-release.apk',
+])
+
+// 真实 Release 形态：只改了产物名就曾导致「没有适用当前设备的文件」。
+const realReleaseAssets = [
+  { name: 'newsnook-0.1.6-release.aab', browser_download_url: 'https://github.com/x/a.aab' },
+  {
+    name: 'newsnook-0.1.6-release.apk',
+    browser_download_url: 'https://github.com/x/a.apk',
+    size: 3462737,
+  },
+]
+assert.equal(
+  pickReleaseAsset(realReleaseAssets, '0.1.6', 'cloud')?.fileName,
+  'newsnook-0.1.6-release.apk',
+)
+// 只有 AAB 时不能假装有可用 APK。
+assert.equal(
+  pickReleaseAsset([realReleaseAssets[0]!], '0.1.6', 'cloud'),
+  null,
+  'AAB 不能作为应用内更新包',
+)
+// 版本号必须整段匹配，0.1.6 不能命中 0.1.60。
+assert.equal(
+  pickReleaseAsset(
+    [{ name: 'newsnook-0.1.60-release.apk', browser_download_url: 'https://github.com/x/b.apk' }],
+    '0.1.6',
+    'cloud',
+  ),
+  null,
+)
+// 正式版不能拿预发布包顶上。
+assert.equal(
+  pickReleaseAsset(
+    [
+      {
+        name: 'newsnook-0.1.6-beta.1-release.apk',
+        browser_download_url: 'https://github.com/x/c.apk',
+      },
+    ],
+    '0.1.6',
+    'cloud',
+  ),
+  null,
+)
+// 命名再次变动时靠兜底匹配，不再退化成 no-asset。
+assert.equal(
+  pickReleaseAsset(
+    [{ name: 'youwen-0.1.6-universal.apk', browser_download_url: 'https://github.com/x/d.apk' }],
+    '0.1.6',
+    'cloud',
+  )?.fileName,
+  'youwen-0.1.6-universal.apk',
+)
+
 assert.deepEqual(normalizeSupportedAbis(['arm64-v8a', 'unknown', 'x86_64', 'arm64-v8a']), [
   'arm64-v8a',
   'x86_64',

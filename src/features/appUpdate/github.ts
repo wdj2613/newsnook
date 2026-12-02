@@ -1,6 +1,6 @@
 import { CapacitorHttp } from '@capacitor/core'
 
-import { selectPreferredAbi } from './abi'
+import { ANDROID_ABIS, selectPreferredAbi } from './abi'
 import {
   isNewerVersion,
   isValidVersion,
@@ -16,12 +16,67 @@ import type {
   UpdateTrack,
 } from './types'
 
+/**
+ * 当前发布契约：`newsnook-<version>-release.apk`（不区分变体与 ABI）。
+ * 构建脚本与 Release 工作流以此名为准，见 scripts/android-build.mjs。
+ */
 export function buildApkFileName(
+  version: string,
+  _flavor: PackageFlavor,
+  abi?: AndroidAbi,
+): string {
+  return `newsnook-${version}${abi ? `-${abi}` : ''}-release.apk`
+}
+
+/**
+ * 候选名按优先级排列：指定 ABI 时先取本 ABI 的分包，再退到通用包；
+ * 通用包之后才轮到 ≤0.1.1 的旧变体名（发布产物已不再带变体段）。
+ * 只改发布产物命名而不改这里，会让「检查更新」静默落到 no-asset。
+ */
+export function apkFileNameCandidates(
   version: string,
   flavor: PackageFlavor,
   abi?: AndroidAbi,
-): string {
-  return `newsnook-${version}-${flavor}${abi ? `-${abi}` : ''}-release.apk`
+): string[] {
+  const generic = buildApkFileName(version, flavor)
+  const legacy = `newsnook-${version}-${flavor}-release.apk`
+  if (!abi) return [generic, legacy]
+  return [
+    buildApkFileName(version, flavor, abi),
+    `newsnook-${version}-${flavor}-${abi}-release.apk`,
+    generic,
+    legacy,
+  ]
+}
+
+/**
+ * 兜底匹配：命名无法预测时，只要 asset 是本版本的 APK 就接受。
+ * 排除 `.aab`（不能直接安装）、未把版本号作为完整段出现的 asset、
+ * 预发布标记不匹配的包、其他变体的包，以及标注了其他 ABI 的包。
+ */
+function matchesLooseApkName(
+  name: string,
+  version: string,
+  flavor: PackageFlavor,
+  abi?: AndroidAbi,
+): boolean {
+  if (!name.endsWith('.apk')) return false
+  // 版本号必须是独立段，避免 1.8.7 命中 1.8.70 之类；也覆盖名为 1.8.7.apk 的写法。
+  const segments = name.slice(0, -'.apk'.length).split(/[^0-9A-Za-z.]+/)
+  const hitVersion = segments.some(
+    (segment) => segment === version || segment.startsWith(`${version}.`),
+  )
+  if (!hitVersion) return false
+  // 正式版不能拿预发布包顶上。
+  if (!version.includes('-beta.') && /-(beta|rc|alpha)\./.test(name)) return false
+  // 包名里明确写了别的变体时不能拿来安装。
+  const other = flavor === 'cloud' ? 'local' : 'cloud'
+  if (segments.includes(other)) return false
+  if (!abi) return true
+  const otherAbi = ANDROID_ABIS.find(
+    (candidate) => candidate !== abi && segments.includes(candidate),
+  )
+  return !otherAbi
 }
 
 type GitHubAsset = {
@@ -46,6 +101,30 @@ type PickedReleaseAsset = {
   size?: number
 }
 
+/**
+ * 选出设备可用的 ABI 并据此挑包；ABI 分包缺失时回退到不区分的通用包。
+ * `abi` 只在选中文件名确实带该 ABI 标记时回填，避免把通用包误报成 ABI 包。
+ */
+function resolveAbiPick(
+  assets: GitHubAsset[],
+  version: string,
+  flavor: PackageFlavor,
+  supportedAbis: readonly AndroidAbi[],
+): { picked: PickedReleaseAsset | null; abi?: AndroidAbi } {
+  const preferred = pickReleaseAsset(assets, version, flavor)
+  if (flavor !== 'local') return { picked: preferred }
+
+  const available = supportedAbis.filter((candidate) => {
+    const hit = pickReleaseAsset(assets, version, flavor, candidate)
+    return hit != null && hit.fileName.includes(candidate)
+  })
+  const abi = selectPreferredAbi(supportedAbis, available)
+  if (!abi) return { picked: preferred }
+
+  const picked = pickReleaseAsset(assets, version, flavor, abi) ?? preferred
+  return picked?.fileName.includes(abi) ? { picked, abi } : { picked }
+}
+
 function githubSha256(digest: string | null | undefined): string | undefined {
   if (!digest) return undefined
   const match = /^sha256:([0-9a-f]{64})$/i.exec(digest.trim())
@@ -58,11 +137,18 @@ export function pickReleaseAsset(
   flavor: PackageFlavor,
   abi?: AndroidAbi,
 ): PickedReleaseAsset | null {
-  const fileName = buildApkFileName(version, flavor, abi)
-  const hit = assets.find((a) => a.name === fileName)
-  if (!hit?.browser_download_url) return null
+  const usable = assets.filter((asset) => asset.name && asset.browser_download_url)
 
-  const picked: PickedReleaseAsset = { url: hit.browser_download_url, fileName }
+  let hit: GitHubAsset | undefined
+  for (const candidate of apkFileNameCandidates(version, flavor, abi)) {
+    hit = usable.find((asset) => asset.name === candidate)
+    if (hit) break
+  }
+  // 精确名全部落空时按「本版本 APK」宽松匹配，避免发布侧改名直接退化成 no-asset。
+  hit ??= usable.find((asset) => matchesLooseApkName(asset.name, version, flavor, abi))
+  if (!hit) return null
+
+  const picked: PickedReleaseAsset = { url: hit.browser_download_url, fileName: hit.name }
   const sha256 = githubSha256(hit.digest)
   if (sha256) picked.sha256 = sha256
   if (typeof hit.size === 'number' && Number.isSafeInteger(hit.size) && hit.size > 0) {
@@ -187,20 +273,12 @@ async function fetchLatestReleaseFromGitHub(
       }
     }
 
-    let abi: AndroidAbi | undefined
-    if (flavor === 'local') {
-      const available = supportedAbis.filter((candidate) =>
-        release.assets.some(
-          (asset) => asset.name === buildApkFileName(release.version, 'local', candidate),
-        ),
-      )
-      abi = selectPreferredAbi(supportedAbis, available)
-    }
-    const picked =
-      pickReleaseAsset(release.assets, release.version, flavor, abi) ??
-      pickReleaseAsset(release.assets, release.version, flavor)
-    const pickedAbi =
-      abi && picked?.fileName === buildApkFileName(release.version, flavor, abi) ? abi : undefined
+    const { picked, abi: pickedAbi } = resolveAbiPick(
+      release.assets,
+      release.version,
+      flavor,
+      supportedAbis,
+    )
     if (!picked) {
       return {
         status: 'no-asset',
@@ -273,17 +351,7 @@ export function releaseApkFromTagPayload(
     }))
     .filter((a) => a.name && a.browser_download_url)
 
-  let abi: AndroidAbi | undefined
-  if (flavor === 'local') {
-    const available = supportedAbis.filter((candidate) =>
-      assets.some((asset) => asset.name === buildApkFileName(normalized, 'local', candidate)),
-    )
-    abi = selectPreferredAbi(supportedAbis, available)
-  }
-  const picked =
-    pickReleaseAsset(assets, normalized, flavor, abi) ??
-    pickReleaseAsset(assets, normalized, flavor)
-  const pickedAbi = abi && picked?.fileName === buildApkFileName(normalized, flavor, abi) ? abi : undefined
+  const { picked, abi: pickedAbi } = resolveAbiPick(assets, normalized, flavor, supportedAbis)
   if (!picked) return { status: 'no-asset', version: normalized, flavor, track }
 
   return {
