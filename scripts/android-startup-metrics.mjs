@@ -1,7 +1,9 @@
 /** Parse Android's independently reported first- and fully-drawn metrics. */
 export function readStartupMetrics(log, packageName) {
   const escaped = packageName.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
-  const activity = `${escaped}\\/(?:com\\.aizeek\\.newsnook)?\\.MainActivity`
+  // Activity 全名随 namespace 变化（历史 com.aizeek.newsnook → 现 com.yousuo.newsnook），
+  // debug 变体又只改 applicationId；这里只锚定 applicationId 与 Activity 类名本身。
+  const activity = `${escaped}\\/(?:[A-Za-z0-9_.]*\\.)?MainActivity`
   const duration = String.raw`\+(?:(\d+)s)?(\d+)ms`
   const displayed = log.match(new RegExp(`Displayed ${activity}[^\\n]*?${duration}`))
   const fullyDrawn = log.match(new RegExp(`Fully drawn ${activity}[^\\n]*?${duration}`))

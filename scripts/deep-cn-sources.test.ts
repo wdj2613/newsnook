@@ -1,3 +1,14 @@
+/**
+ * 中文深读信源（澎湃 / 南方周末）解析与分页。
+ *
+ * 注意：本分支已移除全部内置源，产品 `SOURCES` 恒为空数组，`CATEGORIES` 只剩「全部」。
+ * 但对应的解析器仍在产品里使用（parseFeed 的澎湃 JSON / 南方周末 HTML、上游游标与页码翻页、
+ * registry 的桌面 UA 等），需要真实源定义才能验证。因此这里用冻结的历史源 fixture
+ * （`scripts/fixtures/legacyRegistry`）取源，只测**解析与分页行为**；
+ * fixture 里的 `enabled` / 分类归属等注册表状态不代表产品现状，产品的「无内置源」另行断言。
+ *
+ * 用法：npx tsx scripts/deep-cn-sources.test.ts
+ */
 import assert from 'node:assert/strict'
 
 import { CATEGORIES, uncoveredSourceIds } from '../src/sources/categories'
@@ -9,8 +20,9 @@ import {
   thePaperPageRequest,
 } from '../src/lib/parseFeed'
 import { DEFAULT_PREFERENCES } from '../src/sources/preferences'
-import { BUILTIN_DEPTH_ID, findBuiltinPreset } from '../src/sources/presets'
-import { findSource, offsetPageRequest, pagingStrategyOf, userAgentFor } from '../src/sources/registry'
+import { BUILTIN_DEPTH_ID, BUILTIN_PRESETS, findBuiltinPreset } from '../src/sources/presets'
+import { SOURCES, offsetPageRequest, pagingStrategyOf, userAgentFor } from '../src/sources/registry'
+import { legacyHasSource, legacySource, legacySources } from './fixtures/legacyRegistry'
 
 const THEPAPER_IDS = [
   'thepaper-bookreview',
@@ -31,63 +43,66 @@ const ALL_IDS = [...THEPAPER_IDS, ...INFZM_IDS]
 
 console.log('--- 中文深读信源注册 ---')
 
-for (const id of THEPAPER_IDS) {
-  const source = findSource(id)
-  assert.ok(source, `${id} must be registered`)
+// —— 产品现状：内置源与内置分类均已移除 ——
+assert.ok(Array.isArray(SOURCES))
+assert.equal(SOURCES.length, 0, '精简分支的产品注册表不得再有内置源')
+assert.deepEqual(
+  CATEGORIES.map((category) => category.id),
+  ['mix'],
+  '内置分类已移除，只保留「全部」聚合分类',
+)
+assert.equal(CATEGORIES[0].label, '全部')
+assert.deepEqual(uncoveredSourceIds(), [], '没有内置源，也就不存在未归类的内置源')
+for (const id of ALL_IDS) {
+  assert.ok(!CATEGORIES.some((category) => category.sourceIds?.includes(id)), `${id} 不应再归入任何产品内置分类`)
+  assert.ok(
+    !Object.values(DEFAULT_PREFERENCES.categorySources).some((sourceIds) => sourceIds.includes(id)),
+    `${id} 不应再出现在默认布局里`,
+  )
+}
+for (const preset of BUILTIN_PRESETS) {
+  assert.deepEqual(preset.snapshot.categoryOrder, ['mix'], `${preset.id} 只保留「全部」`)
+  assert.deepEqual(preset.snapshot.categorySources, {}, `${preset.id} 不再内置任何信源`)
+}
+
+// 历史 fixture 仍完整保留这些源，用来驱动下面的解析器断言。
+const paperSources = legacySources(THEPAPER_IDS)
+const infzmSources = legacySources(INFZM_IDS)
+assert.equal(paperSources.length, THEPAPER_IDS.length)
+assert.equal(infzmSources.length, INFZM_IDS.length)
+
+for (const source of paperSources) {
   assert.equal(source.kind, 'thepaper')
-  assert.equal(source.group, 'cn')
-  assert.equal(source.enabled, false)
   assert.equal(source.requestMethod, 'POST')
   assert.equal(source.requestBodyType, 'json')
   assert.equal(typeof source.requestJson?.nodeId, 'number')
 }
-for (const id of INFZM_IDS) {
-  const source = findSource(id)
-  assert.ok(source, `${id} must be registered`)
+for (const source of infzmSources) {
   assert.equal(source.kind, 'infzm')
-  assert.equal(source.group, 'cn')
-  assert.equal(source.enabled, false)
   assert.match(source.url, /infzm\.com\/contents\?term_id=/)
   assert.match(userAgentFor(source), /Windows NT 10\.0/)
   assert.doesNotMatch(userAgentFor(source), /Mobile|Android/i)
 }
 
-// 已确认停更的思想湃不应进入当前产品信源。
-assert.equal(findSource('thepaper-thought'), undefined)
+// 已确认停更的思想湃不应出现在任何源定义里（历史快照与产品注册表都没有）。
+assert.equal(legacyHasSource('thepaper-thought'), false)
+assert.equal(SOURCES.some((source) => source.id === 'thepaper-thought'), false)
 
-const expectedPlacement: Record<string, string> = {
-  'thepaper-bookreview': 'depth-books',
-  'thepaper-people': 'cn-dialogue',
-  'thepaper-research': 'cn-public',
-  'thepaper-ideas': 'cn-opinion',
-  'thepaper-science': 'science-research',
-  'infzm-depth': 'depth-reporting',
-  'infzm-feature': 'depth-reporting',
-  'infzm-interview': 'cn-dialogue',
-  'infzm-thinktank': 'cn-opinion',
-}
-for (const id of ALL_IDS) {
-  const category = CATEGORIES.find((item) => item.id === expectedPlacement[id])
-  assert.ok(category, `${id} semantic category must exist`)
-  assert.ok(category.sourceIds?.includes(id), `${id} must be assigned to ${expectedPlacement[id]}`)
-}
-assert.deepEqual(uncoveredSourceIds(), [])
-
+// 「深度人文」预设仍存在，但快照已收敛为单一「全部」栏且不带内置源。
 const depth = findBuiltinPreset(BUILTIN_DEPTH_ID)
 assert.ok(depth)
-assert.ok(depth.snapshot.categoryOrder.includes('depth-reporting'))
-assert.ok(depth.snapshot.categoryOrder.includes('depth-books'))
-assert.deepEqual(depth.snapshot.categorySources['depth-reporting'], ['infzm-depth', 'infzm-feature'])
-assert.ok(depth.snapshot.categorySources['depth-books']?.includes('thepaper-bookreview'))
-assert.ok(DEFAULT_PREFERENCES.hiddenCategoryIds.includes('depth-reporting'))
-assert.ok(!DEFAULT_PREFERENCES.categoryOrder.includes('depth-reporting'))
-assert.ok(ALL_IDS.every((id) => !DEFAULT_PREFERENCES.categorySources.mix?.includes(id)))
+assert.deepEqual(depth.snapshot.categoryOrder, ['mix'])
+assert.deepEqual(depth.snapshot.categorySources, {})
+assert.deepEqual(depth.snapshot.hiddenCategoryIds, [])
+assert.deepEqual(DEFAULT_PREFERENCES.categoryOrder, ['mix'])
+assert.deepEqual(DEFAULT_PREFERENCES.hiddenCategoryIds, [])
+assert.deepEqual(DEFAULT_PREFERENCES.categorySources.mix, [])
 
 console.log('✓ registry/taxonomy/preset/default isolation ok')
 
 console.log('--- 澎湃 JSON 解析与游标 ---')
 
-const paper = findSource('thepaper-bookreview')!
+const paper = legacySource('thepaper-bookreview')
 const paperFixture = JSON.stringify({
   code: 200,
   data: {
@@ -165,7 +180,7 @@ console.log('✓ thepaper parser/cursor ok')
 
 console.log('--- 南方周末 HTML 解析与页码 ---')
 
-const infzm = findSource('infzm-depth')!
+const infzm = legacySource('infzm-depth')
 const infzmFixture = `
 <ul class="nfzm-list">
   <li>

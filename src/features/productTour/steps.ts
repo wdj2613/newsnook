@@ -8,7 +8,7 @@ export function tourSelector(target: string): string {
 /**
  * 引导步骤（顺序即播放顺序）：
  * 先在「速闻」讲清分类、预设切换、列表与底栏，再切到「我的」讲收藏、
- * 订阅商店、自定义订阅、预设管理、翻译与关于入口。
+ * 自定义订阅、预设管理、翻译与关于入口。
  * 桌面端对应侧栏入口；「速闻」步骤按当前 DOM 可见性过滤，
  * 「我的」步骤在切 Tab 后才挂载，由服务的 waitForElement 等待。
  */
@@ -83,15 +83,6 @@ export const PRODUCT_TOUR_STEPS: ProductTourStepDefinition[] = [
     title: '稍后读与足迹',
     description:
       '阅读页中收藏的「稍后读」会自动缓存正文，离线也能读；最近阅读与不联网的本地搜索也在这里。',
-    side: 'bottom',
-  },
-  {
-    id: 'me-feed-store',
-    tab: 'me',
-    selector: tourSelector('me-feed-store'),
-    title: 'RSS 订阅商店',
-    description:
-      '输入网站名称、关键词或网址，在线查找订阅源，预览后再订阅；已订阅的来源也能在这里管理。离线时仍可阅读本机缓存。',
     side: 'bottom',
   },
   {

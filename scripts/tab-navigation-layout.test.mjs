@@ -27,7 +27,7 @@ try {
     await route.continue()
   })
   const storeReleased = new Promise(resolve => { releaseStore = resolve })
-  await page.route('**/src/screens/settings/FeedStoreScreen.tsx*', async route => {
+  await page.route('**/src/screens/settings/TypographyScreen.tsx*', async route => {
     await storeReleased
     await route.continue()
   })
@@ -48,15 +48,14 @@ try {
     'keep the current page visible while the next tab loads')
   releasePage()
   await page.getByRole('heading', { name: '设置', exact: true }).waitFor()
-  await page.getByRole('button', { name: /RSS 订阅商店/ }).click()
+  await page.getByRole('button', { name: /阅读字体/ }).click()
   await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))))
   assert.equal(await page.getByText('正在加载…', { exact: true }).count(), 0,
-    'a cold RSS store must not replace the settings menu with a loading placeholder')
+    'a cold settings page must not replace the settings menu with a loading placeholder')
   assert.equal(await page.getByRole('heading', { name: '设置', exact: true }).isVisible(), true,
     'the settings menu remains usable until a cold destination is ready')
   releaseStore()
-  await page.getByRole('heading', { name: 'RSS 订阅商店', exact: true }).waitFor()
-  await page.getByRole('searchbox').first().waitFor()
+  await page.getByRole('heading', { name: '阅读字体', exact: true }).waitFor()
   await page.getByRole('button', { name: '返回', exact: true }).click()
   await page.getByRole('heading', { name: '设置', exact: true }).waitFor()
   assert.ok(Math.abs((await dock.boundingBox()).y - initialDock.y) < 1,

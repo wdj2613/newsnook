@@ -1,9 +1,18 @@
 /**
- * 高质量深度信源专项测试：
- * 1. 注册表与分类全覆盖 / 互斥自检
- * 2. Paul Graham 静态列表解析器
- * 3. Substack / Ghost content:encoded 富文本保留与正文判断
- * 4. 摘要清理引擎 Substack 订阅前缀过滤
+ * 高质量深度信源专项测试（精简分支版）。
+ *
+ * 背景：本分支「有所闻X」已移除全部内置 RSS 源——产品注册表 `SOURCES` 是空数组，
+ * `CATEGORIES` 只剩聚合分类「全部」(mix)。但内置源的解析器（Paul Graham 静态列表、
+ * Substack/Ghost content:encoded、摘要清理等）仍在产品里使用，需要真实源定义才能验证。
+ *
+ * 因此本文件分两类断言：
+ * A. 产品现状（注册表 / 分类）：产品必须保持「空注册表 + 单一分类 + 无未分类源」，
+ *    不再存在「17 个内置源已注册」「AI / 开发主题分类」这类已删除能力。
+ * B. 仍在用的解析器：源定义一律取 `scripts/fixtures/legacyRegistry.ts` 里冻结的历史快照
+ *    （`legacySource('paulgraham')` 等），完整保留 Paul Graham 解析、Substack / Ghost
+ *    富文本与全文判断、摘要前缀清理、V2EX Atom 解析的真实行为验证。
+ *    另外遍历 `LEGACY_SOURCES` 做 fixture 自身的完整性自检——注意它守的是 fixture 数据质量
+ *    （历史快照没被改坏），不代表产品仍内置这些源。
  *
  * 用法：npx tsx scripts/high-signal-sources.test.ts
  */
@@ -12,12 +21,14 @@ import assert from 'node:assert/strict'
 import { parseSourcePayload } from '../src/lib/parseFeed'
 import { isSubstantialHtml } from '../src/lib/resolveBody'
 import { cleanSummaryText } from '../src/lib/cleanSummary'
-import { CATEGORIES, uncoveredSourceIds } from '../src/sources/categories'
-import { duplicateSourcesAcrossCategories } from '../src/sources/presets'
-import { findSource } from '../src/sources/registry'
+import { CATEGORIES, duplicateCategoryLabels, uncoveredSourceIds } from '../src/sources/categories'
+import { SOURCES, findSource } from '../src/sources/registry'
+import { LEGACY_SOURCES, legacyHasSource, legacySource } from './fixtures/legacyRegistry'
 
-// —— 1. 17 个高质量信源注册与属性完整性检查 ——
-const HIGH_SIGNAL_SOURCE_IDS = [
+// —— 1. 产品现状：内置源注册表必须为空 ——
+assert.deepEqual(SOURCES, [], '精简分支不再内置任何 RSS 源，SOURCES 必须为空数组')
+
+for (const id of [
   'foreign-affairs',
   'nyrb',
   'bloomberg-opinion',
@@ -35,35 +46,74 @@ const HIGH_SIGNAL_SOURCE_IDS = [
   'marginalian',
   'aldaily',
   'theue',
-]
-
-for (const id of HIGH_SIGNAL_SOURCE_IDS) {
-  const src = findSource(id)
-  assert.ok(src, `Source ${id} must be registered in SOURCES`)
-  assert.ok(src.name, `Source ${id} must have a name`)
-  assert.ok(src.label, `Source ${id} must have a label`)
-  assert.ok(src.url && src.url.startsWith('http'), `Source ${id} must have a valid http(s) URL`)
-  assert.ok(src.group, `Source ${id} must have a group`)
-  assert.ok(src.kind, `Source ${id} must have a kind`)
+]) {
+  assert.equal(findSource(id), undefined, `内置源 ${id} 已下线，产品注册表不得再返回它`)
 }
 
-console.log('✓ All 17 high-signal sources successfully registered in registry.ts')
+console.log('✓ Product registry is empty: 17 high-signal built-ins no longer resolvable')
 
-// —— 2. 分类全覆盖与互斥性检查 ——
-const uncovered = uncoveredSourceIds()
-assert.deepEqual(uncovered, [], `All registered sources must be covered by CATEGORIES, uncovered: ${uncovered.join(', ')}`)
+// —— 1b. fixture 数据质量自检（守的是历史快照，不是产品）——
+// 这里的源定义只存在于 scripts/fixtures/，仅供下方解析器测试取用；
+// 校验它们字段齐全，避免 fixture 被改坏后解析器测试变成「测空气」。
+assert.ok(LEGACY_SOURCES.length > 0, 'fixture 必须保留历史源快照')
 
-const categoryDefaults: Record<string, string[]> = {}
+for (const src of LEGACY_SOURCES) {
+  assert.ok(src.id, 'fixture source must have an id')
+  assert.ok(src.name, `fixture source ${src.id} must have a name`)
+  assert.ok(src.label, `fixture source ${src.id} must have a label`)
+  assert.ok(src.url && src.url.startsWith('http'), `fixture source ${src.id} must have a valid http(s) URL`)
+  assert.ok(src.group, `fixture source ${src.id} must have a group`)
+  assert.ok(src.kind, `fixture source ${src.id} must have a kind`)
+}
+
+// 17 个高质量信源的定义仍完整保留在 fixture 里，供解析器测试取用。
+for (const id of [
+  'foreign-affairs',
+  'nyrb',
+  'bloomberg-opinion',
+  'project-syndicate',
+  'sinocism',
+  'theinitium',
+  'quanta',
+  'stratechery',
+  'vitalik',
+  'fabricated-knowledge',
+  'construction-physics',
+  'paulgraham',
+  'v2ex',
+  'astral-codex-ten',
+  'marginalian',
+  'aldaily',
+  'theue',
+]) {
+  assert.ok(legacyHasSource(id), `fixture 必须保留历史源 ${id} 的定义`)
+}
+
+console.log(`✓ Fixture integrity verified for ${LEGACY_SOURCES.length} legacy source definitions`)
+
+// —— 2. 产品分类：只剩「全部」，且没有未分类的内置源 ——
+assert.deepEqual(
+  CATEGORIES.map((cat) => cat.id),
+  ['mix'],
+  '精简分支只保留「全部」这一个内置分类',
+)
+const mixCategory = CATEGORIES[0]
+assert.equal(mixCategory.label, '全部', '唯一内置分类必须是「全部」')
+assert.deepEqual(mixCategory.sourceIds ?? [], [], '「全部」聚合用户手动添加的源，不内置 sourceIds')
+assert.deepEqual(duplicateCategoryLabels(), [], '内置分类标签不得重复')
+assert.deepEqual(uncoveredSourceIds(), [], '没有内置源，也就不存在未分类的内置源')
+
+// 分类里引用的 id 必须都已注册（当前为空集，规则本身要守住，防止将来手写来源拼错）
 for (const cat of CATEGORIES) {
-  if (cat.sourceIds?.length) categoryDefaults[cat.id] = [...cat.sourceIds]
+  for (const id of cat.sourceIds ?? []) {
+    assert.ok(findSource(id), `Category ${cat.id} references unregistered source ${id}`)
+  }
 }
-const dupes = duplicateSourcesAcrossCategories(categoryDefaults)
-assert.deepEqual(dupes, [], `CATEGORIES must be mutually exclusive, dupes: ${dupes.join(', ')}`)
 
-console.log('✓ Categories coverage & mutual exclusivity 100% verified')
+console.log('✓ Categories: single aggregate rail「全部」, no uncategorized built-in sources')
 
 // —— 3. Paul Graham Essays 网页列表解析测试 ——
-const pgSource = findSource('paulgraham')!
+const pgSource = legacySource('paulgraham')
 const pgHtmlFixture = `
 <!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
 <html>
@@ -102,7 +152,7 @@ assert.ok(pgArticles[1].publishedAt > pgArticles[2].publishedAt)
 console.log('✓ Paul Graham HTML catalog parser verified')
 
 // —— 4. Substack / Ghost content:encoded 富文本解析与全文判断 ——
-const vitalikSource = findSource('vitalik')!
+const vitalikSource = legacySource('vitalik')
 const substackRssFixture = `<?xml version="1.0" encoding="utf-8"?>
 <rss version="2.0" xmlns:content="http://purl.org/rss/1.0/modules/content/">
   <channel>
@@ -141,63 +191,8 @@ assert.ok(cleaned.includes('Semiconductor manufacturing equipment'))
 
 console.log('✓ Substack boilerplate summary cleaner verified')
 
-// —— 6. Taxonomy v3: AI / developer sources stay in semantically named rails ——
-const aiLabs = CATEGORIES.find((cat) => cat.id === 'ai-labs')!
-const aiEcosystem = CATEGORIES.find((cat) => cat.id === 'ai-ecosystem')!
-const aiPractice = CATEGORIES.find((cat) => cat.id === 'ai-practice')!
-const aiMediaCn = CATEGORIES.find((cat) => cat.id === 'ai-media-cn')!
-const aiEngineering = CATEGORIES.find((cat) => cat.id === 'ai-engineering')!
-const aiThinking = CATEGORIES.find((cat) => cat.id === 'ai-thinking')!
-const techDev = CATEGORIES.find((cat) => cat.id === 'tech-dev')!
-
-for (const id of ['openai-news', 'anthropic', 'claude-blog', 'google-ai', 'deepmind']) {
-  const src = findSource(id)
-  assert.ok(src, `AI lab source ${id} must be registered`)
-  assert.equal(src.group, 'ai')
-  assert.ok(aiLabs.sourceIds?.includes(id), `${id} must be in ai-labs`)
-}
-for (const id of ['huggingface', 'pytorch', 'arena']) {
-  const src = findSource(id)
-  assert.ok(src, `AI ecosystem source ${id} must be registered`)
-  assert.equal(src.group, 'ai')
-  assert.ok(aiEcosystem.sourceIds?.includes(id), `${id} must be in ai-ecosystem`)
-}
-
-for (const id of [
-  'openai-cookbook',
-  'claude-customers',
-  'claude-academy-use-cases',
-  'claude-academy-tutorials',
-  'uisdc-aigc',
-  'woshipm-ai',
-]) {
-  assert.ok(aiPractice.sourceIds?.includes(id), `${id} must be in ai-practice`)
-}
-
-for (const id of ['qbitai', 'jiqizhixin', 'aiera', 'leiphone', 'zhidx']) {
-  assert.ok(aiMediaCn.sourceIds?.includes(id), `${id} must be in ai-media-cn`)
-}
-for (const id of ['paperweekly', 'xixiaoyao', 'simonw', 'latent-space', 'interconnects']) {
-  assert.ok(aiEngineering.sourceIds?.includes(id), `${id} must be in ai-engineering`)
-}
-for (const id of ['baoyu', 'oneusefulthing', 'understandingai', 'thezvi', '42zhangjing']) {
-  assert.ok(aiThinking.sourceIds?.includes(id), `${id} must be in ai-thinking`)
-}
-for (const id of ['v2ex', 'hn', 'infoq-cn', 'ruanyifeng']) {
-  assert.ok(techDev.sourceIds?.includes(id), `${id} must be in tech-dev`)
-}
-
-// 分类里引用的 id 必须都已注册，防止手写 sourceIds 拼错
-for (const cat of CATEGORIES) {
-  for (const id of cat.sourceIds ?? []) {
-    assert.ok(findSource(id), `Category ${cat.id} references unregistered source ${id}`)
-  }
-}
-
-console.log('✓ Taxonomy v3 AI/developer source placement verified')
-
-// —— 7. V2EX 分享创造（非普通发帖/水帖）验证 ——
-const v2exSource = findSource('v2ex')!
+// —— 6. V2EX 分享创造（非普通发帖/水帖）验证 ——
+const v2exSource = legacySource('v2ex')
 assert.equal(v2exSource.url, 'https://www.v2ex.com/feed/create.xml')
 assert.equal(v2exSource.name, 'V2EX 分享创造')
 

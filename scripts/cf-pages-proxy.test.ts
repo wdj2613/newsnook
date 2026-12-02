@@ -36,141 +36,53 @@ console.log('--- 测试 2: /api/dev-proxy-prefs 兼容响应 ---')
   console.log('✓ dev-proxy-prefs 测试通过')
 }
 
-console.log('--- 测试 3: /api/feed/:id 路由与信源匹配 ---')
+console.log('--- 测试 3: /api/feed/:id 路由（内置源已移除后的实际行为） ---')
 {
-  // 未知信源
-  const reqUnknown = new Request('https://news.aizeek.com/api/feed/non-existent-source')
-  const resUnknown = await onRequest({
-    request: reqUnknown,
-    params: { path: ['feed', 'non-existent-source'] },
-    functionPath: '/api/feed/non-existent-source',
+  // 精简分支已清空内置源注册表：/api/feed 上不再有可解析的源，任何 id 都必须 404。
+  // 真实抓取路径改为 /api/page（见测试 4），自建源在 Web 端本来就绕过 /api/feed。
+  for (const sourceId of ['non-existent-source', 'netease', 'latepost', 'thepaper-bookreview']) {
+    const response = await onRequest({
+      request: new Request(`https://news.aizeek.com/api/feed/${sourceId}`),
+      params: { path: ['feed', sourceId] },
+      functionPath: `/api/feed/${sourceId}`,
+      waitUntil: () => {},
+      next: async () => new Response(),
+      env: {},
+      data: {},
+    })
+    assert.equal(response.status, 404, `${sourceId} 不在内置源里，必须 404`)
+    assert.equal(response.headers.get('Access-Control-Allow-Origin'), '*', '错误响应也要带 CORS 头')
+    assert.match(await response.text(), /Unknown source/)
+  }
+
+  // 缺少 sourceId 时仍然是 400，而不是 404。
+  const missing = await onRequest({
+    request: new Request('https://news.aizeek.com/api/feed/'),
+    params: { path: ['feed'] },
+    functionPath: '/api/feed',
     waitUntil: () => {},
     next: async () => new Response(),
     env: {},
     data: {},
   })
-  assert.equal(resUnknown.status, 404)
-  assert.match(await resUnknown.text(), /Unknown source/)
+  assert.equal(missing.status, 400)
+  assert.match(await missing.text(), /Missing source id/)
+}
 
-  // 模拟 global fetch 捕获请求参数
-  const originalFetch = globalThis.fetch
-  let capturedUrl = ''
-  let capturedInit: RequestInit | undefined
-
-  try {
-    globalThis.fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
-      capturedUrl = String(input)
-      capturedInit = init
-      return new Response(JSON.stringify({ code: 200, data: [] }), {
-        status: 200,
-        headers: { 'Content-Type': 'application/json' },
-      })
-    }) as typeof fetch
-
-    // 正常信源（网易）
-    const reqNetease = new Request('https://news.aizeek.com/api/feed/netease')
-    const resNetease = await onRequest({
-      request: reqNetease,
-      params: { path: ['feed', 'netease'] },
-      functionPath: '/api/feed/netease',
-      waitUntil: () => {},
-      next: async () => new Response(),
-      env: {},
-      data: {},
-    })
-
-    assert.equal(resNetease.status, 200)
-    assert.equal(resNetease.headers.get('Access-Control-Allow-Origin'), '*')
-    assert.match(capturedUrl, /163\.com/)
-    const headersObj = capturedInit?.headers as Record<string, string>
-    assert.equal(headersObj['User-Agent'], 'NewsApp')
-
-    // 分页 POST 信源（晚点）
-    const reqLatepost = new Request('https://news.aizeek.com/api/feed/latepost?page=2', {
-      method: 'POST',
-    })
-    const resLatepost = await onRequest({
-      request: reqLatepost,
-      params: { path: ['feed', 'latepost'] },
-      functionPath: '/api/feed/latepost',
-      waitUntil: () => {},
-      next: async () => new Response(),
-      env: {},
-      data: {},
-    })
-    assert.equal(resLatepost.status, 200)
-    assert.equal(capturedInit?.method, 'POST')
-    assert.match(String(capturedInit?.body), /limit=/)
-
-    // JSON POST 信源（澎湃）：代理必须保留 application/json 与结构化 body。
-    const reqThePaper = new Request('https://news.aizeek.com/api/feed/thepaper-bookreview?page=0', {
-      method: 'POST',
-    })
-    const resThePaper = await onRequest({
-      request: reqThePaper,
-      params: { path: ['feed', 'thepaper-bookreview'] },
-      functionPath: '/api/feed/thepaper-bookreview',
-      waitUntil: () => {},
-      next: async () => new Response(),
-      env: {},
-      data: {},
-    })
-    assert.equal(resThePaper.status, 200)
-    assert.equal(capturedInit?.method, 'POST')
-    const paperHeaders = capturedInit?.headers as Record<string, string>
-    assert.match(paperHeaders['Content-Type'] ?? '', /application\/json/i)
-    assert.deepEqual(JSON.parse(String(capturedInit?.body)), {
-      nodeId: 26878,
-      pageNum: 1,
-      pageSize: 20,
-    })
-
-    const paperCursorBody = {
-      nodeId: 26878,
-      pageNum: 2,
-      pageSize: 20,
-      startTime: 1788837532062,
-      excludeContIds: ['34000000'],
-    }
-    const reqThePaperPage2 = new Request(
-      'https://news.aizeek.com/api/feed/thepaper-bookreview',
-      {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(paperCursorBody),
-      },
-    )
-    await onRequest({
-      request: reqThePaperPage2,
-      params: { path: ['feed', 'thepaper-bookreview'] },
-      functionPath: '/api/feed/thepaper-bookreview',
-      waitUntil: () => {},
-      next: async () => new Response(),
-      env: {},
-      data: {},
-    })
-    assert.deepEqual(JSON.parse(String(capturedInit?.body)), paperCursorBody)
-
-    // 南方周末：移动 UA 会被官网 302 到失效的 /wap/#/... 路由，代理必须使用桌面 UA。
-    const reqInfzm = new Request('https://news.aizeek.com/api/feed/infzm-depth')
-    const resInfzm = await onRequest({
-      request: reqInfzm,
-      params: { path: ['feed', 'infzm-depth'] },
-      functionPath: '/api/feed/infzm-depth',
-      waitUntil: () => {},
-      next: async () => new Response(),
-      env: {},
-      data: {},
-    })
-    assert.equal(resInfzm.status, 200)
-    assert.match(capturedUrl, /infzm\.com\/contents\?term_id=202/)
-    const infzmHeaders = capturedInit?.headers as Record<string, string>
-    assert.match(infzmHeaders['User-Agent'] ?? '', /Windows NT 10\.0/)
-    assert.doesNotMatch(infzmHeaders['User-Agent'] ?? '', /Mobile|Android/i)
-  } finally {
-    globalThis.fetch = originalFetch
-  }
-  console.log('✓ /api/feed 路由及参数解析测试通过')
+console.log('--- 测试 3b: /api/feed 转发契约仍在（防止后续重新引入内置源时退化）---')
+{
+  // 源数据已移除，但转发实现必须保留：重新注册内置源时 POST body、桌面 UA、分页
+  // 与上游 Content-Type 透传都要立刻可用，因此这里静态守住这些契约。
+  const { readFileSync } = await import('node:fs')
+  const edge = readFileSync('functions/api/[[path]].ts', 'utf8')
+  assert.match(edge, /const source = findSource\(sourceId\)/, '仍按 id 从注册表解析源')
+  assert.match(edge, /offsetPageRequest\(source, page\)/, '分页仍走上游 offset/cursor 策略')
+  assert.match(edge, /'User-Agent': userAgentFor\(source\)/, '转发时使用源自带 UA')
+  assert.match(edge, /source\.requestBodyType === 'json'/, 'JSON 源必须保留 application/json 请求体')
+  assert.match(edge, /encodeFormBody\(paged\.requestForm/, '表单源必须编码 requestForm')
+  assert.match(edge, /respHeaders\.set\('X-NewsNook-Upstream-Url', upstream\.url\)/, '必须回传上游真实地址')
+  assert.match(edge, /redirect: 'follow'/, '上游重定向由边缘代理跟随')
+  assert.match(edge, /Cache-Control', 'no-store'/, '代理响应不得被缓存')
 }
 
 console.log('--- 测试 4: /api/page 正文抓取代理 ---')

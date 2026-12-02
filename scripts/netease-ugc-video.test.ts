@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict'
 
 import { neteasePageEntryCount, parseSourcePayload } from '../src/lib/parseFeed'
-import { findSource } from '../src/sources/registry'
+import { legacySource } from './fixtures/legacyRegistry'
 
-const source = findSource('netease')!
+const source = legacySource('netease')!
 assert.ok(source)
 
 const payload = JSON.stringify({

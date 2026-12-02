@@ -1,12 +1,19 @@
 /**
- * 公众号解析器（kind `wechat`）与社区频道（优设 AIGC / 人人PM）专项测试：
- * 1. 注册表与分类覆盖 / 互斥自检（含 wechat2rss → wechat 兼容别名）
- * 2. 优设 tag 列表页解析器（卡片抽取、导航过滤、日期与配图）
- * 3. 优设 /page/N 翻页映射与分页策略
- * 4. 公众号镜像 feed 噪声清洗（meta 行 / 跳转微信打开 / mp-style-type）与列表剥离全文
- * 5. 优设详情正文（group 图集 / 长文避开 uisdc-none + 阅读文章卡片）
- * 6. 公众号公开合集 JSON 列表解析（appmsgalbum）与合集链接归一
- * 7. 公众号文章页正文抽取（js_content / data-src / 验证壳拒收）
+ * 公众号解析器（kind `wechat`）与社区频道（优设 AIGC / 人人PM）专项测试。
+ *
+ * 注意：本分支已移除全部内置源——产品 `SOURCES` 为空、`CATEGORIES` 只剩「全部」——
+ * 但内置源对应的解析器（公众号 wechat / 网易 netease / 优设 uisdc 等）仍在产品里
+ * 服务用户手动添加的源与历史导入源。因此这里不再断言「哪些源已注册」，
+ * 而是用 `scripts/fixtures/legacyRegistry` 的冻结历史源快照去驱动这些仍在用的解析器：
+ *
+ * 1. 产品现状：内置源注册表已清空、分类只剩 mix、uncoveredSourceIds() 为空
+ * 2. 仍在用的解析与分页路径（与产品注册表解耦）：
+ *    a. 优设 tag 列表页解析器（卡片抽取、导航过滤、日期与配图）
+ *    b. 优设 /page/N 翻页映射与分页策略
+ *    c. 公众号镜像 feed 噪声清洗（meta 行 / 跳转微信打开 / mp-style-type）与列表剥离全文
+ *    d. 优设详情正文（group 图集 / 长文避开 uisdc-none + 阅读文章卡片）
+ *    e. 公众号公开合集 JSON 列表解析（appmsgalbum）与合集链接归一
+ *    f. 公众号文章页正文抽取（js_content / data-src / 验证壳拒收）
  *
  * 用法：npx tsx scripts/community-wechat-sources.test.ts
  */
@@ -22,9 +29,8 @@ import {
   isWechatArticleUrl,
 } from '../src/lib/resolveBody'
 import { sanitizeArticleHtml } from '../src/lib/sanitize'
-import { CATEGORIES, uncoveredSourceIds } from '../src/sources/categories'
+import { CATEGORIES, duplicateCategorizedSourceIds, duplicateCategoryLabels, uncoveredSourceIds } from '../src/sources/categories'
 import { DEFAULT_PREFERENCES, addCustomSource } from '../src/sources/preferences'
-import { duplicateSourcesAcrossCategories } from '../src/sources/presets'
 import {
   findSource,
   isWechatAlbumUrl,
@@ -33,94 +39,91 @@ import {
   normalizeWechatAlbumUrl,
   offsetPageRequest,
   pagingStrategyOf,
-  WECHAT2RSS_BASE,
+  SOURCES,
 } from '../src/sources/registry'
+// 仅测试用：内置源已从产品移除，解析器验证改用冻结的历史源快照（scripts/fixtures 只被本目录引用）
+import {
+  LEGACY_WECHAT2RSS_BASE,
+  legacyHasSource,
+  legacySource,
+  legacySources,
+} from './fixtures/legacyRegistry'
 
-// —— 1. 注册表与分类检查 ——
-// 二轮甄选后仅保留 3 个真·深度公众号；差评（chaping）已移除，见 docs/news-sources.md §5
-const WECHAT_ACCOUNT_IDS = ['xixiaoyao', 'paperweekly', '42zhangjing']
-const COMMUNITY_IDS = ['uisdc-aigc', 'woshipm-ai']
+// —— 1. 产品现状：内置源已全部移除 ——
+// 本分支只保留「手动添加 RSS 订阅源」，因此产品注册表必须为空、分类只剩聚合用的「全部」。
+// 解析器仍然在用，所以下面用冻结的历史源快照驱动解析断言，但不再要求产品注册它们。
+assert.deepEqual(SOURCES, [], 'built-in sources must stay removed from the product registry')
+assert.deepEqual(
+  CATEGORIES.map((cat) => cat.id),
+  ['mix'],
+  'only the aggregate 「全部」 category must remain',
+)
+assert.equal(CATEGORIES[0].label, '全部')
+assert.equal(CATEGORIES[0].sourceIds, undefined, 'mix aggregates user sources, it lists none')
 
+// 产品不再认识任何内置源 id（含二轮甄选时已下线的差评 / chaping）
+for (const id of [
+  'xixiaoyao',
+  'paperweekly',
+  '42zhangjing',
+  'uisdc-aigc',
+  'woshipm-ai',
+  'chaping',
+]) {
+  assert.equal(findSource(id), undefined, `${id} must not be registered by the product`)
+}
+
+// 历史快照同样不含已下线的差评：它是被策展移除的源，不是被精简整体裁掉的源
 assert.equal(
-  findSource('chaping'),
-  undefined,
-  'chaping was removed in the curation round and must stay unregistered',
+  legacyHasSource('chaping'),
+  false,
+  'chaping was removed in the curation round and must stay absent from the legacy snapshot',
 )
 
-for (const id of [...WECHAT_ACCOUNT_IDS, ...COMMUNITY_IDS]) {
-  const src = findSource(id)
-  assert.ok(src, `Source ${id} must be registered in SOURCES`)
-  assert.ok(src.name && src.label, `Source ${id} must have name and label`)
-  assert.ok(src.url.startsWith('https://'), `Source ${id} must use https`)
-}
-
-for (const id of WECHAT_ACCOUNT_IDS) {
-  const src = findSource(id)!
-  assert.equal(src.kind, 'wechat', `${id} must use the wechat kind (公众号解析器)`)
-  assert.ok(
-    src.url.startsWith(`${WECHAT2RSS_BASE}/feed/`),
-    `${id} transitional list URL must come from WECHAT2RSS_BASE`,
-  )
-  // 第三方镜像默认关闭，由分类 / 预设按需启用
-  assert.equal(src.enabled, false, `${id} must default to disabled`)
-}
-
-// 旧自建源 / 备份里的 wechat2rss kind 必须归一到公众号解析器
-assert.equal(normalizeSourceKind('wechat2rss'), 'wechat')
-assert.equal(normalizeSourceKind('wechat'), 'wechat')
-
-assert.equal(findSource('uisdc-aigc')!.kind, 'uisdc')
-assert.equal(findSource('woshipm-ai')!.kind, 'feed')
+// 分类自检仍然成立（CATEGORIES 目前只有一条，互斥/唯一性检查保留防回归）
+assert.deepEqual(duplicateCategorizedSourceIds(), [], 'CATEGORIES must stay mutually exclusive')
+assert.deepEqual(duplicateCategoryLabels(), [], 'CATEGORIES labels must stay unique')
 
 const uncovered = uncoveredSourceIds()
 assert.deepEqual(uncovered, [], `uncovered sources: ${uncovered.join(', ')}`)
 
-const categoryDefaults: Record<string, string[]> = {}
-for (const cat of CATEGORIES) {
-  if (cat.sourceIds?.length) categoryDefaults[cat.id] = [...cat.sourceIds]
-}
-const dupes = duplicateSourcesAcrossCategories(categoryDefaults)
-assert.deepEqual(dupes, [], `CATEGORIES must stay mutually exclusive, dupes: ${dupes.join(', ')}`)
+// 旧自建源 / 备份里的 wechat2rss kind 必须归一到公众号解析器（迁移路径仍在用）
+assert.equal(normalizeSourceKind('wechat2rss'), 'wechat')
+assert.equal(normalizeSourceKind('wechat'), 'wechat')
 
-// Taxonomy v3：实践类、研究工程类、思想产业类与开发者社区分开，避免「社区/深读」大杂烩。
-const aiPracticeCategory = CATEGORIES.find((cat) => cat.id === 'ai-practice')!
-for (const id of ['uisdc-aigc', 'woshipm-ai']) {
-  assert.ok(aiPracticeCategory.sourceIds!.includes(id), `${id} must be covered by ai-practice`)
-}
-const aiEngineeringCategory = CATEGORIES.find((cat) => cat.id === 'ai-engineering')!
-for (const id of ['xixiaoyao', 'paperweekly']) {
-  assert.ok(aiEngineeringCategory.sourceIds!.includes(id), `${id} must be covered by ai-engineering`)
-}
-const aiThinkingCategory = CATEGORIES.find((cat) => cat.id === 'ai-thinking')!
-assert.ok(aiThinkingCategory.sourceIds!.includes('42zhangjing'))
-const techDevCategory = CATEGORIES.find((cat) => cat.id === 'tech-dev')!
-for (const id of ['v2ex', 'hn']) {
-  assert.ok(techDevCategory.sourceIds!.includes(id), `${id} must be covered by tech-dev`)
-}
+console.log('✓ product registry is empty, only 「全部」 remains, legacy snapshot drives parsers')
 
-console.log('✓ wechat/community sources registered and taxonomy v3 placement verified')
-
-// —— 1b. 硬科技 / 科普甄选（2026-08-25）——
-// 集智俱乐部 / 浅黑科技走 wechat2rss 镜像；返朴 / 中科院物理所 / 地球知识局的公众号
-// 全文同步发布在网易号，列表与正文复用 netease 路径（见 docs/news-sources.md §6）
+// —— 1b. 历史源定义仍是解析器的真实输入（公众号镜像 / 网易号）——
+// 公众号解析器（kind `wechat`）与网易解析器（kind `netease`）都还在产品里：
+// 公众号镜像 feed 走 wechat2rss；返朴 / 中科院物理所 / 地球知识局的公众号全文
+// 同步发布在网易号，列表与正文复用 netease 路径（见 docs/news-sources.md §6）。
+const WECHAT_ACCOUNT_IDS = ['xixiaoyao', 'paperweekly', '42zhangjing']
 const SCIENCE_WECHAT_IDS = ['swarma', 'qianhei']
 const SCIENCE_NETEASE_IDS = ['netease-fanpu', 'netease-wuli', 'netease-diqiu']
 
+for (const src of legacySources(WECHAT_ACCOUNT_IDS)) {
+  assert.ok(src.name && src.label, `Source ${src.id} must have name and label`)
+  assert.ok(src.url.startsWith('https://'), `Source ${src.id} must use https`)
+  assert.equal(src.kind, 'wechat', `${src.id} must use the wechat kind (公众号解析器)`)
+  assert.ok(
+    src.url.startsWith(`${LEGACY_WECHAT2RSS_BASE}/feed/`),
+    `${src.id} list URL must come from the wechat2rss mirror base`,
+  )
+}
+
 for (const id of SCIENCE_WECHAT_IDS) {
-  const src = findSource(id)
-  assert.ok(src, `${id} must be registered in SOURCES`)
+  const src = legacySource(id)
   assert.equal(src.kind, 'wechat', `${id} must use the wechat kind`)
   assert.ok(
-    src.url.startsWith(`${WECHAT2RSS_BASE}/feed/`),
-    `${id} list URL must come from WECHAT2RSS_BASE`,
+    src.url.startsWith(`${LEGACY_WECHAT2RSS_BASE}/feed/`),
+    `${id} list URL must come from the wechat2rss mirror base`,
   )
-  assert.equal(src.enabled, false, `${id} mirror must default to disabled`)
+  // 公众号列表是一次目录 + 客户端窗口，镜像 feed 不做上游翻页
   assert.equal(pagingStrategyOf(src), 'client-catalog', id)
 }
 
 for (const id of SCIENCE_NETEASE_IDS) {
-  const src = findSource(id)
-  assert.ok(src, `${id} must be registered in SOURCES`)
+  const src = legacySource(id)
   assert.equal(src.kind, 'netease', `${id} must reuse the netease list/body path`)
   assert.match(
     src.url,
@@ -128,7 +131,6 @@ for (const id of SCIENCE_NETEASE_IDS) {
     `${id} list URL must be a netease dy TID endpoint`,
   )
   assert.equal(src.userAgent, 'NewsApp', `${id} list UA must stay NewsApp`)
-  assert.equal(src.enabled, true, `${id} follows the science default-on style`)
   assert.equal(pagingStrategyOf(src), 'upstream-offset', id)
   assert.match(
     offsetPageRequest(src, 1).url,
@@ -139,26 +141,10 @@ for (const id of SCIENCE_NETEASE_IDS) {
   assert.ok(id.startsWith('netease'), `${id} must keep the netease id prefix for body resolution`)
 }
 
-// 分类归属：基础科学、科研前沿、地理观察与技术深读各自独立。
-const scienceBasicCategory = CATEGORIES.find((cat) => cat.id === 'science-basic')!
-for (const id of ['netease-fanpu', 'netease-wuli']) {
-  assert.ok(scienceBasicCategory.sourceIds!.includes(id), `${id} must be covered by science-basic`)
-}
-const scienceResearchCategory = CATEGORIES.find((cat) => cat.id === 'science-research')!
-assert.ok(scienceResearchCategory.sourceIds!.includes('swarma'), 'swarma must be covered by science-research')
-const scienceEarthCategory = CATEGORIES.find((cat) => cat.id === 'science-earth')!
-assert.deepEqual(scienceEarthCategory.sourceIds, ['netease-diqiu'])
-const techDepthCategory = CATEGORIES.find((cat) => cat.id === 'tech-longform')!
-assert.ok(techDepthCategory.sourceIds!.includes('qianhei'), 'qianhei must be covered by tech-longform')
-for (const id of [...SCIENCE_WECHAT_IDS, ...SCIENCE_NETEASE_IDS]) {
-  assert.ok(!aiEngineeringCategory.sourceIds!.includes(id), `${id} must not leak into ai-engineering`)
-  assert.ok(!aiThinkingCategory.sourceIds!.includes(id), `${id} must not leak into ai-thinking`)
-}
-
-console.log('✓ hard-science sources registered (wechat mirror + netease dy), categories verified')
+console.log('✓ hard-science parser paths verified via legacy snapshot (wechat mirror + netease dy)')
 
 // —— 2. 优设 tag 列表页解析 ——
-const uisdcSource = findSource('uisdc-aigc')!
+const uisdcSource = legacySource('uisdc-aigc')
 const uisdcFixture = `
 <div class="category-list-item list-item-post f-item list-item-21 b"><div class="f-box c-box"><div class="item-wrap"><a class="item-thumb item-thumb-post" href="https://www.uisdc.com/seedance-2-5-5" target="_blank">
     <i class="thumb thumb-img thumb-pos-"><img alt="看完我实测的这5个案例，才知道Seedance 2.5有多强！" src="https://image.uisdc.com/wp-content/uploads/2026/08/ysbanner-20260817-1.webp"></i></a>
@@ -249,7 +235,7 @@ assert.equal(offsetPageRequest(uisdcSource, 4).url, 'https://www.uisdc.com/tag/a
 
 // 公众号列表是一次目录 + 客户端窗口
 for (const id of WECHAT_ACCOUNT_IDS) {
-  assert.equal(pagingStrategyOf(findSource(id)!), 'client-catalog', id)
+  assert.equal(pagingStrategyOf(legacySource(id)), 'client-catalog', id)
 }
 
 console.log('✓ uisdc /page/N offset paging & wechat client-catalog verified')
@@ -264,22 +250,22 @@ const body = Array.from(
 const wechatFixture = `<?xml version="1.0" encoding="UTF-8"?><rss version="2.0" xmlns:content="http://purl.org/rss/1.0/modules/content/">
   <channel>
     <title>夕小瑶科技说</title>
-    <link>${WECHAT2RSS_BASE}/feed/test.xml</link>
+    <link>${LEGACY_WECHAT2RSS_BASE}/feed/test.xml</link>
     <item>
       <title>黄仁勋被曝当上 AI 圈“红娘”，算力大战突然换了玩法</title>
       <link>https://mp.weixin.qq.com/s?__biz=MzIwNzc2NTk0NQ==&amp;mid=2247619704&amp;idx=1&amp;sn=abc8c731767b0e3eb2f9d2f940574010</link>
       <description></description>
       <pubDate>Fri, 21 Aug 2026 08:36:00 +0800</pubDate>
       <content:encoded><![CDATA[<p>原创 <span>阿雅</span> <span>2026-08-21 08:36</span> <span style="display: inline-block;">北京</span></p>
-<p><img src="${WECHAT2RSS_BASE}/img-proxy/?k=4938f3cd&amp;u=https%3A%2F%2Fmmbiz.qpic.cn%2Fcover.jpeg"/></p>
+<p><img src="${LEGACY_WECHAT2RSS_BASE}/img-proxy/?k=4938f3cd&amp;u=https%3A%2F%2Fmmbiz.qpic.cn%2Fcover.jpeg"/></p>
 ${body}
 <p style="display: none;"><mp-style-type data-value="3"></mp-style-type></p>
-<p><a href="${WECHAT2RSS_BASE}/link-proxy/?k=f8ff3542&amp;r=1&amp;u=https%3A%2F%2Fmp.weixin.qq.com%2Fs">跳转微信打开</a></p>]]></content:encoded>
+<p><a href="${LEGACY_WECHAT2RSS_BASE}/link-proxy/?k=f8ff3542&amp;r=1&amp;u=https%3A%2F%2Fmp.weixin.qq.com%2Fs">跳转微信打开</a></p>]]></content:encoded>
     </item>
   </channel>
 </rss>`
 
-const wechatSource = findSource('xixiaoyao')!
+const wechatSource = legacySource('xixiaoyao')
 const wechatArticles = parseSourcePayload(wechatSource, wechatFixture)
 assert.equal(wechatArticles.length, 1)
 const [wechatArticle] = wechatArticles

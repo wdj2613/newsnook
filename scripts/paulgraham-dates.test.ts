@@ -9,7 +9,7 @@ import {
   extractPaulGrahamPublishTime,
   parseSourcePayload,
 } from '../src/lib/parseFeed'
-import { findSource } from '../src/sources/registry'
+import { legacySource } from './fixtures/legacyRegistry'
 
 const earnHead = `
 <img src="https://s.turbifycdn.com/aah/paulgraham/how-to-earn-a-billion-dollars-1.gif"
@@ -22,7 +22,7 @@ Since this is apparently the future prime ministers' club
 assert.equal(extractPaulGrahamPublishTime(earnHead), '2026-06-01')
 assert.equal(extractPaulGrahamPublishTime('<html>no date here</html>'), undefined)
 
-const source = findSource('paulgraham')!
+const source = legacySource('paulgraham')!
 const listHtml = `
 <a href="earn.html">How to Earn a Billion Dollars</a><br>
 <a href="superlinear.html">Superlinear Returns</a><br>

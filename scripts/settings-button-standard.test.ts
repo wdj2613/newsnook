@@ -69,7 +69,6 @@ assert.match(wiki, /<OptionPickerDialog/, 'wiki 设置页使用统一选择器')
 // 其他被顺手统一的按钮：不得再出现 rose 危险色或实心朱砂按钮。
 for (const file of [
   'src/screens/settings/CategoryEditScreen.tsx',
-  'src/screens/settings/FeedStoreScreen.tsx',
   'src/screens/settings/AppearanceScreen.tsx',
   'src/screens/settings/AiProviderSettings.tsx',
   'src/screens/settings/TranslationScreen.tsx',

@@ -52,7 +52,6 @@ for (const file of [
   'CategorySourcesScreen.tsx',
   'TypographyScreen.tsx',
   'CustomSourcesScreen.tsx',
-  'FeedStoreScreen.tsx',
 ]) {
   const source = read(`${dir}/${file}`)
   assert.match(source, /SettingsButton/, `${file} 必须接入统一按钮`)

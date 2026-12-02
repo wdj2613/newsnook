@@ -26,7 +26,8 @@
 
 - 推广公众号入口：`browserHistory.ts` 中的公众号书签、固定推广文章链接。
 - 更新通道选择（stable / beta）与安装包类型切换（cloud / local）的 UI 与状态。
-- 对原项目 CDN manifest（`news-update.aizeek.com`）的运行时依赖。
+- 对原项目 CDN 域名（`news-update.aizeek.com`）的运行时依赖：更新检查只走本仓库 GitHub Releases，Web 下载入口指向本仓库 Releases 页面，Android 只允许从 GitHub 域名下载全量 APK（增量差分已移除）。
+- 内置 RSS 订阅目录及其联网刷新、维护数据、采集工具与发布流水线（应用只保留手动添加订阅源）。
 
 注意：「公众号」作为可添加的 RSS 源类型属于正常功能描述，不在清理范围内；清理的只是项目自身的推广入口。
 

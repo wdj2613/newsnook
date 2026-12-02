@@ -495,73 +495,6 @@ html .editorial-site-screen > main .text-paper-faint {
   }
 }
 
-/* RSS catalogue: search is the first action, results the second; strip
-   meaningless decoration and protect the multi-line source names. */
-html .editorial-rss-catalog {
-  max-width: var(--ui-content-width);
-  margin-right: auto;
-  margin-left: auto;
-}
-html .editorial-rss-catalog > header {
-  padding: 21px 22px;
-  border-color: var(--ui-rule);
-  border-radius: 14px;
-  box-shadow: none;
-}
-html .editorial-rss-catalog > header h2 {
-  font-family: var(--font-body);
-  font-size: 19px;
-  line-height: 1.32;
-  font-weight: 650;
-  letter-spacing: -0.02em;
-}
-html .editorial-rss-catalog > header p {
-  line-height: 1.5;
-}
-html .editorial-rss-catalog > header dl {
-  gap: 18px;
-}
-html .editorial-rss-catalog [data-catalog-feed] {
-  min-height: 86px;
-  padding: 16px 8px;
-  transition: background-color 150ms ease;
-}
-html .editorial-rss-catalog [data-catalog-feed]:hover,
-html .editorial-rss-catalog [data-catalog-feed]:focus-visible {
-  background: var(--ui-hover-surface);
-}
-html .editorial-rss-catalog [data-catalog-feed] > span:nth-child(2) > span:first-child {
-  font-size: 15px;
-  line-height: 1.48;
-  font-weight: 600;
-}
-html .editorial-rss-catalog [data-catalog-feed] > span:nth-child(2) > span:not(:first-child) {
-  font-size: 12px;
-  line-height: 1.5;
-}
-html .editorial-rss-catalog input[role='searchbox'] {
-  font-size: 15px;
-  line-height: 1.5;
-}
-html .editorial-rss-catalog [role='group'] button {
-  min-height: 38px;
-  font-size: 12px;
-}
-@media (max-width: 420px) {
-  html .editorial-rss-catalog > header {
-    padding: 16px;
-  }
-  html .editorial-rss-catalog > header dl {
-    gap: 10px;
-    padding-left: 11px;
-  }
-  html .editorial-rss-catalog [data-catalog-feed] {
-    gap: 10px;
-    padding-right: 2px;
-    padding-left: 2px;
-  }
-}
-
 /* Built-in browser chrome, settings, lists and dialogs share sizing with
    the native screens; web page content is not restyled. */
 html .browser-workspace {
@@ -604,7 +537,6 @@ html .browser-workspace .browser-action-button {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  html .editorial-rss-catalog [data-catalog-feed],
   html .browser-workspace .browser-icon-button,
   html .paper-settings-row {
     transition: none !important;

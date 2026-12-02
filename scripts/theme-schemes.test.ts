@@ -255,7 +255,6 @@ for (const [file, marker] of [
   ['src/components/DesktopSidebar.tsx', 'editorial-desktop-sidebar'],
   ['src/components/AppShell.tsx', 'editorial-app-shell'],
   ['src/screens/SiteScreen.tsx', 'editorial-site-screen'],
-  ['src/features/rssCatalog/RssCatalogBrowser.tsx', 'editorial-rss-catalog'],
 ]) {
   assert.ok(readFileSync(resolve(file), 'utf8').includes(marker), `${file} 缺少全局布局节点 ${marker}`)
 }

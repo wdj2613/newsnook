@@ -68,9 +68,6 @@ mock.module('../src/hooks/useNetworkStatus.ts', { namedExports: {
 mock.module('../src/hooks/useReaderFontPinch.ts', { namedExports: {
   useReaderFontPinch: () => ({ hudLabel: null }),
 } })
-mock.module('../src/lib/volumePageTurn.ts', { namedExports: {
-  setVolumePageTurnEnabled: async () => {}, addVolumePageTurnListener: async () => () => {},
-} })
 const { createRoot } = await import('react-dom/client')
 const { ReaderScreen } = await import('../src/screens/ReaderScreen')
 const { StartupReadinessProvider } = await import('../src/components/StartupReadiness')

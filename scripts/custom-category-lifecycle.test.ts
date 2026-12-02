@@ -26,17 +26,25 @@ const initialRegistered = allRegisteredCategories(DEFAULT_PREFERENCES)
 const initialCount = initialRegistered.length
 
 // 2. Add custom category
-const { nextPrefs: prefsWithCustom, newCategoryId } = addCustomCategory(DEFAULT_PREFERENCES, {
+// 内置源已移除：分类里的信源必须是真实注册的源，这里先建三个自建源。
+const seedOne = addCustomSource(DEFAULT_PREFERENCES, { name: '示例一', label: '示例一', url: 'https://one.example/feed.xml' })
+const seedTwo = addCustomSource(seedOne.nextPrefs, { name: '示例二', label: '示例二', url: 'https://two.example/feed.xml' })
+const seedThree = addCustomSource(seedTwo.nextPrefs, { name: '示例三', label: '示例三', url: 'https://three.example/feed.xml' })
+const seedFour = addCustomSource(seedThree.nextPrefs, { name: '示例四', label: '示例四', url: 'https://four.example/feed.xml' })
+const [srcA, srcB, srcC, srcD] = [seedOne, seedTwo, seedThree, seedFour].map((item) => item.newSourceId)
+const seededPrefs = seedFour.nextPrefs
+
+const { nextPrefs: prefsWithCustom, newCategoryId } = addCustomCategory(seededPrefs, {
   label: '深度专栏',
   short: '专栏',
-  sourceIds: ['bbc-zh', 'mittr', 'wired'],
+  sourceIds: [srcA, srcB, srcC],
 })
 
 assert.ok(newCategoryId.startsWith('custom_'))
 assert.equal(prefsWithCustom.customCategories?.length, 1)
 assert.equal(prefsWithCustom.customCategories[0].label, '深度专栏')
 assert.equal(prefsWithCustom.customCategories[0].short, '专栏')
-assert.deepEqual(prefsWithCustom.customCategories[0].sourceIds, ['bbc-zh', 'mittr', 'wired'])
+assert.deepEqual(prefsWithCustom.customCategories[0].sourceIds, [srcA, srcB, srcC])
 
 // Check registered and visible categories
 const registeredAfterAdd = allRegisteredCategories(prefsWithCustom)
@@ -51,14 +59,14 @@ assert.ok(isCategoryVisible(newCategoryId, prefsWithCustom))
 const updatedPrefs = updateCustomCategory(prefsWithCustom, newCategoryId, {
   label: '全球极客精选',
   short: '极客',
-  sourceIds: ['mittr', 'wired', 'solidot'],
+  sourceIds: [srcB, srcC, srcD],
 })
 
 const updatedCategory = updatedPrefs.customCategories?.find((c) => c.id === newCategoryId)
 assert.ok(updatedCategory)
 assert.equal(updatedCategory.label, '全球极客精选')
 assert.equal(updatedCategory.short, '极客')
-assert.deepEqual(updatedCategory.sourceIds, ['mittr', 'wired', 'solidot'])
+assert.deepEqual(updatedCategory.sourceIds, [srcB, srcC, srcD])
 
 // 4. Persistence & Normalization roundtrip
 const serialized = JSON.stringify(updatedPrefs)
@@ -103,29 +111,43 @@ const rssResolved = resolveCategory(rssCategoryId, prefsRssCategory)
 assert.deepEqual(rssResolved.sourceIds, [customRssId])
 assert.equal(rssResolved.caption, '示例')
 
-// 9. 内置分类重命名是当前预设的显示覆盖，不改注册表 id / 信源归属
+// 9. 重命名是当前预设的显示覆盖，不改注册表 id / 信源归属。
+//    内置分类已移除，这里用「全部」这一仅存的内置分类 + 一个自建分类分别验证。
 const renamedBuiltinPrefs = normalizePreferences({
   ...DEFAULT_PREFERENCES,
-  categoryNames: { 'cn-headlines': { label: '焦点新闻', short: '焦点' } },
+  categoryNames: { mix: { label: '全部订阅', short: '订阅' } },
 })
-const renamedBuiltin = resolveCategory('cn-headlines', renamedBuiltinPrefs)
-assert.equal(renamedBuiltin.id, 'cn-headlines')
-assert.equal(renamedBuiltin.label, '焦点新闻')
-assert.equal(renamedBuiltin.short, '焦点')
+const renamedBuiltin = resolveCategory('mix', renamedBuiltinPrefs)
+assert.equal(renamedBuiltin.id, 'mix', '重命名不得改注册表 id')
+assert.equal(renamedBuiltin.label, '全部订阅')
+assert.equal(renamedBuiltin.short, '订阅')
 assert.deepEqual(
-  categorySourceIds('cn-headlines', renamedBuiltinPrefs),
-  categorySourceIds('cn-headlines', DEFAULT_PREFERENCES),
+  categorySourceIds('mix', renamedBuiltinPrefs),
+  categorySourceIds('mix', DEFAULT_PREFERENCES),
+  '重命名不得改信源归属',
 )
-const renamedViaAction = renameCategory(DEFAULT_PREFERENCES, 'cn-headlines', '今日焦点')
-assert.equal(resolveCategory('cn-headlines', renamedViaAction).label, '今日焦点')
-assert.equal(resolveCategory('cn-headlines', renamedViaAction).short, '今日焦点')
+
+const renamedViaAction = renameCategory(DEFAULT_PREFERENCES, 'mix', '我的全部')
+assert.equal(resolveCategory('mix', renamedViaAction).label, '我的全部')
+assert.equal(resolveCategory('mix', renamedViaAction).short, '我的全部')
 
 const currentPrefsWithoutNames = { ...DEFAULT_PREFERENCES } as Partial<typeof DEFAULT_PREFERENCES>
 delete currentPrefsWithoutNames.categoryNames
 assert.equal(
-  resolveCategory('cn-headlines', currentPrefsWithoutNames as typeof DEFAULT_PREFERENCES).label,
-  '国内要闻',
+  resolveCategory('mix', currentPrefsWithoutNames as typeof DEFAULT_PREFERENCES).label,
+  '全部',
   '没有 categoryNames 时应回落当前 taxonomy 注册表名称',
+)
+
+// 自建分类的重命名同样只改显示，id 与信源保持稳定。
+const renamedCustom = renameCategory(prefsWithCustom, newCategoryId, '我的专栏')
+const renamedCustomCategory = resolveCategory(newCategoryId, renamedCustom)
+assert.equal(renamedCustomCategory.id, newCategoryId)
+assert.equal(renamedCustomCategory.label, '我的专栏')
+assert.deepEqual(
+  renamedCustomCategory.sourceIds,
+  [srcA, srcB, srcC],
+  '重命名自建分类不得丢信源',
 )
 
 console.log('custom category lifecycle: all tests passed successfully!')

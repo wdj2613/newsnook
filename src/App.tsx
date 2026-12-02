@@ -38,7 +38,6 @@ import { dismissTopHardwareBackLayer } from './lib/hardwareBackStack'
 import { useLaterArticles } from './hooks/useLaterArticles'
 import { log } from './lib/logger'
 import { scheduleAfterPaint, scheduleIdleWork } from './lib/idleWork'
-import { startCatalogMaintenance } from './features/rssCatalog/maintenance'
 import { withArticlePreviewImage } from './lib/articlePreview'
 import {
   isAndroidBrowser,
@@ -311,10 +310,6 @@ export default function App() {
   const [browserOpen, setBrowserOpen] = useState(false)
   useStartupBlocker(!launchUrlReady)
   const startupReady = useStartupReady()
-  useEffect(() => {
-    if (!startupReady) return
-    return startCatalogMaintenance()
-  }, [startupReady])
   useEffect(() => {
     if (!startupReady) return
     let active = true

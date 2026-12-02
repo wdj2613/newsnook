@@ -8,7 +8,7 @@ import {
   titleCandidateFromText,
 } from '../src/lib/articleTitle'
 import { parseSourcePayload } from '../src/lib/parseFeed'
-import { findSource } from '../src/sources/registry'
+import { legacySource } from './fixtures/legacyRegistry'
 
 const chineseTitle = '我国第三代核电技术再获关键进展'
 assert.equal(normalizeArticleTitle(chineseTitle), chineseTitle)
@@ -41,7 +41,7 @@ assert.ok(Array.from(noPunctuationCandidate).length <= 73)
 const unicode = 'AI\u200B 与机器人 🤖🚀 的新进展'
 assert.equal(feedDisplayTitle(unicode), 'AI 与机器人 🤖🚀 的新进展')
 
-const source = findSource('ruanyifeng')
+const source = legacySource('ruanyifeng')
 assert.ok(source)
 const parsed = parseSourcePayload(
   source,

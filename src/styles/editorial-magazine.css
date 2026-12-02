@@ -508,23 +508,6 @@ html .paper-settings-root .paper-settings-panel {
   box-shadow: none !important;
 }
 
-html .editorial-rss-catalog > header {
-  border: 0 !important;
-  border-top: 2px solid var(--tone-paper) !important;
-  border-bottom: 1px solid var(--ui-rule) !important;
-  border-radius: 0 !important;
-  background: transparent !important;
-  box-shadow: none !important;
-}
-
-html .editorial-rss-catalog > header h2 {
-  font-family: var(--font-display) !important;
-  font-size: 22px !important;
-  font-weight: 550 !important;
-  line-height: 1.32 !important;
-  letter-spacing: -0.025em !important;
-}
-
 @media (prefers-reduced-motion: reduce) {
   html .editorial-lead-spread *,
   html .editorial-desktop-card-grid *,

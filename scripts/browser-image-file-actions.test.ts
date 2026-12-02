@@ -39,7 +39,7 @@ mock.module('@capacitor/share', { namedExports: {
 mock.module('@capacitor-community/media', { namedExports: {
   Media: {
     async getAlbumsPath() { return {path:'/storage/emulated/0/Android/media'} },
-    async getAlbums() { return {albums:[{name:'有所闻',identifier:'/storage/emulated/0/Android/media/有所闻'}]} },
+    async getAlbums() { return {albums:[{name:'有所闻X',identifier:'/storage/emulated/0/Android/media/有所闻X'}]} },
     async createAlbum() {},
     async savePhoto({path}: {path:string}) { operations.push('save:' + path) },
   },

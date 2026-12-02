@@ -88,7 +88,6 @@
 - `WebDavSyncScreen`：7 个按钮全量迁移；凭据/同步/冲突分组补 `page-x py-4`；并排按钮改 `.settings-btn-row`（越界修复）。
 - `WikiSettingsScreen`（新增）：划词百科改为标准二级页，复用 `SettingsShell` / `SettingsSection` / `ToggleSwitch` / `OptionPickerDialog`；原浮层设置视图与下拉删除。
 - `CategoryEditScreen`：删除确认从 rose 改 `danger` 标准按钮。
-- `FeedStoreScreen`：订阅按钮从实心朱砂改 `primary` 标准按钮。
 - `AppearanceScreen`：自定义配色入口从 34px 小按钮改 `secondary sm` 标准按钮。
 - `AiProviderSettings`：添加提供商按钮改为标准 `secondary`。
 - `TranslationScreen`：测试连接从 `min-h-12` 改为标准 `primary`。

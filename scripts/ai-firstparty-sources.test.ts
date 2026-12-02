@@ -1,10 +1,22 @@
 /**
- * AI 一手官方源专项测试（2026-08-26 扩充）：
- * 1. 注册表 / 分类 / 代理分流 / 分页策略自检
- * 2. claude.com Webflow CMS 列表解析（/blog 与 /customers）
- * 3. academy.claude.com 卡片列表解析（无日期，hasRealDate=false）
- * 4. developers.openai.com/cookbook 列表行解析（标题 + 日期）
- * 5. 结构变化时的链接兜底路径
+ * AI 一手官方源解析器专项测试（2026-08-26 扩充；2026-12 适配精简分支）
+ *
+ * 背景：本分支「有所闻X」已移除全部内置源 —— 产品注册表
+ * `src/sources/registry/builtinSources.ts` 的 `SOURCES` 为空数组，
+ * `src/sources/categories.ts` 的 `CATEGORIES` 只剩 `mix`（全部）。
+ * 但首方 AI 源（claude.com Webflow CMS / academy.claude.com 卡片 / OpenAI Cookbook）
+ * 的**解析器仍在产品里被 `parseSourcePayload` 使用**，因此这里改用冻结的历史源
+ * fixture（`scripts/fixtures/legacyRegistry.ts`）提供真实源定义，继续验证解析行为，
+ * 不再依赖已被删除的内置源注册表。
+ *
+ * 覆盖：
+ * 1. 产品现状（SOURCES 为空 / CATEGORIES 只剩 mix / 无未覆盖源 / 无跨分类重复）
+ * 2. 首方源定义与解析器匹配自检（fixture 源 → 仍存在的解析分支）
+ * 3. claude.com Webflow CMS 列表解析（/blog 与 /customers）
+ * 4. academy.claude.com 卡片列表解析（无日期，hasRealDate=false）
+ * 5. developers.openai.com/cookbook 列表行解析（标题 + 日期）
+ * 6. 结构变化时的链接兜底路径
+ * 7. 智能分流：claude.com / openai.com 判为国际（`src/features/proxy/config` 仍在用）
  *
  * 用法：npx tsx scripts/ai-firstparty-sources.test.ts
  */
@@ -17,14 +29,15 @@ import {
 } from '../src/features/proxy/config'
 import { CATEGORIES, uncoveredSourceIds } from '../src/sources/categories'
 import { duplicateSourcesAcrossCategories } from '../src/sources/presets'
-import { findSource, pagingStrategyOf } from '../src/sources/registry'
+import { SOURCES, pagingStrategyOf } from '../src/sources/registry'
+import { legacySource } from './fixtures/legacyRegistry'
 
 function localDate(timestamp: number): string {
   const date = new Date(timestamp)
   return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`
 }
 
-// —— 1. 注册与默认启用检查 ——
+// —— 1. 产品现状：内置源与内置分类已移除 ——
 const NEW_SOURCE_IDS = [
   'claude-blog',
   'claude-customers',
@@ -33,58 +46,55 @@ const NEW_SOURCE_IDS = [
   'openai-cookbook',
 ]
 
-for (const id of NEW_SOURCE_IDS) {
-  const src = findSource(id)
-  assert.ok(src, `Source ${id} must be registered in SOURCES`)
-  assert.equal(src.group, 'ai', `Source ${id} must be in the ai group`)
-  assert.equal(src.enabled, true, `Source ${id} must be enabled by default`)
-  assert.ok(src.url.startsWith('https://'), `Source ${id} must use https`)
-  assert.ok(!src.url.endsWith('/'), `Source ${id} URL must not have a trailing slash (307/308)`)
-  // 一次目录 + 客户端窗口分页
-  assert.equal(pagingStrategyOf(src), 'client-catalog')
-}
+assert.deepEqual(SOURCES, [], 'product SOURCES must be empty in this trimmed branch')
+assert.equal(CATEGORIES.length, 1, 'only the aggregate category must remain')
+assert.equal(CATEGORIES[0].id, 'mix')
+assert.equal(CATEGORIES[0].label, '全部')
+assert.equal(CATEGORIES[0].sourceIds, undefined, 'aggregate category must not pin built-in source ids')
+assert.deepEqual(uncoveredSourceIds(), [], 'no built-in source may be left uncovered')
 
-// 既有一手源保留且启用（任务硬约束：不得删减）
-assert.equal(findSource('anthropic')?.enabled, true, 'anthropic must stay enabled')
-assert.equal(findSource('openai-news')?.enabled, true, 'openai-news must be flipped to enabled')
-assert.equal(findSource('openai-news')?.url, 'https://openai.com/news/rss.xml')
-
-// Taxonomy v3：模型厂商/实验室与开源生态/评测分开；教程/案例统一为「产品实践」。
-const aiLabsCategory = CATEGORIES.find((cat) => cat.id === 'ai-labs')
-for (const id of ['openai-news', 'anthropic', 'claude-blog', 'google-ai', 'deepmind']) {
-  assert.ok(aiLabsCategory?.sourceIds?.includes(id), `${id} must be covered by ai-labs`)
-}
-const aiEcosystemCategory = CATEGORIES.find((cat) => cat.id === 'ai-ecosystem')
-for (const id of ['huggingface', 'pytorch', 'arena']) {
-  assert.ok(aiEcosystemCategory?.sourceIds?.includes(id), `${id} must be covered by ai-ecosystem`)
-}
-const aiPracticeCategory = CATEGORIES.find((cat) => cat.id === 'ai-practice')
-for (const id of [
-  'openai-cookbook',
-  'claude-customers',
-  'claude-academy-use-cases',
-  'claude-academy-tutorials',
-]) {
-  assert.ok(aiPracticeCategory?.sourceIds?.includes(id), `${id} must be covered by ai-practice`)
-}
-assert.deepEqual(uncoveredSourceIds(), [])
+// 空 categoryDefaults 时不产生跨分类重复（同一个源不得出现在两个分类里）
 const categoryDefaults: Record<string, string[]> = {}
 for (const cat of CATEGORIES) {
   if (cat.sourceIds?.length) categoryDefaults[cat.id] = [...cat.sourceIds]
 }
 assert.deepEqual(duplicateSourcesAcrossCategories(categoryDefaults), [])
 
-// 智能分流：claude.com 域名与全部新源 id 判为国际
+console.log('✓ product registry / categories state verified (SOURCES empty, mix only)')
+
+// —— 2. 首方源定义（fixture）与仍在使用的解析器 ——
+// 源定义取自冻结的历史 fixture：解析器仍按 kind 分派，必须用真实 URL / kind 验证。
+for (const id of NEW_SOURCE_IDS) {
+  const src = legacySource(id)
+  assert.equal(src.group, 'ai', `Source ${id} fixture must be in the ai group`)
+  assert.equal(src.enabled, true, `Source ${id} fixture must be enabled`)
+  assert.ok(src.url.startsWith('https://'), `Source ${id} must use https`)
+  assert.ok(!src.url.endsWith('/'), `Source ${id} URL must not have a trailing slash (307/308)`)
+  // 一次目录 + 客户端窗口分页
+  assert.equal(pagingStrategyOf(src), 'client-catalog')
+}
+
+// 各源必须仍命中产品的专用解析分支（否则下面的解析断言会退化到通用兜底）
+assert.equal(legacySource('claude-blog').kind, 'claude-webflow')
+assert.equal(legacySource('claude-customers').kind, 'claude-webflow')
+assert.equal(legacySource('claude-academy-use-cases').kind, 'claude-academy')
+assert.equal(legacySource('claude-academy-tutorials').kind, 'claude-academy')
+assert.equal(legacySource('openai-cookbook').kind, 'openai-cookbook')
+
+console.log('✓ first-party source fixtures match live parser kinds')
+
+// —— 7'. 智能分流：claude.com / openai.com 判为国际 ——
+// 这些 id 已不在产品注册表里，但分流配置仍在用：域名规则与 id 规则都必须保留。
 assert.ok((DEFAULT_INTERNATIONAL_DOMAINS as readonly string[]).includes('claude.com'))
 assert.ok((DEFAULT_INTERNATIONAL_DOMAINS as readonly string[]).includes('openai.com'))
 for (const id of NEW_SOURCE_IDS) {
   assert.ok(DEFAULT_INTERNATIONAL_SOURCE_IDS.has(id), `${id} must route via proxy in auto mode`)
 }
 
-console.log('✓ registry / categories / proxy routing / paging verified')
+console.log('✓ proxy auto-routing verified for claude.com / openai.com')
 
-// —— 2. claude.com Webflow CMS 列表 ——
-const claudeBlogSource = findSource('claude-blog')!
+// —— 3. claude.com Webflow CMS 列表 ——
+const claudeBlogSource = legacySource('claude-blog')
 const claudeBlogFixture = `
 <!DOCTYPE html><html data-wf-domain="websitemain.claude.com"><body>
 <div role="list" class="w-dyn-items">
@@ -141,7 +151,7 @@ assert.equal(marqueeArticle!.title, 'Claude Code now supports artifacts')
 assert.equal(marqueeArticle!.hasRealDate, true)
 assert.equal(localDate(marqueeArticle!.publishedAt), '2026-06-18')
 
-const claudeCustomersSource = findSource('claude-customers')!
+const claudeCustomersSource = legacySource('claude-customers')
 const claudeCustomersFixture = `
 <html><body>
 <div role="listitem" class="stories_cms_item w-dyn-item"><article>
@@ -181,8 +191,8 @@ assert.equal(blogFallbackArticles[0].hasRealDate, false)
 
 console.log('✓ claude.com Webflow CMS list parser verified (blog + customers + fallback)')
 
-// —— 3. academy.claude.com 卡片列表 ——
-const academySource = findSource('claude-academy-use-cases')!
+// —— 4. academy.claude.com 卡片列表 ——
+const academySource = legacySource('claude-academy-use-cases')
 const academyFixture = `
 <html><body>
 <a href="/use-cases/incident-postmortem" class="group relative isolate flex">
@@ -210,7 +220,7 @@ assert.equal(academyArticles[1].title, 'Turn research into presentations')
 assert.equal(academyArticles[0].hasRealDate, false)
 assert.ok(academyArticles[0].publishedAt > academyArticles[1].publishedAt)
 
-const tutorialsSource = findSource('claude-academy-tutorials')!
+const tutorialsSource = legacySource('claude-academy-tutorials')
 const tutorialsArticles = parseSourcePayload(
   tutorialsSource,
   '<a href="/tutorials/creating-your-first-skill" class="group"><h3 class="font-heading">Creating your first skill</h3></a>',
@@ -223,8 +233,8 @@ assert.equal(
 
 console.log('✓ academy.claude.com card list parser verified (use-cases + tutorials)')
 
-// —— 4. OpenAI Cookbook 列表行 ——
-const cookbookSource = findSource('openai-cookbook')!
+// —— 5. OpenAI Cookbook 列表行 ——
+const cookbookSource = legacySource('openai-cookbook')
 const cookbookFixture = `
 <html><body>
 <a class="resource-item not-prose" href="/cookbook/examples/chatgpt/workspace_agents/workspace-agents-api-trigger">

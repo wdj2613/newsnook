@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { parseHTML } from 'linkedom'
 import React, { act } from 'react'
 
-import { DEFAULT_PREFERENCES, addCustomSource } from '../src/sources/preferences'
+import { DEFAULT_PREFERENCES, addCustomCategory, addCustomSource } from '../src/sources/preferences'
 import type { NewsSource } from '../src/sources/registry'
 
 const { window } = parseHTML('<html><body><div id="root"></div></body></html>')
@@ -23,10 +23,16 @@ const { createRoot } = await import('react-dom/client')
 const { CustomSourcesScreen } = await import('../src/screens/settings/CustomSourcesScreen')
 const root = createRoot(document.getElementById('root')!)
 
-let prefs = DEFAULT_PREFERENCES
-const alpha = addCustomSource(prefs, { name: 'Alpha Feed', label: 'Alpha', url: 'https://alpha.example/feed.xml' }, 'tech-media')
+// 内置分类已移除：先建两个用户自建分类，供「分类归属 / 移动」用例使用。
+let prefs = addCustomCategory(DEFAULT_PREFERENCES, { label: '科技媒体', short: '科技' }).nextPrefs
+const techMedia = prefs.customCategories![prefs.customCategories!.length - 1].id
+prefs = addCustomCategory(prefs, { label: '中文公共', short: '中文' }).nextPrefs
+const worldZh = prefs.customCategories![prefs.customCategories!.length - 1].id
+prefs = addCustomCategory(prefs, { label: '市场快讯', short: '市场' }).nextPrefs
+const marketNews = prefs.customCategories![prefs.customCategories!.length - 1].id
+const alpha = addCustomSource(prefs, { name: 'Alpha Feed', label: 'Alpha', url: 'https://alpha.example/feed.xml' }, techMedia)
 prefs = alpha.nextPrefs
-const beta = addCustomSource(prefs, { name: 'Beta Feed', label: 'Beta', url: 'https://beta.example/feed.xml' }, 'world-zh')
+const beta = addCustomSource(prefs, { name: 'Beta Feed', label: 'Beta', url: 'https://beta.example/feed.xml' }, worldZh)
 prefs = beta.nextPrefs
 const gamma = addCustomSource(prefs, { name: 'Gamma Feed', label: 'Gamma', url: 'https://gamma.example/feed.xml' })
 prefs = gamma.nextPrefs
@@ -81,13 +87,13 @@ try {
   await click(button('Gamma'))
   await click(button('移动到分类'))
   await chooseOption('中文公共')
-  assert.deepEqual(actions.at(-1), { type: 'move', ids: [alpha.newSourceId, gamma.newSourceId], categoryId: 'world-zh' })
+  assert.deepEqual(actions.at(-1), { type: 'move', ids: [alpha.newSourceId, gamma.newSourceId], categoryId: worldZh })
 
   await click(button('批量管理'))
   await click(button('Alpha'))
   await click(button('加入分类'))
   await chooseOption('市场快讯')
-  assert.deepEqual(actions.at(-1), { type: 'add', ids: [alpha.newSourceId], categoryId: 'biz-market' })
+  assert.deepEqual(actions.at(-1), { type: 'add', ids: [alpha.newSourceId], categoryId: marketNews })
 
   await click(button('批量管理'))
   await click(button('Beta'))

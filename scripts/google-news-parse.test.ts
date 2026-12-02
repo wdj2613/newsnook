@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict'
 
 import { parseSourcePayload } from '../src/lib/parseFeed'
-import { findSource } from '../src/sources/registry'
+import { legacySource } from './fixtures/legacyRegistry'
 
-const source = findSource('gnews-world')
+const source = legacySource('gnews-world')
 assert.ok(source)
 assert.equal(source.kind, 'google-news')
 

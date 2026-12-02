@@ -22,33 +22,43 @@ function addSource(prefs: typeof DEFAULT_PREFERENCES, name: string, url: string,
   return addCustomSource(prefs, { name, label: name, url }, categoryId)
 }
 
-const first = addSource(DEFAULT_PREFERENCES, 'Alpha', 'https://alpha.example/feed.xml', 'tech-media')
-const second = addSource(first.nextPrefs, 'Beta', 'https://beta.example/feed.xml', 'world-zh')
+// 内置分类已移除：这里先建两个用户自建分类，作为「分类归属 / 移动」的目标。
+const { nextPrefs: withMedia, newCategoryId: techMedia } = addCustomCategory(DEFAULT_PREFERENCES, {
+  label: '科技媒体',
+  short: '科技',
+})
+const { nextPrefs: withWorld, newCategoryId: worldZh } = addCustomCategory(withMedia, {
+  label: '中文公共',
+  short: '中文',
+})
+const first = addSource(withWorld, 'Alpha', 'https://alpha.example/feed.xml', techMedia)
+const second = addSource(first.nextPrefs, 'Beta', 'https://beta.example/feed.xml', worldZh)
 const third = addSource(second.nextPrefs, 'Gamma', 'https://gamma.example/feed.xml')
 const alphaId = first.newSourceId
 const betaId = second.newSourceId
 const gammaId = third.newSourceId
 
 // Add is additive, deduplicated, and preserves existing category membership.
-const added = addSourcesToCategory(third.nextPrefs, [alphaId, alphaId, gammaId, 'missing'], 'world-zh')
-assert.deepEqual(categorySourceIds('tech-media', added), categorySourceIds('tech-media', third.nextPrefs))
-assert.ok(categorySourceIds('world-zh', added).includes(alphaId))
-assert.ok(categorySourceIds('world-zh', added).includes(gammaId))
-assert.equal(categorySourceIds('world-zh', added).filter((id) => id === alphaId).length, 1)
-assert.deepEqual(categoriesForSource(added, alphaId), ['world-zh', 'tech-media'])
-assert.strictEqual(addSourcesToCategory(added, [alphaId], 'world-zh'), added, 'adding an existing member is a no-op')
+const added = addSourcesToCategory(third.nextPrefs, [alphaId, alphaId, gammaId, 'missing'], worldZh)
+assert.deepEqual(categorySourceIds(techMedia, added), categorySourceIds(techMedia, third.nextPrefs))
+assert.ok(categorySourceIds(worldZh, added).includes(alphaId))
+assert.ok(categorySourceIds(worldZh, added).includes(gammaId))
+assert.equal(categorySourceIds(worldZh, added).filter((id) => id === alphaId).length, 1)
+// 顺序由 categoryOrder 决定：后创建的分类排在后面
+assert.deepEqual(categoriesForSource(added, alphaId), [techMedia, worldZh])
+assert.strictEqual(addSourcesToCategory(added, [alphaId], worldZh), added, 'adding an existing member is a no-op')
 assert.strictEqual(addSourcesToCategory(added, [alphaId], 'mix'), added, 'aggregate categories cannot be targets')
 assert.strictEqual(addSourcesToCategory(added, [alphaId], 'missing-category'), added)
 
 // Moving a source between two categories removes only the source category membership.
-const movedOne = moveSourceBetweenCategories(added, alphaId, 'tech-media', 'world-zh')
-assert.ok(!categorySourceIds('tech-media', movedOne).includes(alphaId))
-assert.ok(categorySourceIds('world-zh', movedOne).includes(alphaId))
-assert.ok(categorySourceIds('world-zh', movedOne).includes(betaId))
-assert.deepEqual(categoriesForSource(movedOne, alphaId), ['world-zh'])
-assert.strictEqual(moveSourceBetweenCategories(movedOne, alphaId, 'mix', 'tech-media'), movedOne)
-assert.strictEqual(moveSourceBetweenCategories(movedOne, alphaId, 'world-zh', 'world-zh'), movedOne)
-assert.strictEqual(moveSourceBetweenCategories(movedOne, 'missing', 'world-zh', 'tech-media'), movedOne)
+const movedOne = moveSourceBetweenCategories(added, alphaId, techMedia, worldZh)
+assert.ok(!categorySourceIds(techMedia, movedOne).includes(alphaId))
+assert.ok(categorySourceIds(worldZh, movedOne).includes(alphaId))
+assert.ok(categorySourceIds(worldZh, movedOne).includes(betaId))
+assert.deepEqual(categoriesForSource(movedOne, alphaId), [worldZh])
+assert.strictEqual(moveSourceBetweenCategories(movedOne, alphaId, 'mix', techMedia), movedOne)
+assert.strictEqual(moveSourceBetweenCategories(movedOne, alphaId, worldZh, worldZh), movedOne)
+assert.strictEqual(moveSourceBetweenCategories(movedOne, 'missing', worldZh, techMedia), movedOne)
 
 // Batch move is exclusive across all ordinary categories, but leaves aggregate data derived.
 const custom = addCustomCategory(added, {
@@ -63,20 +73,20 @@ const customWithGamma = toggleCategorySource(custom.nextPrefs, customCategoryId,
 assert.ok(customWithGamma.customCategories?.find((category) => category.id === customCategoryId)?.sourceIds?.includes(gammaId))
 const customWithoutGamma = removeCategorySource(customWithGamma, customCategoryId, gammaId)
 assert.ok(!customWithoutGamma.customCategories?.find((category) => category.id === customCategoryId)?.sourceIds?.includes(gammaId))
-const movedBatch = moveSourcesToCategory(custom.nextPrefs, [alphaId, gammaId, alphaId, 'missing'], 'tech-media')
-assert.deepEqual(categoriesForSource(movedBatch, alphaId), ['tech-media'])
-assert.deepEqual(categoriesForSource(movedBatch, gammaId), ['tech-media'])
+const movedBatch = moveSourcesToCategory(custom.nextPrefs, [alphaId, gammaId, alphaId, 'missing'], techMedia)
+assert.deepEqual(categoriesForSource(movedBatch, alphaId), [techMedia])
+assert.deepEqual(categoriesForSource(movedBatch, gammaId), [techMedia])
 assert.ok(!categorySourceIds(customCategoryId, movedBatch).includes(alphaId))
 assert.ok(categorySourceIds(customCategoryId, movedBatch).includes(betaId))
-assert.ok(categorySourceIds('world-zh', movedBatch).includes(betaId))
-assert.ok(categorySourceIds('tech-media', movedBatch).includes(alphaId))
+assert.ok(categorySourceIds(worldZh, movedBatch).includes(betaId))
+assert.ok(categorySourceIds(techMedia, movedBatch).includes(alphaId))
 assert.strictEqual(moveSourcesToCategory(movedBatch, [alphaId], 'mix'), movedBatch)
-assert.strictEqual(moveSourcesToCategory(movedBatch, ['missing'], 'tech-media'), movedBatch)
+assert.strictEqual(moveSourcesToCategory(movedBatch, ['missing'], techMedia), movedBatch)
 
 // Moving the last source out leaves a valid empty custom category, not the first built-in category.
-const emptyCustom = moveSourcesToCategory(custom.nextPrefs, [alphaId, betaId], 'tech-media')
+const emptyCustom = moveSourcesToCategory(custom.nextPrefs, [alphaId, betaId], techMedia)
 assert.deepEqual(categorySourceIds(customCategoryId, emptyCustom), [])
-assert.deepEqual(categoriesForSource(emptyCustom, alphaId), ['tech-media'])
+assert.deepEqual(categoriesForSource(emptyCustom, alphaId), [techMedia])
 assert.ok(emptyCustom.customCategories?.some((category) => category.id === customCategoryId))
 const normalizedEmpty = normalizePreferences(JSON.parse(JSON.stringify(emptyCustom)))
 assert.deepEqual(categorySourceIds(customCategoryId, normalizedEmpty), [])

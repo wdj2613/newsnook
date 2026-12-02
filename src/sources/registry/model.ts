@@ -99,7 +99,7 @@ export interface NewsSource {
    * 旧数据缺省为 false。
    */
   paused?: boolean
-  /** 订阅商店来源元数据；阅读链路永远只依赖 url，不依赖目录仍然存在。 */
+  /** 来源发现元数据（RSSHub 路由等）；阅读链路永远只依赖 url。 */
   discovery?: SourceDiscoveryMetadata
   /** CMS 框架探测结果（仅自定义 web-catalog 源） */
   frameworkHint?: import('../../features/frameworkDetect/types').FrameworkHint

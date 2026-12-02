@@ -9,7 +9,7 @@ import {
   extractJazzyearPublishTime,
   parseSourcePayload,
 } from '../src/lib/parseFeed'
-import { findSource } from '../src/sources/registry'
+import { legacySource } from './fixtures/legacyRegistry'
 
 assert.equal(
   extractJazzyearPublishTime(
@@ -20,7 +20,7 @@ assert.equal(
 )
 assert.equal(extractJazzyearPublishTime('<html>no date</html>'), undefined)
 
-const source = findSource('jazzyear')!
+const source = legacySource('jazzyear')!
 assert.ok(source)
 
 // 匹配 parseJazzyear：article_info.html?id=N"…</a>

@@ -102,7 +102,7 @@ let feedLayoutChanged: string | null = null
 await act(async () => {
   root.render(
     <FeedScreen
-      title="有所闻"
+      title="有所闻X"
       caption="科技资讯"
       articles={[]}
       statuses={[]}
@@ -136,7 +136,7 @@ assert.equal(feedLayoutChanged, 'classic', '在 FeedScreen 顶部点击列表选
 await act(async () => {
   root.render(
     <FeedScreen
-      title="有所闻"
+      title="有所闻X"
       caption="科技资讯"
       articles={[]}
       statuses={[]}
@@ -146,7 +146,6 @@ await act(async () => {
       laterIds={new Set()}
       homeFeedLayout="classic"
       onHomeFeedLayoutChange={() => {}}
-      onBrandTap={() => {}}
       onOpen={() => {}}
       onRefresh={async () => {}}
     />,
@@ -161,7 +160,7 @@ assert.ok(
 await act(async () => {
   root.render(
     <FeedScreen
-      title="有所闻"
+      title="有所闻X"
       caption="科技资讯"
       articles={[]}
       statuses={[]}
@@ -171,7 +170,6 @@ await act(async () => {
       laterIds={new Set()}
       homeFeedLayout="cards"
       onHomeFeedLayoutChange={() => {}}
-      onBrandTap={() => {}}
       onOpen={() => {}}
       onRefresh={async () => {}}
     />,
@@ -184,13 +182,14 @@ assert.ok(
 )
 
 // 验证顶部品牌区域视觉平衡设计：使用紧贴图形边界的 tight logo 与底部对齐
-const brandButton = container.querySelector('button[aria-label="有所闻 - 返回顶部"]')
-assert.ok(brandButton, '顶部应渲染返回顶部的品牌按钮')
-assert.ok(brandButton.className.includes('items-end'), '品牌按钮内 Logo 与标语应底部对齐')
-assert.ok(brandButton.className.includes('gap-1.5'), '品牌按钮内 Logo 与标语间距应紧凑平衡')
+// 品牌彩蛋（返回顶部 / onBrandTap）已移除，顶部品牌区现为纯展示容器。
+const brandBanner = container.querySelector('.items-end.gap-1\\.5')
+assert.ok(brandBanner, '顶部应渲染品牌标语容器')
+assert.ok(brandBanner.className.includes('items-end'), '品牌区 Logo 与标语应底部对齐')
+assert.ok(brandBanner.className.includes('gap-1.5'), '品牌区 Logo 与标语间距应紧凑平衡')
 assert.ok(
-  brandButton.querySelector('svg[data-brand-logo="tight"]'),
-  '品牌按钮内应使用精确贴合图形边界的 tight BrandLogo',
+  brandBanner.querySelector('svg[data-brand-logo="tight"]'),
+  '品牌区内应使用精确贴合图形边界的 tight BrandLogo',
 )
 
 console.log('feed-layout-switcher: ok')

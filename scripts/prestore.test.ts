@@ -16,6 +16,7 @@ import {
   normalizePreferences,
   type Preferences,
 } from '../src/sources/preferences'
+import type { NewsSource } from '../src/sources/registry'
 
 assert.deepEqual(normalizePreferences({}).prestore, {
   enabled: false,
@@ -52,15 +53,18 @@ assert.equal(prestoreCandidateLimit(100), 125)
 assert.equal(prestoreCandidateLimit(200), 160)
 
 const visible = new Set(['tech', 'ai'])
+// 内置源已移除，铺底计划只认用户自建源：这里用手动订阅的信源构造 fixture。
+const customSources: NewsSource[] = [
+  { id: 'sspai', name: '少数派', label: '少数派', url: 'https://sspai.example/feed.xml', kind: 'feed', group: 'custom', enabled: true, isCustom: true },
+  { id: 'ithome', name: 'IT之家', label: 'IT之家', url: 'https://ithome.example/feed.xml', kind: 'feed', group: 'custom', enabled: true, isCustom: true },
+  { id: 'openai-news', name: 'OpenAI', label: 'OpenAI', url: 'https://openai.example/feed.xml', kind: 'feed', group: 'custom', enabled: true, isCustom: true },
+]
 const prefs: Preferences = {
   ...DEFAULT_PREFERENCES,
   categoryOrder: ['tech', 'ai'],
   hiddenCategoryIds: CATEGORIES.map((category) => category.id).filter((id) => !visible.has(id)),
-  categorySources: {
-    tech: ['sspai', 'ithome'],
-    ai: ['sspai', 'openai-news'],
-  },
-  // Taxonomy v3 no longer registers the old tech/ai IDs; use explicit user categories.
+  customSources,
+  // 精简分支只剩「全部」这个内置分类，因此技术/AI 一律作为用户自建分类参与计划。
   customCategories: [
     { id: 'tech', label: '技术', short: '技术', caption: '', sourceIds: ['sspai', 'ithome'], isCustom: true },
     { id: 'ai', label: 'AI', short: 'AI', caption: '', sourceIds: ['sspai', 'openai-news'], isCustom: true },
@@ -79,10 +83,7 @@ const mixPrefs: Preferences = {
   ...DEFAULT_PREFERENCES,
   categoryOrder: ['mix', 'tech', 'ai'],
   hiddenCategoryIds: CATEGORIES.map((category) => category.id).filter((id) => !mixVisible.has(id)),
-  categorySources: {
-    tech: ['sspai'],
-    ai: ['openai-news'],
-  },
+  customSources,
   customCategories: [
     { id: 'tech', label: '技术', short: '技术', caption: '', sourceIds: ['sspai'], isCustom: true },
     { id: 'ai', label: 'AI', short: 'AI', caption: '', sourceIds: ['openai-news'], isCustom: true },
