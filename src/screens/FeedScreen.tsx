@@ -326,8 +326,6 @@ export const FeedScreen = memo(function FeedScreen({
   loadingMoreRef.current = loadingMore
   const loadMoreSentinelRef = useRef<HTMLDivElement>(null)
   const loadRequestedForRef = useRef('')
-  const inkLineRef = useRef<HTMLDivElement>(null)
-  const scrollFrameRef = useRef(0)
   /**
    * 上一次已经播过入场动画的分类。切换分组（点击分类或横滑）时整页内容已经
    * 换过一遍，再让前 8 行从 opacity:0 淡入就会先空一屏，所以只在「同一分组
@@ -447,8 +445,6 @@ export const FeedScreen = memo(function FeedScreen({
     if (prevCat !== categoryId) {
       container.scrollTop = savedTop
       scrollTopRef.current = savedTop
-      const scale = 0.12 + Math.min(1, savedTop / 150) * 0.88
-      inkLineRef.current?.style.setProperty('transform', `scaleX(${scale})`)
     }
   }, [categoryId, containerRef])
 
@@ -494,7 +490,6 @@ export const FeedScreen = memo(function FeedScreen({
 
   useEffect(
     () => () => {
-      if (scrollFrameRef.current) window.cancelAnimationFrame(scrollFrameRef.current)
       if (archiveTimerRef.current) window.clearInterval(archiveTimerRef.current)
     },
     [],
@@ -634,12 +629,6 @@ export const FeedScreen = memo(function FeedScreen({
     scrollTopRef.current = top
     if (categoryId) scrollByCategory.current[categoryId] = top
     scheduleIgnoreScan(target)
-    if (scrollFrameRef.current) return
-    scrollFrameRef.current = window.requestAnimationFrame(() => {
-      scrollFrameRef.current = 0
-      const scale = 0.12 + Math.min(1, scrollTopRef.current / 150) * 0.88
-      inkLineRef.current?.style.setProperty('transform', `scaleX(${scale})`)
-    })
   }
 
   const sourceCounts = useMemo(() => {
@@ -1142,23 +1131,6 @@ export const FeedScreen = memo(function FeedScreen({
           </div>
         )}
 
-        <div className="page-x lg:px-6 xl:px-8 mt-1 h-px w-full">
-          <div className="relative h-px w-full overflow-hidden bg-haze">
-            <div
-              ref={inkLineRef}
-              className="h-px origin-left bg-gradient-to-r from-cinnabar/80 via-paper/30 to-transparent transition-[transform,width] duration-300 ease-out"
-              style={{
-                transform:
-                  refreshing && refreshProgress && refreshProgress.total > 0
-                    ? `scaleX(${Math.max(0.12, refreshProgress.completed / refreshProgress.total)})`
-                    : 'scaleX(0.12)',
-              }}
-            />
-            {refreshing && (!refreshProgress || refreshProgress.total === 0) && (
-              <span className="ink-progress absolute inset-y-0 left-0 block w-1/3" aria-hidden />
-            )}
-          </div>
-        </div>
       </header>
 
       <div className="relative min-h-0 flex-1 overflow-hidden" data-tour="feed-list">
