@@ -1604,7 +1604,6 @@ export default function App() {
           readIds={readIds}
           laterIds={laterIds}
           prestoredIds={prestore.articleIds}
-          showLead={false}
           homeFeedLayout={prefs.homeFeedLayout}
           onHomeFeedLayoutChange={(layout) => update((prev) => setHomeFeedLayout(prev, layout))}
           offline={offline}
@@ -1705,7 +1704,6 @@ export default function App() {
         readIds={readIds}
         laterIds={laterIds}
         prestoredIds={prestore.articleIds}
-        showLead
         homeFeedLayout={prefs.homeFeedLayout}
         onHomeFeedLayoutChange={(layout) => update((prev) => setHomeFeedLayout(prev, layout))}
         resolvedTheme={resolvedTheme}

@@ -38,7 +38,7 @@ const events = [
   sample('latest', '中英文标题与摘要展示保持一致'),
 ]
 
-test('watch inbox shares the actual home feed article and lead components', async () => {
+test('watch inbox shares the actual home feed article components', async () => {
   const { WatchArticleFeed } = await import('../src/features/sourceWatch/WatchArticleFeed')
   const html = renderToStaticMarkup(React.createElement(WatchArticleFeed, {
     events,
@@ -49,7 +49,9 @@ test('watch inbox shares the actual home feed article and lead components', asyn
     onOpen: () => {},
   }))
   assert.match(html, /editorial-feed-list/)
-  assert.match(html, /editorial-lead-mobile/)
+  // 头条大卡已移除：收件箱首条与其余条目同样按行渲染，归档时不会换位
+  assert.doesNotMatch(html, /editorial-lead/)
+  assert.match(html, /data-article-id="lead"/)
   assert.match(html, /editorial-feed-day-group/)
   assert.match(html, /editorial-feed-rows/)
   assert.match(html, /editorial-article-item/)
@@ -107,28 +109,27 @@ test('inbox renders at most 40 articles before loading more, retaining unread co
   }
 })
 
-test('lead story keeps the shared editorial cover visible when an image cannot load', async () => {
-  const { LeadStory } = await import('../src/components/ArticleItem')
-  const html = renderToStaticMarkup(React.createElement(LeadStory, {
+test('a row without a loadable image still renders the shared editorial cover', async () => {
+  const { ArticleRow } = await import('../src/components/ArticleItem')
+  const withImage = renderToStaticMarkup(React.createElement(ArticleRow, {
     article: events[0].article,
     read: false,
     saved: false,
-    prestored: false,
     onOpen: () => {},
     revealed: true,
-    variant: 'lead',
+    fallbackCover: true,
+    variant: 'row',
   }))
-  assert.match(html, /editorial-lead-mobile-photo/)
-  assert.match(html, /editorial-cover-root/)
-  assert.match(html, /editorial-scene-svg/)
-  assert.match(html, /editorial-lead-mobile-title/)
-  const withoutCover = renderToStaticMarkup(React.createElement(LeadStory, {
+  assert.match(withImage, /editorial-cover-root/)
+  assert.match(withImage, /editorial-scene-svg/)
+  const withoutCover = renderToStaticMarkup(React.createElement(ArticleRow, {
     article: { ...events[0].article, image: undefined },
     read: false,
     saved: false,
     onOpen: () => {},
     revealed: true,
-    variant: 'lead',
+    fallbackCover: true,
+    variant: 'row',
   }))
   assert.match(withoutCover, /editorial-cover-root/)
 })

@@ -1,6 +1,6 @@
 import { memo, useCallback, useEffect, useMemo } from 'react'
 
-import { ArticleRow, LeadStory } from '../../components/ArticleItem'
+import { ArticleRow } from '../../components/ArticleItem'
 import { useIsDesktop } from '../../hooks/useMediaQuery'
 import { dayBucket } from '../../lib/time'
 import type { Article } from '../../lib/types'
@@ -23,8 +23,8 @@ interface Props {
 const EMPTY_IDS: ReadonlySet<string> = new Set()
 
 /**
- * The global watch inbox uses the SAME ArticleRow and LeadStory components,
- * editorial wrappers, image recovery, and layout modes as the home feed.
+ * The global watch inbox uses the SAME ArticleRow component, editorial
+ * wrappers, image recovery, and layout modes as the home feed.
  * Only the source collection (watched events) and unread state are different.
  */
 export const WatchArticleFeed = memo(function WatchArticleFeed({
@@ -48,11 +48,7 @@ export const WatchArticleFeed = memo(function WatchArticleFeed({
   const handleCoverResolved = useCallback((article: Article, imageUrl: string) => {
     updateWatchArticlePreview({ ...article, image: imageUrl }, { replaceImage: true })
   }, [])
-  const lead = events.find(({ article }) => Boolean(article.image))
-  const rest = useMemo(
-    () => lead ? events.filter(event => event.key !== lead.key) : events,
-    [events, lead],
-  )
+  const rest = events
 
   // The inbox is organised by discovery time; the article component itself
   // still reports the publisher's real time, exactly like the home feed.
@@ -87,15 +83,6 @@ export const WatchArticleFeed = memo(function WatchArticleFeed({
 
   return (
     <div className="sw-feed-body editorial-feed-list w-full max-w-[2400px] mx-auto pb-12">
-      {lead && (
-        <LeadStory
-          key={lead.key}
-          {...sharedProps(lead)}
-          read={isRead(lead)}
-          framed={useCompactCards}
-          variant={isDesktop ? 'banner' : 'lead'}
-        />
-      )}
       {useCompactCards ? (
         <ul className="editorial-mobile-card-grid grid grid-cols-1 items-start gap-2.5 px-3.5 py-2.5 min-[360px]:grid-cols-2 min-[430px]:gap-3 min-[430px]:px-4">
           {rest.map(event => (

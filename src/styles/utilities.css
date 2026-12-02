@@ -172,68 +172,6 @@
     mask-image: linear-gradient(to bottom, #000 62%, transparent 100%);
   }
 
-  /* 经典头条保持原来的全宽沉浸；新版双栏仅通过 is-framed 叠加卡片外观。 */
-  .lead-hero {
-    position: relative;
-    display: block;
-    width: 100%;
-    overflow: hidden;
-    background-color: #0e0f12;
-  }
-
-  .lead-hero.is-framed {
-    width: calc(100% - 1.75rem);
-    margin: 0.625rem 0.875rem 0.25rem;
-    border: none;
-    border-radius: 1.1rem;
-    background-color: var(--color-ink-raised);
-    box-shadow: 0 10px 24px -14px rgb(0 0 0 / 0.22);
-  }
-
-  .lead-cover-veil {
-    position: absolute;
-    inset: 0;
-    z-index: 1;
-    pointer-events: none;
-    background-image: linear-gradient(
-      to bottom,
-      rgb(0 0 0 / 0) 0%,
-      rgb(0 0 0 / 0.04) 28%,
-      rgb(0 0 0 / 0.28) 58%,
-      rgb(10 11 14 / 0.78) 84%,
-      rgb(8 9 11 / 0.94) 100%
-    );
-  }
-
-  .lead-hero-copy {
-    position: absolute;
-    right: 0;
-    bottom: 0;
-    left: 0;
-    z-index: 2;
-    color: #eae4d8;
-  }
-
-  .lead-hero-copy .lead-title {
-    color: #f4efe6;
-  }
-
-  .lead-hero-copy .lead-hero-kicker {
-    color: #e08a78;
-  }
-
-  .lead-hero-copy .lead-hero-summary {
-    color: rgb(234 228 216 / 0.72);
-  }
-
-  .lead-hero-copy .lead-hero-meta {
-    color: rgb(234 228 216 / 0.48);
-  }
-
-  .lead-hero-copy.is-read .lead-title {
-    color: rgb(234 228 216 / 0.7);
-  }
-
   /* 横向滚动条两端渐隐，同样走蒙版，避免叠加渐变块与毛玻璃打架 */
   .mask-fade-x {
     -webkit-mask-image: linear-gradient(
@@ -260,17 +198,6 @@
       var(--color-haze) 65%,
       transparent
     );
-  }
-
-  /* 信息流/稍后读等条目标题：跟随用户阅读字体，断行与字距单独调 */
-  .lead-title {
-    font-family: var(--reader-font-family);
-    font-synthesis: none;
-    text-wrap: balance;
-    letter-spacing: -0.01em;
-    font-feature-settings: 'palt' 1;
-    -webkit-font-smoothing: antialiased;
-    -moz-osx-font-smoothing: grayscale;
   }
 
   .row-title {

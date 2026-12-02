@@ -263,8 +263,6 @@ for (const [file, marker] of [
 const magazineCss = readFileSync(resolve('src/styles/editorial-magazine.css'), 'utf8')
 assert.ok(readFileSync(resolve('src/index.css'), 'utf8').includes("@import './styles/editorial-magazine.css'"), '缺少杂志布局入口')
 for (const selector of [
-  '.editorial-lead-mobile',
-  '.editorial-lead-spread',
   '.editorial-desktop-card-grid',
   '.editorial-mobile-card-grid',
   '.editorial-feed-day',
@@ -272,14 +270,28 @@ for (const selector of [
 ]) {
   assert.ok(magazineCss.includes(selector), `杂志布局缺少 ${selector}`)
 }
+// 卡片网格必须保持整齐：不允许再出现「首格放大 / 首两格特殊尺寸」这类按位置
+// 生效的规则，否则滚动归档移除条目前缀时，剩余卡片会被提拔成大卡并左右换位。
+for (const banned of [
+  '.editorial-desktop-card-grid > .editorial-article-item:first-child',
+  '.editorial-desktop-card-grid > .editorial-article-item:nth-child(2)',
+  '.editorial-desktop-card-grid > .editorial-article-item:only-child',
+  '.editorial-desktop-card-grid > li:first-child',
+  '.editorial-desktop-card-grid > li:nth-child(',
+  '.editorial-mobile-card-grid > .editorial-article-item:first-child',
+]) {
+  assert.ok(!magazineCss.includes(banned), `卡片网格不得按位置改变版式：${banned}`)
+}
 for (const [file, marker] of [
   ['src/screens/FeedScreen.tsx', 'editorial-mobile-card-grid'],
   ['src/screens/FeedScreen.tsx', 'editorial-desktop-card-grid'],
-  ['src/components/ArticleItem.tsx', 'editorial-lead-spread'],
   ['src/components/ArticleItem.tsx', 'editorial-card-title'],
 ]) {
   assert.ok(readFileSync(resolve(file), 'utf8').includes(marker), `${file} 缺少 ${marker}`)
 }
+// 头条大卡已整体移除，避免「谁被提拔成头条」带来归档时的版式跳变。
+assert.ok(!readFileSync(resolve('src/components/ArticleItem.tsx'), 'utf8').includes('LeadStory'), 'ArticleItem 不应再导出 LeadStory')
+assert.ok(!readFileSync(resolve('src/screens/FeedScreen.tsx'), 'utf8').includes('LeadStory'), 'FeedScreen 不应再渲染 LeadStory')
 assert.ok(!magazineCss.includes("[data-scheme='buer']"), '杂志版式不得限定在不二主题')
 assert.ok(!/:has\(|\bclamp\(/.test(magazineCss), '杂志布局不能依赖 WebView 69 不支持的选择器或尺寸函数')
 

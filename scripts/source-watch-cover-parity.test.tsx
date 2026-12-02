@@ -242,12 +242,12 @@ test('WatchArticleFeed (classic): aligns container rhythm, retains row covers on
   assert.ok(feedBody.className.includes('pb-12'), '底部留白应与 FeedScreen 对齐')
 
   const rowItems = container.querySelectorAll('li.editorial-article-item')
-  assert.equal(rowItems.length, 2, '头条之外其余 2 篇应按经典单列行渲染')
+  assert.equal(rowItems.length, 3, '头条大卡移除后，全部 3 篇都按经典单列行渲染')
   for (const row of rowItems) {
     assert.ok(row.querySelector('.editorial-article-cover'), '关注收件箱每一行都必须拥有 4:3 封面槽位')
   }
 
-  const recoveredImg = rowItems[1]?.querySelector('img')
+  const recoveredImg = container.querySelector('[data-article-id="missing-cover-item"] img')
   assert.ok(recoveredImg, '无图条目应通过 og:image 按需补全封面 img')
   assert.equal(recoveredImg.getAttribute('src'), 'https://cdn.example.com/recovered-og.jpg')
 

@@ -2,7 +2,7 @@ import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useStat
 import { ChevronLeft, Loader2, RotateCw, Search, X } from 'lucide-react'
 import { WatchInboxButton } from '../features/sourceWatch/WatchInboxButton'
 
-import { ArticleRow, LeadStory } from '../components/ArticleItem'
+import { ArticleRow } from '../components/ArticleItem'
 import { ViewportArticleRow } from '../components/ViewportArticleRow'
 import { BrandLogo } from '../components/BrandLogo'
 import { CategoryRail, type CategoryRailGestureHandle } from '../components/CategoryRail'
@@ -15,6 +15,13 @@ import { usePullToRefresh } from '../hooks/usePullToRefresh'
 import { useReducedMotion } from '../hooks/useReducedMotion'
 import { useSwipeCategory, type SwipeDirection } from '../hooks/useSwipeCategory'
 import { inkPulse, markRevealedAll, revealItems } from '../lib/motion'
+import {
+  ARCHIVE_RECHECK_MS,
+  groupByVisualRow,
+  pickArchivable,
+  updateOutSince,
+  type ArchiveMeasurement,
+} from '../lib/feedArchive'
 import { SCROLL_SURFACE_ATTR } from '../lib/gestureStyles'
 import type { PaginationViewState } from '../lib/feedPagination'
 import { chineseDate, dayBucket, relativeTime } from '../lib/time'
@@ -46,7 +53,6 @@ interface Props {
   laterIds: Set<string>
   /** 持久预存正文 ID；仅用于低权重云朵状态标记 */
   prestoredIds?: ReadonlySet<string>
-  showLead: boolean
   /** 主首页信息流版式；未传时保持历史经典列表。 */
   homeFeedLayout?: HomeFeedLayout
   /** 切换首页信息流版式 */
@@ -100,7 +106,6 @@ interface Props {
 /** 邻页预览：排版与正式列表对齐，并恢复该分类上次滚动位置，避免滑入时先顶后跳 */
 const CategoryPeek = memo(function CategoryPeek({
   articles,
-  showLead,
   readIds,
   laterIds,
   prestoredIds,
@@ -109,7 +114,6 @@ const CategoryPeek = memo(function CategoryPeek({
   onOpen,
 }: {
   articles: Article[]
-  showLead: boolean
   readIds: Set<string>
   laterIds: Set<string>
   prestoredIds: ReadonlySet<string>
@@ -119,11 +123,7 @@ const CategoryPeek = memo(function CategoryPeek({
 }) {
   // 邻页预览只取前 8 篇，既满足横滑露出的视觉效果，又避免在横滑拖拽时三页 DOM 爆炸引发严重掉帧
   const previewArticles = useMemo(() => articles.slice(0, 8), [articles])
-  const lead = showLead ? previewArticles.find((item) => item.image) : undefined
-  const rest = useMemo(
-    () => (lead ? previewArticles.filter((item) => item.id !== lead.id) : previewArticles),
-    [previewArticles, lead],
-  )
+  const rest = previewArticles
   const grouped = useMemo(() => {
     const map = new Map<string, Article[]>()
     rest.forEach((article) => {
@@ -155,18 +155,6 @@ const CategoryPeek = memo(function CategoryPeek({
     <div className="h-full overflow-hidden bg-ink">
       {/* 用位移模拟该分类上次的 scrollTop，松手进页后与真实列表对齐 */}
       <div style={{ transform: scrollTop ? `translateY(-${scrollTop}px)` : undefined }}>
-        {lead && (
-          <LeadStory
-            article={lead}
-            read={readIds.has(lead.id)}
-            saved={laterIds.has(lead.id)}
-            prestored={prestoredIds.has(lead.id)}
-            onOpen={onOpen}
-            revealed
-            framed={homeFeedLayout === 'cards'}
-            variant="lead"
-          />
-        )}
         {homeFeedLayout === 'cards' ? (
           <ul className="editorial-mobile-card-grid grid grid-cols-1 items-start gap-2.5 px-3.5 py-2.5 min-[360px]:grid-cols-2 min-[430px]:gap-3 min-[430px]:px-4">
             {rest.map((article) => (
@@ -224,7 +212,6 @@ export const FeedScreen = memo(function FeedScreen({
   readIds,
   laterIds,
   prestoredIds = EMPTY_ARTICLE_IDS,
-  showLead,
   homeFeedLayout = 'classic',
   onHomeFeedLayoutChange,
   offline,
@@ -401,11 +388,8 @@ export const FeedScreen = memo(function FeedScreen({
     onDragFrame: followSwipe,
   })
 
-  const lead = showLead ? articles.find((item) => item.image) : undefined
-  const rest = useMemo(
-    () => (lead ? articles.filter((item) => item.id !== lead.id) : articles),
-    [articles, lead],
-  )
+  // 头条大卡已移除：所有条目统一走卡片/列表渲染，归档后版式不会因「谁被提拔成头条」而跳动
+  const rest = articles
 
   const grouped = useMemo(() => {
     const map = new Map<string, Article[]>()
@@ -489,8 +473,7 @@ export const FeedScreen = memo(function FeedScreen({
   useEffect(
     () => () => {
       if (scrollFrameRef.current) window.cancelAnimationFrame(scrollFrameRef.current)
-      if (ignoreScanFrameRef.current) window.cancelAnimationFrame(ignoreScanFrameRef.current)
-      if (ignoreScanTimerRef.current) window.clearTimeout(ignoreScanTimerRef.current)
+      if (archiveTimerRef.current) window.clearInterval(archiveTimerRef.current)
     },
     [],
   )
@@ -502,50 +485,111 @@ export const FeedScreen = memo(function FeedScreen({
     transitionMs > 0 ? `transform ${transitionMs}ms var(--ease-ink)` : 'none'
 
   /**
-   * 滚动归档：把「从阅读区上方整块划出」且未读的条目交给上层归档进「历史」。
-   * 判定以 DOM 中第一个仍露出的条目为界——它之前的条目必然整块在视口上方，
-   * 因此被窗口化成占位（没有 data-article-id）的远端条目也会一并归档，不会漏。
-   * 停手 180ms 再提交，滚动中列表不塌陷；补偿滚动放在渲染提交之后，避免先跳一下。
+   * 滚动归档：完整滑出阅读视口上方、并持续超过 1 秒的未读条目归档进「历史」。
+   *
+   * 三条硬要求（改动前请先读完）：
+   * 1. 只有**整条彻底移出**才算数，露出一像素都不归；
+   * 2. 移出后要**持续超过 1 秒**才提交，来回滑动或回弹不会误伤；
+   * 3. 归档只从列表头部连续发生，且按视觉行整行成组——卡片网格里并列的两条
+   *    不会被拆开，剩余行整体上移，版式（首行一篇、其后并列两篇）保持整齐。
+   *
+   * 补偿滚动放在渲染提交之后（useLayoutEffect），先移除再对齐，肉眼看不到跳动。
    */
-  const ignoreScanTimerRef = useRef(0)
-  const ignoreScanFrameRef = useRef(0)
+  const archiveOutSinceRef = useRef(new Map<string, number>())
+  const archiveTimerRef = useRef(0)
   /** 移除后要保住的锚点：让用户正在看的那一条停在原来的屏幕位置 */
   const ignoreAnchorRef = useRef<{ id: string; screenY: number } | null>(null)
 
-  const flushIgnoredArticles = useCallback((scroller: HTMLElement) => {
-    ignoreScanTimerRef.current = 0
-    if (!onIgnoreArticles) return
-    // 渲染顺序与 DOM 顺序一致：头条在前，其余按时间线分组；spacer 只是缺少属性
-    const order = lead ? [lead, ...rest] : rest
-    if (!order.length) return
-    const mountedRows = scroller.querySelectorAll<HTMLElement>('[data-article-id]')
-    if (!mountedRows.length) return
+  /** 量一遍列表：按渲染顺序返回每条的顶/底边；量不到的占位靠邻居推断位置。 */
+  const measureList = useCallback((scroller: HTMLElement): ArchiveMeasurement[] => {
+    const domRows = scroller.querySelectorAll<HTMLElement>('[data-article-id]')
+    const positions = new Map<string, { top: number; bottom: number }>()
     const containerTop = scroller.getBoundingClientRect().top
-    let boundary: HTMLElement | null = null
-    for (const row of mountedRows) {
-      // 行底边仍越过容器顶部 → 这一条还在屏幕内（含只露一点）
-      if (row.getBoundingClientRect().bottom > containerTop + 1) {
-        boundary = row
-        break
-      }
+    for (const row of domRows) {
+      const id = row.dataset.articleId
+      if (!id) continue
+      const rect = row.getBoundingClientRect()
+      positions.set(id, { top: rect.top - containerTop, bottom: rect.bottom - containerTop })
     }
-    if (!boundary) return
-    const boundaryId = boundary.dataset.articleId
-    const boundaryIndex = order.findIndex((item) => item.id === boundaryId)
-    if (boundaryIndex <= 0) return
-    const ids = order
-      .slice(0, boundaryIndex)
-      .filter((item) => !readIds.has(item.id) && !ignoredIds.has(item.id))
-      .map((item) => item.id)
-    if (!ids.length) return
-    ignoreAnchorRef.current = {
-      id: order[boundaryIndex].id,
-      screenY: boundary.getBoundingClientRect().top - containerTop,
-    }
-    onIgnoreArticles(ids)
-  }, [ignoredIds, lead, onIgnoreArticles, readIds, rest])
+    const measured: ArchiveMeasurement[] = rest.map((item) => {
+      const pos = positions.get(item.id)
+      return pos
+        ? { id: item.id, top: pos.top, bottom: pos.bottom }
+        : { id: item.id, top: null, bottom: null }
+    })
 
-  // 条目真正从列表移除（React 已提交）之后再补偿滚动，避免列表先跳一下
+    // 被窗口化成占位的远端条目没有 DOM。从后往前看：只要排在它后面最近的一个
+    // 已测量条目已经在视口上方，那么排在它前面的占位必然也在上方；
+    // 反过来，后面的条目还在屏幕里，就说明占位可能也在屏幕里，一律保守跳过。
+    let followingAbove: boolean | undefined
+    for (let i = measured.length - 1; i >= 0; i -= 1) {
+      const m = measured[i]
+      if (m.top === null) {
+        m.assumedAbove = followingAbove
+        continue
+      }
+      followingAbove = m.bottom !== null && m.bottom <= 0
+    }
+    return measured
+  }, [rest])
+
+  const commitArchivable = useCallback((scroller: HTMLElement) => {
+    if (!onIgnoreArticles) return
+    const measurements = measureList(scroller)
+    if (!measurements.length) return
+    const groups = groupByVisualRow(measurements)
+    const skip = new Set<string>(ignoredIds)
+    readIds.forEach((id) => skip.add(id))
+    const ids = pickArchivable(
+      measurements.map((m) => m.id),
+      groups,
+      archiveOutSinceRef.current,
+      skip,
+      Date.now(),
+    )
+    if (!ids.length) return
+
+    // 记住第一条没被归档、且在 DOM 里的行：移除后让它停在原来的屏幕位置。
+    // 极端情况下（整屏都已在视口上方）找不到锚点，此时不再补偿，直接归档即可。
+    const removed = new Set(ids)
+    const anchor = measurements.find((m) => !removed.has(m.id) && m.top !== null)
+    ignoreAnchorRef.current =
+      anchor && anchor.top !== null ? { id: anchor.id, screenY: anchor.top } : null
+    onIgnoreArticles(ids)
+  }, [ignoredIds, measureList, onIgnoreArticles, readIds])
+
+  /** 滚动时只更新计时，不立刻提交；离开屏幕满 1 秒后才归档。 */
+  const scheduleIgnoreScan = useCallback((scroller: HTMLElement | null) => {
+    if (!scroller || !onIgnoreArticles || ignoreDisabled) return
+    const measurements = measureList(scroller)
+    if (!measurements.length) return
+    archiveOutSinceRef.current = updateOutSince(
+      archiveOutSinceRef.current,
+      measurements,
+      Date.now(),
+    )
+    if (archiveTimerRef.current) return
+    // 每 250ms 复查一次：既保证 1 秒的精度，又不为滚动事件做额外渲染。
+    // 没有候选可归档时自己收表，不在静止的页面上常驻定时器。
+    archiveTimerRef.current = window.setInterval(() => {
+      const el = containerRef.current
+      if (!el || !onIgnoreArticles || ignoreDisabled) {
+        window.clearInterval(archiveTimerRef.current)
+        archiveTimerRef.current = 0
+        return
+      }
+      const next = measureList(el)
+      archiveOutSinceRef.current = updateOutSince(archiveOutSinceRef.current, next, Date.now())
+      commitArchivable(el)
+      if (!archiveOutSinceRef.current.size) {
+        window.clearInterval(archiveTimerRef.current)
+        archiveTimerRef.current = 0
+      }
+    }, ARCHIVE_RECHECK_MS)
+  }, [commitArchivable, containerRef, ignoreDisabled, measureList, onIgnoreArticles])
+
+  // 条目真正从列表移除（React 已提交）之后再补偿滚动，避免列表先跳一下。
+  // 容器显式关闭了 overflow-anchor，所以必须自己把锚点行拉回原来的屏幕位置。
   useLayoutEffect(() => {
     const anchor = ignoreAnchorRef.current
     if (!anchor) return
@@ -560,16 +604,6 @@ export const FeedScreen = memo(function FeedScreen({
     scrollTopRef.current = nextTop
     if (categoryId) scrollByCategory.current[categoryId] = nextTop
   }, [articles, categoryId, containerRef])
-
-  const scheduleIgnoreScan = useCallback((scroller: HTMLElement | null) => {
-    if (!scroller || !onIgnoreArticles || ignoreDisabled) return
-    if (ignoreScanFrameRef.current) return
-    ignoreScanFrameRef.current = window.requestAnimationFrame(() => {
-      ignoreScanFrameRef.current = 0
-      if (ignoreScanTimerRef.current) window.clearTimeout(ignoreScanTimerRef.current)
-      ignoreScanTimerRef.current = window.setTimeout(() => flushIgnoredArticles(scroller), 180)
-    })
-  }, [flushIgnoredArticles, ignoreDisabled, onIgnoreArticles])
 
   // 下拉回弹只作用在纵向；切勿和横滑共用同一个 transition，否则松手归零会再播一遍水平滑入
   const onListScroll = (event: React.UIEvent<HTMLDivElement>) => {
@@ -596,22 +630,6 @@ export const FeedScreen = memo(function FeedScreen({
 
   const listBody = (
     <div ref={listRef} className="editorial-feed-list w-full max-w-[2400px] mx-auto pb-12">
-      {lead && (
-        <LeadStory
-          key={lead.id}
-          article={lead}
-          read={readIds.has(lead.id)}
-          saved={laterIds.has(lead.id)}
-          prestored={prestoredIds.has(lead.id)}
-          translated={translations.get(lead.id)}
-          displayMode={activeTranslationPrefs.displayMode}
-          onOpen={onOpen}
-          onSourceClick={onSelectSource}
-          framed={useCompactCards}
-          variant={isDesktop ? 'banner' : 'lead'}
-        />
-      )}
-
       {searchTemplate && (
         <div className="page-x lg:px-6 xl:px-8 2xl:px-10 flex items-center gap-2 py-2">
           <div className="relative flex-1">
@@ -711,7 +729,7 @@ export const FeedScreen = memo(function FeedScreen({
         </div>
       ) : fwCatArticles !== null ? (
         <div className="page-x lg:px-6 xl:px-8 2xl:px-10">
-          {fwCatLoading && !fwCatArticles.length && <FeedSkeleton showLead={false} />}
+          {fwCatLoading && !fwCatArticles.length && <FeedSkeleton />}
           <ul className="divide-y divide-haze">
             {fwCatArticles.map((article) => (
               <ArticleRow
@@ -744,7 +762,7 @@ export const FeedScreen = memo(function FeedScreen({
       ) : (
         <>
           {articles.length === 0 && refreshing && (
-            <FeedSkeleton showLead={showLead} layout={homeFeedLayout} />
+            <FeedSkeleton layout={homeFeedLayout} />
           )}
 
           {articles.length === 0 && !refreshing && (
@@ -1151,7 +1169,6 @@ export const FeedScreen = memo(function FeedScreen({
             >
               <CategoryPeek
                 articles={prevArticles}
-                showLead={showLead}
                 readIds={readIds}
                 laterIds={laterIds}
                 prestoredIds={prestoredIds}
@@ -1198,7 +1215,6 @@ export const FeedScreen = memo(function FeedScreen({
             >
               <CategoryPeek
                 articles={nextArticles}
-                showLead={showLead}
                 readIds={readIds}
                 laterIds={laterIds}
                 prestoredIds={prestoredIds}

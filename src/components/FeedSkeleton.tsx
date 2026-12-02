@@ -2,55 +2,17 @@ import { useIsDesktop } from '../hooks/useMediaQuery'
 import type { HomeFeedLayout } from '../sources/preferences'
 
 interface Props {
-  /** 是否预留头条大图位置 */
-  showLead?: boolean
   rows?: number
   /** 主首页布局；其它调用不传时继续使用经典单栏骨架。 */
   layout?: HomeFeedLayout
 }
 
 /** 首屏取回期间的占位版式，行高与真实条目一致，取回后不会跳版 */
-export function FeedSkeleton({ showLead = false, rows = 6, layout = 'classic' }: Props) {
+export function FeedSkeleton({ rows = 6, layout = 'classic' }: Props) {
   const isDesktop = useIsDesktop()
 
   return (
     <div aria-hidden>
-      {showLead && (
-        !isDesktop ? (
-          /* 移动端头条骨架 (Mobile: < lg) */
-          <div className={`lead-hero ${layout === 'cards' ? 'is-framed' : ''}`}>
-            <div className="ink-shimmer h-[14.5rem] w-full sm:h-[16rem]" />
-            <div className="lead-cover-veil" />
-            <div className="lead-hero-copy page-x pb-4 pt-10 sm:pb-4.5">
-              <div className="ink-shimmer h-2 w-24 rounded-full" />
-              <div className="ink-shimmer mt-3 h-4 w-[88%] rounded-full" />
-              <div className="ink-shimmer mt-2 h-4 w-[62%] rounded-full" />
-              <div className="ink-shimmer mt-3 h-2.5 w-[72%] rounded-full" />
-            </div>
-          </div>
-        ) : (
-          /* 桌面端头条骨架 (Desktop: >= lg) */
-          <div className="my-6 px-6 xl:px-8 2xl:px-10">
-            <div className="grid grid-cols-12 gap-8 items-center rounded-2xl border border-haze bg-ink-raised/60 p-6 xl:p-8">
-              <div className="col-span-7 h-[300px] xl:h-[350px] 2xl:h-[400px] w-full rounded-xl ink-shimmer" />
-              <div className="col-span-5 flex flex-col justify-between h-full py-2 space-y-4">
-                <div>
-                  <div className="ink-shimmer h-2.5 w-28 rounded-full" />
-                  <div className="ink-shimmer mt-4 h-6 w-full rounded-lg" />
-                  <div className="ink-shimmer mt-2.5 h-6 w-[80%] rounded-lg" />
-                  <div className="ink-shimmer mt-4 h-3.5 w-full rounded-full" />
-                  <div className="ink-shimmer mt-2 h-3.5 w-[90%] rounded-full" />
-                </div>
-                <div className="pt-4 border-t border-haze/60 flex justify-between">
-                  <div className="ink-shimmer h-2.5 w-24 rounded-full" />
-                  <div className="ink-shimmer h-2.5 w-16 rounded-full" />
-                </div>
-              </div>
-            </div>
-          </div>
-        )
-      )}
-
       {/* 分组日期条 */}
       <div className="page-x lg:px-6 xl:px-8 2xl:px-10 flex items-center gap-2.5 pt-5 pb-2">
         <div className="ink-shimmer h-2 w-16 rounded-full" />

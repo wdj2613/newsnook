@@ -101,8 +101,8 @@ without network requests or creating unread events. It also works on web.
 ## Inbox feed parity
 
 The "新动态" tab renders watched articles through `WatchArticleFeed`, which
-uses the **same** `ArticleRow` / `LeadStory` components and editorial wrappers
-as the main home feed, rather than a separate `.sw-story` card implementation.
+uses the **same** `ArticleRow` components and editorial wrappers as the main
+home feed, rather than a separate `.sw-story` card implementation.
 It inherits the user's `homeFeedLayout` preference (`classic` or `cards`),
 article cover/recovery logic, translation settings, read state, saved state,
 and prestored/offline indicators. Results remain sorted by discovery time;
@@ -123,13 +123,14 @@ UI regression: `scripts/source-watch-feed-ui.test.tsx`, plus the updated
 Viewport review: 360x780, 390x844 and 768x1024; classic list, mobile/desktop
 cards, light/dark themes, image-led story, unread-only and mark-all-read.
 
-### Image fallback on the shared hero
+### Image fallback on the shared row cover
 
-The shared homepage `LeadStory` now paints the existing
-`EditorialCoverPlaceholder` behind its asynchronous photo, on both phone
-and desktop. While a preview image is pending or an upstream host returns an
-unrecoverable image, the feature shows the app's native editorial cover
-instead of an empty hero rectangle. Once the image loads, `InkImage` covers
+`ArticleRow` paints the existing `EditorialCoverPlaceholder` behind its
+asynchronous photo. The home feed's oversized hero card was removed so every
+article is an equally sized tile — archiving a scrolled-out row can no longer
+promote a neighbour into an oversized lead or reshuffle columns. While a
+preview image is pending or an upstream host returns an unrecoverable image,
+the feature shows the app's native editorial cover instead of an empty slot. Once the image loads, `InkImage` covers
 it normally. The cover is local SVG artwork; no additional network requests
 are introduced. Verified against the 36kr watched-feed image failure on an
 Android 14 emulator after reinstalling the debug APK.

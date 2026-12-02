@@ -189,7 +189,7 @@ await act(async () => { root.render(null) })
 refreshes = 0
 await act(async () => {
   root.render(<FeedScreen title="测试新闻" caption="" articles={[]} statuses={[]}
-    refreshing={false} showLead={false} readIds={new Set()} laterIds={new Set()}
+    refreshing={false} readIds={new Set()} laterIds={new Set()}
     onOpen={() => {}} onRefresh={async () => { refreshes++ }} />)
 })
 scroller = host.querySelector('[data-scroll-surface]') as HTMLElement
