@@ -69,8 +69,8 @@ export function ChannelsScreen({
           return (
             <div key={group} data-reveal>
               <div className="page-x flex items-baseline gap-3 pt-6 pb-2">
-                <h2 className="font-display text-[15px] text-paper">{SOURCE_GROUPS[group].title}</h2>
-                <span className="font-mono text-[10px] text-paper-faint">
+                <h2 className="font-display text-body text-paper">{SOURCE_GROUPS[group].title}</h2>
+                <span className="font-mono text-label text-paper-faint">
                   {SOURCE_GROUPS[group].caption}
                 </span>
               </div>
@@ -90,16 +90,16 @@ export function ChannelsScreen({
                       className="flex min-w-0 flex-1 items-center gap-2 text-left"
                     >
                       <span className="min-w-0">
-                        <span className="block truncate text-[14.5px] text-paper">
+                        <span className="block truncate text-ui text-paper">
                           {source.name}
                         </span>
-                        <span className="mt-0.5 flex items-center gap-1.5 font-mono text-[10px] text-paper-faint">
+                        <span className="mt-0.5 flex items-center gap-1.5 font-mono text-label text-paper-faint">
                           <StatusDot state={status?.state ?? 'idle'} />
                           {STATE_TEXT[status?.state ?? 'idle']}
                           {status?.count ? ` · ${status.count} 条` : ''}
                         </span>
                         {status?.state === 'error' && status.error ? (
-                          <span className="mt-0.5 block truncate font-mono text-[10px] text-cinnabar/80">
+                          <span className="mt-0.5 block truncate font-mono text-label text-cinnabar/80">
                             {status.error}
                           </span>
                         ) : null}

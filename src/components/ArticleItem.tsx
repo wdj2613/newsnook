@@ -88,7 +88,7 @@ export const ArticleRow = memo(function ArticleRow({
           setShowOriginal((prev) => !prev)
         }}
         title={isTranslated ? '点击查看原文' : '点击查看译文'}
-        className={`inline-flex items-center px-1.5 py-0.5 rounded-full text-[9px] font-mono font-medium transition-all cursor-pointer select-none active:scale-90 ${
+        className={`inline-flex items-center px-1.5 py-0.5 rounded-full text-label font-mono font-medium transition-all cursor-pointer select-none active:scale-90 ${
           isTranslated
             ? 'text-cinnabar border border-cinnabar/30 bg-cinnabar/10 shadow-xs'
             : 'text-paper-muted border border-haze bg-paper/5 hover:bg-paper/10 hover:text-paper'
@@ -132,7 +132,7 @@ export const ArticleRow = memo(function ArticleRow({
           <span className="min-w-0 flex-1">
             {/* 顶部信源与时间元数据 */}
             <span
-              className={`editorial-article-meta flex items-center gap-1.5 font-mono text-[11px] tracking-[0.04em] ${
+              className={`editorial-article-meta flex items-center gap-1.5 font-mono text-meta tracking-[0.04em] ${
                 read ? 'text-paper-faint/75' : 'text-paper-faint'
               }`}
             >
@@ -169,7 +169,7 @@ export const ArticleRow = memo(function ArticleRow({
 
             {/* 文章标题：450~500 挺拔字重，典雅深墨色，消除暴力加粗 */}
             <span
-              className={`editorial-article-title row-title mt-1.5 line-clamp-2 text-[16.5px] leading-[1.5] tracking-[-0.012em] transition-colors ${
+              className={`editorial-article-title row-title mt-1.5 line-clamp-2 text-heading leading-[1.5] tracking-[-0.012em] transition-colors ${
                 read
                   ? 'font-normal text-paper-muted/70'
                   : 'font-medium text-paper/93 group-hover:text-cinnabar'
@@ -180,7 +180,7 @@ export const ArticleRow = memo(function ArticleRow({
 
             {/* 双语对照模式下的外文原标题 */}
             {isTranslated && displayMode === 'compare' && (
-              <span className="mt-0.5 font-sans text-[12px] leading-snug text-paper-faint/85 line-clamp-1 italic">
+              <span className="mt-0.5 font-sans text-meta leading-snug text-paper-faint/85 line-clamp-1 italic">
                 {originalDisplayTitle}
               </span>
             )}
@@ -188,7 +188,7 @@ export const ArticleRow = memo(function ArticleRow({
             {/* 清洗后的正文摘要：灰度回填至 92%，消除黑度断层 */}
             {displaySummary && (
               <span
-                className={`editorial-article-summary mt-2 line-clamp-2 text-[13px] leading-[1.62] ${
+                className={`editorial-article-summary mt-2 line-clamp-2 text-ui leading-[1.62] ${
                   read ? 'text-paper-faint/75' : 'text-paper-muted/92'
                 }`}
               >
@@ -219,7 +219,7 @@ export const ArticleRow = memo(function ArticleRow({
                 />
               )}
               {article.contentType === 'video' && (
-                <span className="absolute z-10 bottom-1 right-1 rounded bg-black/60 px-1 py-0.5 font-mono text-[8.5px] leading-none text-white/90 backdrop-blur-sm">
+                <span className="absolute z-10 bottom-1 right-1 rounded bg-canvas/60 px-1 py-0.5 font-body text-label leading-none text-white/90 backdrop-blur-sm">
                   视频
                 </span>
               )}
@@ -252,7 +252,7 @@ export const ArticleRow = memo(function ArticleRow({
                 }`}
               />
               {article.contentType === 'video' && (
-                <span className="absolute bottom-2 right-2 rounded-full border border-white/12 bg-black/55 px-1.5 py-0.5 font-mono text-[9px] tracking-[0.08em] text-white/85 backdrop-blur-sm">
+                <span className="absolute bottom-2 right-2 rounded-full border border-white/12 bg-canvas/55 px-1.5 py-0.5 font-body text-label tracking-[0.08em] text-white/85 backdrop-blur-sm">
                   视频
                 </span>
               )}
@@ -267,7 +267,7 @@ export const ArticleRow = memo(function ArticleRow({
 
           <span className="flex min-w-0 flex-1 flex-col p-2.5 sm:p-3">
             <span
-              className={`row-title line-clamp-3 text-[15px] leading-[1.42] tracking-[0.005em] transition-colors min-[430px]:text-[15.5px] ${
+              className={`row-title line-clamp-3 text-body leading-[1.42] tracking-[0.005em] transition-colors min-[430px]:text-body ${
                 read ? 'font-normal text-paper-muted/78' : 'font-medium text-paper'
               }`}
             >
@@ -275,14 +275,14 @@ export const ArticleRow = memo(function ArticleRow({
             </span>
 
             {isTranslated && displayMode === 'compare' && (
-              <span className="mt-1 line-clamp-1 font-sans text-[10.5px] leading-snug text-paper-faint/80 italic">
+              <span className="mt-1 line-clamp-1 font-sans text-label leading-snug text-paper-faint/80 italic">
                 {originalDisplayTitle}
               </span>
             )}
 
             {displaySummary && (
               <span
-                className={`mt-1.5 line-clamp-2 text-[11.5px] leading-[1.55] min-[430px]:text-[12px] ${
+                className={`mt-1.5 line-clamp-2 text-meta leading-[1.55] min-[430px]:text-meta ${
                   read ? 'text-paper-faint/75' : 'text-paper-muted/92'
                 }`}
               >
@@ -290,7 +290,7 @@ export const ArticleRow = memo(function ArticleRow({
               </span>
             )}
 
-            <span className="mt-2.5 flex min-w-0 items-center gap-1 border-t border-haze/45 pt-2 font-mono text-[9.5px] leading-none tracking-[0.04em] text-paper-faint min-[430px]:text-[10px]">
+            <span className="mt-2.5 flex min-w-0 items-center gap-1 border-t border-haze/45 pt-2 font-mono text-label leading-none tracking-[0.04em] text-paper-faint min-[430px]:text-label">
               <span
                 role={onSourceClick ? 'button' : undefined}
                 tabIndex={onSourceClick ? 0 : undefined}
@@ -348,7 +348,7 @@ export const ArticleRow = memo(function ArticleRow({
                   }`}
                 />
                 {article.contentType === 'video' && (
-                  <span className="absolute bottom-2 right-2 rounded-full border border-white/12 bg-black/55 px-1.5 py-0.5 font-mono text-[9px] tracking-[0.08em] text-white/85 backdrop-blur-sm">
+                  <span className="absolute bottom-2 right-2 rounded-full border border-white/12 bg-canvas/55 px-1.5 py-0.5 font-body text-label tracking-[0.08em] text-white/85 backdrop-blur-sm">
                     视频
                   </span>
                 )}
@@ -364,7 +364,7 @@ export const ArticleRow = memo(function ArticleRow({
             )}
 
             {/* 信源与时间 */}
-            <div className="flex items-center justify-between gap-2 font-mono text-[10.5px] tracking-[0.1em] text-paper-faint">
+            <div className="flex items-center justify-between gap-2 font-mono text-label tracking-[0.1em] text-paper-faint">
               <div className="flex items-center gap-1.5 min-w-0">
                 {!read && (
                   <span
@@ -407,7 +407,7 @@ export const ArticleRow = memo(function ArticleRow({
 
             {/* 文章标题 */}
             <h2
-              className={`editorial-card-title row-title mt-2 line-clamp-3 text-[18px] xl:text-[19px] leading-[1.42] tracking-[0.005em] transition-colors duration-200 ${
+              className={`editorial-card-title row-title mt-2 line-clamp-3 text-heading xl:text-heading leading-[1.42] tracking-[0.005em] transition-colors duration-200 ${
                 read
                   ? 'font-normal text-paper-muted/80'
                   : 'font-medium text-paper group-hover:text-cinnabar'
@@ -418,7 +418,7 @@ export const ArticleRow = memo(function ArticleRow({
 
             {/* 双语对照模式下的外文原标题 */}
             {isTranslated && displayMode === 'compare' && (
-              <p className="mt-1 font-sans text-[12px] leading-snug text-paper-faint/85 line-clamp-1 italic">
+              <p className="mt-1 font-sans text-meta leading-snug text-paper-faint/85 line-clamp-1 italic">
                 {originalDisplayTitle}
               </p>
             )}
@@ -426,7 +426,7 @@ export const ArticleRow = memo(function ArticleRow({
             {/* 摘要导读 */}
             {displaySummary && (
               <p
-                className={`editorial-card-summary mt-2 line-clamp-3 text-[13.5px] leading-[1.65] ${
+                className={`editorial-card-summary mt-2 line-clamp-3 text-meta leading-[1.65] ${
                   read ? 'text-paper-faint/80' : 'text-paper-muted'
                 }`}
               >
@@ -436,7 +436,7 @@ export const ArticleRow = memo(function ArticleRow({
           </div>
 
           {/* 卡片底栏提示 */}
-          <div className="editorial-card-footer mt-4 flex items-center justify-between pt-3 border-t border-haze/50 font-mono text-[10.5px] text-paper-faint">
+          <div className="editorial-card-footer mt-4 flex items-center justify-between pt-3 border-t border-haze/50 font-mono text-label text-paper-faint">
             <span>{read ? '已读 · 点击重温' : '点击阅读全文'}</span>
             <span className="text-paper-muted group-hover:text-cinnabar group-hover:translate-x-0.5 transition-all">
               →

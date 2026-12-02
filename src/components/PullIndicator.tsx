@@ -65,14 +65,14 @@ export function PullIndicator({ phase, indicatorRef, progress, customSources }: 
               }}
             />
           </span>
-          <span className="font-mono text-[10px] tracking-[0.2em] text-paper-faint">
+          <span className="font-mono text-label tracking-[0.2em] text-paper-faint">
             {LABEL[phase]}
           </span>
         </div>
 
         {phase === 'refreshing' && progress && (
           <div className="w-full" key={currentSource?.id ?? 'complete'}>
-            <div className="flex min-w-0 items-center justify-between gap-3 font-mono text-[10px] leading-none">
+            <div className="flex min-w-0 items-center justify-between gap-3 font-mono text-label leading-none">
               <span className="min-w-0 truncate text-paper-muted">{sourceLabel}</span>
               <span className="shrink-0 tabular-nums text-cinnabar-soft">
                 已同步 {progress.synced} / {progress.total}

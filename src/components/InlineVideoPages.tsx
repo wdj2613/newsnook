@@ -106,7 +106,7 @@ function InlineVideoPage({
       <button
         type="button"
         onClick={onActivate}
-        className="reader-video-aspect group relative block w-full overflow-hidden rounded-xl border border-haze/70 bg-[#0c0d10] text-left shadow-[0_12px_30px_-20px_rgba(0,0,0,0.7)]"
+        className="reader-video-aspect group relative block w-full overflow-hidden rounded-xl border border-haze/70 bg-[var(--media-letterbox)] text-left shadow-[0_12px_30px_-20px_rgba(0,0,0,0.7)]"
         aria-label={`播放视频：${video.title}`}
       >
         {video.poster ? (
@@ -119,13 +119,13 @@ function InlineVideoPage({
             referrerPolicy="no-referrer"
           />
         ) : null}
-        <span className="absolute inset-0 bg-black/25 transition-colors group-hover:bg-black/35" />
+        <span className="absolute inset-0 bg-canvas/25 transition-colors group-hover:bg-canvas/35" />
         <span className="absolute inset-0 flex items-center justify-center">
-          <span className="flex size-14 items-center justify-center rounded-full border border-white/35 bg-black/55 text-white shadow-xl backdrop-blur-sm transition-transform group-active:scale-95">
+          <span className="flex size-14 items-center justify-center rounded-full border border-white/35 bg-canvas/55 text-white shadow-xl backdrop-blur-sm transition-transform group-active:scale-95">
             <Play size={25} fill="currentColor" className="ml-0.5" />
           </span>
         </span>
-        <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/75 to-transparent px-3.5 pb-3 pt-8 text-[12.5px] font-medium leading-snug text-white">
+        <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/75 to-transparent px-3.5 pb-3 pt-8 text-meta font-medium leading-snug text-white">
           {video.title}
         </span>
       </button>
@@ -134,7 +134,7 @@ function InlineVideoPage({
 
   if (phase === 'custom' && media) {
     return (
-      <div className="overflow-hidden rounded-xl border border-haze/70 bg-[#0c0d10]">
+      <div className="overflow-hidden rounded-xl border border-haze/70 bg-[var(--media-letterbox)]">
         <InkVideoPlayer
           src={media.url}
           poster={video.poster}
@@ -167,7 +167,7 @@ function InlineVideoPage({
   }
 
   return (
-    <div className="reader-video-aspect relative w-full overflow-hidden rounded-xl border border-haze/70 bg-[#0c0d10]">
+    <div className="reader-video-aspect relative w-full overflow-hidden rounded-xl border border-haze/70 bg-[var(--media-letterbox)]">
       {video.poster ? (
         <img
           src={video.poster}
@@ -178,10 +178,10 @@ function InlineVideoPage({
           referrerPolicy="no-referrer"
         />
       ) : null}
-      <div className="absolute inset-0 bg-black/40" />
+      <div className="absolute inset-0 bg-canvas/40" />
       <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 text-white">
         <LoaderCircle size={28} className="animate-spin" />
-        <span className="text-[11px] tracking-[0.08em] text-white/80">正在准备视频</span>
+        <span className="text-meta tracking-[0.08em] text-white/80">正在准备视频</span>
       </div>
     </div>
   )

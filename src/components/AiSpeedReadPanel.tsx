@@ -58,7 +58,7 @@ interface Props {
 const NO_PARTIAL_SUBSCRIPTION = () => () => undefined
 
 const ACTION_BUTTON_CLASS =
-  'flex min-h-11 flex-1 items-center justify-center gap-1.5 rounded-full border border-haze bg-ink-raised/70 px-3 font-mono text-[10.5px] text-paper-muted transition-colors hover:border-cinnabar/35 hover:text-paper disabled:opacity-35'
+  'flex min-h-11 flex-1 items-center justify-center gap-1.5 rounded-full border border-haze bg-ink-raised/70 px-3 font-mono text-label text-paper-muted transition-colors hover:border-cinnabar/35 hover:text-paper disabled:opacity-35'
 
 /** 距底部在此范围内视为「贴底」，流式正文才跟随滚动 */
 const STREAM_SCROLL_STICK_THRESHOLD_PX = 64
@@ -216,7 +216,7 @@ function ThinkingPreviewRail({
       className={`speed-read-thinking-track scroll-hidden mt-1 h-[18px] max-w-full overflow-x-hidden overflow-y-hidden ${expanded ? 'hidden' : ''}`}
       aria-hidden={expanded}
     >
-      <div ref={innerRef} className="speed-read-thinking-inner inline-flex whitespace-nowrap text-[11px] leading-[18px] text-paper-faint/85">
+      <div ref={innerRef} className="speed-read-thinking-inner inline-flex whitespace-nowrap text-meta leading-[18px] text-paper-faint/85">
         <span>{text}</span>
         <span className="pl-8" aria-hidden>{text}</span>
       </div>
@@ -261,7 +261,7 @@ const SpeedReadThinkingBlock = memo(function SpeedReadThinkingBlock({
         />
         <div className="min-w-0 flex-1">
           <div className="flex min-h-[19px] items-center gap-2">
-            <span className="text-[12.5px] font-medium text-paper">
+            <span className="text-meta font-medium text-paper">
               {titlePrefix}（用时
               <ThinkingElapsedLabel active={thinkingPhase} />
               秒）
@@ -277,7 +277,7 @@ const SpeedReadThinkingBlock = memo(function SpeedReadThinkingBlock({
         />
       </button>
       {expanded && (
-        <pre className="max-h-56 overflow-y-auto whitespace-pre-wrap border-t border-haze/60 px-3 py-2.5 font-mono text-[11.5px] leading-[1.65] text-paper-faint">
+        <pre className="max-h-56 overflow-y-auto whitespace-pre-wrap border-t border-haze/60 px-3 py-2.5 font-mono text-meta leading-[1.65] text-paper-faint">
           {thinking.trim()}
         </pre>
       )}
@@ -457,7 +457,7 @@ export function AiSpeedReadPanel({
 
   return createPortal(
     <>
-      <div className="fixed inset-0 z-[90] flex flex-col bg-black/55 backdrop-blur-sm" data-no-page-tap>
+      <div className="fixed inset-0 z-[90] flex flex-col bg-canvas/55 backdrop-blur-sm" data-no-page-tap>
       <div
         role="dialog"
         aria-label="AI 速读"
@@ -474,20 +474,20 @@ export function AiSpeedReadPanel({
           </span>
           <div className="min-w-0 flex-1">
             <div className="flex items-center gap-2">
-              <h2 className="text-[15px] font-semibold tracking-[0.01em] text-paper">AI 速读</h2>
+              <h2 className="text-body font-semibold tracking-[0.01em] text-paper">AI 速读</h2>
               {scopeLabel && (
-                <span className="rounded-full border border-cinnabar/25 bg-cinnabar/8 px-2 py-0.5 font-mono text-[9px] tracking-[0.08em] text-cinnabar-soft">
+                <span className="rounded-full border border-cinnabar/25 bg-cinnabar/8 px-2 py-0.5 font-mono text-label tracking-[0.08em] text-cinnabar-soft">
                   {scopeLabel}
                 </span>
               )}
               {state === 'loading' && (
-                <span className="inline-flex items-center gap-1 font-mono text-[9.5px] tracking-[0.08em] text-cinnabar-soft">
+                <span className="inline-flex items-center gap-1 font-body text-label tracking-[0.08em] text-cinnabar-soft">
                   <LoaderCircle size={10} className="animate-spin" />
                   生成中
                 </span>
               )}
             </div>
-            <p className="mt-0.5 truncate font-mono text-[9.5px] tracking-[0.06em] text-paper-faint">
+            <p className="mt-0.5 truncate font-mono text-label tracking-[0.06em] text-paper-faint">
               {scopeLabel && sourceLabel ? `${sourceLabel} · ` : ''}{displayTitle}
               {model ? ` · ${model}` : ''}
             </p>
@@ -496,7 +496,7 @@ export function AiSpeedReadPanel({
             <button
               type="button"
               onClick={onCancel}
-              className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-haze px-2.5 font-mono text-[10px] text-paper-muted hover:border-cinnabar/35 hover:text-paper"
+              className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-haze px-2.5 font-body text-label text-paper-muted hover:border-cinnabar/35 hover:text-paper"
             >
               <Square size={10} fill="currentColor" strokeWidth={1.5} />
               停止
@@ -515,11 +515,11 @@ export function AiSpeedReadPanel({
         <div ref={contentRef} className="scroll-hidden min-h-0 flex-1 overflow-y-auto px-4 py-4 sm:px-5">
           {state === 'error' ? (
             <div role="alert" className="rounded-xl border border-cinnabar/30 bg-cinnabar/10 p-4">
-              <p className="text-[13px] leading-relaxed text-cinnabar-soft">{error}</p>
+              <p className="text-ui leading-relaxed text-cinnabar-soft">{error}</p>
               <button
                 type="button"
                 onClick={onRetry}
-                className="mt-3 inline-flex items-center gap-1.5 rounded-lg border border-cinnabar/35 bg-cinnabar/10 px-2.5 py-1.5 font-mono text-[10.5px] text-cinnabar-soft hover:bg-cinnabar/15"
+                className="mt-3 inline-flex items-center gap-1.5 rounded-lg border border-cinnabar/35 bg-cinnabar/10 px-2.5 py-1.5 font-body text-label text-cinnabar-soft hover:bg-cinnabar/15"
               >
                 <RefreshCw size={11} strokeWidth={1.8} />
                 重新生成
@@ -537,11 +537,11 @@ export function AiSpeedReadPanel({
 
               {safeHtml ? (
                 <div
-                  className="speed-read-markdown text-[15px] leading-[1.82] text-paper-muted [&_h2]:mt-6 [&_h2]:mb-2.5 [&_h2]:font-mono [&_h2]:text-[11px] [&_h2]:font-semibold [&_h2]:tracking-[0.12em] [&_h2]:text-paper [&_h2:first-child]:mt-0 [&_p]:my-2.5 [&_ul]:my-2.5 [&_ul]:list-disc [&_ul]:space-y-2 [&_ul]:pl-5 [&_ol]:my-2.5 [&_ol]:list-decimal [&_ol]:space-y-2 [&_ol]:pl-5 [&_li]:pl-0.5 [&_strong]:font-semibold [&_strong]:text-paper [&_a]:text-cinnabar-soft [&_a]:underline [&_a]:underline-offset-2 [&_code]:rounded [&_code]:bg-ink [&_code]:px-1 [&_code]:py-0.5 [&_code]:font-mono [&_code]:text-[12px] [&_blockquote]:my-3 [&_blockquote]:border-l-2 [&_blockquote]:border-cinnabar/35 [&_blockquote]:pl-3 [&_blockquote]:text-paper-faint"
+                  className="speed-read-markdown text-body leading-[1.82] text-paper-muted [&_h2]:mt-6 [&_h2]:mb-2.5 [&_h2]:font-mono [&_h2]:text-meta [&_h2]:font-semibold [&_h2]:tracking-[0.12em] [&_h2]:text-paper [&_h2:first-child]:mt-0 [&_p]:my-2.5 [&_ul]:my-2.5 [&_ul]:list-disc [&_ul]:space-y-2 [&_ul]:pl-5 [&_ol]:my-2.5 [&_ol]:list-decimal [&_ol]:space-y-2 [&_ol]:pl-5 [&_li]:pl-0.5 [&_strong]:font-semibold [&_strong]:text-paper [&_a]:text-cinnabar-soft [&_a]:underline [&_a]:underline-offset-2 [&_code]:rounded [&_code]:bg-ink [&_code]:px-1 [&_code]:py-0.5 [&_code]:font-mono [&_code]:text-meta [&_blockquote]:my-3 [&_blockquote]:border-l-2 [&_blockquote]:border-cinnabar/35 [&_blockquote]:pl-3 [&_blockquote]:text-paper-faint"
                   dangerouslySetInnerHTML={{ __html: safeHtml }}
                 />
               ) : (
-                <div className="flex items-center gap-2 py-6 font-mono text-[11px] text-paper-faint">
+                <div className="flex items-center gap-2 py-6 font-mono text-meta text-paper-faint">
                   <LoaderCircle size={13} className={state === 'loading' ? 'animate-spin text-cinnabar-soft' : ''} />
                   {state === 'cancelled' ? '生成已停止' : status || '正在阅读全文并提炼重点…'}
                 </div>
@@ -553,11 +553,11 @@ export function AiSpeedReadPanel({
 
               {state === 'cancelled' && hasContent && (
                 <div className="mt-4 flex items-center justify-between gap-3 border-t border-haze pt-4">
-                  <span className="font-mono text-[10px] text-paper-faint">已停止生成，以上可能是不完整内容</span>
+                  <span className="font-body text-label text-paper-faint">已停止生成，以上可能是不完整内容</span>
                   <button
                     type="button"
                     onClick={onRetry}
-                    className="shrink-0 font-mono text-[10px] text-cinnabar-soft hover:text-cinnabar"
+                    className="shrink-0 font-body text-label text-cinnabar-soft hover:text-cinnabar"
                   >
                     重新生成
                   </button>
@@ -572,7 +572,7 @@ export function AiSpeedReadPanel({
           style={{ paddingBottom: 'max(var(--sab), 12px)' }}
         >
           <div className="mb-2.5">
-            <p className="mb-1.5 font-mono text-[9px] tracking-[0.1em] text-paper-faint">分享图风格</p>
+            <p className="mb-1.5 font-body text-label tracking-[0.1em] text-paper-faint">分享图风格</p>
             <div className="scroll-hidden flex gap-1.5 overflow-x-auto pb-0.5">
               {SPEED_READ_SHARE_STYLES.map((item) => (
                 <button
@@ -583,7 +583,7 @@ export function AiSpeedReadPanel({
                     setShareStyle(item.id)
                     saveSpeedReadShareStyle(item.id)
                   }}
-                  className={`shrink-0 rounded-full border px-3 py-1.5 font-mono text-[10px] transition-colors disabled:opacity-35 ${
+                  className={`shrink-0 rounded-full border px-3 py-1.5 font-mono text-label transition-colors disabled:opacity-35 ${
                     shareStyle === item.id
                       ? 'border-cinnabar/50 bg-cinnabar/15 text-paper'
                       : 'border-haze bg-ink-raised/50 text-paper-muted hover:border-cinnabar/25 hover:text-paper'
@@ -646,7 +646,7 @@ export function AiSpeedReadPanel({
           role="status"
           aria-live="polite"
         >
-          <span className="max-w-[min(100%,24rem)] rounded-full border border-haze bg-ink/95 px-3.5 py-2 text-center font-mono text-[11.5px] leading-snug text-paper shadow-xl backdrop-blur-md">
+          <span className="max-w-[min(100%,24rem)] rounded-full border border-haze bg-ink/95 px-3.5 py-2 text-center font-mono text-meta leading-snug text-paper shadow-xl backdrop-blur-md">
             {panelToast}
           </span>
         </div>

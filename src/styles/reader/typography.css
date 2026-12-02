@@ -74,7 +74,7 @@
 .reader-prose [data-reader-role='related'] h2 {
   margin: 0 0 0.85em;
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: calc(var(--reader-font-size) * 0.78);
   font-weight: 500;
   letter-spacing: 0.16em;
   color: var(--color-paper-muted);
@@ -149,7 +149,7 @@
   overflow: hidden;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
-  font-size: 13px;
+  font-size: calc(var(--reader-font-size) * 0.88);
   font-weight: 500;
   line-height: 1.35;
   color: var(--color-paper);

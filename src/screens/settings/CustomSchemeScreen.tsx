@@ -65,10 +65,10 @@ function ColorField({ name, title, caption, value, swatches, onChange }: ColorFi
     <div className="page-x">
       <div className="rounded-2xl border border-haze bg-ink-raised p-4 shadow-[var(--shadow-lift)]">
         <div className="flex items-baseline justify-between gap-2">
-          <label htmlFor={inputId} className="font-display text-[15px] font-medium text-paper">
+          <label htmlFor={inputId} className="font-display text-body font-medium text-paper">
             {title}
           </label>
-          <span className="font-mono text-[10px] tracking-[0.12em] text-paper-faint">{caption}</span>
+          <span className="font-mono text-label tracking-[0.12em] text-paper-faint">{caption}</span>
         </div>
 
         <div className="mt-3 grid grid-cols-8 gap-2">
@@ -119,7 +119,7 @@ function ColorField({ name, title, caption, value, swatches, onChange }: ColorFi
             autoCapitalize="off"
             autoCorrect="off"
             placeholder="#000000"
-            className={`min-w-0 flex-1 rounded-lg border bg-ink px-3 py-2 font-mono text-[13px] text-paper transition-colors focus-visible:border-cinnabar/70 ${
+            className={`min-w-0 flex-1 rounded-lg border bg-ink px-3 py-2 font-mono text-ui text-paper transition-colors focus-visible:border-cinnabar/70 ${
               draftValid ? 'border-haze' : 'border-cinnabar/60'
             }`}
           />
@@ -129,7 +129,7 @@ function ColorField({ name, title, caption, value, swatches, onChange }: ColorFi
             id={errorId}
             role="status"
             aria-live="polite"
-            className="mt-2 text-[11px] leading-relaxed text-cinnabar-soft"
+            className="mt-2 text-meta leading-relaxed text-cinnabar-soft"
           >
             请输入 3 位或 6 位十六进制色值，例如 #b43d26。
           </p>
@@ -176,18 +176,18 @@ export function CustomSchemeScreen({ customScheme, resolved, onChange, onBack }:
         >
           <div className="px-5 pt-5 pb-4" style={{ backgroundColor: tokens['--tone-ink-raised'] }}>
             <p
-              className="font-mono text-[10px] tracking-[0.16em]"
+              className="font-mono text-label tracking-[0.16em]"
               style={{ color: tokens['--tone-cinnabar-soft'] }}
             >
               预览 · {mode === 'light' ? '昼读' : '夜读'}
             </p>
             <h2
-              className="mt-3 font-display text-[22px] leading-snug"
+              className="mt-3 font-display text-title leading-snug"
               style={{ color: tokens['--tone-paper'] }}
             >
               有所闻X
             </h2>
-            <p className="mt-2 text-[13px] leading-[1.85]" style={{ color: tokens['--tone-body-text'] }}>
+            <p className="mt-2 text-ui leading-[1.85]" style={{ color: tokens['--tone-body-text'] }}>
               灯下翻页，字要立得住，行要走得开。
             </p>
           </div>
@@ -198,13 +198,13 @@ export function CustomSchemeScreen({ customScheme, resolved, onChange, onBack }:
               style={{ backgroundColor: tokens['--tone-cinnabar'] }}
               aria-hidden
             />
-            <span className="text-[12px]" style={{ color: tokens['--tone-paper-muted'] }}>
+            <span className="text-meta" style={{ color: tokens['--tone-paper-muted'] }}>
               链接与标记
             </span>
           </div>
         </div>
         {surfaceOffMode && (
-          <p className="mx-auto mt-2 max-w-3xl text-[11.5px] leading-relaxed text-paper-faint">
+          <p className="mx-auto mt-2 max-w-3xl text-meta leading-relaxed text-paper-faint">
             这个底色看起来{mode === 'light' ? '偏深，更像夜读' : '偏浅，更像昼读'}；文字会自动兜底保持可读。
           </p>
         )}
@@ -235,7 +235,7 @@ export function CustomSchemeScreen({ customScheme, resolved, onChange, onBack }:
         {accentWeak && (
           <div className="page-x mt-3">
             <div className="flex items-center justify-between gap-3 rounded-2xl border border-cinnabar/40 bg-cinnabar/8 px-4 py-3">
-              <p className="text-[12px] leading-relaxed text-paper-muted">
+              <p className="text-meta leading-relaxed text-paper-muted">
                 强调色与底色对比度 {accentRatio.toFixed(1)}:1 偏低，链接可能看不清。
               </p>
               <SettingsButton

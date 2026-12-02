@@ -53,7 +53,7 @@ export function SegmentedControl<T extends string | number>({
                 onChange(option.value)
               }
             }}
-            className={`relative z-10 flex-1 rounded-lg py-2 text-[12.5px] font-medium transition-all duration-200 active:scale-[0.96] ${
+            className={`relative z-10 flex-1 rounded-lg py-2 text-meta font-medium transition-all duration-200 active:scale-[0.96] ${
               active ? 'text-paper' : 'text-paper-faint hover:text-paper-muted'
             }`}
           >

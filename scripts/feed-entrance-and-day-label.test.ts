@@ -54,11 +54,11 @@ for (const marker of ['editorial-feed-day-group', 'editorial-feed-day ', 'editor
 // 关注收件箱复用同一套日期行，也必须保留
 assert.ok(watchSource.includes('editorial-feed-day '), '关注收件箱的日期行应继续复用 editorial-feed-day')
 
-// 放大规则的来源：确认它确实是 18px，测试的假设才站得住
+// 放大规则的来源：日期标题必须用六档字号里的 heading（16px），测试的假设才站得住
 assert.match(
   magazineCss,
-  /html \.editorial-feed-day > span:first-child \{[\s\S]*?font-size: 18px !important;/,
-  'editorial-magazine.css 应把日期标题放大到 18px（本测试的前提）',
+  /html \.editorial-feed-day > span:first-child \{[\s\S]*?font-size: 16\.0px !important;/,
+  'editorial-magazine.css 应把日期标题放大到 heading 档 16px（本测试的前提）',
 )
 
 // —— 2. 列表入场：重新挂载不播动画 ——

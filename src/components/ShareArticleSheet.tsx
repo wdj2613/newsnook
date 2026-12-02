@@ -21,10 +21,10 @@ interface Props {
 }
 
 const SHEET_SECONDARY_CLASS =
-  'flex flex-1 items-center justify-center gap-1.5 rounded-full border border-haze px-4 py-2.5 font-mono text-[11.5px] text-paper-muted transition-colors hover:text-paper'
+  'flex flex-1 items-center justify-center gap-1.5 rounded-full border border-haze px-4 py-2.5 font-mono text-meta text-paper-muted transition-colors hover:text-paper'
 
 const SHEET_PRIMARY_CLASS =
-  'flex flex-1 items-center justify-center gap-1.5 rounded-full border border-cinnabar/70 bg-cinnabar/15 px-4 py-2.5 font-mono text-[11.5px] font-medium text-cinnabar-soft transition-colors hover:bg-cinnabar/25'
+  'flex flex-1 items-center justify-center gap-1.5 rounded-full border border-cinnabar/70 bg-cinnabar/15 px-4 py-2.5 font-mono text-meta font-medium text-cinnabar-soft transition-colors hover:bg-cinnabar/25'
 
 /**
  * 分享预览：先在应用内按现有 paper 主题排一张卡片，确认后再调系统面板。
@@ -63,7 +63,7 @@ export function ShareArticleSheet({
       >
         <div className="page-x mx-auto w-full max-w-3xl space-y-3">
           <div className="flex items-center justify-between gap-2">
-            <span className="font-mono text-[10px] tracking-[0.16em] text-paper-faint">
+            <span className="font-body text-label tracking-[0.16em] text-paper-faint">
               分享这篇
             </span>
             <button
@@ -79,31 +79,31 @@ export function ShareArticleSheet({
           <article className="overflow-hidden rounded-2xl border border-haze bg-ink-raised">
             <span className="block h-px bg-cinnabar/35" aria-hidden />
             <div className="space-y-2.5 px-4 py-4">
-              <div className="flex items-center gap-2 font-mono text-[10px] tracking-[0.14em] text-paper-faint">
+              <div className="flex items-center gap-2 font-mono text-label tracking-[0.14em] text-paper-faint">
                 {sourceName && <span className="truncate text-cinnabar-soft">{sourceName}</span>}
                 {sourceName && <span aria-hidden>·</span>}
                 <span className="truncate">{time}</span>
               </div>
 
-              <h3 className="line-clamp-3 font-display text-[17px] leading-[1.5] text-paper">
+              <h3 className="line-clamp-3 font-display text-heading leading-[1.5] text-paper">
                 {title}
               </h3>
 
               {summary && (
-                <p className="line-clamp-2 text-[12.5px] leading-relaxed text-paper-muted">
+                <p className="line-clamp-2 text-meta leading-relaxed text-paper-muted">
                   {summary}
                 </p>
               )}
 
               <div className="flex items-center gap-2.5 border-t border-haze/60 pt-3">
                 <span
-                  className="flex h-7 w-7 shrink-0 items-center justify-center rounded-[8px] bg-cinnabar/15 font-display text-[13px] leading-none text-cinnabar-soft"
+                  className="flex h-7 w-7 shrink-0 items-center justify-center rounded-[8px] bg-cinnabar/15 font-display text-ui leading-none text-cinnabar-soft"
                   aria-hidden
                 >
                   闻
                 </span>
                 <span className="min-w-0 flex-1">
-                  <span className="block text-[12px] text-paper">有所闻X · NewsNook</span>
+                  <span className="block text-meta text-paper">有所闻X · NewsNook</span>
                   {/* 卡片里的链接可直接点开，方便自己确认这条分享是通的 */}
                   <a
                     href={shareUrl}
@@ -113,7 +113,7 @@ export function ShareArticleSheet({
                       if (openContentLink(shareUrl)) event.preventDefault()
                     }}
                     title={shareUrl}
-                    className="mt-0.5 block truncate font-mono text-[10px] text-paper-faint underline-offset-2 hover:text-cinnabar-soft hover:underline"
+                    className="mt-0.5 block truncate font-mono text-label text-paper-faint underline-offset-2 hover:text-cinnabar-soft hover:underline"
                   >
                     {shareUrlDisplay(shareUrl)}
                   </a>
@@ -122,7 +122,7 @@ export function ShareArticleSheet({
             </div>
           </article>
 
-          <p className="font-mono text-[10px] leading-relaxed text-paper-faint">
+          <p className="font-body text-label leading-relaxed text-paper-faint">
             链接打开后在「有所闻X」网页版站内读全文
             {originHost ? ` · 原文来自 ${originHost}` : ''}
             <br />

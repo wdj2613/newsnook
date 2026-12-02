@@ -80,8 +80,12 @@ for (const handler of handlers) {
 }
 assert.match(styles, /\.paper-settings-item \+ \.paper-settings-item::before/)
 assert.match(styles, /inset:\s*0 12px auto 52px/)
-assert.match(styles, /html\[data-theme='light'\]\[data-scheme='ink'\] \.paper-settings-root/)
-assert.match(styles, /html\[data-theme='dark'\]\[data-scheme='ink'\] \.paper-settings-root/)
+// 设置页不再为「墨问」方案写死一套宣纸色：底色统一来自语义层 --surface-*，
+// 这样「我的」与状态栏、其它设置页、阅读历史才是同一块画布。
+assert.doesNotMatch(styles, /html\[data-theme='(light|dark)'\]\[data-scheme='ink'\] \.paper-settings-root/)
+assert.match(styles, /--paper-bg:\s*var\(--surface-canvas\)/)
+assert.match(styles, /--paper-surface:\s*var\(--surface-raised\)/)
+assert.match(styles, /--paper-text:\s*var\(--text-primary\)/)
 assert.doesNotMatch(styles, /\.paper-settings-shell\s+button\s*\{[^}]*min-height\s*:/s)
 
 assert.doesNotMatch(styles, /color-mix\(/, '避免旧版 WebView 构建错误转换含变量的 color-mix')

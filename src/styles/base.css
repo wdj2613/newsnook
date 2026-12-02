@@ -40,7 +40,7 @@
   --font-reader-serif: 'Noto Serif SC', 'Songti SC', 'SimSun', serif;
   --font-reader-system: system-ui, 'PingFang SC', 'Microsoft YaHei', sans-serif;
 
-  --reader-font-size: 15.5px;
+  --reader-font-size: 15.0px;
   --reader-line-height: 1.9;
   --reader-paragraph-gap: 1.1em;
   --reader-font-family: var(--font-reader-sans);

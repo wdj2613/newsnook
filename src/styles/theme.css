@@ -1,7 +1,10 @@
 /*
- * 语义色只在这里声明一层间接引用：ink 系是承托面，paper 系是落在其上的字。
+ * 语义色在这里声明一层间接引用：ink 系是承托面，paper 系是落在其上的字。
  * 真正的色值放在下方 --tone-* 里按主题切换，因此 bg-ink / text-paper 等类
  * 无需区分明暗，任何子树也能通过 data-theme 局部改写。
+ *
+ * 页面只允许使用语义层（--surface-* / --rule* / --text-* / --accent-*），
+ * 实现细节与唯一取值见 docs/design-system.md。
  *
  * 注意：@theme 里的 --color-* 会在 :root 上被算成具体色并向下继承。
  * 子树若只改 --tone-*，text-paper 等仍会拿到祖先已解析的旧色（昼读下播放器控件变墨色）。
@@ -18,11 +21,71 @@
   --color-cinnabar-soft: var(--tone-cinnabar-soft);
   --color-haze: var(--tone-haze);
 
+  /* 语义面色：与 --tone-* 解耦的唯一入口，见 docs/design-system.md */
+  --color-canvas: var(--tone-ink);
+  --color-raised: var(--tone-ink-raised);
+  --color-sunken: var(--tone-ink-deep);
+  --color-rule: var(--tone-haze);
+
   --font-display: 'Instrument Serif', 'Noto Serif SC', 'Songti SC', serif;
   --font-body: 'Noto Sans SC', 'PingFang SC', system-ui, sans-serif;
   --font-mono: 'JetBrains Mono', 'SFMono-Regular', ui-monospace, monospace;
 
   --ease-ink: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/*
+ * 字号只有六档，全部整数 px：text-title / text-heading / text-body / text-ui / text-meta / text-label。
+ * 页面不得再写 text-[13px] 这类任意值（scripts/design-token-audit.test.ts 会拦）。
+ *
+ * 只固定字号，不强加 line-height / font-weight：行高与字重继续由组件按场景显式写
+ * （leading-*、font-*），否则批量替换会覆盖掉阅读器的精细排版。
+ * 阅读正文的 --reader-font-size 是独立体系，不属于这六档。
+ */
+@theme {
+  --text-title: 22px;
+  --text-heading: 16px;
+  --text-body: 15px;
+  --text-ui: 14px;
+  --text-meta: 12px;
+  --text-label: 10.5px;
+}
+
+/* 语义层：颜色只从这里被页面使用。--surface-* / --rule* / --text-* / --accent-* / --scrim */
+:root,
+[data-theme] {
+  --surface-canvas: var(--tone-ink);
+  --surface-raised: var(--tone-ink-raised);
+  --surface-sunken: var(--tone-ink-deep);
+  --surface-overlay: var(--tone-ink-raised);
+
+  /* bg-canvas/60 这类透明度语法在构建期会被降级成 rgb(var(--tone-<name>-rgb) / α)，
+     所以语义色必须同时提供 RGB 三元组，否则整条声明失效。 */
+  --tone-canvas-rgb: var(--tone-ink-rgb);
+  --tone-raised-rgb: var(--tone-ink-raised-rgb);
+  --tone-sunken-rgb: var(--tone-ink-deep-rgb);
+  --tone-rule-rgb: var(--tone-paper-rgb);
+
+  --rule: var(--tone-haze);
+  --rule-strong: rgb(var(--tone-paper-rgb) / 0.18);
+
+  --text-primary: var(--tone-paper);
+  --text-secondary: var(--tone-paper-muted);
+  --text-tertiary: var(--tone-paper-faint);
+
+  --accent: var(--tone-cinnabar);
+  --accent-2: var(--tone-cinnabar-soft);
+  --accent-border: rgb(var(--tone-cinnabar-rgb) / 0.3);
+  --accent-wash: rgb(var(--tone-cinnabar-rgb) / 0.12);
+  --accent-on: var(--tone-ink);
+
+  --scrim: rgb(var(--tone-ink-rgb) / 0.6);
+  /* 视频/图片信箱黑：媒体区域不属于主题画布，全 App 只用这一个值 */
+  --media-letterbox: #0c0d10;
+  /* 状态色：唯一允许的非主题信号色（播放器充电中），不做通用成功色使用 */
+  --status-positive: #4ade80;
+  --hover-surface: rgb(var(--tone-paper-rgb) / 0.06);
+  --pressed-surface: rgb(var(--tone-paper-rgb) / 0.1);
 }
 
 /* 夜读（默认）：冷墨底 + 暖纸字 */

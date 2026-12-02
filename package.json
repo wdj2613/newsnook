@@ -13,6 +13,7 @@
     "build": "npm run build:contracts && tsc -b && vite build",
     "lint": "oxlint",
     "test:settings-focus": "node scripts/settings-focus.test.mjs",
+    "test:design-token": "npx tsx scripts/design-token-audit.test.ts",
     "test:webdav-config": "npx tsx scripts/webdav-config.test.ts",
     "test:webdav-sync-scopes": "npx tsx scripts/webdav-sync-scopes.test.ts && npx tsx scripts/webdav-sync-ui.test.ts",
     "test:wiki": "tsx scripts/wiki-selection-ui.test.tsx && tsx scripts/wiki-settings-ui.test.tsx && tsx scripts/wiki-encyclopedia.test.ts && tsx scripts/wiki-library.test.ts && tsx scripts/wiki-baidu.test.ts && tsx scripts/wiki-baidu-browser.test.ts && tsx scripts/wiki-baidu-probe.test.ts",

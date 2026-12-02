@@ -42,8 +42,8 @@ export function WikiSettingsScreen({ onBack }: { onBack: () => void }) {
           <li className="bg-ink">
             <div className="page-x flex min-h-[56px] items-center justify-between gap-3 py-3 text-left">
               <span className="min-w-0">
-                <span className="block text-[14px] text-paper">启用划词百科</span>
-                <span className="mt-0.5 block text-[11px] leading-relaxed text-paper-faint">关闭后保留系统选词菜单</span>
+                <span className="block text-ui text-paper">启用划词百科</span>
+                <span className="mt-0.5 block text-meta leading-relaxed text-paper-faint">关闭后保留系统选词菜单</span>
               </span>
               <ToggleSwitch
                 checked={settings.enabled}
@@ -60,8 +60,8 @@ export function WikiSettingsScreen({ onBack }: { onBack: () => void }) {
               className="page-x flex min-h-[56px] w-full items-center gap-3 py-3 text-left transition-colors hover:bg-ink-raised/30"
             >
               <span className="min-w-0 flex-1">
-                <span className="block text-[14px] text-paper">默认百科源</span>
-                <span className="mt-0.5 block truncate font-mono text-[10px] text-paper-faint">
+                <span className="block text-ui text-paper">默认百科源</span>
+                <span className="mt-0.5 block truncate font-mono text-label text-paper-faint">
                   {getEncyclopediaProvider(settings.providerId).name}
                 </span>
               </span>
@@ -71,8 +71,8 @@ export function WikiSettingsScreen({ onBack }: { onBack: () => void }) {
           <li className="bg-ink">
             <div className="page-x flex min-h-[56px] items-center justify-between gap-3 py-3 text-left">
               <span className="min-w-0">
-                <span className="block text-[14px] text-paper">选中文字后直接打开词条</span>
-                <span className="mt-0.5 block text-[11px] leading-relaxed text-paper-faint">关闭时先显示划词工具栏，由你决定是否查询</span>
+                <span className="block text-ui text-paper">选中文字后直接打开词条</span>
+                <span className="mt-0.5 block text-meta leading-relaxed text-paper-faint">关闭时先显示划词工具栏，由你决定是否查询</span>
               </span>
               <ToggleSwitch
                 checked={settings.directLookup}
@@ -84,7 +84,7 @@ export function WikiSettingsScreen({ onBack }: { onBack: () => void }) {
           <li className="bg-ink">
             <div className="page-x flex min-h-[56px] items-center justify-between gap-3 py-3 text-left">
               <span className="min-w-0">
-                <span className="block text-[14px] text-paper">中文维基未收录时尝试英文维基</span>
+                <span className="block text-ui text-paper">中文维基未收录时尝试英文维基</span>
               </span>
               <ToggleSwitch
                 checked={settings.fallbackEnglish}

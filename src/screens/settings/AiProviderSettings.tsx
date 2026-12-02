@@ -56,7 +56,7 @@ function Field({
 }) {
   return (
     <label className="block">
-      <span className="mb-1.5 block font-mono text-[10px] tracking-[0.12em] text-paper-faint">
+      <span className="mb-1.5 block font-mono text-label tracking-[0.12em] text-paper-faint">
         {label}
       </span>
       <span className="flex min-h-11 items-center rounded-xl border border-haze bg-ink px-3.5 focus-within:border-cinnabar/55">
@@ -72,7 +72,7 @@ function Field({
           autoCorrect="off"
           onChange={(event: ChangeEvent<HTMLInputElement>) => onChange(event.target.value)}
           onBlur={onBlur}
-          className="min-w-0 flex-1 bg-transparent py-2.5 text-[13px] text-paper outline-none placeholder:text-paper-faint/65"
+          className="min-w-0 flex-1 bg-transparent py-2.5 text-ui text-paper outline-none placeholder:text-paper-faint/65"
         />
         {suffix}
       </span>
@@ -242,7 +242,7 @@ export function AiProviderSettings({ prefs, onChange }: Props) {
   return (
     <>
       <SettingsSection variant="plain" title="AI 提供商">
-        <p className="page-x pb-3 font-mono text-[10px] leading-relaxed tracking-[0.08em] text-paper-faint">
+        <p className="page-x pb-3 font-body text-label leading-relaxed tracking-[0.08em] text-paper-faint">
           可添加多个 OpenAI 兼容接口。名称、Base URL 与 Key 属于提供商；具体 Model 由下方每项功能单独选择。
         </p>
         <ul className="divide-y divide-haze border-y border-haze">
@@ -263,8 +263,8 @@ export function AiProviderSettings({ prefs, onChange }: Props) {
                   >
                     <ServerCog size={16} strokeWidth={1.6} className="shrink-0 text-paper-muted" />
                     <span className="min-w-0 flex-1">
-                      <span className="block truncate text-[14px] text-paper">{displayName}</span>
-                      <span className="mt-0.5 block truncate font-mono text-[9.5px] text-paper-faint">
+                      <span className="block truncate text-ui text-paper">{displayName}</span>
+                      <span className="mt-0.5 block truncate font-mono text-label text-paper-faint">
                         {provider.endpoint || '尚未填写 Base URL'}
                       </span>
                     </span>
@@ -328,8 +328,8 @@ export function AiProviderSettings({ prefs, onChange }: Props) {
                     />
                     <label className="flex items-center justify-between gap-4 rounded-xl border border-haze bg-ink px-3.5 py-3">
                       <span className="min-w-0">
-                        <span className="block text-[13px] text-paper">允许明文 HTTP API</span>
-                        <span className="mt-0.5 block text-[11px] leading-relaxed text-paper-faint">
+                        <span className="block text-ui text-paper">允许明文 HTTP API</span>
+                        <span className="mt-0.5 block text-meta leading-relaxed text-paper-faint">
                           仅 Android 原生请求可用。密钥和内容未经加密，仅对可信的自建服务开启。
                         </span>
                       </span>
@@ -343,8 +343,8 @@ export function AiProviderSettings({ prefs, onChange }: Props) {
                     </label>
                     <label className="flex items-center justify-between gap-4 rounded-xl border border-haze bg-ink px-3.5 py-3">
                       <span className="min-w-0">
-                        <span className="block text-[13px] text-paper">支持 AI TTS</span>
-                        <span className="mt-0.5 block font-mono text-[9.5px] leading-relaxed text-paper-faint">
+                        <span className="block text-ui text-paper">支持 AI TTS</span>
+                        <span className="mt-0.5 block font-body text-label leading-relaxed text-paper-faint">
                           仅在该接口明确兼容 /audio/speech 时开启
                         </span>
                       </span>
@@ -395,8 +395,8 @@ export function AiProviderSettings({ prefs, onChange }: Props) {
                 >
                   <Icon size={16} strokeWidth={1.6} className="shrink-0 text-paper-muted" />
                   <span className="min-w-0 flex-1">
-                    <span className="block text-[14px] text-paper">{feature.title}</span>
-                    <span className="mt-0.5 block truncate font-mono text-[9.5px] text-paper-faint">
+                    <span className="block text-ui text-paper">{feature.title}</span>
+                    <span className="mt-0.5 block truncate font-mono text-label text-paper-faint">
                       {provider.name}
                       {selection.model ? ` · ${selection.model}` : ' · 未选模型'}
                     </span>
@@ -410,7 +410,7 @@ export function AiProviderSettings({ prefs, onChange }: Props) {
                 {expanded && (
                   <div className="page-x space-y-3 border-t border-haze/70 bg-ink-raised/35 px-0 pb-4 pt-3">
                     <div>
-                      <span className="mb-1.5 block font-mono text-[10px] tracking-[0.12em] text-paper-faint">
+                      <span className="mb-1.5 block font-body text-label tracking-[0.12em] text-paper-faint">
                         AI 提供商
                       </span>
                       <button
@@ -421,7 +421,7 @@ export function AiProviderSettings({ prefs, onChange }: Props) {
                         className="flex h-11 w-full items-center gap-2 rounded-xl border border-haze bg-ink px-3.5 text-left transition-colors hover:border-cinnabar/40"
                       >
                         <ServerCog size={15} strokeWidth={1.6} className="shrink-0 text-paper-faint" />
-                        <span className="min-w-0 flex-1 truncate text-[13px] text-paper">{provider.name}</span>
+                        <span className="min-w-0 flex-1 truncate text-ui text-paper">{provider.name}</span>
                         <ChevronDown size={15} strokeWidth={1.8} className="shrink-0 text-paper-faint" />
                       </button>
                     </div>
@@ -475,7 +475,7 @@ export function AiProviderSettings({ prefs, onChange }: Props) {
 
                     {modelListMessage && modelPicker === feature.id && (
                       <p
-                        className={`text-[11px] leading-relaxed ${modelListState === 'error' ? 'text-cinnabar-soft' : 'text-paper-faint'}`}
+                        className={`text-meta leading-relaxed ${modelListState === 'error' ? 'text-cinnabar-soft' : 'text-paper-faint'}`}
                       >
                         {modelListMessage}
                       </p>
@@ -499,7 +499,7 @@ export function AiProviderSettings({ prefs, onChange }: Props) {
                         </SettingsButton>
                         {testMessage && (
                           <p
-                            className={`text-[11px] leading-relaxed ${testState === 'error' ? 'text-cinnabar-soft' : 'text-paper-faint'}`}
+                            className={`text-meta leading-relaxed ${testState === 'error' ? 'text-cinnabar-soft' : 'text-paper-faint'}`}
                           >
                             {testMessage}
                           </p>

@@ -97,7 +97,7 @@ export const WatchArticleFeed = memo(function WatchArticleFeed({
         grouped.map(([bucket, items]) => (
           <section className="editorial-feed-day-group" key={bucket}>
             <div className="editorial-feed-day page-x flex items-center gap-2.5 pt-5 pb-2 lg:px-6 xl:px-8 2xl:px-10">
-              <span className="font-mono text-[11px] font-medium tracking-[0.18em] text-paper-muted/90">{bucket}</span>
+              <span className="font-mono text-meta font-medium tracking-[0.18em] text-paper-muted/90">{bucket}</span>
               <span className="h-px w-8 bg-gradient-to-r from-haze/80 to-transparent" aria-hidden="true" />
             </div>
             <ul className="editorial-feed-rows divide-y divide-haze/35">
@@ -116,7 +116,7 @@ export const WatchArticleFeed = memo(function WatchArticleFeed({
           {grouped.map(([bucket, items]) => (
             <section className="editorial-feed-day-group" key={bucket}>
               <div className="editorial-feed-day flex items-center gap-2.5 pt-5 pb-2">
-                <span className="font-mono text-[11px] font-medium tracking-[0.18em] text-paper-muted/90">{bucket}</span>
+                <span className="font-mono text-meta font-medium tracking-[0.18em] text-paper-muted/90">{bucket}</span>
                 <span className="h-px w-8 bg-gradient-to-r from-haze/80 to-transparent" aria-hidden="true" />
               </div>
               <ul className="editorial-feed-rows divide-y divide-haze/35">

@@ -71,7 +71,7 @@ export const ReaderTranslationBar = memo(function ReaderTranslationBar({
               }`}
             >
               <Icon size={12.5} strokeWidth={active ? 2 : 1.6} />
-              <span className="font-display text-[12px] leading-none tracking-[0.02em]">
+              <span className="font-display text-meta leading-none tracking-[0.02em]">
                 {label}
               </span>
             </button>

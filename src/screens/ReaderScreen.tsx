@@ -1401,7 +1401,7 @@ export function ReaderScreen({
 
       {hudLabel && (
         <div
-          className="pointer-events-none absolute left-1/2 top-[40%] z-30 -translate-x-1/2 rounded-full border border-haze bg-ink/92 px-3.5 py-1.5 font-mono text-[12px] text-paper shadow-lg backdrop-blur-md"
+          className="pointer-events-none absolute left-1/2 top-[40%] z-30 -translate-x-1/2 rounded-full border border-haze bg-ink/92 px-3.5 py-1.5 font-mono text-meta text-paper shadow-lg backdrop-blur-md"
           role="status"
           aria-live="polite"
         >
@@ -1422,7 +1422,7 @@ export function ReaderScreen({
             <button type="button" onClick={onClose} aria-label="返回列表" className="flex h-9 w-9 shrink-0 items-center justify-center hover:text-paper">
               <ArrowLeft size={18} strokeWidth={1.6} className="text-paper" />
             </button>
-            <span className="min-w-0 flex-1 truncate text-center font-mono text-[10px] lg:text-[11px] tracking-[0.18em] text-paper-faint">
+            <span className="min-w-0 flex-1 truncate text-center font-mono text-label lg:text-meta tracking-[0.18em] text-paper-faint">
               {article.sourceName}
             </span>
             <div className="flex shrink-0 items-center gap-1">
@@ -1455,7 +1455,7 @@ export function ReaderScreen({
                   />
                 )}
                 <span
-                  className={`font-mono text-[10px] tracking-[0.08em] ${
+                  className={`font-mono text-label tracking-[0.08em] ${
                     showTranslation ? 'text-cinnabar-soft font-medium' : 'text-paper-muted'
                   }`}
                 >
@@ -1499,7 +1499,7 @@ export function ReaderScreen({
                     />
                   )}
                   <span
-                    className={`font-mono text-[10px] tracking-[0.08em] ${
+                    className={`font-mono text-label tracking-[0.08em] ${
                       speedReadOpen || speedReadState === 'loading' ? 'text-cinnabar-soft' : 'text-paper-muted'
                     }`}
                   >
@@ -1525,7 +1525,7 @@ export function ReaderScreen({
                   />
                 )}
                 <span
-                  className={`hidden font-mono text-[10px] tracking-[0.08em] min-[430px]:inline ${
+                  className={`hidden font-mono text-label tracking-[0.08em] min-[430px]:inline ${
                     readAloudCurrent && readAloudState !== 'idle' ? 'text-cinnabar-soft' : 'text-paper-muted'
                   }`}
                 >
@@ -1552,7 +1552,7 @@ export function ReaderScreen({
                   className={favorited ? 'text-cinnabar' : 'text-paper-muted'}
                 />
                 <span
-                  className={`hidden font-mono text-[10px] tracking-[0.08em] min-[390px]:inline ${
+                  className={`hidden font-mono text-label tracking-[0.08em] min-[390px]:inline ${
                     favorited ? 'text-cinnabar-soft' : 'text-paper-muted'
                   }`}
                 >
@@ -1571,7 +1571,7 @@ export function ReaderScreen({
                 ) : (
                   <BookmarkPlus size={14} strokeWidth={1.7} className="text-paper-muted" />
                 )}
-                <span className={`hidden font-mono text-[10px] tracking-[0.08em] min-[390px]:inline ${saved ? 'text-cinnabar-soft' : 'text-paper-muted'}`}>
+                <span className={`hidden font-mono text-label tracking-[0.08em] min-[390px]:inline ${saved ? 'text-cinnabar-soft' : 'text-paper-muted'}`}>
                   {saved ? '已稍后读' : '稍后读'}
                 </span>
               </button>
@@ -1583,7 +1583,7 @@ export function ReaderScreen({
                   className="flex h-9 items-center gap-1 px-1 text-paper-muted hover:text-cinnabar transition-colors duration-200"
                 >
                   <MessageSquare size={14} strokeWidth={1.7} className={commentsOpen ? 'text-cinnabar' : 'text-paper-muted'} />
-                  <span className={`font-mono text-[10px] tracking-[0.08em] ${commentsOpen ? 'text-cinnabar-soft' : 'text-paper-muted'}`}>
+                  <span className={`font-mono text-label tracking-[0.08em] ${commentsOpen ? 'text-cinnabar-soft' : 'text-paper-muted'}`}>
                     {commentCount != null && commentCount > 0 ? commentCount : '跟贴'}
                   </span>
                 </button>
@@ -1631,7 +1631,7 @@ export function ReaderScreen({
 
             {/* 标题在正文抽取期间就已就位，不随加载状态闪烁 */}
             <div className="editorial-reader-heading page-x lg:px-8 pt-4">
-              <span className="flex items-center gap-2 font-mono text-[10px] tracking-[0.16em] text-cinnabar-soft">
+              <span className="flex items-center gap-2 font-mono text-label tracking-[0.16em] text-cinnabar-soft">
                 <span className="h-px w-5 bg-cinnabar" aria-hidden />
                 {articleRelativeTime(article)}
               </span>
@@ -1642,13 +1642,13 @@ export function ReaderScreen({
                 </p>
               )}
               {/* 预留一行高度，正文来源确定后填入，避免标题区抖动 */}
-              <p className="mt-3 h-[13px] font-mono text-[10px] leading-[13px] tracking-[0.12em] text-paper-faint">
+              <p className="mt-3 h-[13px] font-mono text-label leading-[13px] tracking-[0.12em] text-paper-faint">
                 {sourceHint}
               </p>
               {isBlockedBody && loadState === 'ready' && (
                 <div
                   role="status"
-                  className="mt-3.5 rounded-2xl border border-haze bg-ink-raised/80 p-3.5 text-[12.5px] leading-relaxed text-paper-muted"
+                  className="mt-3.5 rounded-2xl border border-haze bg-ink-raised/80 p-3.5 text-meta leading-relaxed text-paper-muted"
                 >
                   <p className="text-paper">
                     原站正文暂不可读取，目前仅有订阅源摘要，可在浏览器核对原文。
@@ -1658,7 +1658,7 @@ export function ReaderScreen({
                       <button
                         type="button"
                         onClick={openOriginal}
-                        className="inline-flex items-center gap-1.5 rounded-lg bg-cinnabar px-3 py-1.5 font-mono text-[11px] font-medium text-white hover:bg-cinnabar-soft active:scale-95 transition-all"
+                        className="inline-flex items-center gap-1.5 rounded-lg bg-cinnabar px-3 py-1.5 font-body text-meta font-medium text-white hover:bg-cinnabar-soft active:scale-95 transition-all"
                       >
                         <Globe size={12} strokeWidth={2} />
                         打开原文
@@ -1667,7 +1667,7 @@ export function ReaderScreen({
                     <button
                       type="button"
                       onClick={() => setRetryToken((token) => token + 1)}
-                      className="inline-flex items-center gap-1.5 rounded-lg border border-haze bg-ink px-3 py-1.5 font-mono text-[11px] text-paper-muted hover:text-paper active:scale-95 transition-all"
+                      className="inline-flex items-center gap-1.5 rounded-lg border border-haze bg-ink px-3 py-1.5 font-body text-meta text-paper-muted hover:text-paper active:scale-95 transition-all"
                     >
                       <RefreshCw size={12} strokeWidth={2} />
                       重新抽取
@@ -1676,7 +1676,7 @@ export function ReaderScreen({
                 </div>
               )}
               {(showTranslation || translationState === 'loading') && (
-                <p className="mt-2 font-mono text-[9.5px] tracking-[0.1em] text-cinnabar-soft">
+                <p className="mt-2 font-mono text-label tracking-[0.1em] text-cinnabar-soft">
                   {translationState === 'loading'
                     ? `${translationProviderLabel(translationPrefs.provider)} 正在翻译正文…`
                     : translationState === 'error'
@@ -1685,14 +1685,14 @@ export function ReaderScreen({
                 </p>
               )}
               {showTranslation && translated?.usedFallback && translationState === 'idle' && (
-                <p className="mt-2 font-mono text-[9.5px] tracking-[0.08em] text-paper-faint">
+                <p className="mt-2 font-body text-label tracking-[0.08em] text-paper-faint">
                   未可靠识别原文语言，已按英语翻译
                 </p>
               )}
               {translationError && (
                 <div
                   role="alert"
-                  className="mt-3.5 flex items-start justify-between gap-3 rounded-2xl border border-cinnabar/35 bg-cinnabar/10 p-3.5 text-[12px] leading-relaxed text-cinnabar-soft shadow-sm"
+                  className="mt-3.5 flex items-start justify-between gap-3 rounded-2xl border border-cinnabar/35 bg-cinnabar/10 p-3.5 text-meta leading-relaxed text-cinnabar-soft shadow-sm"
                 >
                   <div className="min-w-0 flex-1">
                     <p className="break-words font-medium">{translationError}</p>
@@ -1704,7 +1704,7 @@ export function ReaderScreen({
                           setTranslationError('')
                           void toggleTranslation()
                         }}
-                        className="inline-flex items-center gap-1 rounded-lg border border-cinnabar/50 bg-cinnabar/15 px-2.5 py-1 font-mono text-[11px] font-medium text-cinnabar-soft hover:bg-cinnabar/25 active:scale-95 transition-all"
+                        className="inline-flex items-center gap-1 rounded-lg border border-cinnabar/50 bg-cinnabar/15 px-2.5 py-1 font-body text-meta font-medium text-cinnabar-soft hover:bg-cinnabar/25 active:scale-95 transition-all"
                       >
                         <RefreshCw size={11} strokeWidth={2} />
                         重试翻译
@@ -1719,7 +1719,7 @@ export function ReaderScreen({
                           setTranslationError('')
                           setTranslationState('idle')
                         }}
-                        className="inline-flex items-center gap-1 rounded-lg border border-haze bg-ink-raised px-2.5 py-1 font-mono text-[11px] text-paper-muted hover:text-paper active:scale-95 transition-all"
+                        className="inline-flex items-center gap-1 rounded-lg border border-haze bg-ink-raised px-2.5 py-1 font-body text-meta text-paper-muted hover:text-paper active:scale-95 transition-all"
                       >
                         显示原文
                       </button>
@@ -1813,15 +1813,15 @@ export function ReaderScreen({
 
               {loadState === 'error' && (
                 <div className="rounded-2xl border border-haze bg-ink-raised/80 px-5 py-6">
-                  <p className="font-display text-[20px] text-paper">正文暂时未能展开</p>
-                  <p className="mt-2 text-[13px] leading-relaxed text-paper-muted">
+                  <p className="font-display text-title text-paper">正文暂时未能展开</p>
+                  <p className="mt-2 text-ui leading-relaxed text-paper-muted">
                     {error || '网络或站点限制导致抽取失败。可重试，或在浏览器打开原文。'}
                   </p>
                   <div className="mt-5 flex flex-wrap gap-2">
                     <button
                       type="button"
                       onClick={() => setRetryToken((value) => value + 1)}
-                      className="inline-flex items-center gap-2 rounded-full border border-cinnabar/50 bg-cinnabar/15 px-4 py-2.5 text-[13px] text-paper"
+                      className="inline-flex items-center gap-2 rounded-full border border-cinnabar/50 bg-cinnabar/15 px-4 py-2.5 text-ui text-paper"
                     >
                       <RefreshCw size={14} strokeWidth={1.7} className="text-cinnabar-soft" />
                       重新抽取正文
@@ -1830,7 +1830,7 @@ export function ReaderScreen({
                       <button
                         type="button"
                         onClick={openOriginal}
-                        className="inline-flex items-center gap-2 rounded-full border border-haze px-4 py-2.5 text-[13px] text-paper-muted"
+                        className="inline-flex items-center gap-2 rounded-full border border-haze px-4 py-2.5 text-ui text-paper-muted"
                       >
                         <Globe size={14} strokeWidth={1.7} />
                         浏览器打开原文
@@ -1892,7 +1892,7 @@ export function ReaderScreen({
               {loadState === 'ready' && (
                 <div data-reader-block className="mt-8">
                   <div className="h-px w-full bg-haze" />
-                  <p className="mt-4 font-mono text-[10px] leading-relaxed text-paper-faint">
+                  <p className="mt-4 font-mono text-label leading-relaxed text-paper-faint">
                     来源 {article.sourceName}
                     <br />
                     {resolvedOriginUrl || article.originUrl || '原文地址缺失'}
@@ -1916,17 +1916,17 @@ export function ReaderScreen({
                         <MessageSquare size={20} />
                       </div>
                       <div className="min-w-0 text-left">
-                        <h3 className="text-[14px] font-semibold text-paper group-hover:text-cinnabar transition">
+                        <h3 className="text-ui font-semibold text-paper group-hover:text-cinnabar transition">
                           网友精彩跟贴与讨论
                         </h3>
-                        <p className="mt-0.5 font-mono text-[11px] text-paper-faint truncate">
+                        <p className="mt-0.5 font-mono text-meta text-paper-faint truncate">
                           {commentCount != null && commentCount > 0
                             ? `共 ${commentCount} 条跟贴互动 · 点击展开热评与盖楼`
                             : '点击展开网友观点与最新讨论'}
                         </p>
                       </div>
                     </div>
-                    <span className="shrink-0 rounded-full border border-haze bg-ink px-3 py-1.5 font-mono text-[11px] font-medium text-paper-muted group-hover:border-cinnabar/40 group-hover:text-cinnabar transition">
+                    <span className="shrink-0 rounded-full border border-haze bg-ink px-3 py-1.5 font-body text-meta font-medium text-paper-muted group-hover:border-cinnabar/40 group-hover:text-cinnabar transition">
                       展开讨论 →
                     </span>
                   </div>
@@ -1998,11 +1998,11 @@ export function ReaderScreen({
           aria-live="polite"
         >
           {toast ? (
-            <span className="rounded-full border border-haze bg-ink/95 px-3.5 py-2 font-mono text-[11.5px] text-paper shadow-xl backdrop-blur-md">
+            <span className="rounded-full border border-haze bg-ink/95 px-3.5 py-2 font-mono text-meta text-paper shadow-xl backdrop-blur-md">
               {toast}
             </span>
           ) : (
-            <span className="pointer-events-auto flex items-center gap-2 rounded-full border border-haze bg-ink/95 px-3.5 py-2 font-mono text-[11.5px] text-paper shadow-xl backdrop-blur-md">
+            <span className="pointer-events-auto flex items-center gap-2 rounded-full border border-haze bg-ink/95 px-3.5 py-2 font-body text-meta text-paper shadow-xl backdrop-blur-md">
               已回到上次阅读位置
               <button
                 type="button"
@@ -2064,7 +2064,7 @@ export function ReaderScreen({
             <div className="flex size-6 shrink-0 items-center justify-center rounded-full bg-cinnabar/15 text-cinnabar group-hover:bg-cinnabar group-hover:text-white transition">
               <MessageSquare size={13} strokeWidth={2} />
             </div>
-            <span className="font-mono text-[12px] font-medium tracking-[0.03em] text-paper">
+            <span className="font-body text-meta font-medium tracking-[0.03em] text-paper">
               {commentCount != null && commentCount > 0 ? (
                 <>
                   <span className="text-cinnabar font-semibold">{commentCount}</span> 跟贴
@@ -2143,7 +2143,7 @@ const ArticleProseHtml = memo(function ArticleProseHtml({
 function ReaderSkeleton() {
   return (
     <div aria-hidden>
-      <div className="flex items-center gap-2 pb-6 font-mono text-[10px] tracking-[0.2em] text-paper-faint">
+      <div className="flex items-center gap-2 pb-6 font-mono text-label tracking-[0.2em] text-paper-faint">
         <span
           className="block h-1.5 w-1.5 rounded-full bg-cinnabar"
           style={{ animation: 'ink-pulse 1.4s var(--ease-ink) infinite' }}

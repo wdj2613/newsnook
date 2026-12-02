@@ -32,12 +32,15 @@ function isStepTargetVisible(selector: string): boolean {
   return Boolean(element && element.getClientRects().length > 0)
 }
 
-/** 昼读用暖墨压底，夜读维持纯黑，避免浅色纸面上盖出冷灰 */
+/**
+ * 遮罩取当前主题的画布色，明暗都压在纸面本色的深调上，
+ * 不再分别写死暖墨与纯黑（那是换主题后会露出异色的老办法）。
+ */
 function overlayConfig(): Pick<Config, 'overlayColor' | 'overlayOpacity'> {
+  const styles = getComputedStyle(document.documentElement)
+  const canvas = styles.getPropertyValue('--tone-ink').trim() || 'rgb(0 0 0)'
   const light = document.documentElement.dataset.theme === 'light'
-  return light
-    ? { overlayColor: '#241f18', overlayOpacity: 0.45 }
-    : { overlayColor: '#000000', overlayOpacity: 0.62 }
+  return { overlayColor: canvas, overlayOpacity: light ? 0.45 : 0.62 }
 }
 
 /**

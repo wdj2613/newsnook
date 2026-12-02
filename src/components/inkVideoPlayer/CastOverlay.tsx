@@ -99,7 +99,7 @@ export function CastOverlay({
     <div
       data-theme="dark"
       data-no-page-tap=""
-      className="ink-player-cast-dialog fixed inset-0 z-[140] flex items-end justify-center bg-black/40 md:items-center md:p-4"
+      className="ink-player-cast-dialog fixed inset-0 z-[140] flex items-end justify-center bg-canvas/40 md:items-center md:p-4"
       role="presentation"
       onClick={onClose}
     >
@@ -126,10 +126,10 @@ export function CastOverlay({
             <Cast size={18} strokeWidth={2} />
           </span>
           <div className="min-w-0 flex-1">
-            <h3 className="truncate text-[16px] font-medium">
+            <h3 className="truncate text-heading font-medium">
               {session ? session.deviceName : '投屏到设备'}
             </h3>
-            <p className="mt-0.5 text-[11px] text-paper/55">
+            <p className="mt-0.5 text-meta text-paper/55">
               {session ? stateLabel : '搜索同一局域网内的电视和播放器'}
             </p>
           </div>
@@ -155,7 +155,7 @@ export function CastOverlay({
         </div>
 
         {error && (
-          <div className="mx-4 mt-3 rounded-xl border border-cinnabar/30 bg-cinnabar/10 px-3 py-2 text-[12px] leading-relaxed text-cinnabar-soft">
+          <div className="mx-4 mt-3 rounded-xl border border-cinnabar/30 bg-cinnabar/10 px-3 py-2 text-meta leading-relaxed text-cinnabar-soft">
             {error}
           </div>
         )}
@@ -165,14 +165,14 @@ export function CastOverlay({
             {searching && devices.length === 0 && (
               <div className="flex min-h-36 flex-col items-center justify-center gap-2 text-paper/60">
                 <LoaderCircle size={22} className="animate-spin" />
-                <span className="text-[12px]">正在搜索局域网投屏设备…</span>
+                <span className="text-meta">正在搜索局域网投屏设备…</span>
               </div>
             )}
 
             {!searching && devices.length === 0 && (
               <div className="flex min-h-36 flex-col items-center justify-center gap-2 px-6 text-center text-paper/55">
                 <Tv2 size={28} strokeWidth={1.5} />
-                <p className="text-[12px] leading-relaxed">
+                <p className="text-meta leading-relaxed">
                   未发现可投屏设备。请确认手机和电视连接同一局域网，并在电视上开启投屏或 DLNA。
                 </p>
               </div>
@@ -196,8 +196,8 @@ export function CastOverlay({
                       <Tv2 size={20} strokeWidth={1.8} />
                     </span>
                     <span className="min-w-0 flex-1">
-                      <span className="block truncate text-[14px] font-medium">{device.name}</span>
-                      <span className="mt-0.5 block truncate text-[11px] text-paper/50">
+                      <span className="block truncate text-ui font-medium">{device.name}</span>
+                      <span className="mt-0.5 block truncate text-meta text-paper/50">
                         {details || device.address}
                       </span>
                     </span>
@@ -214,17 +214,17 @@ export function CastOverlay({
         ) : (
           <div className="px-5 py-5">
             <div className="mb-4 rounded-2xl border border-paper/10 bg-paper/5 px-3.5 py-3">
-              <div className="text-[12px] font-medium text-paper/90">
+              <div className="text-meta font-medium text-paper/90">
                 {session.mode === 'direct' ? '电视独立播放' : '兼容模式'}
               </div>
-              <p className="mt-1 text-[11px] leading-relaxed text-paper/55">
+              <p className="mt-1 text-meta leading-relaxed text-paper/55">
                 {session.mode === 'direct'
                   ? '电视已直接连接视频源。手机可以熄屏、退出应用或关机，不影响电视继续播放。'
                   : '当前视频需要手机兼容中转。可以熄屏或退出应用，请保持手机开机并连接当前 Wi-Fi。'}
               </p>
             </div>
 
-            <div className="rounded-2xl bg-black/25 px-4 py-4">
+            <div className="rounded-2xl bg-canvas/25 px-4 py-4">
               <input
                 type="range"
                 min={0}
@@ -242,7 +242,7 @@ export function CastOverlay({
                   }
                 }}
               />
-              <div className="mt-1 flex justify-between font-mono text-[11px] tabular-nums text-paper/55">
+              <div className="mt-1 flex justify-between font-mono text-meta tabular-nums text-paper/55">
                 <span>{formatTime(seekValue)}</span>
                 <span>{formatTime(total)}</span>
               </div>
@@ -297,7 +297,7 @@ export function CastOverlay({
                       }
                     }}
                   />
-                  <span className="w-9 text-right font-mono text-[11px] text-paper/55">
+                  <span className="w-9 text-right font-mono text-meta text-paper/55">
                     {Math.round(volumeValue * 100)}%
                   </span>
                 </div>
@@ -307,7 +307,7 @@ export function CastOverlay({
             <button
               type="button"
               onClick={onStop}
-              className="mt-4 w-full rounded-2xl border border-paper/15 py-3 text-[13px] font-medium text-paper/80 active:bg-paper/10"
+              className="mt-4 w-full rounded-2xl border border-paper/15 py-3 text-ui font-medium text-paper/80 active:bg-paper/10"
             >
               结束投屏
             </button>

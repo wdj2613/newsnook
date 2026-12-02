@@ -37,13 +37,13 @@ export function SettingsShell({ title, caption, toolbar, className, action, foot
 
   return (
     <div
-      className={`paper-settings-shell absolute inset-0 z-30 flex flex-col overflow-hidden bg-ink ${className ?? ""}`}
+      className={`paper-settings-shell absolute inset-0 z-30 flex flex-col overflow-hidden bg-canvas ${className ?? ""}`}
       style={{
         paddingBottom: 'var(--sab)',
       }}
     >
       <div ref={containerRef} className="paper-settings-shell-body flex min-h-0 flex-1 flex-col">
-        <header className="paper-settings-shell-header shrink-0 bg-ink/90 backdrop-blur-md">
+        <header className="paper-settings-shell-header shrink-0 bg-canvas">
           <div className="paper-settings-shell-header-inner page-x lg:px-8 max-w-4xl mx-auto w-full">
             <div className="flex items-start gap-2">
               <button
@@ -57,11 +57,11 @@ export function SettingsShell({ title, caption, toolbar, className, action, foot
               <div className="min-w-0 flex-1">
                 <div className="flex items-start justify-between gap-2">
                   <div className="min-w-0">
-                    <h1 className="paper-settings-shell-title truncate font-display text-[22px] leading-none text-paper sm:text-[24px] md:text-[28px]">
+                    <h1 className="paper-settings-shell-title truncate font-display text-title leading-none text-paper sm:text-title md:text-title">
                       {title}
                     </h1>
                     {caption && (
-                      <p className="paper-settings-shell-caption mt-1.5 line-clamp-2 font-mono text-[10px] lg:text-[11px] tracking-[0.14em] text-paper-faint">
+                      <p className="paper-settings-shell-caption mt-1.5 line-clamp-2 font-mono text-label lg:text-meta tracking-[0.14em] text-paper-faint">
                         {caption}
                       </p>
                     )}
@@ -86,7 +86,7 @@ export function SettingsShell({ title, caption, toolbar, className, action, foot
         </div>
 
         {footer && (
-          <footer className="shrink-0 border-t border-haze/30 bg-ink/95 backdrop-blur-md">
+          <footer className="shrink-0 border-t border-rule bg-canvas">
             <div className="page-x lg:px-8 max-w-4xl mx-auto w-full py-2.5">
               {footer}
             </div>
@@ -119,7 +119,7 @@ export function SettingsSection({
 
 export function SettingsHint({ children }: { children: ReactNode }) {
   return (
-    <p className="paper-settings-hint page-x max-w-2xl pt-4 text-[11.5px] leading-relaxed text-paper-faint">
+    <p className="paper-settings-hint page-x max-w-2xl pt-4 text-meta leading-relaxed text-paper-faint">
       {children}
     </p>
   )

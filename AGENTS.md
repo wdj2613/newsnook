@@ -156,7 +156,7 @@ newsnook/
 | 代理 / 网络 | `features/proxy/` · `lib/http.ts` · `vite.config.ts` · `functions/` |
 | 跟贴 | `features/comments/` |
 | 分享短链 / App 唤起深链 | `lib/shareToken.ts`（token 编解码） · `lib/shareLink.ts` · `lib/appDeepLink.ts` · `functions/lib/shareCard.ts`（爬虫 OG 卡片） · `wrangler.jsonc`（`run_worker_first`） |
-| 主题 / 排版 | `lib/theme.ts`（明暗 + 风格方案注册表） · `lib/customScheme.ts`（自定义配色推导） · `sources/preferences.ts` · `styles/theme.css`（`data-scheme` 方案块） · `styles/reader/`（阅读排版）；`index.css` 仅维护导入顺序 |
+| 主题 / 排版 | `lib/theme.ts`（明暗 + 风格方案注册表） · `lib/customScheme.ts`（自定义配色推导） · `sources/preferences.ts` · `styles/theme.css`（语义令牌 + `data-scheme` 方案块） · `styles/reader/`（阅读排版）；`index.css` 仅维护导入顺序。**颜色与字号只走 [`docs/design-system.md`](./docs/design-system.md)**，校验 `npm run test:design-token` |
 | 应用更新 | `features/appUpdate/` |
 | 日志 / 调试输出 | `lib/logger.ts`（`log.*` 命名空间；禁止 `src/` 直接 `console.*`） |
 | Android 构建 / 签名 | `docs/android-build.md` · `scripts/android-*.mjs` |
@@ -302,6 +302,7 @@ WebDAV 同步说明：[`docs/sync-webdav.md`](./docs/sync-webdav.md)。
 |---|---|
 | [`README.md`](./README.md) | 产品说明与特性 |
 | [`docs/fork-customization.md`](./docs/fork-customization.md) | 本分支自有化定位、上游致谢与精简范围 |
+| [`docs/design-system.md`](./docs/design-system.md) | 色彩与字体统一规范：语义色令牌、六档字号、字体分工与校验 |
 | [`docs/design-spacing.md`](./docs/design-spacing.md) | 黄金比例间距体系与用法 |
 | [`docs/release-channels.md`](./docs/release-channels.md) | 单一稳定流的发布与更新规范 |
 | [`docs/build-environment.md`](./docs/build-environment.md) | 本地编译环境、工具链版本与构建前设置 |

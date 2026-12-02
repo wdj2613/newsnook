@@ -731,8 +731,8 @@ export function CustomSourcesScreen({
               <Rss size={18} />
             </div>
             <div>
-              <span className="block text-[13.5px] font-medium text-paper">添加 RSS 源</span>
-              <span className="mt-0.5 block font-mono text-[10px] text-paper-faint">
+              <span className="block text-meta font-medium text-paper">添加 RSS 源</span>
+              <span className="mt-0.5 block font-body text-label text-paper-faint">
                 直接输入 Feed 或博客网址
               </span>
             </div>
@@ -752,10 +752,10 @@ export function CustomSourcesScreen({
               )}
             </div>
             <div>
-              <span className="block text-[13.5px] font-medium text-paper">
+              <span className="block text-meta font-medium text-paper">
                 {importing ? '解析中...' : '导入 OPML'}
               </span>
-              <span className="mt-0.5 block font-mono text-[10px] text-paper-faint">
+              <span className="mt-0.5 block font-body text-label text-paper-faint">
                 选文件或粘贴文本
               </span>
             </div>
@@ -770,8 +770,8 @@ export function CustomSourcesScreen({
               <Download size={18} />
             </div>
             <div>
-              <span className="block text-[13.5px] font-medium text-paper">导出 OPML</span>
-              <span className="mt-0.5 block font-mono text-[10px] text-paper-faint">
+              <span className="block text-meta font-medium text-paper">导出 OPML</span>
+              <span className="mt-0.5 block font-body text-label text-paper-faint">
                 标准格式，随时迁移与备份
               </span>
             </div>
@@ -781,7 +781,7 @@ export function CustomSourcesScreen({
 
       {opmlError && (
         <div className="page-x pt-2">
-          <div className="flex items-center gap-2 rounded-xl border border-rose-500/30 bg-rose-950/20 p-3 text-[12px] text-rose-300">
+          <div className="flex items-center gap-2 rounded-xl border border-cinnabar/30 bg-cinnabar/10 p-3 text-meta text-cinnabar-soft">
             <AlertCircle size={15} className="shrink-0" />
             <span>{opmlError}</span>
           </div>
@@ -795,8 +795,8 @@ export function CustomSourcesScreen({
             <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full border border-haze bg-paper/5 text-paper-faint">
               <Rss size={22} />
             </div>
-            <p className="mt-3 text-[14px] font-medium text-paper">暂无自定义订阅源</p>
-            <p className="mt-1 text-[12px] text-paper-faint">
+            <p className="mt-3 text-ui font-medium text-paper">暂无自定义订阅源</p>
+            <p className="mt-1 text-meta text-paper-faint">
               上方可添加 RSS，或导入 OPML（选文件 / 粘贴文本）。
             </p>
           </div>
@@ -814,7 +814,7 @@ export function CustomSourcesScreen({
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
                     placeholder="搜索自建信源名称、网址或标签..."
-                    className="w-full rounded-xl border border-haze bg-ink-raised/60 py-2 pr-9 pl-9 text-[13px] text-paper placeholder-paper-faint/50 transition-colors focus:border-cinnabar focus:outline-none"
+                    className="w-full rounded-xl border border-haze bg-ink-raised/60 py-2 pr-9 pl-9 text-ui text-paper placeholder-paper-faint/50 transition-colors focus:border-cinnabar focus:outline-none"
                   />
                   {searchQuery && (
                     <button
@@ -828,7 +828,7 @@ export function CustomSourcesScreen({
                   )}
                 </div>
               ) : (
-                <span className="min-w-0 flex-1 font-mono text-[10.5px] text-paper-faint">
+                <span className="min-w-0 flex-1 font-mono text-label text-paper-faint">
                   {selectionMode
                     ? '点击条目选择；可一次整理多个订阅'
                     : customSources.length > 1
@@ -864,7 +864,7 @@ export function CustomSourcesScreen({
                     <span
                       role="status"
                       aria-live="polite"
-                      className="min-w-0 flex-1 font-mono text-[10.5px] text-paper-muted"
+                      className="min-w-0 flex-1 font-body text-label text-paper-muted"
                     >
                       已选 <strong className="font-semibold text-paper">{selectedSourceCount}</strong> /{' '}
                       {customSources.length}
@@ -930,7 +930,7 @@ export function CustomSourcesScreen({
 
             {filteredCustomSources.length === 0 ? (
               <div className="page-x py-8 text-center">
-                <p className="text-[13px] text-paper-faint">
+                <p className="text-ui text-paper-faint">
                   {searchQuery.trim()
                     ? `未找到与「${searchQuery}」匹配的自建订阅源`
                     : categoryFilter === 'uncategorized'
@@ -984,37 +984,37 @@ export function CustomSourcesScreen({
                         )}
                         <span className="min-w-0 flex-1">
                           <span className="flex items-center gap-2">
-                            <span className="rounded-md border border-cinnabar/30 bg-cinnabar/10 px-1.5 py-0.5 font-mono text-[9.5px] font-medium text-cinnabar-soft">
+                            <span className="rounded-md border border-cinnabar/30 bg-cinnabar/10 px-1.5 py-0.5 font-mono text-label font-medium text-cinnabar-soft">
                               {source.kind === 'web-catalog' ? '目录' : source.label || '自定义'}
                             </span>
-                            <span className="truncate text-[14.5px] font-medium text-paper">
+                            <span className="truncate text-ui font-medium text-paper">
                               {source.name}
                             </span>
                           </span>
-                          <span className="mt-1 block truncate font-mono text-[10.5px] text-paper-faint">
+                          <span className="mt-1 block truncate font-mono text-label text-paper-faint">
                             {source.url.replace(/^https?:\/\//, '')}
                           </span>
                           <span className="mt-1 flex flex-wrap items-center gap-1">
                             {(sourceCategoryIdsById.get(source.id) ?? []).length > 0 ? (
                               <>
                                 {(sourceCategoryIdsById.get(source.id) ?? []).slice(0, 3).map((categoryId) => (
-                                  <span key={categoryId} className="rounded-md border border-haze/70 bg-paper/5 px-1.5 py-0.5 text-[9.5px] text-paper-muted">
+                                  <span key={categoryId} className="rounded-md border border-haze/70 bg-paper/5 px-1.5 py-0.5 text-label text-paper-muted">
                                     {categoryById.get(categoryId)?.label ?? categoryId}
                                   </span>
                                 ))}
                                 {(sourceCategoryIdsById.get(source.id)?.length ?? 0) > 3 && (
-                                  <span className="font-mono text-[9px] text-paper-faint">+{(sourceCategoryIdsById.get(source.id)?.length ?? 0) - 3}</span>
+                                  <span className="font-body text-label text-paper-faint">+{(sourceCategoryIdsById.get(source.id)?.length ?? 0) - 3}</span>
                                 )}
                               </>
                             ) : (
-                              <span className="rounded-md border border-haze/60 px-1.5 py-0.5 text-[9.5px] text-paper-faint">未归类</span>
+                              <span className="rounded-md border border-haze/60 px-1.5 py-0.5 text-label text-paper-faint">未归类</span>
                             )}
                             {source.paused === true && (
-                              <span className="rounded-md border border-amber-500/30 bg-amber-500/5 px-1.5 py-0.5 text-[9.5px] text-amber-300">已暂停</span>
+                              <span className="rounded-md border border-haze bg-sunken px-1.5 py-0.5 text-label text-paper-muted">已暂停</span>
                             )}
                           </span>
                           {timeStr && (
-                            <span className="mt-0.5 block font-mono text-[9.5px] text-paper-faint/60">
+                            <span className="mt-0.5 block font-mono text-label text-paper-faint/60">
                               添加于 {timeStr}
                             </span>
                           )}
@@ -1040,7 +1040,7 @@ export function CustomSourcesScreen({
                           <button
                             type="button"
                             onClick={() => setSourceToDelete(source)}
-                            className="rounded-lg p-2 text-paper-faint transition-colors hover:bg-rose-500/10 hover:text-rose-400"
+                            className="rounded-lg p-2 text-paper-faint transition-colors hover:bg-cinnabar/10 hover:text-cinnabar"
                             title="删除订阅"
                           >
                             <Trash2 size={15} />
@@ -1059,7 +1059,7 @@ export function CustomSourcesScreen({
       {/* 添加 / 编辑订阅源 模态框 */}
       {showAddModal && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-canvas/60 p-4 backdrop-blur-sm"
           onClick={resetForm}
         >
           <div
@@ -1067,7 +1067,7 @@ export function CustomSourcesScreen({
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between border-b border-haze pb-4">
-              <h2 className="font-display text-[18px] font-medium text-paper">
+              <h2 className="font-display text-heading font-medium text-paper">
                 {editingSourceId ? '编辑自定义订阅' : '添加订阅源'}
               </h2>
               <SettingsButton size="sm" onClick={resetForm}>
@@ -1078,7 +1078,7 @@ export function CustomSourcesScreen({
             <form onSubmit={handleSaveSource} className="space-y-4 pt-4">
               {/* URL 输入框与探测按钮 */}
               <div>
-                <label htmlFor={urlInputId} className="block text-[13px] font-medium text-paper">
+                <label htmlFor={urlInputId} className="block text-ui font-medium text-paper">
                   Feed 链接、视频站列表页或博客主页
                 </label>
                 <div className="mt-1.5 flex gap-2">
@@ -1090,7 +1090,7 @@ export function CustomSourcesScreen({
                     value={inputUrl}
                     onChange={(e) => { probeController.current?.abort(); probeController.current = null; setProbing(false); setInputUrl(e.target.value); setProbedRssHub(null); setProbeError(null); setProbeCatalogHit(null); setProbeDiscoveredFeeds([]) }}
                     placeholder="https://example.com/feed.xml 或 rsshub://站点/路由"
-                    className="min-w-0 flex-1 rounded-xl border border-haze bg-ink-raised px-3.5 py-2.5 text-[14px] text-paper placeholder-paper-faint/45 transition-colors focus:border-cinnabar focus:outline-none"
+                    className="min-w-0 flex-1 rounded-xl border border-haze bg-ink-raised px-3.5 py-2.5 text-ui text-paper placeholder-paper-faint/45 transition-colors focus:border-cinnabar focus:outline-none"
                   />
                   <SettingsButton
                     disabled={probing || !inputUrl.trim()}
@@ -1103,25 +1103,25 @@ export function CustomSourcesScreen({
                 </div>
 
                 {probedRssHub && (
-                  <p role="status" className="mt-1.5 text-[11px] text-cinnabar-soft">
+                  <p role="status" className="mt-1.5 text-meta text-cinnabar-soft">
                     RSSHub 已验证 · {new URL(probedRssHub.url).hostname}
                   </p>
                 )}
                 {probeError && (
-                  <p className="mt-1.5 flex items-center gap-1 font-mono text-[11px] text-rose-400">
+                  <p className="mt-1.5 flex items-center gap-1 font-body text-meta text-cinnabar">
                     <AlertCircle size={12} />
                     {probeError}
                   </p>
                 )}
 
                 {probeCatalogHit && (
-                  <div className="mt-2 rounded-xl border border-emerald-600/40 bg-emerald-900/20 p-2.5">
-                    <span className="block font-mono text-[10px] text-emerald-700 dark:text-emerald-400">
+                  <div className="mt-2 rounded-xl border border-haze bg-sunken p-2.5">
+                    <span className="block font-body text-label text-paper">
                       已发现网页目录，将显示为 App 信息流；点进条目后在应用内阅读。
                     </span>
 
                     {(probeCatalogHit.catalogProfile || probeCatalogHit.frameworkHint) && (
-                      <div className="mt-1.5 font-mono text-[10px] text-emerald-700 dark:text-emerald-400">
+                      <div className="mt-1.5 font-mono text-label text-paper-muted">
                         {(probeCatalogHit.catalogProfile?.engine ?? probeCatalogHit.frameworkHint?.framework) === 'generic' ? '使用通用目录规则' : `已识别为 ${(probeCatalogHit.catalogProfile?.engine ?? probeCatalogHit.frameworkHint?.framework)?.toUpperCase()} 站点`}
                         {probeCatalogHit.frameworkHint?.themeVariant
                           ? ` · ${probeCatalogHit.frameworkHint.themeVariant} 主题`
@@ -1140,7 +1140,7 @@ export function CustomSourcesScreen({
 
                 {probeDiscoveredFeeds.length > 0 && (
                   <div className="mt-2 rounded-xl border border-cinnabar/30 bg-cinnabar/5 p-2.5">
-                    <span className="block font-mono text-[10px] text-cinnabar-soft">
+                    <span className="block font-body text-label text-cinnabar-soft">
                       发现以下 Feed，点击应用：
                     </span>
                     <div className="mt-1 space-y-1">
@@ -1155,10 +1155,10 @@ export function CustomSourcesScreen({
                               setInputLabel(feed.title.slice(0, 4))
                             }
                           }}
-                          className="flex w-full items-center justify-between rounded-lg bg-ink/70 px-2.5 py-1.5 text-left text-[12px] text-paper hover:bg-cinnabar/15"
+                          className="flex w-full items-center justify-between rounded-lg bg-ink/70 px-2.5 py-1.5 text-left text-meta text-paper hover:bg-cinnabar/15"
                         >
                           <span className="truncate">{feed.title}</span>
-                          <span className="ml-2 shrink-0 font-mono text-[10px] text-paper-faint">
+                          <span className="ml-2 shrink-0 font-mono text-label text-paper-faint">
                             {feed.url.slice(0, 30)}...
                           </span>
                         </button>
@@ -1171,7 +1171,7 @@ export function CustomSourcesScreen({
               {/* 源名称与标签 */}
               <div className="grid grid-cols-3 gap-3">
                 <div className="col-span-2">
-                  <label htmlFor={nameInputId} className="block text-[13px] font-medium text-paper">
+                  <label htmlFor={nameInputId} className="block text-ui font-medium text-paper">
                     订阅源名称
                   </label>
                   <input
@@ -1184,12 +1184,12 @@ export function CustomSourcesScreen({
                       if (!inputLabel) setInputLabel(e.target.value.slice(0, 4))
                     }}
                     placeholder="如：少数派、阮一峰网络日志"
-                    className="mt-1.5 w-full rounded-xl border border-haze bg-ink-raised px-3.5 py-2.5 text-[14px] text-paper placeholder-paper-faint/45 transition-colors focus:border-cinnabar focus:outline-none"
+                    className="mt-1.5 w-full rounded-xl border border-haze bg-ink-raised px-3.5 py-2.5 text-ui text-paper placeholder-paper-faint/45 transition-colors focus:border-cinnabar focus:outline-none"
                   />
                 </div>
 
                 <div>
-                  <label htmlFor={labelInputId} className="block text-[13px] font-medium text-paper">
+                  <label htmlFor={labelInputId} className="block text-ui font-medium text-paper">
                     短标签
                   </label>
                   <input
@@ -1199,7 +1199,7 @@ export function CustomSourcesScreen({
                     value={inputLabel}
                     onChange={(e) => setInputLabel(e.target.value)}
                     placeholder={inputName.slice(0, 4) || '短名'}
-                    className="mt-1.5 w-full rounded-xl border border-haze bg-ink-raised px-3 py-2.5 text-[14px] text-paper placeholder-paper-faint/45 transition-colors focus:border-cinnabar focus:outline-none"
+                    className="mt-1.5 w-full rounded-xl border border-haze bg-ink-raised px-3 py-2.5 text-ui text-paper placeholder-paper-faint/45 transition-colors focus:border-cinnabar focus:outline-none"
                   />
                 </div>
               </div>
@@ -1207,13 +1207,13 @@ export function CustomSourcesScreen({
               {/* 归入分类选项 (新建时可选) */}
               {!editingSourceId && (
                 <div>
-                  <label className="block text-[13px] font-medium text-paper">
+                  <label className="block text-ui font-medium text-paper">
                     同时归入分类 (可选)
                   </label>
                   <button
                     type="button"
                     onClick={() => setCategoryPickerOpen(true)}
-                    className="mt-1.5 flex w-full items-center justify-between gap-2 rounded-xl border border-haze bg-ink-raised px-3.5 py-2.5 text-left text-[13.5px] text-paper transition-colors hover:border-paper-faint/40 focus:border-cinnabar focus:outline-none active:scale-[0.99]"
+                    className="mt-1.5 flex w-full items-center justify-between gap-2 rounded-xl border border-haze bg-ink-raised px-3.5 py-2.5 text-left text-meta text-paper transition-colors hover:border-paper-faint/40 focus:border-cinnabar focus:outline-none active:scale-[0.99]"
                   >
                     <span className="min-w-0 flex-1 truncate text-paper">
                       {selectedCategoryLabel}
@@ -1242,7 +1242,7 @@ export function CustomSourcesScreen({
       {/* OPML 导入方式选择 */}
       {showOpmlImportChooser && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-canvas/60 p-4 backdrop-blur-sm"
           onClick={() => setShowOpmlImportChooser(false)}
         >
           <div
@@ -1251,8 +1251,8 @@ export function CustomSourcesScreen({
           >
             <div className="flex items-center justify-between border-b border-haze pb-4">
               <div>
-                <h2 className="font-display text-[18px] font-medium text-paper">导入 OPML</h2>
-                <p className="mt-0.5 font-mono text-[11px] text-paper-faint">
+                <h2 className="font-display text-heading font-medium text-paper">导入 OPML</h2>
+                <p className="mt-0.5 font-body text-meta text-paper-faint">
                   选择文件，或在编辑器中粘贴 / 新建
                 </p>
               </div>
@@ -1276,8 +1276,8 @@ export function CustomSourcesScreen({
                   <FolderOpen size={20} />
                 </div>
                 <div className="min-w-0">
-                  <span className="block text-[14px] font-medium text-paper">从文件选择</span>
-                  <span className="mt-0.5 block text-[12px] text-paper-faint">
+                  <span className="block text-ui font-medium text-paper">从文件选择</span>
+                  <span className="mt-0.5 block text-meta text-paper-faint">
                     打开设备上的 .opml / .xml（如 NetNewsWire、Reeder 导出）
                   </span>
                 </div>
@@ -1293,8 +1293,8 @@ export function CustomSourcesScreen({
                   <FileText size={20} />
                 </div>
                 <div className="min-w-0">
-                  <span className="block text-[14px] font-medium text-paper">粘贴或编辑文本</span>
-                  <span className="mt-0.5 block text-[12px] text-paper-faint">
+                  <span className="block text-ui font-medium text-paper">粘贴或编辑文本</span>
+                  <span className="mt-0.5 block text-meta text-paper-faint">
                     在编辑器中新建骨架，或粘贴完整 OPML 再解析
                   </span>
                 </div>
@@ -1307,7 +1307,7 @@ export function CustomSourcesScreen({
       {/* OPML 文本编辑器 */}
       {showOpmlTextEditor && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-canvas/60 p-4 backdrop-blur-sm"
           onClick={() => setShowOpmlTextEditor(false)}
         >
           <div
@@ -1316,8 +1316,8 @@ export function CustomSourcesScreen({
           >
             <div className="flex items-center justify-between border-b border-haze pb-4">
               <div>
-                <h2 className="font-display text-[18px] font-medium text-paper">编辑 OPML</h2>
-                <p className="mt-0.5 font-mono text-[11px] text-paper-faint">
+                <h2 className="font-display text-heading font-medium text-paper">编辑 OPML</h2>
+                <p className="mt-0.5 font-body text-meta text-paper-faint">
                   粘贴导出内容，或改下方骨架后解析
                 </p>
               </div>
@@ -1336,13 +1336,13 @@ export function CustomSourcesScreen({
                 value={opmlDraftText}
                 onChange={(e) => setOpmlDraftText(e.target.value)}
                 spellCheck={false}
-                className="h-[min(48vh,420px)] w-full resize-y rounded-2xl border border-haze bg-ink-raised/50 p-3 font-mono text-[12px] leading-relaxed text-paper placeholder:text-paper-faint focus:border-cinnabar/50 focus:outline-none"
+                className="h-[min(48vh,420px)] w-full resize-y rounded-2xl border border-haze bg-ink-raised/50 p-3 font-mono text-meta leading-relaxed text-paper placeholder:text-paper-faint focus:border-cinnabar/50 focus:outline-none"
                 placeholder="在此粘贴或编写 OPML…"
               />
             </label>
 
             {opmlError && (
-              <div className="mt-3 flex items-start gap-2 rounded-xl border border-rose-500/30 bg-rose-950/20 p-3 text-[12px] text-rose-300">
+              <div className="mt-3 flex items-start gap-2 rounded-xl border border-cinnabar/30 bg-cinnabar/10 p-3 text-meta text-cinnabar-soft">
                 <AlertCircle size={15} className="mt-0.5 shrink-0" />
                 <span>{opmlError}</span>
               </div>
@@ -1371,7 +1371,7 @@ export function CustomSourcesScreen({
       {/* OPML 导入确认模态框 */}
       {opmlResult && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-canvas/60 p-4 backdrop-blur-sm"
           onClick={() => setOpmlResult(null)}
         >
           <div
@@ -1380,8 +1380,8 @@ export function CustomSourcesScreen({
           >
             <div className="flex items-center justify-between border-b border-haze pb-4">
               <div>
-                <h2 className="font-display text-[18px] font-medium text-paper">导入 OPML 订阅</h2>
-                <p className="mt-0.5 font-mono text-[11px] text-paper-faint">
+                <h2 className="font-display text-heading font-medium text-paper">导入 OPML 订阅</h2>
+                <p className="mt-0.5 font-mono text-meta text-paper-faint">
                   {opmlResult.title}
                 </p>
               </div>
@@ -1397,10 +1397,10 @@ export function CustomSourcesScreen({
                     <Rss size={20} />
                   </div>
                   <div>
-                    <span className="block text-[15px] font-medium text-paper">
+                    <span className="block text-body font-medium text-paper">
                       发现 {opmlResult.sources.length} 个订阅源
                     </span>
-                    <span className="block font-mono text-[11px] text-paper-faint">
+                    <span className="block font-mono text-meta text-paper-faint">
                       {opmlResult.categories.length > 0
                         ? `包含 ${opmlResult.categories.length} 个分类文件夹`
                         : '未包含文件夹层级'}
@@ -1418,10 +1418,10 @@ export function CustomSourcesScreen({
                     className="mt-0.5 rounded border-haze text-cinnabar focus:ring-0"
                   />
                   <div>
-                    <span className="block text-[13.5px] font-medium text-paper">
+                    <span className="block text-meta font-medium text-paper">
                       同时导入并创建分类 ({opmlResult.categories.length} 个)
                     </span>
-                    <span className="mt-0.5 block text-[11.5px] text-paper-faint">
+                    <span className="mt-0.5 block text-meta text-paper-faint">
                       包含：{opmlResult.categories.map((c) => c.label).join('、')}
                     </span>
                   </div>
@@ -1431,22 +1431,22 @@ export function CustomSourcesScreen({
               {/* 源列表预览 */}
               <div className="max-h-48 overflow-y-auto rounded-2xl border border-haze/60 bg-ink-raised/20 p-2 divide-y divide-haze/40">
                 {opmlResult.sources.slice(0, 50).map((s) => (
-                  <div key={s.id} className="py-1.5 px-2 flex items-center justify-between text-[12px]">
+                  <div key={s.id} className="py-1.5 px-2 flex items-center justify-between text-meta">
                     <span className="truncate text-paper">{s.name}</span>
-                    <span className="ml-2 font-mono text-[10px] text-paper-faint shrink-0">
+                    <span className="ml-2 font-mono text-label text-paper-faint shrink-0">
                       {s.url.slice(0, 25)}...
                     </span>
                   </div>
                 ))}
                 {opmlResult.sources.length > 50 && (
-                  <div className="py-2 text-center font-mono text-[11px] text-paper-faint">
+                  <div className="py-2 text-center font-mono text-meta text-paper-faint">
                     ... 及其余 {opmlResult.sources.length - 50} 个源
                   </div>
                 )}
               </div>
 
               {opmlResult.sources.length > OPML_IMPORT_SOFT_LIMIT && (
-                <p className="rounded-2xl border border-cinnabar/30 bg-cinnabar/10 px-3.5 py-3 text-[12px] leading-relaxed text-cinnabar-soft">
+                <p className="rounded-2xl border border-cinnabar/30 bg-cinnabar/10 px-3.5 py-3 text-meta leading-relaxed text-cinnabar-soft">
                   本次超过 {OPML_IMPORT_SOFT_LIMIT} 个源，导入后刷新可能较慢、更耗电。可分批导入或拆分分类。
                 </p>
               )}
@@ -1469,7 +1469,7 @@ export function CustomSourcesScreen({
       {/* OPML 导出模态框 */}
       {showExportModal && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-canvas/60 p-4 backdrop-blur-sm"
           onClick={() => setShowExportModal(false)}
         >
           <div
@@ -1477,7 +1477,7 @@ export function CustomSourcesScreen({
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between border-b border-haze pb-4">
-              <h2 className="font-display text-[18px] font-medium text-paper">导出 OPML 订阅</h2>
+              <h2 className="font-display text-heading font-medium text-paper">导出 OPML 订阅</h2>
               <SettingsButton size="sm" onClick={() => setShowExportModal(false)}>
                 取消
               </SettingsButton>
@@ -1493,10 +1493,10 @@ export function CustomSourcesScreen({
                   className="text-cinnabar focus:ring-0"
                 />
                 <div>
-                  <span className="block text-[14px] font-medium text-paper">
+                  <span className="block text-ui font-medium text-paper">
                     仅导出自建订阅源 ({customSources.length} 个)
                   </span>
-                  <span className="mt-0.5 block text-[11px] text-paper-faint">
+                  <span className="mt-0.5 block text-meta text-paper-faint">
                     轻量备份与换机同步
                   </span>
                 </div>
@@ -1511,10 +1511,10 @@ export function CustomSourcesScreen({
                   className="text-cinnabar focus:ring-0"
                 />
                 <div>
-                  <span className="block text-[14px] font-medium text-paper">
+                  <span className="block text-ui font-medium text-paper">
                     导出全部已订阅频道与分类
                   </span>
-                  <span className="mt-0.5 block text-[11px] text-paper-faint">
+                  <span className="mt-0.5 block text-meta text-paper-faint">
                     含内置与自建，按分类树组织
                   </span>
                 </div>

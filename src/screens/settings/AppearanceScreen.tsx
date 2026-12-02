@@ -101,19 +101,19 @@ export function AppearanceScreen({
       <div className="page-x pt-5">
         <div className="mx-auto max-w-3xl overflow-hidden rounded-2xl border border-haze bg-ink-raised shadow-[var(--shadow-lift)]">
           <div className="px-5 pt-5 pb-4">
-            <p className="flex items-center gap-2 font-mono text-[10px] tracking-[0.16em] text-cinnabar-soft">
+            <p className="flex items-center gap-2 font-body text-label tracking-[0.16em] text-cinnabar-soft">
               <span className="h-px w-5 bg-cinnabar" aria-hidden />
               预览
             </p>
-            <h2 className="mt-3 font-display text-[22px] leading-snug text-paper">有所闻X</h2>
-            <p className="mt-2 text-[13px] leading-[1.85] text-paper-muted">
+            <h2 className="mt-3 font-display text-title leading-snug text-paper">有所闻X</h2>
+            <p className="mt-2 text-ui leading-[1.85] text-paper-muted">
               灯下翻页，字要立得住，行要走得开。
             </p>
           </div>
           <div className="h-px w-full bg-haze" />
           <div className="flex items-center gap-2 bg-ink px-5 py-3">
             <span className="h-2 w-2 rounded-full bg-cinnabar" aria-hidden />
-            <span className="text-[12px] text-paper-muted">链接与标记</span>
+            <span className="text-meta text-paper-muted">链接与标记</span>
           </div>
         </div>
       </div>
@@ -155,8 +155,8 @@ export function AppearanceScreen({
 
                   <span className="flex items-center justify-between gap-2">
                     <span className="min-w-0">
-                      <span className="block text-[14.5px] text-paper">{item.label}</span>
-                      <span className="mt-0.5 block truncate font-mono text-[9.5px] tracking-[0.12em] text-paper-faint">
+                      <span className="block text-ui text-paper">{item.label}</span>
+                      <span className="mt-0.5 block truncate font-mono text-label tracking-[0.12em] text-paper-faint">
                         {isCustom && checked ? '已选中，可继续调整配色' : item.caption}
                       </span>
                     </span>
@@ -219,8 +219,8 @@ export function AppearanceScreen({
                   </span>
 
                   <span className="min-w-0 flex-1">
-                    <span className="block text-[14.5px] text-paper">{mode.label}</span>
-                    <span className="mt-0.5 block truncate font-mono text-[10px] text-paper-faint">
+                    <span className="block text-ui text-paper">{mode.label}</span>
+                    <span className="mt-0.5 block truncate font-mono text-label text-paper-faint">
                       {mode.caption}
                     </span>
                   </span>
@@ -305,15 +305,15 @@ export function AppearanceScreen({
                     <Icon size={14} strokeWidth={1.7} aria-hidden />
                   </span>
                   <span className="min-w-0 flex-1">
-                    <span className="flex items-center gap-1.5 text-[14px] font-medium text-paper">
+                    <span className="flex items-center gap-1.5 text-ui font-medium text-paper">
                       {item.label}
                       {item.id === 'cards' && (
-                        <span className="rounded-full bg-cinnabar/12 px-1.5 py-0.5 font-mono text-[8.5px] font-normal tracking-[0.08em] text-cinnabar-soft">
+                        <span className="rounded-full bg-cinnabar/12 px-1.5 py-0.5 font-body text-label font-normal tracking-[0.08em] text-cinnabar-soft">
                           新版
                         </span>
                       )}
                     </span>
-                    <span className="mt-1 block text-[11px] leading-[1.55] text-paper-faint">
+                    <span className="mt-1 block text-meta leading-[1.55] text-paper-faint">
                       {item.caption}
                     </span>
                   </span>
@@ -323,7 +323,7 @@ export function AppearanceScreen({
             )
           })}
         </div>
-        <p className="page-x mt-2 font-mono text-[9.5px] leading-relaxed text-paper-faint">
+        <p className="page-x mt-2 font-body text-label leading-relaxed text-paper-faint">
           新安装默认使用双栏卡片；从旧版本升级的用户继续保持经典列表，除非在这里手动切换。
         </p>
       </SettingsSection>

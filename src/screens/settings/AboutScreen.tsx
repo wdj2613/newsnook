@@ -100,18 +100,18 @@ export function AboutScreen({
             size={96}
             className="mx-auto gr-mb-3 h-24 w-24"
           />
-          <h2 className="font-display text-[20px] font-medium text-paper">
+          <h2 className="font-display text-title font-medium text-paper">
             {ABOUT_CONFIG.appName}
-            <span className="ml-2 font-mono text-[11px] font-normal tracking-widest text-paper-faint">
+            <span className="ml-2 font-mono text-meta font-normal tracking-widest text-paper-faint">
               {ABOUT_CONFIG.appEnName}
             </span>
           </h2>
 
-          <p className="gr-mt-2 font-mono text-[11px] tracking-[0.12em] text-cinnabar">
+          <p className="gr-mt-2 font-mono text-meta tracking-[0.12em] text-cinnabar">
             {ABOUT_CONFIG.subtitle}
           </p>
 
-          <p className="gr-mt-3 text-[12px] leading-relaxed text-paper-muted">
+          <p className="gr-mt-3 text-meta leading-relaxed text-paper-muted">
             客户端直接请求各媒体源站 RSS / JSON 并解析全文。阅读记录及偏好设置均保存在本地设备。
           </p>
         </div>
@@ -134,14 +134,14 @@ export function AboutScreen({
                 </div>
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center gr-gap-2">
-                    <span className="text-[14px] font-medium text-paper">检查更新</span>
+                    <span className="text-ui font-medium text-paper">检查更新</span>
                     {hasUpdate && (
-                      <span className="inline-flex h-4 items-center justify-center rounded-full bg-cinnabar px-1.5 font-mono text-[9px] font-semibold leading-none text-white shadow-xs">
+                      <span className="inline-flex h-4 items-center justify-center rounded-full bg-cinnabar px-1.5 font-mono text-label font-semibold leading-none text-white shadow-xs">
                         NEW
                       </span>
                     )}
                   </div>
-                  <p className="gr-mt-2 truncate font-mono text-[11px] text-paper-faint">
+                  <p className="gr-mt-2 truncate font-mono text-meta text-paper-faint">
                     {updateCaption ?? `当前 v${ABOUT_CONFIG.version}`}
                   </p>
                 </div>
@@ -158,8 +158,8 @@ export function AboutScreen({
                 <ScrollText size={18} strokeWidth={1.75} />
               </div>
               <div className="min-w-0 flex-1">
-                <span className="text-[14px] font-medium text-paper">更新日志</span>
-                <p className="gr-mt-2 truncate font-mono text-[11px] text-paper-faint">
+                <span className="text-ui font-medium text-paper">更新日志</span>
+                <p className="gr-mt-2 truncate font-mono text-meta text-paper-faint">
                   查看 v{ABOUT_CONFIG.version} 发布说明
                 </p>
               </div>
@@ -181,8 +181,8 @@ export function AboutScreen({
                   <Compass size={18} strokeWidth={1.75} />
                 </div>
                 <div className="min-w-0 flex-1">
-                  <span className="text-[14px] font-medium text-paper">重看功能引导</span>
-                  <p className="gr-mt-2 truncate font-mono text-[11px] text-paper-faint">
+                  <span className="text-ui font-medium text-paper">重看功能引导</span>
+                  <p className="gr-mt-2 truncate font-body text-meta text-paper-faint">
                     回到「速闻」页，重新过一遍常用功能
                   </p>
                 </div>
@@ -210,12 +210,12 @@ export function AboutScreen({
               </div>
               <div className="min-w-0 flex-1">
                 <div className="flex items-center gr-gap-2">
-                  <span className="text-[14px] font-medium text-paper">Github仓库</span>
-                  <span className="inline-flex items-center rounded bg-ink-raised px-1.5 py-0.5 font-mono text-[9px] text-paper-muted">
+                  <span className="text-ui font-medium text-paper">Github仓库</span>
+                  <span className="inline-flex items-center rounded bg-ink-raised px-1.5 py-0.5 font-mono text-label text-paper-muted">
                     GitHub
                   </span>
                 </div>
-                <p className="gr-mt-2 truncate font-mono text-[11px] text-paper-faint">
+                <p className="gr-mt-2 truncate font-mono text-meta text-paper-faint">
                   {ABOUT_CONFIG.repoUrl.replace(/^https?:\/\//, '')}
                 </p>
               </div>
@@ -229,7 +229,7 @@ export function AboutScreen({
                 className="shrink-0 rounded-lg p-2 text-paper-faint transition-colors hover:bg-ink-raised hover:text-paper"
               >
                 {copiedRepo ? (
-                  <Check size={14} strokeWidth={2} className="text-emerald-500" />
+                  <Check size={14} strokeWidth={2} className="text-cinnabar" />
                 ) : (
                   <Copy size={14} strokeWidth={1.6} />
                 )}
@@ -250,8 +250,8 @@ export function AboutScreen({
                 <Scale size={18} strokeWidth={1.75} />
               </div>
               <div className="min-w-0 flex-1">
-                <span className="text-[14px] font-medium text-paper">开源许可</span>
-                <p className="gr-mt-2 truncate font-mono text-[11px] text-paper-faint">
+                <span className="text-ui font-medium text-paper">开源许可</span>
+                <p className="gr-mt-2 truncate font-body text-meta text-paper-faint">
                   AGPL 3.0 · 第三方组件清单
                 </p>
               </div>
@@ -266,10 +266,10 @@ export function AboutScreen({
           <div className="rounded-xl border border-haze bg-ink/60 gr-p-3">
             <div className="flex items-center gr-gap-2 text-cinnabar">
               <ShieldCheck size={15} strokeWidth={1.75} />
-              <span className="font-mono text-[10px] tracking-wider">本地存储 / LOCAL</span>
+              <span className="font-body text-label tracking-wider">本地存储 / LOCAL</span>
             </div>
-            <p className="gr-mt-2 font-display text-[13px] text-paper">数据本地化</p>
-            <p className="gr-mt-2 text-[10.5px] leading-relaxed text-paper-faint">
+            <p className="gr-mt-2 font-display text-ui text-paper">数据本地化</p>
+            <p className="gr-mt-2 text-label leading-relaxed text-paper-faint">
               阅读痕迹与配置默认只保存在本机；收藏可按需随 WebDAV 同步。
             </p>
           </div>
@@ -277,10 +277,10 @@ export function AboutScreen({
           <div className="rounded-xl border border-haze bg-ink/60 gr-p-3">
             <div className="flex items-center gr-gap-2 text-cinnabar">
               <HardDrive size={15} strokeWidth={1.75} />
-              <span className="font-mono text-[10px] tracking-wider">离线优先 / OFFLINE</span>
+              <span className="font-body text-label tracking-wider">离线优先 / OFFLINE</span>
             </div>
-            <p className="gr-mt-2 font-display text-[13px] text-paper">离线正文</p>
-            <p className="gr-mt-2 text-[10.5px] leading-relaxed text-paper-faint">
+            <p className="gr-mt-2 font-display text-ui text-paper">离线正文</p>
+            <p className="gr-mt-2 text-label leading-relaxed text-paper-faint">
               打开过的文章可无网回看。
             </p>
           </div>
@@ -288,10 +288,10 @@ export function AboutScreen({
           <div className="rounded-xl border border-haze bg-ink/60 gr-p-3">
             <div className="flex items-center gr-gap-2 text-cinnabar">
               <Layers size={15} strokeWidth={1.75} />
-              <span className="font-mono text-[10px] tracking-wider">静态源表 / REGISTRY</span>
+              <span className="font-body text-label tracking-wider">静态源表 / REGISTRY</span>
             </div>
-            <p className="gr-mt-2 font-display text-[13px] text-paper">多源聚合</p>
-            <p className="gr-mt-2 text-[10.5px] leading-relaxed text-paper-faint">
+            <p className="gr-mt-2 font-display text-ui text-paper">多源聚合</p>
+            <p className="gr-mt-2 text-label leading-relaxed text-paper-faint">
               内置与自建源，按分类浏览。
             </p>
           </div>
@@ -299,10 +299,10 @@ export function AboutScreen({
           <div className="rounded-xl border border-haze bg-ink/60 gr-p-3">
             <div className="flex items-center gr-gap-2 text-cinnabar">
               <Languages size={15} strokeWidth={1.75} />
-              <span className="font-mono text-[10px] tracking-wider">双语翻译 / TRANSLATION</span>
+              <span className="font-body text-label tracking-wider">双语翻译 / TRANSLATION</span>
             </div>
-            <p className="gr-mt-2 font-display text-[13px] text-paper">双语翻译</p>
-            <p className="gr-mt-2 text-[10.5px] leading-relaxed text-paper-faint">
+            <p className="gr-mt-2 font-display text-ui text-paper">双语翻译</p>
+            <p className="gr-mt-2 text-label leading-relaxed text-paper-faint">
               本地或云端，对照阅读。
             </p>
           </div>
@@ -311,10 +311,10 @@ export function AboutScreen({
 
       {/* 底部版权信息 */}
       <footer className="page-x gr-pt-5 gr-pb-3 text-center">
-        <p className="font-mono text-[10px] tracking-widest text-paper-faint">
+        <p className="font-mono text-label tracking-widest text-paper-faint">
           NEWSNOOK X
         </p>
-        <p className="gr-mt-2 font-mono text-[9px] text-paper-faint/60">
+        <p className="gr-mt-2 font-mono text-label text-paper-faint/60">
           Open Sourced under AGPL-3.0
         </p>
       </footer>

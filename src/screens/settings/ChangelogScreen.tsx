@@ -47,18 +47,18 @@ export function ChangelogScreen({ onBack }: Props) {
     <SettingsShell title="更新日志" caption={`当前版本 v${version}`} onBack={onBack}>
       <div className="page-x pt-4 pb-2">
         {state.status === 'loading' ? (
-          <p className="font-mono text-[12px] text-paper-faint">正在加载…</p>
+          <p className="font-body text-meta text-paper-faint">正在加载…</p>
         ) : null}
 
         {state.status === 'ok' ? <MarkdownBody markdown={state.body} /> : null}
 
         {state.status === 'empty' ? (
-          <p className="text-[13px] leading-relaxed text-paper-muted">该版本暂无发布说明。</p>
+          <p className="text-ui leading-relaxed text-paper-muted">该版本暂无发布说明。</p>
         ) : null}
 
         {state.status === 'error' ? (
           <div className="space-y-3">
-            <p className="text-[13px] leading-relaxed text-paper-muted">{state.message}</p>
+            <p className="text-ui leading-relaxed text-paper-muted">{state.message}</p>
             <SettingsButton
               size="sm"
               onClick={() => {

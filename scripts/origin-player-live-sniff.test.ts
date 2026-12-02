@@ -242,9 +242,11 @@ assert.equal(withHls?.url, 'https://cdn.example/index.m3u8')
     /\{!open && \(/,
     'capsule must hide while the bottom sheet is open',
   )
+  // 遮罩统一走画布色（bg-canvas/40），不再用纯黑；透明度必须仍是 40% 的轻遮罩，
+  // 否则视频会被盖住——这里守的是「克制」，不是某个具体色族。
   assert.match(
     overlay,
-    /ink-player-resource-dialog[^\n]*bg-black\/40/,
+    /ink-player-resource-dialog[^\n]*bg-canvas\/40/,
     'resource sheet keeps its backing scrim restrained so the video remains visible',
   )
   assert.match(overlaySource, /mediaResourceTitle\(resource/, 'article resource rows must render the shared resolved media title')

@@ -74,7 +74,7 @@ function Field({
 }) {
   return (
     <label className="block">
-      <span className="mb-1.5 block font-mono text-[10px] tracking-[0.12em] text-paper-faint">
+      <span className="mb-1.5 block font-mono text-label tracking-[0.12em] text-paper-faint">
         {label}
       </span>
       <span className="flex min-h-12 items-center rounded-xl border border-haze bg-ink px-3.5 focus-within:border-cinnabar/55">
@@ -90,7 +90,7 @@ function Field({
           autoCorrect="off"
           onChange={(event) => onChange(event.target.value)}
           onBlur={onBlur}
-          className="min-w-0 flex-1 bg-transparent py-3 text-[13px] text-paper outline-none placeholder:text-paper-faint/65"
+          className="min-w-0 flex-1 bg-transparent py-3 text-ui text-paper outline-none placeholder:text-paper-faint/65"
         />
         {suffix}
       </span>
@@ -208,8 +208,8 @@ export function TranslationScreen({ prefs, onChange, onBack, onOpenAiSettings }:
         <div className="divide-y divide-haze border-y border-haze bg-ink">
           <div className="page-x flex items-center justify-between py-4">
             <div className="pr-4">
-              <span className="block text-[14px] text-paper">自动翻译外文标题</span>
-              <span className="mt-1 block text-[11px] leading-relaxed text-paper-faint">
+              <span className="block text-ui text-paper">自动翻译外文标题</span>
+              <span className="mt-1 block text-meta leading-relaxed text-paper-faint">
                 仅翻译列表标题
               </span>
             </div>
@@ -222,8 +222,8 @@ export function TranslationScreen({ prefs, onChange, onBack, onOpenAiSettings }:
 
           <div className="page-x flex items-center justify-between py-3 bg-ink/40">
             <div>
-              <span className="block text-[13px] text-paper">清空信息流翻译缓存</span>
-              <span className="text-[11px] text-paper-faint">
+              <span className="block text-ui text-paper">清空信息流翻译缓存</span>
+              <span className="text-meta text-paper-faint">
                 重置所有已缓存的标题译文
               </span>
             </div>
@@ -275,8 +275,8 @@ export function TranslationScreen({ prefs, onChange, onBack, onOpenAiSettings }:
                     {checked && <Check size={15} strokeWidth={2.2} className="text-cinnabar" />}
                   </span>
                   <span>
-                    <span className="block text-[14px] text-paper">{mode.label}</span>
-                    <span className="mt-1 block text-[10.5px] leading-snug text-paper-faint">{mode.caption}</span>
+                    <span className="block text-ui text-paper">{mode.label}</span>
+                    <span className="mt-1 block text-label leading-snug text-paper-faint">{mode.caption}</span>
                   </span>
                 </button>
               </li>
@@ -288,27 +288,27 @@ export function TranslationScreen({ prefs, onChange, onBack, onOpenAiSettings }:
       <SettingsSection title="语言">
         <div className="page-x grid grid-cols-[1fr_auto_1fr] items-end gap-2 border-y border-haze bg-ink py-4">
           <div>
-            <span className="mb-1.5 block font-mono text-[10px] text-paper-faint">原文</span>
+            <span className="mb-1.5 block font-body text-label text-paper-faint">原文</span>
             <button
               type="button"
               aria-haspopup="dialog"
               aria-expanded={languagePicker === 'source'}
               onClick={() => setLanguagePicker('source')}
-              className="flex h-12 w-full items-center gap-2 rounded-xl border border-haze bg-ink-raised px-3 text-left text-[13px] text-paper outline-none transition-colors hover:border-cinnabar/40"
+              className="flex h-12 w-full items-center gap-2 rounded-xl border border-haze bg-ink-raised px-3 text-left text-ui text-paper outline-none transition-colors hover:border-cinnabar/40"
             >
               <span className="min-w-0 flex-1 truncate">{translationLanguageLabel(prefs.sourceLanguage)}</span>
               <ChevronDown size={15} strokeWidth={1.8} className="shrink-0 text-paper-faint" />
             </button>
           </div>
-          <span className="pb-3 font-mono text-[12px] text-paper-faint">→</span>
+          <span className="pb-3 font-body text-meta text-paper-faint">→</span>
           <div>
-            <span className="mb-1.5 block font-mono text-[10px] text-paper-faint">译文</span>
+            <span className="mb-1.5 block font-body text-label text-paper-faint">译文</span>
             <button
               type="button"
               aria-haspopup="dialog"
               aria-expanded={languagePicker === 'target'}
               onClick={() => setLanguagePicker('target')}
-              className="flex h-12 w-full items-center gap-2 rounded-xl border border-haze bg-ink-raised px-3 text-left text-[13px] text-paper outline-none transition-colors hover:border-cinnabar/40"
+              className="flex h-12 w-full items-center gap-2 rounded-xl border border-haze bg-ink-raised px-3 text-left text-ui text-paper outline-none transition-colors hover:border-cinnabar/40"
             >
               <span className="min-w-0 flex-1 truncate">{translationLanguageLabel(prefs.targetLanguage)}</span>
               <ChevronDown size={15} strokeWidth={1.8} className="shrink-0 text-paper-faint" />
@@ -374,8 +374,8 @@ export function TranslationScreen({ prefs, onChange, onBack, onOpenAiSettings }:
                     <Icon size={17} strokeWidth={1.6} className={checked ? 'text-cinnabar-soft' : 'text-paper-muted'} />
                   </span>
                   <span className="min-w-0 flex-1">
-                    <span className="block text-[14px] text-paper">{provider.label}</span>
-                    <span className="mt-0.5 block text-[10.5px] leading-snug text-paper-faint">{provider.caption}</span>
+                    <span className="block text-ui text-paper">{provider.label}</span>
+                    <span className="mt-0.5 block text-label leading-snug text-paper-faint">{provider.caption}</span>
                   </span>
                   {checked && <Check size={15} strokeWidth={2.2} className="shrink-0 text-cinnabar" />}
                 </button>
@@ -454,7 +454,7 @@ export function TranslationScreen({ prefs, onChange, onBack, onOpenAiSettings }:
                     !activeCloud.apiKey.trim()
                   }
                   onClick={() => void fetchOpenAiModels()}
-                  className="flex min-h-12 w-full items-center justify-center gap-2 rounded-full border border-haze bg-ink px-4 text-[12.5px] text-paper disabled:opacity-35"
+                  className="flex min-h-12 w-full items-center justify-center gap-2 rounded-full border border-haze bg-ink px-4 text-meta text-paper disabled:opacity-35"
                 >
                   {modelListState === 'working' ? (
                     <LoaderCircle size={15} className="animate-spin" />
@@ -465,7 +465,7 @@ export function TranslationScreen({ prefs, onChange, onBack, onOpenAiSettings }:
                 </button>
                 {modelListMessage && (
                   <p
-                    className={`text-[11px] leading-relaxed ${modelListState === 'error' ? 'text-cinnabar-soft' : 'text-paper-faint'}`}
+                    className={`text-meta leading-relaxed ${modelListState === 'error' ? 'text-cinnabar-soft' : 'text-paper-faint'}`}
                   >
                     {modelListMessage}
                   </p>
@@ -486,7 +486,7 @@ export function TranslationScreen({ prefs, onChange, onBack, onOpenAiSettings }:
             >
               测试连接
             </SettingsButton>
-            {testMessage && <p className={`text-[11px] leading-relaxed ${testState === 'error' ? 'text-cinnabar-soft' : 'text-paper-faint'}`}>{testMessage}</p>}
+            {testMessage && <p className={`text-meta leading-relaxed ${testState === 'error' ? 'text-cinnabar-soft' : 'text-paper-faint'}`}>{testMessage}</p>}
           </div>
         </div>
       ) : null}
@@ -501,8 +501,8 @@ export function TranslationScreen({ prefs, onChange, onBack, onOpenAiSettings }:
             >
               <CloudCog size={17} strokeWidth={1.6} className="shrink-0 text-paper-muted" />
               <span className="min-w-0 flex-1">
-                <span className="block text-[14px] text-paper">管理 AI 提供商与模型</span>
-                <span className="mt-0.5 block font-mono text-[10px] text-paper-faint">
+                <span className="block text-ui text-paper">管理 AI 提供商与模型</span>
+                <span className="mt-0.5 block font-body text-label text-paper-faint">
                   接口、密钥、翻译与速读的模型在「我的 → AI」中配置
                 </span>
               </span>

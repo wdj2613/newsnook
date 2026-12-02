@@ -73,7 +73,7 @@ export const TabBar = memo(function TabBar({
             {key === 'me' && watchUnreadCount > 0 && <span className="absolute -left-1.5 -top-1 h-[7px] w-[7px] rounded-full bg-cinnabar ring-2 ring-ink" aria-hidden="true" />}
             {key === 'me' && (
               laterCount > 0 ? (
-                <span className="absolute -top-1 -right-2 flex h-3.5 min-w-3.5 items-center justify-center rounded-full bg-cinnabar px-1 font-mono text-[9px] font-medium leading-none text-white shadow-sm">
+                <span className="absolute -top-1 -right-2 flex h-3.5 min-w-3.5 items-center justify-center rounded-full bg-cinnabar px-1 font-mono text-label font-medium leading-none text-white shadow-sm">
                   {laterCount > 99 ? '99+' : laterCount}
                 </span>
               ) : hasUpdate ? (
@@ -82,7 +82,7 @@ export const TabBar = memo(function TabBar({
             )}
           </span>
           <span
-            className={`font-mono text-[10.5px] tracking-[0.14em] transition-colors duration-200 ${
+            className={`font-mono text-label tracking-[0.14em] transition-colors duration-200 ${
               isActive
                 ? 'font-medium text-cinnabar'
                 : 'text-paper-muted group-hover:text-paper'

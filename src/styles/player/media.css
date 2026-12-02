@@ -66,7 +66,7 @@
   background: rgb(0 0 0 / 52%);
   backdrop-filter: blur(6px);
   color: rgb(255 255 255 / 80%);
-  font-size: 0.72rem;
+  font-size: 10.5px;
   letter-spacing: 0.03em;
   line-height: 1;
 }
@@ -97,7 +97,7 @@
 .reader-video-sniff-failed-text {
   margin: 0;
   color: rgb(255 255 255 / 55%);
-  font-size: 0.82rem;
+  font-size: 12.0px;
 }
 
 .reader-video-sniff-retry {
@@ -109,7 +109,7 @@
   border-radius: 999px;
   background: rgb(232 185 138 / 8%);
   color: #e8b98a;
-  font-size: 0.72rem;
+  font-size: 10.5px;
 }
 
 .reader-video-sniff-retry:active {
@@ -266,7 +266,7 @@ button.reader-youtube-action {
   border-radius: 999px;
   background: rgb(8 9 11 / 68%);
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: 12.0px;
   line-height: 1.25;
   letter-spacing: 0.08em;
   color: rgb(247 241 230 / 92%);
@@ -282,7 +282,7 @@ button.reader-youtube-action {
   align-items: center;
   gap: 5px;
   font-family: var(--font-mono);
-  font-size: 10px;
+  font-size: 10.5px;
   letter-spacing: 0.04em;
   color: rgb(255 255 255 / 76%);
 }
@@ -294,7 +294,7 @@ button.reader-youtube-action {
   place-items: center;
   border-radius: 3px;
   background: #e62117;
-  font-size: 7px;
+  font-size: 10.5px;
   line-height: 1;
   color: white;
 }
@@ -359,7 +359,7 @@ button.reader-youtube-action {
 .reader-audio-player-kicker {
   flex: none;
   font-family: var(--font-mono, ui-monospace, monospace);
-  font-size: 10px;
+  font-size: 10.5px;
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--color-paper-muted);
@@ -397,7 +397,7 @@ button.reader-youtube-action {
   border-radius: 999px;
   background: transparent;
   color: var(--color-paper-muted);
-  font-size: 12px;
+  font-size: 12.0px;
 }
 
 .reader-audio-rates button.is-active {
@@ -411,7 +411,7 @@ button.reader-youtube-action {
   align-items: center;
   gap: 0.4em;
   margin: 0;
-  font-size: 12px;
+  font-size: 12.0px;
   line-height: 1.45;
   color: var(--color-cinnabar-soft, var(--color-paper-muted));
 }

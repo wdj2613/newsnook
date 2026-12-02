@@ -7,11 +7,11 @@ import { useHardwareBackLayer } from '../hooks/useHardwareBackLayer'
 
 /** 弹窗次要操作：描边取消钮 */
 const DIALOG_CANCEL_CLASS =
-  'rounded-full border border-haze bg-transparent px-4 py-1.5 font-mono text-[11px] text-paper-muted transition-colors hover:text-paper'
+  'rounded-full border border-haze bg-transparent px-4 py-1.5 font-mono text-meta text-paper-muted transition-colors hover:text-paper'
 
 /** 弹窗主操作：朱砂描边 + 浅底，明暗主题下字色都用 cinnabar-soft 保证对比度 */
 const DIALOG_CONFIRM_CLASS =
-  'rounded-full border border-cinnabar/70 bg-cinnabar/15 px-4 py-1.5 font-mono text-[11px] font-medium text-cinnabar-soft transition-colors hover:bg-cinnabar/25 disabled:opacity-35'
+  'rounded-full border border-cinnabar/70 bg-cinnabar/15 px-4 py-1.5 font-mono text-meta font-medium text-cinnabar-soft transition-colors hover:bg-cinnabar/25 disabled:opacity-35'
 
 export interface OptionPickerItem<T extends string = string> {
   id: T
@@ -75,7 +75,7 @@ export function OptionPickerDialog<T extends string>({
 
   return createPortal(
     <div
-      className="fixed inset-0 z-[60] flex items-end justify-center bg-black/60 p-0 backdrop-blur-sm md:items-center md:p-4"
+      className="fixed inset-0 z-[60] flex items-end justify-center bg-canvas/60 p-0 backdrop-blur-sm md:items-center md:p-4"
       role="presentation"
       onClick={onCancel}
     >
@@ -92,7 +92,7 @@ export function OptionPickerDialog<T extends string>({
         </div>
         <h3
           id={titleId}
-          className="shrink-0 border-b border-haze/50 px-5 pt-3 pb-3 font-display text-[17px] font-medium text-paper"
+          className="shrink-0 border-b border-haze/50 px-5 pt-3 pb-3 font-display text-heading font-medium text-paper"
         >
           {title}
         </h3>
@@ -104,7 +104,7 @@ export function OptionPickerDialog<T extends string>({
                 value={query}
                 onChange={(event) => setQuery(event.target.value)}
                 placeholder={searchPlaceholder}
-                className="min-w-0 flex-1 bg-transparent text-[13px] text-paper outline-none placeholder:text-paper-faint/55"
+                className="min-w-0 flex-1 bg-transparent text-ui text-paper outline-none placeholder:text-paper-faint/55"
                 autoComplete="off"
               />
             </label>
@@ -123,9 +123,9 @@ export function OptionPickerDialog<T extends string>({
                   className="flex w-full items-center gap-3 px-5 py-3.5 text-left transition-colors hover:bg-paper/5"
                 >
                   <span className="min-w-0 flex-1">
-                    <span className="block truncate text-[14.5px] text-paper">{option.label}</span>
+                    <span className="block truncate text-ui text-paper">{option.label}</span>
                     {option.description && (
-                      <span className="mt-0.5 block truncate font-mono text-[9.5px] text-paper-faint">
+                      <span className="mt-0.5 block truncate font-mono text-label text-paper-faint">
                         {option.description}
                       </span>
                     )}
@@ -140,7 +140,7 @@ export function OptionPickerDialog<T extends string>({
             )
           })}
           {filteredOptions.length === 0 && (
-            <li className="px-5 py-8 text-center font-mono text-[10.5px] text-paper-faint">
+            <li className="px-5 py-8 text-center font-mono text-label text-paper-faint">
               {emptyLabel}
             </li>
           )}
@@ -204,7 +204,7 @@ export function AlertDialog({
 
   return (
     <div
-      className="fixed inset-0 z-[60] flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm"
+      className="fixed inset-0 z-[60] flex items-center justify-center bg-canvas/60 p-4 backdrop-blur-sm"
       role="presentation"
       onClick={onClose}
     >
@@ -215,10 +215,10 @@ export function AlertDialog({
         className="w-full max-w-sm rounded-2xl border border-haze bg-ink-raised p-5 shadow-2xl"
         onClick={(event) => event.stopPropagation()}
       >
-        <h3 id={titleId} className="font-display text-[17px] font-medium text-paper">
+        <h3 id={titleId} className="font-display text-heading font-medium text-paper">
           {title}
         </h3>
-        <div className="mt-2 text-[12.5px] leading-relaxed text-paper-muted">{message}</div>
+        <div className="mt-2 text-meta leading-relaxed text-paper-muted">{message}</div>
         <div className="mt-5 flex items-center justify-end">
           <button type="button" onClick={onClose} className={DIALOG_CONFIRM_CLASS}>
             {confirmLabel}
@@ -248,7 +248,7 @@ export function ConfirmDialog({
 
   return (
     <div
-      className={placement === 'bottom' ? 'history-archive-sheet-backdrop fixed inset-0 z-[60] flex items-end justify-center bg-black/60' : 'fixed inset-0 z-[60] flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm'}
+      className={placement === 'bottom' ? 'history-archive-sheet-backdrop fixed inset-0 z-[60] flex items-end justify-center bg-canvas/60' : 'fixed inset-0 z-[60] flex items-center justify-center bg-canvas/60 p-4 backdrop-blur-sm'}
       role="presentation"
       onClick={onCancel}
     >
@@ -260,10 +260,10 @@ export function ConfirmDialog({
         onClick={(event) => event.stopPropagation()}
       >
         {placement === 'bottom' && <div className="history-archive-sheet-grabber" aria-hidden />}
-        <h3 id="ink-confirm-title" className="font-display text-[17px] font-medium text-paper">
+        <h3 id="ink-confirm-title" className="font-display text-heading font-medium text-paper">
           {title}
         </h3>
-        <div className="mt-2 text-[12.5px] leading-relaxed text-paper-muted">{message}</div>
+        <div className="mt-2 text-meta leading-relaxed text-paper-muted">{message}</div>
         <div className={placement === 'bottom' ? 'history-archive-sheet-actions' : 'mt-5 flex items-center justify-end gap-2.5'}>
           <button type="button" onClick={onCancel} className={placement === 'bottom' ? 'history-archive-sheet-cancel' : DIALOG_CANCEL_CLASS}>
             {cancelLabel}
@@ -325,7 +325,7 @@ export function PromptDialog({
 
   return createPortal(
     <div
-      className="fixed inset-0 z-[60] flex items-center justify-center overflow-y-auto bg-black/60 px-4 backdrop-blur-sm"
+      className="fixed inset-0 z-[60] flex items-center justify-center overflow-y-auto bg-canvas/60 px-4 backdrop-blur-sm"
       style={{ zIndex }}
       role="presentation"
       onClick={onCancel}
@@ -345,15 +345,15 @@ export function PromptDialog({
       >
         <h3
           id="ink-prompt-title"
-          className="shrink-0 px-5 pt-5 font-display text-[17px] font-medium text-paper"
+          className="shrink-0 px-5 pt-5 font-display text-heading font-medium text-paper"
         >
           {title}
         </h3>
         <div className="min-h-0 flex-1 overflow-y-auto px-5">
           {message && (
-            <div className="mt-2 text-[12.5px] leading-relaxed text-paper-muted">{message}</div>
+            <div className="mt-2 text-meta leading-relaxed text-paper-muted">{message}</div>
           )}
-          <label htmlFor={inputId} className="mt-4 block font-mono text-[10px] tracking-[0.14em] text-paper-faint">
+          <label htmlFor={inputId} className="mt-4 block font-mono text-label tracking-[0.14em] text-paper-faint">
             {label}
           </label>
           <input
@@ -365,7 +365,7 @@ export function PromptDialog({
               if (event.key === 'Enter' && trimmed) onConfirm(trimmed)
               if (event.key === 'Escape') onCancel()
             }}
-            className="mt-1.5 w-full rounded-xl border border-haze bg-ink px-3 py-2.5 text-[14px] text-paper outline-none focus:border-cinnabar/50"
+            className="mt-1.5 w-full rounded-xl border border-haze bg-ink px-3 py-2.5 text-ui text-paper outline-none focus:border-cinnabar/50"
           />
         </div>
         <div className="flex shrink-0 items-center justify-end gap-2.5 px-5 pt-4 pb-5">

@@ -96,7 +96,7 @@ html[data-scheme='pearl'] .paper-settings-section-title {
   font-weight: 700 !important;
   letter-spacing: 0.04em !important;
   text-transform: uppercase !important;
-  font-size: 11.5px !important;
+  font-size: 12.0px !important;
   color: var(--tone-paper-muted) !important;
 }
 html[data-scheme='pearl'] .paper-settings-brand-dot {

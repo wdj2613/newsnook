@@ -58,7 +58,7 @@ function ImageThumbnail({ item, loader, revision, enabled = true }: {
   return <span ref={element} className="relative grid h-full w-full place-items-center bg-haze/35 text-paper-faint">
     {source
       ? <img src={source} alt="" draggable={false} decoding="async" className="h-full w-full object-cover"/>
-      : error?.includes('图片较大，点开即可查看') ? <span className="px-2 text-center text-[12px] text-paper-muted">点击查看大图</span>
+      : error?.includes('图片较大，点开即可查看') ? <span className="px-2 text-center text-meta text-paper-muted">点击查看大图</span>
       : error ? <ImageOff size={22} aria-hidden/> : visible && enabled ? <LoaderCircle size={20} className="animate-spin" aria-hidden/> : <Images size={22} aria-hidden/>}
   </span>
 }
@@ -246,10 +246,10 @@ export function BrowserImagesPanel({ snapshot, scanning, error, onScan, onClose,
       </BrowserPageHeader>
       <div className="shrink-0 border-b border-haze px-4 pt-4 pb-3">
         <div className="flex items-center justify-between gap-3">
-          <p className="min-w-0 truncate text-[13px] text-paper-muted">{snapshot
+          <p className="min-w-0 truncate text-ui text-paper-muted">{snapshot
             ? (() => { try { return new URL(snapshot.pageUrl).hostname } catch { return '当前网页' } })()
             : '当前网页'}</p>
-          <span aria-live="polite" className="shrink-0 text-[13px] text-paper-muted tabular-nums">{scanning ? '扫描中…' : (snapshot?.items.length ?? 0) + ' 张图片'}</span>
+          <span aria-live="polite" className="shrink-0 text-ui text-paper-muted tabular-nums">{scanning ? '扫描中…' : (snapshot?.items.length ?? 0) + ' 张图片'}</span>
         </div>
         <div role="group" aria-label="图片筛选" className="mt-3 flex gap-2">
           {([['content', '内容图片 ' + contentCount], ['all', '全部图片 ' + (snapshot?.items.length ?? 0)]] as const).map(([value, label]) =>
@@ -257,7 +257,7 @@ export function BrowserImagesPanel({ snapshot, scanning, error, onScan, onClose,
               className={'min-h-11 flex-1 rounded-xl border px-3 text-sm transition-colors ' +
                 (filter === value ? 'border-cinnabar/40 bg-cinnabar/10 text-cinnabar-soft' : 'border-haze text-paper-muted active:bg-haze/40')}>{label}</button>)}
         </div>
-        <p className="mt-2 text-[13px] leading-5 text-paper-muted">{privateMode ? '仅在私密会话内查看 · 保存或分享时需确认' : '点击缩略图查看 · 支持缩放、前后切换和分享'}</p>
+        <p className="mt-2 text-ui leading-5 text-paper-muted">{privateMode ? '仅在私密会话内查看 · 保存或分享时需确认' : '点击缩略图查看 · 支持缩放、前后切换和分享'}</p>
       </div>
       <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 py-4">
         {error ? <div role="status" className="mb-4 rounded-2xl border border-haze bg-ink-raised p-4">
@@ -280,16 +280,16 @@ export function BrowserImagesPanel({ snapshot, scanning, error, onScan, onClose,
               className="min-h-11 overflow-hidden rounded-2xl border border-haze bg-ink-raised text-left active:border-cinnabar/50">
               <span className="block aspect-square overflow-hidden">{loader ? <ImageThumbnail item={item} loader={loader} revision={revision} enabled={selected < 0 && !scanning}/> : null}</span>
               <span className="block truncate px-2 pt-2 text-sm text-paper">{browserImageTitle(item, position)}</span>
-              <span className="block truncate px-2 pt-1 pb-2 text-[13px] text-paper-muted tabular-nums">{item.width && item.height ? item.width + '×' + item.height : browserImageSourceLabel(item)}</span>
+              <span className="block truncate px-2 pt-1 pb-2 text-ui text-paper-muted tabular-nums">{item.width && item.height ? item.width + '×' + item.height : browserImageSourceLabel(item)}</span>
             </button>
           })}
         </div>}
-        {snapshot?.truncated ? <p className="mt-4 text-[13px] leading-5 text-paper-muted">本次扫描达到页面大小预算。可在网页加载完成后再次扫描。</p> : null}
-        {(snapshot?.inaccessibleFrames ?? 0) > 0 ? <p className="mt-2 text-[13px] leading-5 text-paper-muted">有 {snapshot?.inaccessibleFrames} 个跨站或未加载框架无法读取，已展示能够访问的图片。</p> : null}
+        {snapshot?.truncated ? <p className="mt-4 text-ui leading-5 text-paper-muted">本次扫描达到页面大小预算。可在网页加载完成后再次扫描。</p> : null}
+        {(snapshot?.inaccessibleFrames ?? 0) > 0 ? <p className="mt-2 text-ui leading-5 text-paper-muted">有 {snapshot?.inaccessibleFrames} 个跨站或未加载框架无法读取，已展示能够访问的图片。</p> : null}
       </div>
       {pageCount > 1 ? <nav aria-label="图片分页" className="flex shrink-0 items-center justify-center gap-4 border-t border-haze bg-ink-raised p-2">
         <BrowserIconButton label="上一页图片" onClick={() => setPageIndex(currentPage - 1)} disabled={currentPage === 0}><ChevronLeft size={20}/></BrowserIconButton>
-        <span className="text-[13px] text-paper-muted tabular-nums">{currentPage + 1} / {pageCount}</span>
+        <span className="text-ui text-paper-muted tabular-nums">{currentPage + 1} / {pageCount}</span>
         <BrowserIconButton label="下一页图片" onClick={() => setPageIndex(currentPage + 1)} disabled={currentPage === pageCount - 1}><ChevronRight size={20}/></BrowserIconButton>
       </nav> : null}
     </div>

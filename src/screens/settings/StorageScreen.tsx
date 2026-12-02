@@ -75,10 +75,10 @@ function CacheRow({
     <li className="page-x flex items-center gap-3 bg-ink py-4">
       <Icon size={17} strokeWidth={1.5} className="shrink-0 text-paper-muted" />
       <span className="min-w-0 flex-1">
-        <span className="block text-[14px] text-paper">{title}</span>
-        <span className="mt-0.5 block font-mono text-[10px] text-paper-faint">{detail}</span>
+        <span className="block text-ui text-paper">{title}</span>
+        <span className="mt-0.5 block font-mono text-label text-paper-faint">{detail}</span>
       </span>
-      <span className="shrink-0 font-mono text-[11px] text-paper-muted">{formatBytes(bytes)}</span>
+      <span className="shrink-0 font-mono text-meta text-paper-muted">{formatBytes(bytes)}</span>
       <button
         type="button"
         onClick={onClear}
@@ -110,8 +110,8 @@ function PrestoreControls({ prestore }: { prestore: PrestoreStorageState }) {
         <div className="rounded-2xl border border-haze bg-ink-raised p-4 shadow-[var(--shadow-lift)]">
           <div className="flex items-center justify-between gap-4">
             <div className="min-w-0 flex-1">
-              <span className="block font-display text-[15px] font-medium text-paper">开启预存</span>
-              <span className="mt-1 block text-[12px] leading-relaxed text-paper-muted">
+              <span className="block font-display text-body font-medium text-paper">开启预存</span>
+              <span className="mt-1 block text-meta leading-relaxed text-paper-muted">
                 仅维护当前预设，按分类与信源顺序依次补齐正文。
               </span>
             </div>
@@ -124,8 +124,8 @@ function PrestoreControls({ prestore }: { prestore: PrestoreStorageState }) {
 
           <div className="mt-4 flex items-center justify-between gap-4 border-t border-haze pt-4">
             <div className="min-w-0 flex-1">
-              <span className="block text-[13px] text-paper">每个信源预存</span>
-              <span className="mt-0.5 block truncate font-mono text-[10px] text-paper-faint">
+              <span className="block text-ui text-paper">每个信源预存</span>
+              <span className="mt-0.5 block truncate font-mono text-label text-paper-faint">
                 {prestore.presetName} · {prestore.sourceCount} 个信源
               </span>
             </div>
@@ -136,7 +136,7 @@ function PrestoreControls({ prestore }: { prestore: PrestoreStorageState }) {
               aria-label={`每个信源预存 ${limitLabel}`}
               disabled={prestore.syncing}
               onClick={() => setLimitPickerOpen(true)}
-              className="inline-flex shrink-0 items-center gap-1.5 rounded-xl border border-haze bg-ink px-3 py-2 text-[12.5px] text-paper outline-none transition-colors hover:border-cinnabar/40 disabled:opacity-50"
+              className="inline-flex shrink-0 items-center gap-1.5 rounded-xl border border-haze bg-ink px-3 py-2 text-meta text-paper outline-none transition-colors hover:border-cinnabar/40 disabled:opacity-50"
             >
               <span>{limitLabel}</span>
               <ChevronDown size={14} strokeWidth={1.8} className="shrink-0 text-paper-faint" />
@@ -145,7 +145,7 @@ function PrestoreControls({ prestore }: { prestore: PrestoreStorageState }) {
 
           {prestore.enabled && (
             <div className="mt-4 flex items-center justify-between gap-3 border-t border-haze pt-4">
-              <span className={`min-w-0 flex-1 font-mono text-[10px] ${prestore.error ? 'text-cinnabar-soft' : 'text-paper-faint'}`}>
+              <span className={`min-w-0 flex-1 font-mono text-label ${prestore.error ? 'text-cinnabar-soft' : 'text-paper-faint'}`}>
                 {prestore.error ?? progressText}
               </span>
               <SettingsButton

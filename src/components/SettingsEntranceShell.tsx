@@ -13,7 +13,7 @@ export function SettingsEntranceShell() {
       aria-label="正在打开设置"
       className="absolute inset-0 z-30 flex items-center justify-center bg-ink"
     >
-      <span className="font-mono text-[11px] tracking-[0.14em] text-paper-faint">正在打开设置…</span>
+      <span className="font-body text-meta tracking-[0.14em] text-paper-faint">正在打开设置…</span>
     </div>
   )
 }

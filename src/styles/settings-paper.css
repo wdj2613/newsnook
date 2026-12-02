@@ -11,17 +11,17 @@
   --settings-btn-gap: 8px;
   --settings-btn-height-md: 44px;
   --settings-btn-height-sm: 36px;
-  --paper-bg: var(--tone-ink);
-  --paper-surface: var(--tone-ink-raised);
-  --paper-surface-warm: var(--tone-ink-deep);
-  --paper-stroke: var(--tone-haze);
+  --paper-bg: var(--surface-canvas);
+  --paper-surface: var(--surface-raised);
+  --paper-surface-warm: var(--surface-sunken);
+  --paper-stroke: var(--rule);
   --paper-outline: var(--paper-stroke);
-  --paper-text: var(--tone-paper);
-  --paper-muted: var(--tone-paper-muted);
-  --paper-faint: var(--tone-paper-faint);
-  --paper-icon-bg: var(--tone-ink-deep);
-  --paper-icon-fg: var(--tone-paper-muted);
-  --paper-accent-soft: var(--tone-ink-deep);
+  --paper-text: var(--text-primary);
+  --paper-muted: var(--text-secondary);
+  --paper-faint: var(--text-tertiary);
+  --paper-icon-bg: var(--surface-sunken);
+  --paper-icon-fg: var(--text-secondary);
+  --paper-accent-soft: var(--surface-sunken);
   --paper-shadow: 0 5px 22px rgb(0 0 0 / .035);
   --color-ink: var(--paper-bg);
   --color-ink-raised: var(--paper-surface);
@@ -32,40 +32,16 @@
   --color-haze: var(--paper-stroke);
   background: var(--paper-bg);
   color: var(--paper-text);
-  font-family: 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', 'Source Han Sans SC', system-ui, sans-serif;
+  font-family: var(--font-body);
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
 }
 
-/* 原型 02 的宣纸白天 / 深墨夜间，仅限设置工作区；其余模块主题色不变。 */
-html[data-theme='light'][data-scheme='ink'] .paper-settings-root,
-html[data-theme='light'][data-scheme='ink'] .paper-settings-shell {
-  --paper-bg: #f2f1ed;
-  --paper-surface: #fffcf6;
-  --paper-surface-warm: #f7f4ed;
-  --paper-stroke: #e7e3db;
-  --paper-text: #282923;
-  --paper-muted: #666e64;
-  --paper-faint: #70766c;
-  --paper-icon-bg: #f0eee8;
-  --paper-icon-fg: #677067;
-  --paper-accent-soft: #f5e9e3;
-  --paper-shadow: 0 5px 22px rgb(56 51 37 / .025);
-}
-html[data-theme='dark'][data-scheme='ink'] .paper-settings-root,
-html[data-theme='dark'][data-scheme='ink'] .paper-settings-shell {
-  --paper-bg: #131619;
-  --paper-surface: #1f2427;
-  --paper-surface-warm: #252a2c;
-  --paper-stroke: #353b3c;
-  --paper-text: #ede9df;
-  --paper-muted: #b0b2a9;
-  --paper-faint: #a1aaa1;
-  --paper-icon-bg: #30383a;
-  --paper-icon-fg: #c9d0c7;
-  --paper-accent-soft: #3c302d;
-  --paper-shadow: none;
-}
+/*
+ * 设置域不再自带一套「宣纸」底色：旧实现在墨问方案下把页面底写死成两档
+ * 浅纸/深墨色值，导致「我的」与状态栏、其它设置页、阅读历史出现三段不同底色。
+ * 现在统一取语义层 --surface-*，与速闻、阅读、历史完全同源。
+ */
 
 .paper-settings-container {
   width: 100%;
@@ -80,7 +56,7 @@ html[data-theme='dark'][data-scheme='ink'] .paper-settings-shell {
   align-items: center;
   gap: 7px;
   color: var(--tone-cinnabar);
-  font-size: 11px;
+  font-size: 12.0px;
   font-weight: 650;
   letter-spacing: .16em;
 }
@@ -88,12 +64,12 @@ html[data-theme='dark'][data-scheme='ink'] .paper-settings-shell {
 .paper-settings-back { display: grid; place-items: center; min-width: 44px; min-height: 44px; margin-inline: -8px 2px; }
 .paper-settings-header h1 {
   margin: 10px 0 0;
-  font-size: 35px;
+  font-size: 22.0px;
   line-height: 1.25;
   font-weight: 720;
   letter-spacing: -.055em;
 }
-.paper-settings-reading-count { margin: 3px 0 0; font-size: 12px; line-height: 1.5; color: var(--paper-faint); }
+.paper-settings-reading-count { margin: 3px 0 0; font-size: 12.0px; line-height: 1.5; color: var(--paper-faint); }
 .paper-settings-scroller { min-height: 0; flex: 1; overflow-y: auto; overscroll-behavior: contain; padding-bottom: 32px; }
 .paper-settings-grid { display: grid; grid-template-columns: minmax(0, 1fr); column-gap: 23px; align-content: start; }
 .paper-settings-group { min-width: 0; margin-top: 22px; }
@@ -102,7 +78,7 @@ html[data-theme='dark'][data-scheme='ink'] .paper-settings-shell {
   margin: 0 8px 9px;
   min-height: 19px;
   color: var(--paper-muted);
-  font-size: 12.7px;
+  font-size: 12.0px;
   font-weight: 650;
   letter-spacing: .005em;
   line-height: 1.5;
@@ -152,7 +128,7 @@ html[data-theme='dark'][data-scheme='ink'] .paper-settings-shell {
 .paper-settings-name {
   display: block;
   color: var(--paper-text);
-  font-size: 14px;
+  font-size: 14.0px;
   font-weight: 540;
   letter-spacing: -.012em;
   line-height: 1.45;
@@ -160,12 +136,12 @@ html[data-theme='dark'][data-scheme='ink'] .paper-settings-shell {
 .paper-settings-subtitle {
   display: block;
   color: var(--paper-faint);
-  font-size: 12px;
+  font-size: 12.0px;
   line-height: 1.5;
   overflow-wrap: anywhere;
 }
 .paper-settings-chevron { flex: none; width: 15px; height: 15px; color: var(--paper-faint); stroke-width: 1.6; }
-.paper-settings-badge { font-size: 11px; font-weight: 650; color: var(--tone-cinnabar); white-space: nowrap; }
+.paper-settings-badge { font-size: 12.0px; font-weight: 650; color: var(--tone-cinnabar); white-space: nowrap; }
 .paper-settings-shortcuts { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 9px; margin-bottom: 9px; }
 .paper-settings-shortcut {
   display: flex;
@@ -185,13 +161,13 @@ html[data-theme='dark'][data-scheme='ink'] .paper-settings-shell {
 }
 .paper-settings-shortcut:active { transform: scale(.975); }
 .paper-settings-shortcut-icon { width: 30px; height: 30px; color: var(--tone-cinnabar); background: var(--paper-accent-soft); }
-.paper-settings-shortcut strong { display: block; color: var(--paper-text); font-size: 14.5px; font-weight: 620; line-height: 1.3; }
-.paper-settings-shortcut small { display: block; margin-top: 2px; color: var(--paper-faint); font-size: 12px; line-height: 1.45; }
+.paper-settings-shortcut strong { display: block; color: var(--paper-text); font-size: 14.0px; font-weight: 620; line-height: 1.3; }
+.paper-settings-shortcut small { display: block; margin-top: 2px; color: var(--paper-faint); font-size: 12.0px; line-height: 1.45; }
 .paper-settings-search-panel { border-radius: 14px; }
 .paper-settings-search-panel .paper-settings-row { min-height: 51px; padding: 0 13px; }
 .paper-settings-search-panel .paper-settings-icon { width: 18px; height: 18px; border-radius: 0; background: transparent; color: var(--paper-icon-fg); }
-.paper-settings-search-panel .paper-settings-name { font-size: 14px; font-weight: 500; }
-.paper-settings-footer { grid-column: 1 / -1; max-width: 390px; margin: 24px auto 10px; color: var(--paper-faint); font-size: 11px; line-height: 1.6; text-align: center; }
+.paper-settings-search-panel .paper-settings-name { font-size: 14.0px; font-weight: 500; }
+.paper-settings-footer { grid-column: 1 / -1; max-width: 390px; margin: 24px auto 10px; color: var(--paper-faint); font-size: 12.0px; line-height: 1.6; text-align: center; }
 .paper-settings-footer p + p { margin-top: 9px; }
 
 .paper-settings-shell :is(button,input,textarea,select) { accent-color: var(--tone-cinnabar); }
@@ -199,7 +175,7 @@ html[data-theme='dark'][data-scheme='ink'] .paper-settings-shell {
   .paper-settings-grid { grid-template-columns: repeat(2,minmax(0,1fr)); padding-inline: 36px; }
   .paper-settings-header { padding: 31px 0 11px; }
   .paper-settings-header .paper-settings-container { padding-inline: 43px; }
-  .paper-settings-header h1 { font-size: 38px; }
+  .paper-settings-header h1 { font-size: 22.0px; }
   .paper-settings-group:first-child { margin-top: 22px; }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -222,22 +198,23 @@ html[data-theme='dark'][data-scheme='ink'] .paper-settings-shell {
 /* 二级设置：内容分组，保留内部真实表单/开关/对话框的 DOM 与业务事件。 */
 .paper-settings-shell-header {
   padding: 12px 0 13px;
-  background: var(--tone-ink);
-  border-color: var(--paper-outline);
+  /* 顶栏与页面画布同色，只靠 --rule 分隔；不再用更深的二次底色制造层次。 */
+  background: var(--surface-canvas);
+  border-color: var(--rule);
 }
 .paper-settings-shell-header-inner {
   max-width: 760px;
 }
 .paper-settings-shell-header .paper-settings-shell-title {
   font-family: var(--font-body);
-  font-size: 20px;
+  font-size: 22.0px;
   line-height: 1.3;
   font-weight: 650;
   letter-spacing: -.025em;
 }
 .paper-settings-shell-header .paper-settings-shell-caption {
   font-family: var(--font-body);
-  font-size: 12.5px;
+  font-size: 12.0px;
   line-height: 1.5;
   letter-spacing: 0;
   color: var(--tone-paper-muted);
@@ -316,7 +293,7 @@ html[data-theme='dark'][data-scheme='ink'] .paper-settings-shell {
 .paper-settings-section-content > ul > li > button.page-x > .min-w-0 .font-mono,
 .paper-settings-section-content > ul > li > button.page-x > .min-w-0 .text-paper-faint {
   font-family: var(--font-body);
-  font-size: 12px;
+  font-size: 12.0px;
   letter-spacing: 0;
 }
 .paper-settings-section-content > .page-x > .rounded-2xl.border.bg-ink-raised,
@@ -352,15 +329,13 @@ html[data-theme='dark'][data-scheme='ink'] .paper-settings-shell {
   border: 0;
   align-items: center;
 }
-.paper-settings-section-content > div.page-x.flex.items-center .font-mono,
-.paper-settings-section-content .custom-sources-filter-toolbar .font-mono {
-  font-family: var(--font-body);
-  font-size: 12px;
+/* 过滤工具条是中文控件，用界面字体；旧写法把 .font-mono 强改成正文族，属于补丁式纠错。 */
+.paper-settings-section-content > div.page-x.flex.items-center .font-body,
+.paper-settings-section-content .custom-sources-filter-toolbar .font-body {
+  font-size: 12.0px;
   letter-spacing: 0;
 }
-.paper-settings-section-content > .page-x > .rounded-2xl .font-display {
-  font-family: var(--font-body);
-}
+/* 同上：设置域里的 .font-display 仍是标题衬线，不在这里被换成正文族。 */
 .paper-settings-section--plain .paper-settings-section-content .border-haze {
   border-color: var(--paper-outline);
 }
@@ -368,7 +343,7 @@ html[data-theme='dark'][data-scheme='ink'] .paper-settings-shell {
   padding: 8px 23px 14px;
   max-width: 760px;
   font-family: var(--font-body);
-  font-size: 12.5px;
+  font-size: 12.0px;
   line-height: 1.65;
   letter-spacing: 0;
 }
@@ -384,9 +359,11 @@ html[data-theme='dark'][data-scheme='ink'] .paper-settings-shell {
 .paper-settings-shell-scroll .font-mono {
   letter-spacing: 0;
 }
-.paper-settings-shell-scroll .font-display {
-  font-family: var(--font-body);
-}
+/*
+ * 设置域不再把 .font-display 降级成正文字体：同一个类名在过去是「墨问=衬线、
+ * 群青/不二=无衬线、设置页=正文」，于是同一角色的标题在不同页面换字体。
+ * 现在 font-display 只有一个含义（标题衬线族），设置页标题与速闻、历史一致。
+ */
 @media (min-width: 768px) {
   .paper-settings-shell-scroll > div { padding: 15px 0 40px; }
   .paper-settings-section { margin-left: 24px; margin-right: 24px; }
@@ -427,7 +404,7 @@ html[data-theme='dark'][data-scheme='ink'] .paper-settings-shell {
 .settings-btn--sm {
   min-height: var(--settings-btn-height-sm);
   padding: 0 var(--settings-btn-pad-sm);
-  font-size: 11px;
+  font-size: 12.0px;
   gap: 6px;
 }
 /* 纯图标按钮：正方形、无横向内边距，保证描边与图标距离一致。 */

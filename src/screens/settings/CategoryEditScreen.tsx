@@ -146,24 +146,24 @@ export function CategoryEditScreen({
       {/* 首页 Tab 即时预览 */}
       <div className="page-x pt-3 pb-1">
         <div className="rounded-2xl border border-haze/80 bg-ink-raised/60 p-3.5 backdrop-blur-sm">
-          <div className="flex items-center gap-1.5 text-[11px] text-paper-faint">
+          <div className="flex items-center gap-1.5 text-meta text-paper-faint">
             <PanelTop size={13} className="text-cinnabar-soft" />
-            <span className="font-mono tracking-wider">顶栏预览</span>
+            <span className="font-body tracking-wider">顶栏预览</span>
           </div>
 
           <div className="mt-3 flex items-center justify-center gap-6 overflow-hidden rounded-xl border border-haze/60 bg-ink/70 py-3.5 px-4">
-            <span className="font-display text-[15px] text-paper-faint/40">要闻</span>
-            <span className="font-display text-[15px] text-paper-faint/40">国际</span>
+            <span className="font-display text-body text-paper-faint/40">要闻</span>
+            <span className="font-display text-body text-paper-faint/40">国际</span>
 
             <div className="relative flex flex-col items-center">
-              <span className="font-display text-[16px] font-medium text-paper transition-all duration-150">
+              <span className="font-display text-heading font-medium text-paper transition-all duration-150">
                 {displayShort}
               </span>
               <span className="mt-1 h-[2px] w-3.5 rounded-full bg-cinnabar" />
             </div>
 
-            <span className="font-display text-[15px] text-paper-faint/40">科技</span>
-            <span className="font-display text-[15px] text-paper-faint/40">生活</span>
+            <span className="font-display text-body text-paper-faint/40">科技</span>
+            <span className="font-display text-body text-paper-faint/40">生活</span>
           </div>
         </div>
       </div>
@@ -173,10 +173,10 @@ export function CategoryEditScreen({
         <div className="page-x space-y-4 pt-1">
           <div>
             <div className="flex items-center justify-between">
-              <label htmlFor={nameInputId} className="block text-[13px] font-medium text-paper">
+              <label htmlFor={nameInputId} className="block text-ui font-medium text-paper">
                 分类名称
               </label>
-              <span className="font-mono text-[10px] text-paper-faint">
+              <span className="font-mono text-label text-paper-faint">
                 {label.trim().length} / 16
               </span>
             </div>
@@ -187,10 +187,10 @@ export function CategoryEditScreen({
               maxLength={16}
               onChange={(e) => handleLabelChange(e.target.value)}
               placeholder="例如：海外精选、深度阅读、我的专栏"
-              className="mt-1.5 w-full rounded-xl border border-haze bg-ink-raised px-3.5 py-2.5 text-[14.5px] text-paper placeholder-paper-faint/45 transition-colors focus:border-cinnabar focus:outline-none"
+              className="mt-1.5 w-full rounded-xl border border-haze bg-ink-raised px-3.5 py-2.5 text-ui text-paper placeholder-paper-faint/45 transition-colors focus:border-cinnabar focus:outline-none"
             />
             {reservedLabel && (
-              <p className="mt-1.5 flex items-center gap-1 font-mono text-[11px] text-rose-400">
+              <p className="mt-1.5 flex items-center gap-1 font-body text-meta text-cinnabar">
                 <AlertCircle size={12} />
                 「推荐」留给自动出现的推荐栏了，请换一个名字。
               </p>
@@ -199,7 +199,7 @@ export function CategoryEditScreen({
 
           {/* 灵感快捷标签 */}
           <div>
-            <span className="block font-mono text-[10.5px] tracking-wider text-paper-faint">
+            <span className="block font-body text-label tracking-wider text-paper-faint">
               快捷填入
             </span>
             <div className="mt-2 flex flex-wrap gap-1.5">
@@ -218,10 +218,10 @@ export function CategoryEditScreen({
 
           <div>
             <div className="flex items-center justify-between">
-              <label htmlFor={shortInputId} className="block text-[13px] font-medium text-paper">
+              <label htmlFor={shortInputId} className="block text-ui font-medium text-paper">
                 首页顶栏标签短名
               </label>
-              <span className="font-mono text-[10px] text-paper-faint">建议 2~4 个字</span>
+              <span className="font-body text-label text-paper-faint">建议 2~4 个字</span>
             </div>
             <input
               id={shortInputId}
@@ -230,10 +230,10 @@ export function CategoryEditScreen({
               maxLength={6}
               onChange={(e) => handleShortChange(e.target.value)}
               placeholder={label.trim().slice(0, 4) || '自动截取前 4 字'}
-              className="mt-1.5 w-full rounded-xl border border-haze bg-ink-raised px-3.5 py-2.5 text-[14.5px] text-paper placeholder-paper-faint/45 transition-colors focus:border-cinnabar focus:outline-none"
+              className="mt-1.5 w-full rounded-xl border border-haze bg-ink-raised px-3.5 py-2.5 text-ui text-paper placeholder-paper-faint/45 transition-colors focus:border-cinnabar focus:outline-none"
             />
             {reservedShort && (
-              <p className="mt-1.5 flex items-center gap-1 font-mono text-[11px] text-rose-400">
+              <p className="mt-1.5 flex items-center gap-1 font-body text-meta text-cinnabar">
                 <AlertCircle size={12} />
                 短名「推荐」留给自动出现的推荐栏了，请换一个短名。
               </p>
@@ -256,11 +256,11 @@ export function CategoryEditScreen({
       {/* 删除自建分类操作区 */}
       {isEditing && onDelete && (
         <div className="page-x pt-8 pb-4">
-          <div className="rounded-2xl border border-rose-500/20 bg-rose-950/10 p-4">
+          <div className="rounded-2xl border border-cinnabar/20 bg-cinnabar/8 p-4">
             <div className="flex items-center justify-between gap-4">
               <div>
-                <h3 className="text-[13.5px] font-medium text-paper">删除此自定义分类</h3>
-                <p className="mt-0.5 text-[11px] text-paper-faint">
+                <h3 className="text-meta font-medium text-paper">删除此自定义分类</h3>
+                <p className="mt-0.5 text-meta text-paper-faint">
                   将从首页顶栏移除，不影响信源本身。
                 </p>
               </div>

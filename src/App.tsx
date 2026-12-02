@@ -1839,16 +1839,8 @@ export default function App() {
     )
   }
 
-  // Feed and article toolbars use the editorial raised surface; settings and other
-  // workspaces keep their existing page surface. The reader owns this while open.
-  const statusBarSurface = reading
-    ? 'toolbar'
-    : !settingsRoute && !showSchemeOnboarding && (Boolean(focusSource) || tab === 'today')
-      ? 'toolbar'
-      : 'page'
-
   return (
-    <AppShell statusBarSurface={statusBarSurface}>
+    <AppShell>
       <BrowserLauncher onVisibilityChange={setBrowserOpen} />
       <div className="flex h-full w-full flex-row overflow-hidden">
         <DesktopSidebar

@@ -44,7 +44,7 @@ export function TypographyScreen({ prefs, onChange, onReset, onBack }: Props) {
     >
       <div className="page-x pt-5">
         <div className="mx-auto max-w-3xl rounded-2xl border border-haze bg-ink-raised/60 px-5 py-5">
-          <p className="flex items-center gap-2 font-mono text-[10px] tracking-[0.16em] text-cinnabar-soft">
+          <p className="flex items-center gap-2 font-body text-label tracking-[0.16em] text-cinnabar-soft">
             <span className="h-px w-5 bg-cinnabar" aria-hidden />
             预览
           </p>
@@ -107,8 +107,8 @@ export function TypographyScreen({ prefs, onChange, onReset, onBack }: Props) {
       <SettingsSection title="段落">
         <div className="page-x flex items-center gap-3 border-y border-haze py-4">
           <span className="min-w-0 flex-1">
-            <span className="block text-[14.5px] text-paper">首行缩进</span>
-            <span className="mt-0.5 block font-mono text-[10px] text-paper-faint">
+            <span className="block text-ui text-paper">首行缩进</span>
+            <span className="mt-0.5 block font-body text-label text-paper-faint">
               中文段落空两字；英文与列表顶格
             </span>
           </span>

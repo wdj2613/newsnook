@@ -23,7 +23,7 @@ export function LaterScreen({ later, onOpen, onRemoveLater, onBack }: Props) {
           <div className="flex h-12 w-12 items-center justify-center rounded-full bg-ink-raised/60 text-paper-muted">
             <Bookmark size={22} strokeWidth={1.5} />
           </div>
-          <p className="mt-4 font-display text-[16px] text-paper">暂无稍后读内容</p>
+          <p className="mt-4 font-display text-heading text-paper">暂无稍后读内容</p>
         </div>
       ) : (
         <ul className="divide-y divide-haze border-y border-haze md:grid md:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4 md:gap-px md:divide-y-0 md:bg-haze">
@@ -37,10 +37,10 @@ export function LaterScreen({ later, onOpen, onRemoveLater, onBack }: Props) {
                 onClick={() => onOpen(article)}
                 className="group relative min-w-0 flex-1 text-left"
               >
-                <span className="font-mono text-[10px] tracking-[0.12em] text-paper-faint">
+                <span className="font-mono text-label tracking-[0.12em] text-paper-faint">
                   <span className="font-medium text-paper-muted">{article.sourceLabel}</span> · {articleRelativeTime(article)}
                 </span>
-                <span className="row-title mt-1 block font-medium text-[16px] leading-snug text-paper md:text-[17px]">
+                <span className="row-title mt-1 block font-medium text-heading leading-snug text-paper md:text-heading">
                   {article.title}
                 </span>
               </button>

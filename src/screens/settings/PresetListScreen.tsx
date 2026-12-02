@@ -187,20 +187,20 @@ function ActivePresetHero({
         {/* 顶部状态条 */}
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2">
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-cinnabar/40 bg-cinnabar/15 px-2.5 py-0.5 font-mono text-[10px] font-medium tracking-[0.1em] text-cinnabar-soft">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-cinnabar/40 bg-cinnabar/15 px-2.5 py-0.5 font-body text-label font-medium tracking-[0.1em] text-cinnabar-soft">
               <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-cinnabar" />
               正在使用
             </span>
             {activePreset.builtin ? (
-              <span className="font-mono text-[10px] tracking-[0.1em] text-paper-faint">
+              <span className="font-mono text-label tracking-[0.1em] text-paper-faint">
                 {modified ? '内置 · 已修改' : '内置场景'}
               </span>
             ) : basedOnBuiltinName ? (
-              <span className="font-mono text-[10px] tracking-[0.1em] text-paper-faint">
+              <span className="font-mono text-label tracking-[0.1em] text-paper-faint">
                 来自「{basedOnBuiltinName}」
               </span>
             ) : (
-              <span className="font-mono text-[10px] tracking-[0.1em] text-paper-faint">
+              <span className="font-body text-label tracking-[0.1em] text-paper-faint">
                 自定义布局
               </span>
             )}
@@ -220,11 +220,11 @@ function ActivePresetHero({
 
         {/* 预设标题与描述 */}
         <div className="mt-3">
-          <h2 className="font-display text-[21px] leading-tight text-paper sm:text-[23px]">
+          <h2 className="font-display text-title leading-tight text-paper sm:text-title">
             {activePreset.name}
           </h2>
           {activePreset.description && (
-            <p className="mt-1.5 text-[12.5px] leading-relaxed text-paper-muted">
+            <p className="mt-1.5 text-meta leading-relaxed text-paper-muted">
               {activePreset.description}
             </p>
           )}
@@ -235,19 +235,19 @@ function ActivePresetHero({
           {displayTags.map((cat) => (
             <span
               key={cat.id}
-              className="inline-flex items-center rounded-lg border border-haze bg-ink/70 px-2 py-0.5 font-mono text-[10px] tracking-wide text-paper-muted"
+              className="inline-flex items-center rounded-lg border border-haze bg-ink/70 px-2 py-0.5 font-mono text-label tracking-wide text-paper-muted"
             >
               {cat.label}
             </span>
           ))}
           {remainingCount > 0 && (
-            <span className="font-mono text-[10px] text-paper-faint">+{remainingCount}</span>
+            <span className="font-mono text-label text-paper-faint">+{remainingCount}</span>
           )}
         </div>
 
         {/* 底部指标与编辑入口 */}
         <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-haze/80 pt-3.5">
-          <div className="flex items-center gap-3 font-mono text-[10.5px] text-paper-faint">
+          <div className="flex items-center gap-3 font-mono text-label text-paper-faint">
             <span>{summary.visibleCount} 个可见分类</span>
             <span className="h-1 w-1 rounded-full bg-paper-faint/40" />
             <span>{summary.enabledSourcesCount} 个启用信源</span>
@@ -311,15 +311,15 @@ function BuiltinPresetCard({
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <h3 className="font-display text-[16.5px] leading-tight text-paper">{preset.name}</h3>
+                <h3 className="font-display text-heading leading-tight text-paper">{preset.name}</h3>
                 {isCurrent && (
-                  <span className="inline-flex items-center gap-0.5 rounded-full bg-cinnabar/20 px-1.5 py-0.5 font-mono text-[9px] font-medium text-cinnabar-soft">
+                  <span className="inline-flex items-center gap-0.5 rounded-full bg-cinnabar/20 px-1.5 py-0.5 font-body text-label font-medium text-cinnabar-soft">
                     <Check size={9} strokeWidth={2.4} />
                     使用中
                   </span>
                 )}
                 {modified && (
-                  <span className="rounded-full bg-paper/5 px-1.5 py-0.5 font-mono text-[9px] text-paper-faint">
+                  <span className="rounded-full bg-paper/5 px-1.5 py-0.5 font-body text-label text-paper-faint">
                     已修改
                   </span>
                 )}
@@ -330,7 +330,7 @@ function BuiltinPresetCard({
 
         {/* 描述 */}
         {preset.description && (
-          <p className="mt-2 text-[12px] leading-relaxed text-paper-muted">{preset.description}</p>
+          <p className="mt-2 text-meta leading-relaxed text-paper-muted">{preset.description}</p>
         )}
 
         {/* 分类流预览 */}
@@ -338,20 +338,20 @@ function BuiltinPresetCard({
           {displayTags.map((cat) => (
             <span
               key={cat.id}
-              className="inline-flex items-center rounded-md border border-haze/80 bg-ink/50 px-1.5 py-0.5 font-mono text-[9.5px] text-paper-muted"
+              className="inline-flex items-center rounded-md border border-haze/80 bg-ink/50 px-1.5 py-0.5 font-mono text-label text-paper-muted"
             >
               {cat.label}
             </span>
           ))}
           {remainingCount > 0 && (
-            <span className="font-mono text-[9.5px] text-paper-faint">+{remainingCount}</span>
+            <span className="font-mono text-label text-paper-faint">+{remainingCount}</span>
           )}
         </div>
       </div>
 
       {/* 底部操作区 */}
       <div className="mt-4 flex items-center justify-between border-t border-haze/60 pt-3">
-        <span className="font-mono text-[10px] text-paper-faint">
+        <span className="font-mono text-label text-paper-faint">
           {summary.visibleCount} 分类 · {summary.enabledSourcesCount} 信源
         </span>
 
@@ -410,26 +410,26 @@ function UserPresetCard({
         {/* 头部：标题 + 来源标签 + 状态 */}
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2">
-            <h3 className="font-display text-[17px] leading-tight text-paper">{preset.name}</h3>
+            <h3 className="font-display text-heading leading-tight text-paper">{preset.name}</h3>
             {isCurrent && (
-              <span className="inline-flex items-center gap-0.5 rounded-full bg-cinnabar/20 px-1.5 py-0.5 font-mono text-[9px] font-medium text-cinnabar-soft">
+              <span className="inline-flex items-center gap-0.5 rounded-full bg-cinnabar/20 px-1.5 py-0.5 font-body text-label font-medium text-cinnabar-soft">
                 <Check size={9} strokeWidth={2.4} />
                 使用中
               </span>
             )}
             {basedOnBuiltin ? (
-              <span className="rounded-full bg-paper/5 px-2 py-0.5 font-mono text-[9px] text-paper-faint">
+              <span className="rounded-full bg-paper/5 px-2 py-0.5 font-mono text-label text-paper-faint">
                 来自 {basedOnBuiltin.name}
               </span>
             ) : (
-              <span className="rounded-full bg-paper/5 px-2 py-0.5 font-mono text-[9px] text-paper-faint">
+              <span className="rounded-full bg-paper/5 px-2 py-0.5 font-body text-label text-paper-faint">
                 自定义
               </span>
             )}
           </div>
 
           {preset.updatedAt > 0 && (
-            <span className="font-mono text-[9.5px] text-paper-faint">
+            <span className="font-mono text-label text-paper-faint">
               {formatUpdateTime(preset.updatedAt)}
             </span>
           )}
@@ -437,7 +437,7 @@ function UserPresetCard({
 
         {/* 描述 */}
         {preset.description && (
-          <p className="mt-1.5 text-[12px] leading-relaxed text-paper-muted">{preset.description}</p>
+          <p className="mt-1.5 text-meta leading-relaxed text-paper-muted">{preset.description}</p>
         )}
 
         {/* 分类流预览 */}
@@ -445,20 +445,20 @@ function UserPresetCard({
           {displayTags.map((cat) => (
             <span
               key={cat.id}
-              className="inline-flex items-center rounded-md border border-haze/80 bg-ink/50 px-1.5 py-0.5 font-mono text-[9.5px] text-paper-muted"
+              className="inline-flex items-center rounded-md border border-haze/80 bg-ink/50 px-1.5 py-0.5 font-mono text-label text-paper-muted"
             >
               {cat.label}
             </span>
           ))}
           {remainingCount > 0 && (
-            <span className="font-mono text-[9.5px] text-paper-faint">+{remainingCount}</span>
+            <span className="font-mono text-label text-paper-faint">+{remainingCount}</span>
           )}
         </div>
       </div>
 
       {/* 底部操作工具栏 */}
       <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-haze/60 pt-3">
-        <span className="font-mono text-[10px] text-paper-faint">
+        <span className="font-mono text-label text-paper-faint">
           {summary.visibleCount} 分类 · {summary.enabledSourcesCount} 信源
         </span>
 
@@ -512,8 +512,8 @@ function PresetEmptyState({
         <div className="flex h-10 w-10 items-center justify-center rounded-full border border-haze bg-paper/5 text-paper-muted">
           <FolderPlus size={18} strokeWidth={1.75} className="text-cinnabar-soft" />
         </div>
-        <h3 className="mt-3 font-display text-[16px] text-paper">还没有自定义预设</h3>
-        <p className="mt-1 max-w-xs text-[12px] leading-relaxed text-paper-muted">
+        <h3 className="mt-3 font-display text-heading text-paper">还没有自定义预设</h3>
+        <p className="mt-1 max-w-xs text-meta leading-relaxed text-paper-muted">
           另存当前布局，或从空白开始搭一套。
         </p>
         <div className="mt-4 flex flex-wrap items-center justify-center gap-2">

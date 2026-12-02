@@ -118,7 +118,7 @@ function StepList({steps,paused=false}:{steps:AgentStep[];paused?:boolean}){
 function ArtifactList({artifacts}:{artifacts:AgentArtifact[]}){
   if(!artifacts.length)return null
   return <section className="mt-4" aria-label="任务文件" data-agent-artifacts>
-    <h4 className="text-[12px] font-medium text-paper-muted">文件</h4>
+    <h4 className="text-meta font-medium text-paper-muted">文件</h4>
     <ul className="agent-file-list">{artifacts.map(file=><li key={file.fileId} className="agent-file" data-agent-file={file.fileId}>
       <span className="agent-file-icon"><FileText size={17} aria-hidden="true"/></span>
       <div className="agent-file-copy"><p className="agent-file-name">{file.name}</p>
@@ -526,9 +526,9 @@ export function BrowserAgentPanel({tabId,tabs,sheetRef,minimized,onMinimize,onNe
       onDoubleClick={event=>{if(!(event.target as Element).closest('button'))expand()}}>
       <span className="agent-header-mark flex size-8 shrink-0 items-center justify-center rounded-xl"><Bot size={18} strokeWidth={1.75} aria-hidden="true"/></span>
       <div className="min-w-0 flex-1">
-        <div className="flex items-center gap-2"><h2 className="truncate text-[15px] font-semibold tracking-[-.015em]">AI 浏览助手</h2>
+        <div className="flex items-center gap-2"><h2 className="truncate text-body font-semibold tracking-[-.015em]">AI 浏览助手</h2>
           {busy&&(canResume?phase==='handoff'?<Hand size={14} className="shrink-0 text-paper-muted" aria-hidden="true"/>:<Pause size={14} className="shrink-0 text-paper-muted" aria-hidden="true"/>:<LoaderCircle size={14} className="shrink-0 animate-spin text-cinnabar" aria-hidden="true"/>)}</div>
-        <p className="truncate text-[12px] leading-[1.4] text-paper-muted">{editing?'模型与连接设置':tabs.length?'当前网页 · '+(tabs.find(tab=>tab.active)?.title||'浏览器'): '随时开始浏览任务'}</p>
+        <p className="truncate text-meta leading-[1.4] text-paper-muted">{editing?'模型与连接设置':tabs.length?'当前网页 · '+(tabs.find(tab=>tab.active)?.title||'浏览器'): '随时开始浏览任务'}</p>
       </div>
       <div className="flex shrink-0 items-center gap-0.5">
         <button type="button" aria-label={editing?'返回任务':'API 设置'} aria-pressed={editing} disabled={busy&&!editing||!configReady}
@@ -540,42 +540,42 @@ export function BrowserAgentPanel({tabId,tabs,sheetRef,minimized,onMinimize,onNe
       </div>
     </header>
     {editing?<div className="agent-transcript px-5 py-5" data-agent-settings>
-      <div className="mb-5"><h3 className="text-[18px] font-semibold">模型设置</h3><p className="mt-1 text-[13px] leading-relaxed text-paper-muted">连接支持工具调用的 OpenAI 兼容模型。</p></div>
-      <form className="grid gap-4 text-[13px]" onSubmit={event=>{event.preventDefault();void save()}}>
+      <div className="mb-5"><h3 className="text-heading font-semibold">模型设置</h3><p className="mt-1 text-ui leading-relaxed text-paper-muted">连接支持工具调用的 OpenAI 兼容模型。</p></div>
+      <form className="grid gap-4 text-ui" onSubmit={event=>{event.preventDefault();void save()}}>
         <label className="grid gap-1.5 font-medium">API 地址
-          <input aria-label="Agent Base URL" spellCheck={false} autoCapitalize="off" autoCorrect="off" className="agent-field min-h-11 px-3 text-[14px] font-normal" value={config.endpoint} onChange={event=>setConfig(previous=>({...previous,endpoint:event.target.value}))} placeholder="https://api.openai.com/v1" />
+          <input aria-label="Agent Base URL" spellCheck={false} autoCapitalize="off" autoCorrect="off" className="agent-field min-h-11 px-3 text-ui font-normal" value={config.endpoint} onChange={event=>setConfig(previous=>({...previous,endpoint:event.target.value}))} placeholder="https://api.openai.com/v1" />
         </label>
         <label className="grid gap-1.5 font-medium">模型
-          <input aria-label="Agent Model" spellCheck={false} autoCapitalize="off" autoCorrect="off" className="agent-field min-h-11 px-3 text-[14px] font-normal" value={config.model} onChange={event=>setConfig(previous=>({...previous,model:event.target.value}))} placeholder="支持工具调用的模型名称"/>
+          <input aria-label="Agent Model" spellCheck={false} autoCapitalize="off" autoCorrect="off" className="agent-field min-h-11 px-3 text-ui font-normal" value={config.model} onChange={event=>setConfig(previous=>({...previous,model:event.target.value}))} placeholder="支持工具调用的模型名称"/>
         </label>
         <label className="grid gap-1.5 font-medium">API Key
-          <div className="relative"><input aria-label="Agent API Key" type={showKey?'text':'password'} autoComplete="off" spellCheck={false} className="agent-field min-h-11 px-3 pr-11 text-[14px] font-normal" value={config.apiKey} onChange={event=>setConfig(previous=>({...previous,apiKey:event.target.value}))}/>
+          <div className="relative"><input aria-label="Agent API Key" type={showKey?'text':'password'} autoComplete="off" spellCheck={false} className="agent-field min-h-11 px-3 pr-11 text-ui font-normal" value={config.apiKey} onChange={event=>setConfig(previous=>({...previous,apiKey:event.target.value}))}/>
             <button type="button" aria-label={showKey?'隐藏 API Key':'显示 API Key'} className="absolute inset-y-0 right-1 flex w-10 items-center justify-center text-paper-muted" onClick={()=>setShowKey(value=>!value)}>{showKey?<EyeOff size={17}/>:<Eye size={17}/>}</button></div>
         </label>
-        <label className="flex min-h-10 items-center justify-between gap-3"><span className="min-w-0"><span className="block font-medium">允许局域网 HTTP</span><span className="block text-[12px] leading-relaxed text-paper-muted">仅用于本地模型，密钥将以明文传输</span></span>
+        <label className="flex min-h-10 items-center justify-between gap-3"><span className="min-w-0"><span className="block font-medium">允许局域网 HTTP</span><span className="block text-meta leading-relaxed text-paper-muted">仅用于本地模型，密钥将以明文传输</span></span>
           <input type="checkbox" aria-label="允许局域网 HTTP" checked={config.allowLanHttp===true} onChange={event=>setConfig(previous=>({...previous,allowLanHttp:event.target.checked}))} className="size-5 accent-cinnabar"/></label>
-        <label className="flex min-h-10 items-center justify-between gap-3"><span className="min-w-0"><span className="block font-medium">允许远程 HTTP API</span><span className="block text-[12px] leading-relaxed text-paper-muted">密钥与请求内容明文传输，仅用于可信服务。</span></span>
+        <label className="flex min-h-10 items-center justify-between gap-3"><span className="min-w-0"><span className="block font-medium">允许远程 HTTP API</span><span className="block text-meta leading-relaxed text-paper-muted">密钥与请求内容明文传输，仅用于可信服务。</span></span>
           <input type="checkbox" aria-label="允许远程 HTTP API" checked={config.allowInsecureHttp===true} onChange={event=>setConfig(previous=>({...previous,allowInsecureHttp:event.target.checked}))} className="size-5 accent-cinnabar"/></label>
-        {error&&<div role="alert" className="flex gap-2 text-[13px] leading-relaxed text-cinnabar"><AlertCircle size={17} className="mt-0.5 shrink-0"/>{error}</div>}
+        {error&&<div role="alert" className="flex gap-2 text-ui leading-relaxed text-cinnabar"><AlertCircle size={17} className="mt-0.5 shrink-0"/>{error}</div>}
         <div className="mt-1 flex justify-end gap-2"><button type="button" className="agent-secondary" onClick={()=>{setEditing(false);setError('')}}>取消</button>
           <button type="submit" disabled={saving} className="agent-primary">{saving?<LoaderCircle size={16} className="animate-spin"/>:<Check size={16}/>}保存配置</button></div>
       </form>
     </div>:<>
       <div ref={scrollRef} className="agent-transcript" data-agent-transcript>
         {turns.length===0&&!activeGoal&&<div className="px-5 pb-6 pt-7">
-          <h3 className="text-[20px] font-semibold tracking-[-.025em] leading-snug">浏览任务</h3>
+          <h3 className="text-title font-semibold tracking-[-.025em] leading-snug">浏览任务</h3>
           <div className="mt-4 flex flex-wrap gap-2">
-            {(tabId?['总结当前网页','查找相关资料']:['搜索今日科技资讯','查找某个网站']).map(suggestion=><button type="button" key={suggestion} onClick={()=>setGoal(suggestion)} className="rounded-full border border-haze px-3.5 py-2 text-[13px] text-paper-muted transition-colors active:bg-haze">{suggestion}</button>)}
+            {(tabId?['总结当前网页','查找相关资料']:['搜索今日科技资讯','查找某个网站']).map(suggestion=><button type="button" key={suggestion} onClick={()=>setGoal(suggestion)} className="rounded-full border border-haze px-3.5 py-2 text-ui text-paper-muted transition-colors active:bg-haze">{suggestion}</button>)}
           </div>
         </div>}
         {turns.map((turn,index)=><div key={turn.id} data-agent-turn data-agent-turn-status={turn.status} className="px-5 pt-5">
-          <div className="ml-auto max-w-[92%] rounded-2xl rounded-tr-md bg-haze/70 px-3.5 py-3 text-[14px] leading-relaxed text-paper">{turn.goal}</div>
+          <div className="ml-auto max-w-[92%] rounded-2xl rounded-tr-md bg-haze/70 px-3.5 py-3 text-ui leading-relaxed text-paper">{turn.goal}</div>
           <div className="mt-5 pb-2">
-            <div className="mb-3 flex items-center justify-between gap-2"><span className="flex items-center gap-2 text-[12px] font-semibold text-paper-muted">{turn.status==='completed'?<Bot size={15}/>:turn.status==='failed'?<AlertCircle size={15}/>:<CircleMinus size={15}/>}<span>{turnLabel(turn)}</span></span>
+            <div className="mb-3 flex items-center justify-between gap-2"><span className="flex items-center gap-2 text-meta font-semibold text-paper-muted">{turn.status==='completed'?<Bot size={15}/>:turn.status==='failed'?<AlertCircle size={15}/>:<CircleMinus size={15}/>}<span>{turnLabel(turn)}</span></span>
               {turn.answer&&<button type="button" aria-label="复制 AI 回答" className="agent-icon-button" onClick={()=>{void copyResult(index,turn.answer||'')}}>
                 {copied===index?<CheckCheck size={16}/>:<Copy size={16}/>}</button>}</div>
             {turn.answer&&<AgentMarkdown markdown={turn.answer} onNavigate={onNavigate}/>}
-            {turn.detail&&<p className="text-[13px] leading-relaxed text-paper-muted">{turn.detail}</p>}
+            {turn.detail&&<p className="text-ui leading-relaxed text-paper-muted">{turn.detail}</p>}
             {turn.steps.length>0&&<details open={turn.status!=='completed'}><summary className="agent-history-toggle"><ChevronRight size={14} aria-hidden="true"/>操作记录（{turn.steps.length}）</summary><StepList steps={turn.steps}/></details>}
             <ArtifactList artifacts={turn.artifacts}/>
           </div>
@@ -587,15 +587,15 @@ export function BrowserAgentPanel({tabId,tabs,sheetRef,minimized,onMinimize,onNe
             <p className="agent-handoff-reason">{handoff.reason}</p>
             {siteName(handoff.url)&&<p className="agent-handoff-site">{siteName(handoff.url)}</p>}
           </div>}
-          <div className="ml-auto max-w-[92%] rounded-2xl rounded-tr-md bg-haze/70 px-3.5 py-3 text-[14px] leading-relaxed text-paper">{activeGoal}</div>
-          {busy&&phase==='running'&&!steps.some(step=>step.status==='running')&&<div className="mt-4 flex items-start gap-2 text-[13px] leading-relaxed" data-agent-running>
+          <div className="ml-auto max-w-[92%] rounded-2xl rounded-tr-md bg-haze/70 px-3.5 py-3 text-ui leading-relaxed text-paper">{activeGoal}</div>
+          {busy&&phase==='running'&&!steps.some(step=>step.status==='running')&&<div className="mt-4 flex items-start gap-2 text-ui leading-relaxed" data-agent-running>
             <LoaderCircle size={16} className="mt-0.5 shrink-0 animate-spin text-cinnabar" aria-hidden="true"/><span role="status">{status}</span>
           </div>}
           {steps.length>3&&<details><summary className="agent-history-toggle"><ChevronRight size={14} aria-hidden="true"/>此前步骤（{steps.length-3}）</summary><StepList steps={steps.slice(0,-3)} paused={canResume}/></details>}
           <StepList steps={steps.slice(-3)} paused={canResume}/>
           <ArtifactList artifacts={artifacts}/>
         </div>}
-        {error&&<div role="alert" className="mx-5 my-4 flex items-start gap-2 rounded-xl border border-haze p-3 text-[13px] leading-relaxed text-cinnabar"><AlertCircle size={17} className="shrink-0"/>{error}</div>}
+        {error&&<div role="alert" className="mx-5 my-4 flex items-start gap-2 rounded-xl border border-haze p-3 text-ui leading-relaxed text-cinnabar"><AlertCircle size={17} className="shrink-0"/>{error}</div>}
       </div>
       {busy?<div className="agent-task-controls" data-agent-controls data-phase={phase}>
         <span className="agent-task-control-status" role="status">
@@ -618,22 +618,22 @@ export function BrowserAgentPanel({tabId,tabs,sheetRef,minimized,onMinimize,onNe
       </div>:<div className="agent-composer px-4 pb-3 pt-3" data-agent-composer>
         <div className="flex items-end gap-2 rounded-[17px] border border-haze bg-ink p-1.5 pl-3">
           <textarea aria-label="AI 浏览任务" rows={2} value={goal} onChange={event=>setGoal(event.target.value)} onKeyDown={keyDown}
-            placeholder="搜索、阅读或操作网页…" className="min-h-[44px] max-h-[120px] min-w-0 flex-1 resize-none bg-transparent px-0 py-2 text-[14px] leading-[1.55] text-paper outline-none placeholder:text-paper-faint"/>
+            placeholder="搜索、阅读或操作网页…" className="min-h-[44px] max-h-[120px] min-w-0 flex-1 resize-none bg-transparent px-0 py-2 text-ui leading-[1.55] text-paper outline-none placeholder:text-paper-faint"/>
           <button type="button" disabled={!configReady||!goal.trim()} onClick={()=>{void run()}} aria-label="开始任务"
             className="agent-primary !size-11 !min-h-11 !shrink-0 !rounded-[12px] !p-0" title="开始任务"><ArrowUp size={20} strokeWidth={2.5}/></button>
         </div>
-        <div className="mt-2 px-1 text-[12px] leading-5 text-paper-muted"><span role="status">{status||'就绪'}</span></div>
+        <div className="mt-2 px-1 text-meta leading-5 text-paper-muted"><span role="status">{status||'就绪'}</span></div>
       </div>}
     </>}
     </div>
     {(approval||closePrompt)&&<div className="absolute inset-0 z-30 flex items-end justify-center bg-ink/40 px-4 pb-[calc(var(--sab)+18px)]" role="presentation">
       <div ref={dialogRef} role="alertdialog" tabIndex={-1} aria-modal="true" aria-labelledby="agent-confirm-title" aria-describedby="agent-confirm-reason"
         className="max-h-[calc(100dvh-64px)] w-full max-w-md overflow-y-auto overscroll-contain rounded-[19px] border border-haze bg-ink-raised p-5 shadow-lg">
-        <h3 id="agent-confirm-title" className="text-[16px] font-semibold">{approval?'确认网页操作':'停止当前任务？'}</h3>
-        <p id="agent-confirm-reason" className="mt-2 whitespace-pre-wrap break-words text-[13px] leading-[1.65] text-paper-muted">{approval?.reason||'关闭后任务将停止。收起面板可保留任务。'}</p>
-        {approval?.target&&<p className="mt-2 break-words text-[13px] leading-relaxed">{approval.target}</p>}
-        {approval&&siteName(approval.url)&&<p className="mt-1 text-[12px] text-paper-muted">{siteName(approval.url)}</p>}
-        {closePrompt&&error&&<p role="alert" className="mt-2 text-[13px] leading-relaxed text-cinnabar">{error}</p>}
+        <h3 id="agent-confirm-title" className="text-heading font-semibold">{approval?'确认网页操作':'停止当前任务？'}</h3>
+        <p id="agent-confirm-reason" className="mt-2 whitespace-pre-wrap break-words text-ui leading-[1.65] text-paper-muted">{approval?.reason||'关闭后任务将停止。收起面板可保留任务。'}</p>
+        {approval?.target&&<p className="mt-2 break-words text-ui leading-relaxed">{approval.target}</p>}
+        {approval&&siteName(approval.url)&&<p className="mt-1 text-meta text-paper-muted">{siteName(approval.url)}</p>}
+        {closePrompt&&error&&<p role="alert" className="mt-2 text-ui leading-relaxed text-cinnabar">{error}</p>}
         <div className="mt-5 flex justify-end gap-2">
           <button type="button" className="agent-secondary" disabled={stopPending} onClick={()=>{if(approval)approvalResolve.current?.(false);else setClosePrompt(false)}}>{approval?'拒绝':'返回任务'}</button>
           <button type="button" className="agent-primary" disabled={stopPending} onClick={()=>{

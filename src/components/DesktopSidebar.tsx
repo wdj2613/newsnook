@@ -92,14 +92,14 @@ export const DesktopSidebar = memo(function DesktopSidebar({
 
           <div className="min-w-0 flex-1">
             <div className="flex items-baseline gap-2">
-              <span className="font-display text-[21px] font-medium tracking-wide text-paper">
+              <span className="font-display text-title font-medium tracking-wide text-paper">
                 有所闻X
               </span>
-              <span className="font-mono text-[9px] tracking-[0.14em] text-cinnabar-soft font-semibold">
+              <span className="font-mono text-label tracking-[0.14em] text-cinnabar-soft font-semibold">
                 NEWSNOOK
               </span>
             </div>
-            <p className="mt-0.5 truncate font-mono text-[10px] tracking-[0.12em] text-paper-faint">
+            <p className="mt-0.5 truncate font-mono text-label tracking-[0.12em] text-paper-faint">
               {chineseDate()} · 案头静读
             </p>
           </div>
@@ -110,7 +110,7 @@ export const DesktopSidebar = memo(function DesktopSidebar({
       <div className="scroll-hidden min-h-0 flex-1 overflow-y-auto px-3 py-2 space-y-5">
         {/* 核心主视图 */}
         <section>
-          <div className="px-2 pb-1.5 font-mono text-[9.5px] tracking-[0.2em] text-paper-faint">
+          <div className="px-2 pb-1.5 font-body text-label tracking-[0.2em] text-paper-faint">
             阅读概览
           </div>
           <ul data-tour="desktop-navigation" className="space-y-0.5">
@@ -130,7 +130,7 @@ export const DesktopSidebar = memo(function DesktopSidebar({
                     strokeWidth={isHomeActive ? 2 : 1.6}
                     className={isHomeActive ? 'text-cinnabar' : 'text-paper-faint group-hover:text-paper-muted'}
                   />
-                  <span className="text-[13.5px] tracking-wide">速闻</span>
+                  <span className="text-meta tracking-wide">速闻</span>
                 </div>
                 {isHomeActive && (
                   <span className="h-1.5 w-1.5 rounded-full bg-cinnabar" aria-hidden />
@@ -160,10 +160,10 @@ export const DesktopSidebar = memo(function DesktopSidebar({
                     strokeWidth={isFavoritesActive ? 2 : 1.6}
                     className={isFavoritesActive ? 'text-cinnabar' : 'text-paper-faint group-hover:text-paper-muted'}
                   />
-                  <span className="text-[13.5px] tracking-wide">收藏</span>
+                  <span className="text-meta tracking-wide">收藏</span>
                 </div>
                 {favoriteCount > 0 && (
-                  <span className="font-mono text-[10px] text-paper-faint">
+                  <span className="font-mono text-label text-paper-faint">
                     {favoriteCount} 篇
                   </span>
                 )}
@@ -186,10 +186,10 @@ export const DesktopSidebar = memo(function DesktopSidebar({
                     strokeWidth={isLaterActive ? 2 : 1.6}
                     className={isLaterActive ? 'text-cinnabar' : 'text-paper-faint group-hover:text-paper-muted'}
                   />
-                  <span className="text-[13.5px] tracking-wide">稍后读</span>
+                  <span className="text-meta tracking-wide">稍后读</span>
                 </div>
                 {laterCount > 0 && (
-                  <span className="flex h-4.5 min-w-4.5 items-center justify-center rounded-full bg-cinnabar px-1.5 font-mono text-[9.5px] font-semibold text-white">
+                  <span className="flex h-4.5 min-w-4.5 items-center justify-center rounded-full bg-cinnabar px-1.5 font-mono text-label font-semibold text-white">
                     {laterCount > 99 ? '99+' : laterCount}
                   </span>
                 )}
@@ -212,10 +212,10 @@ export const DesktopSidebar = memo(function DesktopSidebar({
                     strokeWidth={isHistoryActive ? 2 : 1.6}
                     className={isHistoryActive ? 'text-cinnabar' : 'text-paper-faint group-hover:text-paper-muted'}
                   />
-                  <span className="text-[13.5px] tracking-wide">阅读历史</span>
+                  <span className="text-meta tracking-wide">阅读历史</span>
                 </div>
                 {historyCount > 0 && (
-                  <span className="font-mono text-[10px] text-paper-faint">
+                  <span className="font-mono text-label text-paper-faint">
                     {historyCount} 篇
                   </span>
                 )}
@@ -238,10 +238,10 @@ export const DesktopSidebar = memo(function DesktopSidebar({
                     strokeWidth={isSettingsActive ? 2 : 1.6}
                     className={isSettingsActive ? 'text-cinnabar' : 'text-paper-faint group-hover:text-paper-muted'}
                   />
-                  <span className="text-[13.5px] tracking-wide">偏好与设置</span>
+                  <span className="text-meta tracking-wide">偏好与设置</span>
                 </div>
                 {hasUpdate && (
-                  <span className="flex h-4 items-center justify-center rounded-full bg-cinnabar px-1.5 font-mono text-[9px] font-semibold text-white shadow-xs">
+                  <span className="flex h-4 items-center justify-center rounded-full bg-cinnabar px-1.5 font-mono text-label font-semibold text-white shadow-xs">
                     NEW
                   </span>
                 )}
@@ -253,10 +253,10 @@ export const DesktopSidebar = memo(function DesktopSidebar({
         {/* 频道分类专区 */}
         <section>
           <div className="flex items-center justify-between px-2 pb-1.5">
-            <span className="font-mono text-[9.5px] tracking-[0.2em] text-paper-faint">
+            <span className="font-body text-label tracking-[0.2em] text-paper-faint">
               频道分类
             </span>
-            <span className="font-mono text-[9px] text-paper-faint">
+            <span className="font-mono text-label text-paper-faint">
               {categories.length} 个
             </span>
           </div>
@@ -284,12 +284,12 @@ export const DesktopSidebar = memo(function DesktopSidebar({
                           : 'bg-transparent group-hover:bg-paper-faint/40'
                       }`}
                     />
-                    <span className="truncate font-display text-[14.5px] tracking-wide">
+                    <span className="truncate font-display text-ui tracking-wide">
                       {category.label || category.short}
                     </span>
                   </div>
                   {category.caption && (
-                    <span className="truncate max-w-[80px] font-mono text-[9.5px] text-paper-faint text-right">
+                    <span className="truncate max-w-[80px] font-mono text-label text-paper-faint text-right">
                       {category.short}
                     </span>
                   )}
@@ -315,7 +315,7 @@ export const DesktopSidebar = memo(function DesktopSidebar({
             ) : (
               <Sun size={15} strokeWidth={1.7} className="text-cinnabar-soft" />
             )}
-            <span className="font-mono text-[11px] tracking-wide">
+            <span className="font-mono text-meta tracking-wide">
               {resolvedTheme === 'dark' ? '夜读·墨' : '昼读·纸'}
             </span>
           </button>

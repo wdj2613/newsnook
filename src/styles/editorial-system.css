@@ -6,14 +6,14 @@
 
 :root,
 [data-theme] {
-  --ui-rule: var(--tone-haze);
-  --ui-surface: var(--tone-ink-raised);
-  --ui-sidebar-surface: var(--tone-ink);
-  --ui-hover-surface: var(--tone-ink-deep);
-  --ui-quiet: var(--tone-paper-muted);
-  --ui-quote-surface: var(--tone-ink-deep);
-  --ui-quote-edge: var(--tone-cinnabar);
-  --ui-scroll-thumb: var(--tone-paper-faint);
+  --ui-rule: var(--rule);
+  --ui-surface: var(--surface-raised);
+  --ui-sidebar-surface: var(--surface-canvas);
+  --ui-hover-surface: var(--hover-surface);
+  --ui-quiet: var(--text-secondary);
+  --ui-quote-surface: var(--surface-sunken);
+  --ui-quote-edge: var(--accent);
+  --ui-scroll-thumb: var(--text-tertiary);
 }
 
 /* 侧栏：缩小噪声、提升低权重信息的可辨认度，仍保留现有分区与交互。 */
@@ -38,10 +38,14 @@ html .editorial-desktop-sidebar section > div > span.font-mono {
   letter-spacing: 0.11em !important;
 }
 
-/* 分类与来源筛选：分开两级导航的节奏，不用多个高饱和背景争夺主导。 */
+/*
+ * 分类与来源筛选：顶栏、分类栏与下面的文章列表同属一块画布，
+ * 只用 1px --rule 分隔。旧实现刷成 --ui-surface（raised），
+ * 会让「顶栏/状态栏」比文章区亮一档，这正是速闻页色差的来源。
+ */
 html .editorial-feed-header {
-  background: var(--ui-surface) !important;
-  border-bottom: 1px solid var(--ui-rule) !important;
+  background: var(--surface-canvas) !important;
+  border-bottom: 1px solid var(--rule) !important;
 }
 
 html .editorial-category-rail [role='tablist'] {
@@ -49,7 +53,7 @@ html .editorial-category-rail [role='tablist'] {
 }
 
 html .editorial-category-rail [role='tab'] > span:first-child {
-  font-size: 15.5px;
+  font-size: 15.0px;
   line-height: 1.18;
 }
 
@@ -64,12 +68,12 @@ html .editorial-source-filters > .horizontal-scroll-rail {
 
 html .editorial-source-filters button {
   min-height: 28px;
-  font-size: 11.5px !important;
+  font-size: 12.0px !important;
   letter-spacing: 0.01em;
 }
 
 html .editorial-source-filters button > span.font-mono {
-  font-size: 10px;
+  font-size: 10.5px;
 }
 
 /* 桌面经典时间线：让列表合理利用中间内容区，而不是悬在宽屏中央一条窄带。 */
@@ -88,7 +92,7 @@ html .editorial-feed-day {
 }
 
 html .editorial-feed-day > span:first-child {
-  font-size: 11.5px;
+  font-size: 12.0px;
   letter-spacing: 0.08em;
 }
 
@@ -114,14 +118,14 @@ html .editorial-article-row:focus {
 }
 
 html .editorial-article-meta {
-  font-size: 11.5px !important;
+  font-size: 12.0px !important;
   font-weight: 450;
   letter-spacing: 0.025em !important;
   color: var(--ui-quiet) !important;
 }
 
 html .editorial-article-title {
-  font-size: 17.5px !important;
+  font-size: 16.0px !important;
   line-height: 1.43 !important;
   letter-spacing: -0.014em !important;
   font-weight: 600 !important;
@@ -138,7 +142,7 @@ html .editorial-article-item[data-read='true'] .editorial-article-title {
 
 html .editorial-article-summary {
   margin-top: 7px !important;
-  font-size: 13.75px !important;
+  font-size: 12.0px !important;
   line-height: 1.58 !important;
   color: var(--tone-paper-muted) !important;
 }
@@ -158,7 +162,7 @@ html .editorial-article-cover {
   }
 
   html .editorial-article-title {
-    font-size: 18px !important;
+    font-size: 16.0px !important;
   }
 
   html .editorial-article-cover {
@@ -185,13 +189,13 @@ html .editorial-article-cover {
   }
 
   html .editorial-article-title {
-    font-size: 16.5px !important;
+    font-size: 16.0px !important;
     line-height: 1.44 !important;
     font-weight: 580 !important;
   }
 
   html .editorial-article-summary {
-    font-size: 13.25px !important;
+    font-size: 12.0px !important;
     line-height: 1.56 !important;
   }
 
@@ -205,8 +209,8 @@ html .editorial-article-cover {
 .editorial-reader-toolbar {
   padding-top: 7px !important;
   padding-bottom: 7px !important;
-  background: var(--ui-surface) !important;
-  border-bottom: 1px solid var(--ui-rule) !important;
+  background: var(--surface-canvas) !important;
+  border-bottom: 1px solid var(--rule) !important;
 }
 
 .editorial-reader-toolbar > div {
@@ -228,14 +232,15 @@ html .editorial-article-cover {
 }
 
 .editorial-reader-toolbar button > span {
-  font-size: 11px !important;
+  font-size: 12.0px !important;
   letter-spacing: 0.025em !important;
 }
 
+/* 阅读正文列在桌面端是「纸面」，用 raised 与画布拉开一档；移动端铺满画布。 */
 .editorial-reader-column {
   max-width: 836px !important;
   min-height: 100%;
-  background: var(--ui-surface);
+  background: var(--surface-canvas);
 }
 
 @media (min-width: 768px) {
@@ -415,19 +420,19 @@ html .paper-settings-shell-header {
   border-bottom: 1px solid var(--ui-rule);
 }
 html .paper-settings-shell-header .paper-settings-shell-title {
-  font-size: 21px;
+  font-size: 22.0px;
   line-height: 1.3;
   font-weight: 650;
   letter-spacing: -0.024em;
 }
 html .paper-settings-shell-header .paper-settings-shell-caption {
-  font-size: 12.5px;
+  font-size: 12.0px;
   line-height: 1.5;
   letter-spacing: 0.01em;
 }
 html .paper-settings-group-title,
 html .paper-settings-section-title {
-  font-size: 12.5px;
+  font-size: 12.0px;
   letter-spacing: 0.02em;
   line-height: 1.5;
 }
@@ -436,16 +441,16 @@ html .paper-settings-row {
   gap: 12px;
 }
 html .paper-settings-name {
-  font-size: 14.5px;
+  font-size: 14.0px;
   line-height: 1.45;
   font-weight: 550;
 }
 html .paper-settings-subtitle {
-  font-size: 12.5px;
+  font-size: 12.0px;
   line-height: 1.55;
 }
 html .paper-settings-hint {
-  font-size: 12.5px;
+  font-size: 12.0px;
   line-height: 1.65;
 }
 html .paper-settings-chevron {
@@ -453,7 +458,7 @@ html .paper-settings-chevron {
 }
 html .paper-settings-shell-scroll :is(input:not([type='checkbox']), textarea, select) {
   min-height: 40px;
-  font-size: 14px;
+  font-size: 14.0px;
 }
 @media (min-width: 768px) {
   html .paper-settings-shell-scroll > div {
@@ -466,7 +471,7 @@ html .paper-settings-shell-scroll :is(input:not([type='checkbox']), textarea, se
 
 /* Site CMS: one centered editorial grid, consistent navbar and content edges. */
 html .editorial-site-screen {
-  background: var(--tone-ink);
+  background: var(--surface-canvas);
 }
 html .editorial-site-screen > header {
   border-bottom-color: var(--ui-rule);
@@ -507,17 +512,17 @@ html .browser-workspace .browser-page-header {
 }
 html .browser-workspace .browser-page-heading h2,
 html .browser-workspace .browser-sheet-header h2 {
-  font-size: 18px;
+  font-size: 16.0px;
   letter-spacing: -0.015em;
 }
 html .browser-workspace .browser-list-title {
-  font-size: 15px;
+  font-size: 15.0px;
   line-height: 1.55;
   font-weight: 580;
 }
 html .browser-workspace .browser-list-detail,
 html .browser-workspace .browser-page-heading p {
-  font-size: 13px;
+  font-size: 14.0px;
   line-height: 1.6;
 }
 html .browser-workspace .browser-panel-footer {
@@ -568,7 +573,7 @@ html .editorial-site-screen .editorial-cms-main-nav > .editorial-cms-nav-tab {
   background: transparent !important;
   box-shadow: none !important;
   color: var(--tone-paper-muted);
-  font-size: 13.5px;
+  font-size: 12.0px;
   font-weight: 480;
   letter-spacing: -0.005em;
   line-height: 1.4;

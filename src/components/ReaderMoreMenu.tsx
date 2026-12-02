@@ -32,8 +32,8 @@ function ActionRow({ icon: Icon, title, caption, disabled, onClick }: ActionRowP
     >
       <Icon size={18} strokeWidth={1.65} className="shrink-0 text-paper-muted transition-colors group-hover:text-paper" aria-hidden="true" />
       <span className="min-w-0 flex-1">
-        <span className="block text-[14.5px] font-medium leading-[1.4] text-paper">{title}</span>
-        <span className="mt-1 block text-[12px] leading-[1.5] text-paper-muted">{caption}</span>
+        <span className="block text-ui font-medium leading-[1.4] text-paper">{title}</span>
+        <span className="mt-1 block text-meta leading-[1.5] text-paper-muted">{caption}</span>
       </span>
     </button>
   )
@@ -62,7 +62,7 @@ export function ReaderMoreMenu({
       <button
         type="button"
         aria-label="关闭更多菜单"
-        className="absolute inset-0 bg-black/35"
+        className="absolute inset-0 bg-canvas/35"
         onClick={onClose}
       />
       <div
@@ -73,7 +73,7 @@ export function ReaderMoreMenu({
       >
         <div className="page-x mx-auto w-full max-w-[620px] space-y-3">
           <div className="flex items-center justify-between gap-2">
-            <span className="text-[15px] font-semibold tracking-[-0.015em] text-paper">更多操作</span>
+            <span className="text-body font-semibold tracking-[-0.015em] text-paper">更多操作</span>
             <button
               type="button"
               onClick={onClose}

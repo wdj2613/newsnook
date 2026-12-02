@@ -1,44 +1,25 @@
-/* 阅读历史 / 收藏：和独立原型一致的编辑式档案页。所有样式均限制在 .history-archive-shell 内。 */
-/* 与 theme.css 的语义 token 绑定：支持所有 data-scheme、自定义主题及系统明暗。 */
-/* 选择器高于 settings-paper.css 的 ink 特例；页面不再定义自己的色板。 */
+/*
+ * 阅读历史 / 收藏：编辑式档案页，所有样式限制在 .history-archive-shell 内。
+ * 与设置页共用同一块画布和同一套语义色，这里只保留版式：
+ * 不再自建 --history-* 色板，也不再用高优先级把 --paper-* 抢回旧值
+ * （旧实现正是靠更高优先级让历史页比其它设置页暗一档）。
+ */
 :root .paper-settings-shell.history-archive-shell,
 :root[data-theme][data-scheme] .paper-settings-shell.history-archive-shell {
-  --history-bg: var(--tone-ink);
-  --history-surface: var(--tone-ink-raised);
-  --history-field: var(--tone-ink-raised);
-  --history-fg: var(--tone-paper);
-  --history-soft: var(--tone-paper-muted);
-  --history-muted: var(--tone-paper-muted);
-  --history-faint: var(--tone-paper-faint);
-  --history-rule: var(--tone-haze);
-  --history-strong-rule: rgb(var(--tone-paper-rgb) / .18);
-  --history-accent: var(--tone-cinnabar);
-  --history-accent-on: var(--tone-ink);
-  --history-accent-wash: rgb(var(--tone-cinnabar-rgb) / .12);
-  --history-glass: rgb(var(--tone-ink-rgb) / .96);
+  --history-bg: var(--surface-canvas);
+  --history-surface: var(--surface-raised);
+  --history-field: var(--surface-sunken);
+  --history-fg: var(--text-primary);
+  --history-soft: var(--text-secondary);
+  --history-muted: var(--text-secondary);
+  --history-faint: var(--text-tertiary);
+  --history-rule: var(--rule);
+  --history-strong-rule: var(--rule-strong);
+  --history-accent: var(--accent);
+  --history-accent-on: var(--accent-on);
+  --history-accent-wash: var(--accent-wash);
+  --history-glass: var(--surface-canvas);
 
-  /* SettingsShell 默认会重绑别名，必须一起恢复成当前主题的值。 */
-  --paper-bg: var(--tone-ink);
-  --paper-surface: var(--tone-ink-raised);
-  --paper-surface-warm: var(--tone-ink-deep);
-  --paper-stroke: var(--tone-haze);
-  --paper-outline: var(--tone-haze);
-  --paper-text: var(--tone-paper);
-  --paper-muted: var(--tone-paper-muted);
-  --paper-faint: var(--tone-paper-faint);
-  --paper-icon-bg: var(--tone-ink-deep);
-  --paper-icon-fg: var(--tone-paper-muted);
-  --paper-accent-soft: rgb(var(--tone-cinnabar-rgb) / .12);
-  --paper-shadow: var(--shadow-lift);
-  --color-ink: var(--tone-ink);
-  --color-ink-raised: var(--tone-ink-raised);
-  --color-ink-deep: var(--tone-ink-deep);
-  --color-paper: var(--tone-paper);
-  --color-paper-muted: var(--tone-paper-muted);
-  --color-paper-faint: var(--tone-paper-faint);
-  --color-haze: var(--tone-haze);
-  --color-cinnabar: var(--tone-cinnabar);
-  --color-cinnabar-soft: var(--tone-cinnabar-soft);
   color: var(--history-fg);
   background: var(--history-bg);
   font-family: var(--font-body);
@@ -93,7 +74,7 @@
   gap:9px;
   margin:0;
   font-family:var(--font-display);
-  font-size:25px;
+  font-size: 22.0px;
   line-height:1.3;
   font-weight:650;
   letter-spacing:-.05em;
@@ -105,7 +86,7 @@
 .history-archive-head-count {
   flex:none;
   font-family:var(--font-body);
-  font-size:12px;
+  font-size: 12.0px;
   font-weight:500;
   letter-spacing:0;
   color:var(--history-faint);
@@ -118,7 +99,7 @@
   border-radius:10px;
   background:none;
   color:var(--history-soft);
-  font-size:14px;
+  font-size: 14.0px;
   font-weight:570;
   white-space:nowrap;
 }
@@ -159,7 +140,7 @@
   border-radius:9px;
   color:var(--history-fg);
   background:none;
-  font-size:13px;
+  font-size: 14.0px;
   text-align:left;
 }
 .history-archive-menu button:active { background:var(--history-field); }
@@ -186,7 +167,7 @@
   outline:0;
   background:transparent;
   color:var(--history-fg);
-  font-size:13.5px;
+  font-size: 12.0px;
   font-weight:400;
   -webkit-appearance:none;
 }
@@ -212,14 +193,14 @@
   border-radius:11px;
   color:var(--history-muted);
   background:transparent;
-  font-size:12.5px;
+  font-size: 12.0px;
   font-weight:500;
   transition:color 150ms,border-color 150ms,background 150ms;
 }
 .history-archive-filter[aria-pressed='true'] { color:var(--history-accent); border-color:var(--history-accent); background:var(--history-accent-wash); font-weight:650; }
 .history-archive-filter-count { font:550 10px/1.2 system-ui,sans-serif; opacity:.8; }
-.history-archive-sortbar { display:flex; justify-content:space-between; align-items:center; height:49px; gap:10px; padding:7px 0 0; color:var(--history-faint); font-size:11.5px; font-weight:500; }
-.history-archive-sort { display:flex; align-items:center; gap:4px; min-height:44px; border:0; border-radius:8px; padding:0 0 0 9px; color:var(--history-soft); background:transparent; font-size:11.5px; white-space:nowrap; }
+.history-archive-sortbar { display:flex; justify-content:space-between; align-items:center; height:49px; gap:10px; padding:7px 0 0; color:var(--history-faint); font-size: 12.0px; font-weight:500; }
+.history-archive-sort { display:flex; align-items:center; gap:4px; min-height:44px; border:0; border-radius:8px; padding:0 0 0 9px; color:var(--history-soft); background:transparent; font-size: 12.0px; white-space:nowrap; }
 .history-archive-sort:active { color:var(--history-accent); }
 .history-archive-shell .paper-settings-shell-scroll { background:var(--history-bg); }
 .history-archive-shell .paper-settings-shell-scroll > div { max-width:760px; padding:0 0 26px; }
@@ -238,27 +219,27 @@
   -webkit-backdrop-filter:blur(12px);
   backdrop-filter:blur(12px);
 }
-.history-archive-day h2 { display:flex; align-items:baseline; gap:8px; margin:0; color:var(--history-soft); font-size:12px; font-weight:700; letter-spacing:.025em; line-height:1.4; }
-.history-archive-day h2 span { color:var(--history-faint); font-size:11px; font-weight:500; letter-spacing:0; }
-.history-archive-day-count { color:var(--history-faint); font-size:11px; }
+.history-archive-day h2 { display:flex; align-items:baseline; gap:8px; margin:0; color:var(--history-soft); font-size: 12.0px; font-weight:700; letter-spacing:.025em; line-height:1.4; }
+.history-archive-day h2 span { color:var(--history-faint); font-size: 12.0px; font-weight:500; letter-spacing:0; }
+.history-archive-day-count { color:var(--history-faint); font-size: 12.0px; }
 .history-archive-entry { position:relative; padding:15px 18px 16px 20px; border-bottom:1px solid var(--history-rule); transition:background-color 150ms; }
 .history-archive-entry:last-child { border-bottom:0; }
 .history-archive-entry:active { background:var(--history-accent-wash); }
 .history-archive-open { display:block; width:100%; padding:0; margin:0; border:0; background:transparent; color:inherit; text-align:left; }
 .history-archive-entry-meta { display:flex; align-items:center; gap:8px; min-height:18px; margin-bottom:9px; padding-right:37px; color:var(--history-faint); }
-.history-entry-source-sign { display:grid; place-items:center; flex:none; width:18px; height:18px; border-radius:5px; font-size:10px; font-weight:800; letter-spacing:-.06em; }
+.history-entry-source-sign { display:grid; place-items:center; flex:none; width:18px; height:18px; border-radius:5px; font-size: 10.5px; font-weight:800; letter-spacing:-.06em; }
 /* 来源身份由文字/字母确定，着色仅借用主题强调色和正文色。 */
 .history-entry-source-sign { background:rgb(var(--tone-paper-rgb) / .09); color:var(--history-soft); }
 .history-entry-source--feed { background:var(--history-accent-wash); color:var(--history-accent); }
 .history-entry-source--cms { background:var(--history-accent-wash); color:var(--history-accent); }
-.history-archive-entry-source { min-width:0; max-width:155px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; color:var(--history-soft); font-size:12px; font-weight:650; }
-.history-archive-entry-meta time { flex:none; color:var(--history-faint); font-size:11px; font-weight:450; font-variant-numeric:tabular-nums; white-space:nowrap; }
+.history-archive-entry-source { min-width:0; max-width:155px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; color:var(--history-soft); font-size: 12.0px; font-weight:650; }
+.history-archive-entry-meta time { flex:none; color:var(--history-faint); font-size: 12.0px; font-weight:450; font-variant-numeric:tabular-nums; white-space:nowrap; }
 .history-archive-entry-body { display:flex; align-items:flex-start; gap:12px; width:100%; }
 .history-archive-entry-copy { display:block; flex:1; min-width:0; }
-.history-archive-entry-title { display:block; color:var(--history-fg); font-size:16px; font-weight:640; line-height:1.45; letter-spacing:-.024em; overflow-wrap:anywhere; }
-.history-archive-entry-excerpt { display:-webkit-box; margin-top:6px; overflow:hidden; -webkit-line-clamp:2; -webkit-box-orient:vertical; color:var(--history-muted); font-size:12px; line-height:1.6; overflow-wrap:anywhere; }
+.history-archive-entry-title { display:block; color:var(--history-fg); font-size: 16.0px; font-weight:640; line-height:1.45; letter-spacing:-.024em; overflow-wrap:anywhere; }
+.history-archive-entry-excerpt { display:-webkit-box; margin-top:6px; overflow:hidden; -webkit-line-clamp:2; -webkit-box-orient:vertical; color:var(--history-muted); font-size: 12.0px; line-height:1.6; overflow-wrap:anywhere; }
 .history-archive-entry-tags { display:flex; align-items:center; flex-wrap:wrap; gap:10px; margin-top:10px; }
-.history-archive-entry-tags > span { display:inline-flex; align-items:center; gap:4px; color:var(--history-faint); font-size:11px; font-weight:500; }
+.history-archive-entry-tags > span { display:inline-flex; align-items:center; gap:4px; color:var(--history-faint); font-size: 12.0px; font-weight:500; }
 .history-archive-entry-image { flex:none; width:80px; height:74px; border:1px solid var(--history-rule); border-radius:7px; object-fit:cover; background:var(--history-surface); }
 .history-entry-more { position:absolute; z-index:2; right:8px; top:2px; display:grid; place-items:center; width:44px; height:44px; padding:0; border:0; border-radius:10px; background:none; color:var(--history-faint); }
 .history-entry-more:active { background:var(--history-field); color:var(--history-fg); }
@@ -270,38 +251,38 @@
 .history-archive-shell > footer { background:var(--history-glass); border-top:1px solid var(--history-rule); }
 .history-archive-shell > footer > div { max-width:760px; padding:10px 20px; }
 .history-archive-manage-footer { display:flex; align-items:center; justify-content:space-between; min-height:46px; gap:10px; }
-.history-archive-select-all { padding:10px 0; border:0; background:none; color:var(--history-soft); font-size:13px; font-weight:550; white-space:nowrap; }
-.history-archive-manage-right { display:flex; align-items:center; gap:10px; color:var(--history-muted); font-size:12px; white-space:nowrap; }
-.history-archive-delete-selected { min-height:41px; padding:10px 17px; border:0; border-radius:11px; color:var(--history-accent-on); background:var(--history-accent); font-size:12.5px; font-weight:700; }
+.history-archive-select-all { padding:10px 0; border:0; background:none; color:var(--history-soft); font-size: 14.0px; font-weight:550; white-space:nowrap; }
+.history-archive-manage-right { display:flex; align-items:center; gap:10px; color:var(--history-muted); font-size: 12.0px; white-space:nowrap; }
+.history-archive-delete-selected { min-height:41px; padding:10px 17px; border:0; border-radius:11px; color:var(--history-accent-on); background:var(--history-accent); font-size: 12.0px; font-weight:700; }
 .history-archive-delete-selected:disabled { opacity:.35; }
 .history-archive-empty { display:flex; flex-direction:column; justify-content:center; align-items:center; min-height:420px; padding:76px 35px 100px; text-align:center; }
 .history-archive-empty-icon { display:grid; place-items:center; width:76px; height:76px; border:1px solid var(--history-strong-rule); border-radius:22px; background:var(--history-surface); color:var(--history-faint); }
-.history-archive-empty h2 { margin:20px 0 5px; color:var(--history-fg); font-size:17px; font-weight:650; }
-.history-archive-empty p { max-width:270px; margin:0; color:var(--history-muted); font-size:13px; line-height:1.75; }
-.history-archive-empty > button { margin-top:20px; padding:10px 15px; border:1px solid var(--history-strong-rule); border-radius:10px; background:var(--history-surface); color:var(--history-soft); font-size:12px; font-weight:600; }
+.history-archive-empty h2 { margin:20px 0 5px; color:var(--history-fg); font-size: 16.0px; font-weight:650; }
+.history-archive-empty p { max-width:270px; margin:0; color:var(--history-muted); font-size: 14.0px; line-height:1.75; }
+.history-archive-empty > button { margin-top:20px; padding:10px 15px; border:1px solid var(--history-strong-rule); border-radius:10px; background:var(--history-surface); color:var(--history-soft); font-size: 12.0px; font-weight:600; }
 .history-archive-undo { position:fixed; bottom:calc(var(--sab,0px) + 16px); left:16px; right:16px; z-index:50; display:flex; align-items:center; justify-content:space-between; min-height:52px; padding:11px 15px; gap:12px; border-radius:13px; background:var(--history-surface); color:var(--history-fg); border:1px solid var(--history-strong-rule); box-shadow:var(--shadow-lift); }
-.history-archive-undo span { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:12.5px; }
-.history-archive-undo button { display:flex; gap:5px; align-items:center; flex:none; min-height:36px; border:0; background:none; color:var(--history-accent); font-size:13px; font-weight:700; }
+.history-archive-undo span { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size: 12.0px; }
+.history-archive-undo button { display:flex; gap:5px; align-items:center; flex:none; min-height:36px; border:0; background:none; color:var(--history-accent); font-size: 14.0px; font-weight:700; }
 .history-archive-sheet-backdrop { background:rgb(var(--tone-ink-rgb) / .64); }
 .history-archive-sheet-panel { max-width:760px; max-height:80vh; overflow:auto; padding:13px 20px calc(var(--sab,0px) + 27px); border-radius:22px 22px 0 0; border-top:1px solid var(--history-strong-rule); background:var(--history-surface); color:var(--history-fg); box-shadow:var(--shadow-lift); }
 .history-archive-sheet-grabber { width:34px; height:4px; margin:0 auto 20px; border-radius:999px; background:var(--history-strong-rule); }
-.history-archive-sheet-panel h3 { margin:0 0 9px; font-size:18px; font-weight:700; line-height:1.4; }
-.history-archive-sheet-panel h3 + div { margin:0 0 23px; color:var(--history-muted); font-size:12.5px; line-height:1.7; max-height:25vh; overflow:auto; overflow-wrap:anywhere; }
+.history-archive-sheet-panel h3 { margin:0 0 9px; font-size: 16.0px; font-weight:700; line-height:1.4; }
+.history-archive-sheet-panel h3 + div { margin:0 0 23px; color:var(--history-muted); font-size: 12.0px; line-height:1.7; max-height:25vh; overflow:auto; overflow-wrap:anywhere; }
 .history-archive-sheet-actions { display:flex; gap:9px; }
-.history-archive-sheet-actions button { flex:1; min-height:44px; border:1px solid var(--history-strong-rule); border-radius:12px; padding:12px; background:var(--history-bg); color:var(--history-fg); font-size:13px; font-weight:630; }
+.history-archive-sheet-actions button { flex:1; min-height:44px; border:1px solid var(--history-strong-rule); border-radius:12px; padding:12px; background:var(--history-bg); color:var(--history-fg); font-size: 14.0px; font-weight:630; }
 .history-archive-sheet-actions .history-archive-sheet-danger { border-color:var(--history-accent); background:var(--history-accent); color:var(--history-accent-on); }
 /* 明色方案的弹层遮罩取当前主题的墨色；夜间从底色取遮罩。 */
 html[data-theme='light'] .history-archive-sheet-backdrop { background:rgb(var(--tone-paper-rgb) / .55); }
 @media(max-width:360px) {
   .history-archive-shell .paper-settings-shell-header-inner { padding-right:10px; padding-left:15px; }
-  .history-archive-shell .paper-settings-shell-header .paper-settings-shell-title { font-size:23px; gap:6px; }
+  .history-archive-shell .paper-settings-shell-header .paper-settings-shell-title { font-size: 22.0px; gap:6px; }
   .history-archive-manage { padding-inline:5px; }
   .history-archive-toolbar { padding-inline:16px; }
   .history-archive-filter-scroll { margin-right:-16px; }
   .history-archive-entry { padding-left:16px; padding-right:14px; }
   .history-archive-entry--managing { padding-left:48px; }
   .history-archive-entry-image { width:70px; height:68px; }
-  .history-archive-entry-title { font-size:15.5px; }
+  .history-archive-entry-title { font-size: 15.0px; }
   .history-entry-more { right:10px; }
 }
 @media(hover:hover) {

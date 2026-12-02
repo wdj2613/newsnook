@@ -97,7 +97,7 @@ export const CmsGridCard = memo(function CmsGridCard({
           </span>
 
           <span
-            className={`min-w-0 flex-1 break-words pb-[2px] font-display text-[13px] font-semibold leading-[1.4] transition-colors ${
+            className={`min-w-0 flex-1 break-words pb-[2px] font-display text-ui font-semibold leading-[1.4] transition-colors ${
               active ? 'text-cinnabar' : 'text-paper group-hover:text-cinnabar'
             }`}
           >
@@ -107,11 +107,11 @@ export const CmsGridCard = memo(function CmsGridCard({
 
         {/* Selection state is on the secondary row so full names have the first row. */}
         <span className="mt-1.5 flex w-full min-w-0 items-center justify-between gap-1.5">
-          <span className="min-w-0 flex-1 truncate text-[10px] leading-[1.35] text-paper-faint transition-colors group-hover:text-paper-muted">
+          <span className="min-w-0 flex-1 truncate text-label leading-[1.35] text-paper-faint transition-colors group-hover:text-paper-muted">
             {subtitle}
           </span>
           <span
-            className={`shrink-0 rounded-full px-1.5 py-0.5 font-mono text-[8.5px] font-semibold leading-none tracking-[0.06em] transition-colors ${
+            className={`shrink-0 rounded-full px-1.5 py-0.5 font-mono text-label font-semibold leading-none tracking-[0.06em] transition-colors ${
               active
                 ? 'bg-cinnabar/15 text-cinnabar'
                 : 'border border-haze/80 bg-ink-raised/70 text-paper-faint group-hover:border-cinnabar/30 group-hover:text-cinnabar'

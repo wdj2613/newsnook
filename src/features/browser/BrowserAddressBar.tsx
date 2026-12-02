@@ -95,8 +95,8 @@ export function BrowserAddressBar({
       </button> : <span className="flex w-10 shrink-0 justify-center text-paper-muted">{privateMode ? <Shield size={17}/> : <Search size={17}/>}</span>}
       <button type="button" aria-label="搜索或输入网址" onClick={onSearch}
         className="browser-address-text flex h-11 min-w-0 flex-1 items-center gap-1.5 pr-1 text-left">
-        {privateMode && <span className="shrink-0 text-[12px] font-semibold text-paper-muted">隐私</span>}
-        <span className="browser-address-label block min-w-0 truncate text-[14px] font-medium">
+        {privateMode && <span className="shrink-0 text-meta font-semibold text-paper-muted">隐私</span>}
+        <span className="browser-address-label block min-w-0 truncate text-ui font-medium">
           <span className={announcedNow ? 'browser-address-host-during-hint' : ''}>{active ? browserHostLabel(current) : privateMode ? '搜索或网址' : '搜索或输入网址'}</span>
           {announcedNow && <span className="browser-media-address-hint">发现 {available} 个视频</span>}
         </span>

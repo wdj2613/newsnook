@@ -57,18 +57,18 @@ function SchemePreviewArticle() {
         <span className="flex h-9 w-9 items-center justify-center text-paper">
           <ArrowLeft size={18} strokeWidth={1.6} />
         </span>
-        <span className="min-w-0 flex-1 truncate text-center font-mono text-[10px] tracking-[0.18em] text-paper-faint">
+        <span className="min-w-0 flex-1 truncate text-center font-body text-label tracking-[0.18em] text-paper-faint">
           有所闻X
         </span>
         <span className="w-9" />
       </header>
       <div className="page-x mx-auto max-w-3xl pt-4">
-        <p className="flex items-center gap-2 font-mono text-[10px] tracking-[0.16em] text-cinnabar-soft">
+        <p className="flex items-center gap-2 font-body text-label tracking-[0.16em] text-cinnabar-soft">
           <span className="h-px w-5 bg-cinnabar" />
           刚刚
         </p>
         <h1 className="reader-title mt-3 text-paper">灯下翻页，字要立得住</h1>
-        <p className="mt-3 font-mono text-[10px] tracking-[0.12em] text-paper-faint">示例正文 · 本地预览</p>
+        <p className="mt-3 font-body text-label tracking-[0.12em] text-paper-faint">示例正文 · 本地预览</p>
         <div className="reader-prose mt-5">
           <p data-cjk="true">
             风格不只是底色。标题的骨力、正文的行距、链接落在纸上的那一点颜色，都要在同一页里站得住。
@@ -179,10 +179,10 @@ export function SchemeOnboardingPrompt({
         >
           <div className="flex items-start gap-3">
             <div className="min-w-0 flex-1">
-              <p id={titleId} className="text-[14px] font-medium text-paper">
+              <p id={titleId} className="text-ui font-medium text-paper">
                 选择阅读风格
               </p>
-              <p id={descriptionId} className="mt-1.5 text-[11.5px] leading-relaxed text-paper-faint">
+              <p id={descriptionId} className="mt-1.5 text-meta leading-relaxed text-paper-faint">
                 提供多种经过精心调校的阅读美学风格，字色、底色与点缀色皆有不同意境。先挑一套用着，之后可在「我的 → 外观」随时更换。
               </p>
             </div>
@@ -220,16 +220,16 @@ export function SchemeOnboardingPrompt({
                       }`}
                     >
                       <SchemeSwatchPane swatch={item.swatch.light} />
-                      <span className="w-px shrink-0 bg-black/25" aria-hidden />
+                      <span className="w-px shrink-0 bg-canvas/25" aria-hidden />
                       <SchemeSwatchPane swatch={item.swatch.dark} />
                     </span>
                     <span className="flex items-start justify-between gap-1">
                       <span className="min-w-0">
-                        <span className="block truncate text-[12px] leading-tight text-paper">
+                        <span className="block truncate text-meta leading-tight text-paper">
                           {item.label}
                         </span>
                         {isNew && (
-                          <span className="mt-0.5 block font-mono text-[9px] tracking-wide text-cinnabar-soft">
+                          <span className="mt-0.5 block font-body text-label tracking-wide text-cinnabar-soft">
                             新
                           </span>
                         )}
@@ -248,14 +248,14 @@ export function SchemeOnboardingPrompt({
             <button
               type="button"
               onClick={dismiss}
-              className="rounded-full border border-haze px-4 py-1.5 font-mono text-[11px] text-paper-muted"
+              className="rounded-full border border-haze px-4 py-1.5 font-body text-meta text-paper-muted"
             >
               稍后再说
             </button>
             <button
               type="button"
               onClick={confirm}
-              className="rounded-full border border-cinnabar/70 bg-cinnabar/15 px-4 py-1.5 font-mono text-[11px] font-medium text-cinnabar-soft"
+              className="rounded-full border border-cinnabar/70 bg-cinnabar/15 px-4 py-1.5 font-body text-meta font-medium text-cinnabar-soft"
             >
               就用这个
             </button>

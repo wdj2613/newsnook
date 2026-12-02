@@ -58,7 +58,7 @@ function BrowserTabBadge({ count, motion }: { count: number; motion: { kind: 'in
     <span
       key={`tab-badge-${motion?.revision ?? 0}`}
       data-tab-count-motion={motion?.kind}
-      className={`browser-tab-count flex size-[18px] items-center justify-center rounded-[4px] border-[1.5px] border-current text-[10.5px] font-bold leading-none tabular-nums select-none ${
+      className={`browser-tab-count flex size-[18px] items-center justify-center rounded-[4px] border-[1.5px] border-current text-label font-bold leading-none tabular-nums select-none ${
         motion ? `browser-tab-count-${motion.kind}` : ''
       }`}
     >
@@ -659,19 +659,19 @@ export function BrowserWorkspace({
       </div>}
       {active && session.state.error && !playing && <div className="flex h-full flex-col items-center justify-center px-7 text-center">
         <Globe2 size={34} strokeWidth={1.4} className="text-paper-muted"/>
-        <h2 className="mt-5 text-[20px] font-semibold">网页加载失败</h2>
-        <p className="mt-2 max-w-full truncate text-[14px] text-paper-muted">{browserHostLabel(current)}</p>
-        <p className="mt-3 max-w-sm text-[14px] leading-relaxed text-paper-muted">{session.state.error}</p>
+        <h2 className="mt-5 text-title font-semibold">网页加载失败</h2>
+        <p className="mt-2 max-w-full truncate text-ui text-paper-muted">{browserHostLabel(current)}</p>
+        <p className="mt-3 max-w-sm text-ui leading-relaxed text-paper-muted">{session.state.error}</p>
         <button type="button" disabled={session.pending} onClick={() => {void session.command('reload')}}
-          className="mt-6 flex min-h-11 items-center gap-2 rounded-xl bg-paper px-5 text-[14px] font-medium text-ink disabled:opacity-50"><RefreshCw size={17}/>重新加载</button>
+          className="mt-6 flex min-h-11 items-center gap-2 rounded-xl bg-paper px-5 text-ui font-medium text-ink disabled:opacity-50"><RefreshCw size={17}/>重新加载</button>
       </div>}
       {playing && <div className="absolute inset-0 z-20 flex flex-col bg-ink">
         <header className="flex min-h-14 items-center gap-2 border-b border-haze px-2">
           <BrowserIconButton label="返回网页" onClick={closePlaybackToPage}><ArrowLeft size={21}/></BrowserIconButton>
-          <h2 className="min-w-0 flex-1 truncate text-[15px] font-semibold">网页视频</h2>
-          <button type="button" onClick={() => setPanel('media')} className="min-h-11 px-3 text-[14px] text-paper-muted">切换资源</button>
+          <h2 className="min-w-0 flex-1 truncate text-body font-semibold">网页视频</h2>
+          <button type="button" onClick={() => setPanel('media')} className="min-h-11 px-3 text-ui text-paper-muted">切换资源</button>
         </header>
-        {playError && <p role="alert" className="px-4 py-3 text-[14px] text-paper">{playError}</p>}
+        {playError && <p role="alert" className="px-4 py-3 text-ui text-paper">{playError}</p>}
         <div className="flex min-h-0 flex-1 items-center justify-center overflow-y-auto">
           <div className="w-full min-w-0">
           <InkVideoPlayer key={playing.selection} src={playing.resource.url} resources={playing.resources} title={playing.title} format={playing.resource.type}
@@ -701,22 +701,22 @@ export function BrowserWorkspace({
       onOpen={openAddress} onEngineChange={saveSearchEngine} onCopy={value => {void copy(value)}}/>}
 
     {panel === 'menu' && <BrowserSheet title="网页工具" onClose={() => setPanel(null)}>
-      {active && <p className="mb-2 truncate px-1 text-[13px] text-paper-muted">{browserHostLabel(current)}</p>}
+      {active && <p className="mb-2 truncate px-1 text-ui text-paper-muted">{browserHostLabel(current)}</p>}
       <div className="mb-3 grid grid-cols-4 border-b border-haze pb-3">
         {([
           {label:'后退', icon:ArrowLeft, command:'back', disabled:!session.state.back},
           {label:'前进', icon:ArrowRight, command:'forward', disabled:!session.state.forward},
           {label:session.state.loading ? '停止' : '刷新', icon:session.state.loading ? BrowserLoadingStopIcon : RefreshCw, command:session.state.loading ? 'stop' : 'reload', disabled:!active},
         ] as const).map(item => <button type="button" key={item.label} disabled={item.disabled || (session.pending && item.command !== 'stop')} onClick={() => runCommand(item.command)}
-          className="flex min-h-14 flex-col items-center justify-center gap-1.5 rounded-xl text-[13px] text-paper-muted disabled:opacity-30 active:bg-haze"><item.icon size={20}/>{item.label}</button>)}
-        <button type="button" disabled={!active} onClick={() => {void copy(current)}} className="flex min-h-14 flex-col items-center justify-center gap-1.5 rounded-xl text-[13px] text-paper-muted disabled:opacity-30 active:bg-haze"><Copy size={19}/>复制网址</button>
+          className="flex min-h-14 flex-col items-center justify-center gap-1.5 rounded-xl text-ui text-paper-muted disabled:opacity-30 active:bg-haze"><item.icon size={20}/>{item.label}</button>)}
+        <button type="button" disabled={!active} onClick={() => {void copy(current)}} className="flex min-h-14 flex-col items-center justify-center gap-1.5 rounded-xl text-ui text-paper-muted disabled:opacity-30 active:bg-haze"><Copy size={19}/>复制网址</button>
       </div>
       <div className="browser-tools-grid grid grid-cols-4 gap-x-1 gap-y-1.5">
         {menuItems.map(item => <button key={item.label} type="button" disabled={item.disabled || (session.pending && item.label !== '返回有所闻X')}
           aria-pressed={item.selected === undefined ? undefined : item.selected} onClick={item.action}
           className={'relative flex min-h-[76px] min-w-0 flex-col items-center justify-center gap-2 rounded-2xl px-1 py-2 text-center transition-colors active:bg-haze disabled:opacity-30 ' + (item.selected ? 'bg-haze text-paper' : 'text-paper')}>
-          <span className="relative"><item.icon size={23} strokeWidth={1.65}/>{item.badge && <span className="absolute -top-2 -right-3 flex min-w-4 items-center justify-center rounded-full bg-paper px-1 text-[10px] font-semibold text-ink">{item.badge}</span>}</span>
-          <span className="w-full text-[13px] leading-snug">{item.label}</span>
+          <span className="relative"><item.icon size={23} strokeWidth={1.65}/>{item.badge && <span className="absolute -top-2 -right-3 flex min-w-4 items-center justify-center rounded-full bg-paper px-1 text-label font-semibold text-ink">{item.badge}</span>}</span>
+          <span className="w-full text-ui leading-snug">{item.label}</span>
         </button>)}
       </div>
     </BrowserSheet>}
@@ -758,10 +758,10 @@ export function BrowserWorkspace({
     {panel === 'site' && <BrowserSheet title="网站信息" onClose={() => setPanel(null)}>
       <div className="flex items-center gap-3 py-3">
         {privateMode ? <Shield size={24} className="text-paper-muted"/> : <Globe2 size={24} className="text-paper-muted"/>}
-        <div className="min-w-0"><h3 className="break-words text-[17px] font-semibold">{browserHostLabel(current)}</h3>
-          <p className="mt-1 text-[13px] text-paper-muted">{privateMode ? '隐私模式 · ' : ''}{/^https:/i.test(current) ? '连接已加密' : '连接未加密'}</p></div>
+        <div className="min-w-0"><h3 className="break-words text-heading font-semibold">{browserHostLabel(current)}</h3>
+          <p className="mt-1 text-ui text-paper-muted">{privateMode ? '隐私模式 · ' : ''}{/^https:/i.test(current) ? '连接已加密' : '连接未加密'}</p></div>
       </div>
-      <p className="mb-4 break-all text-[13px] leading-relaxed text-paper-muted">{current}</p>
+      <p className="mb-4 break-all text-ui leading-relaxed text-paper-muted">{current}</p>
       <div className="divide-y divide-haze">
         <ActionRow icon={Copy} label="复制网址" onClick={() => {void copy(current)}}/>
         <ActionRow icon={Share2} label="分享网页" onClick={() => {void sharePage()}}/>
@@ -770,7 +770,7 @@ export function BrowserWorkspace({
     </BrowserSheet>}
 
     {panel === 'media' && <BrowserSheet title="媒体资源" onClose={() => setPanel(null)}>
-      <div className="mb-3 flex items-center justify-between text-[13px] text-paper-muted">
+      <div className="mb-3 flex items-center justify-between text-ui text-paper-muted">
         <span>{currentResources.length ? '发现 ' + currentResources.length + ' 个资源' : '浏览或播放视频后自动识别'}</span>
         <button type="button" disabled={!active || session.pending} onClick={() => {void session.command('scanMedia')}} className="flex min-h-11 items-center gap-1.5 px-2 disabled:opacity-30"><RefreshCw size={16}/>重新扫描</button>
       </div>
@@ -779,10 +779,10 @@ export function BrowserWorkspace({
         <MediaResourceSummary resource={resource}/>
         <button type="button" aria-label={'播放 ' + browserResourceTitle(resource)} onClick={() => {setPlayError(''); setRevealingPage(false); setPlaying({resource, resources:currentResources, title, selection:++playbackSelection.current, tabId:session.state.tabId}); setPanel(null)}}
           className="browser-media-play" title="播放"><Play size={20} strokeWidth={1.9} aria-hidden="true"/></button>
-      </li>)}</ul> : <div className="flex min-h-40 flex-col items-center justify-center text-paper-muted"><Film size={30} strokeWidth={1.4}/><p className="mt-4 text-[14px]">暂未发现可播放资源</p></div>}
-      {!!blockedResources.length && <details className="mt-3 border-t border-haze pt-3 text-[13px] text-paper-muted">
+      </li>)}</ul> : <div className="flex min-h-40 flex-col items-center justify-center text-paper-muted"><Film size={30} strokeWidth={1.4}/><p className="mt-4 text-ui">暂未发现可播放资源</p></div>}
+      {!!blockedResources.length && <details className="mt-3 border-t border-haze pt-3 text-ui text-paper-muted">
         <summary className="min-h-11 cursor-pointer py-3">已排除 {blockedResources.length} 个疑似广告或受保护资源</summary>
-        <p className="mb-2 text-[12px] leading-relaxed">广告标记仅供参考，无法识别所有广告。</p>
+        <p className="mb-2 text-meta leading-relaxed">广告标记仅供参考，无法识别所有广告。</p>
         <ul className="divide-y divide-haze">{blockedResources.map(resource => <li key={resource.id || resource.url} className="flex gap-3 py-4"><Film size={21} className="shrink-0"/><MediaResourceSummary resource={resource}/></li>)}</ul>
       </details>}
     </BrowserSheet>}
@@ -810,21 +810,21 @@ export function BrowserWorkspace({
 
     {shortcutDraft && <BrowserSheet title={shortcutDraft.index === undefined ? '添加快捷方式' : '编辑快捷方式'} onClose={() => setShortcutDraft(null)}>
       <form onSubmit={event => {event.preventDefault(); saveShortcut()}} className="pb-2">
-        <label className="block text-[13px] text-paper-muted">名称<input aria-label="快捷方式名称" autoFocus maxLength={25} value={shortcutDraft.name}
+        <label className="block text-ui text-paper-muted">名称<input aria-label="快捷方式名称" autoFocus maxLength={25} value={shortcutDraft.name}
           onChange={event => setShortcutDraft({...shortcutDraft, name:event.target.value})}
-          className="mt-2 mb-4 h-12 w-full rounded-xl border border-haze bg-ink px-3 text-[15px] text-paper outline-none focus:border-paper-muted"/></label>
-        <label className="block text-[13px] text-paper-muted">网址<input aria-label="快捷方式网址" inputMode="url" autoCapitalize="none" autoCorrect="off" spellCheck={false} value={shortcutDraft.url}
+          className="mt-2 mb-4 h-12 w-full rounded-xl border border-haze bg-ink px-3 text-body text-paper outline-none focus:border-paper-muted"/></label>
+        <label className="block text-ui text-paper-muted">网址<input aria-label="快捷方式网址" inputMode="url" autoCapitalize="none" autoCorrect="off" spellCheck={false} value={shortcutDraft.url}
           onChange={event => setShortcutDraft({...shortcutDraft, url:event.target.value})}
-          className="mt-2 h-12 w-full rounded-xl border border-haze bg-ink px-3 text-[15px] text-paper outline-none focus:border-paper-muted"/></label>
-        {draftError && <p role="alert" className="mt-3 text-[14px] text-paper">{draftError}</p>}
-        <button type="submit" className="mt-5 min-h-12 w-full rounded-xl bg-paper text-[15px] font-medium text-ink">保存</button>
+          className="mt-2 h-12 w-full rounded-xl border border-haze bg-ink px-3 text-body text-paper outline-none focus:border-paper-muted"/></label>
+        {draftError && <p role="alert" className="mt-3 text-ui text-paper">{draftError}</p>}
+        <button type="submit" className="mt-5 min-h-12 w-full rounded-xl bg-paper text-body font-medium text-ink">保存</button>
       </form>
     </BrowserSheet>}
 
     {confirmation && <BrowserSheet title={confirmation.title} onClose={() => setConfirmation(null)}>
-      <p className="py-2 text-[14px] leading-relaxed text-paper-muted">{confirmation.message}</p>
+      <p className="py-2 text-ui leading-relaxed text-paper-muted">{confirmation.message}</p>
       <div className="mt-4 grid grid-cols-2 gap-3 pb-2">
-        <button type="button" onClick={() => setConfirmation(null)} className="min-h-12 rounded-xl border border-haze text-[14px] text-paper-muted transition-colors hover:text-paper">取消</button>
+        <button type="button" onClick={() => setConfirmation(null)} className="min-h-12 rounded-xl border border-haze text-ui text-paper-muted transition-colors hover:text-paper">取消</button>
         <button type="button" disabled={confirming} onClick={() => {
           if (confirming) return
           const request = confirmation
@@ -832,14 +832,14 @@ export function BrowserWorkspace({
           void Promise.resolve().then(request.confirm).then(ok => {
             if (ok) {setConfirmation(current => current === request ? null : current); setNotice({message:request.successMessage || '已清除'})}
           }).catch(error => {setNotice({message:error instanceof Error ? error.message : '操作失败，请重试', error:true})}).finally(() => setConfirming(false))
-        }} className="min-h-12 rounded-xl bg-cinnabar text-[14px] font-semibold text-white shadow-xs transition-opacity hover:opacity-90 active:scale-95 disabled:opacity-50">{confirming ? '正在处理' : confirmation.actionLabel || '确认删除'}</button>
+        }} className="min-h-12 rounded-xl bg-cinnabar text-ui font-semibold text-white shadow-xs transition-opacity hover:opacity-90 active:scale-95 disabled:opacity-50">{confirming ? '正在处理' : confirmation.actionLabel || '确认删除'}</button>
       </div>
     </BrowserSheet>}
 
     {(notice || (session.error && !searchOpen)) && <div role={notice?.error || session.error ? 'alert' : 'status'}
       className="absolute right-4 left-4 z-[70] mx-auto flex max-w-lg items-center gap-2 rounded-2xl border border-haze bg-ink-raised px-4 py-2 shadow-lg"
       style={{top:'calc(var(--sat) + 12px)'}}>
-      <span className="min-w-0 flex-1 text-[14px] leading-relaxed text-paper">{notice?.message || session.error}</span>
+      <span className="min-w-0 flex-1 text-ui leading-relaxed text-paper">{notice?.message || session.error}</span>
       <BrowserIconButton label="关闭提示" onClick={() => {setNotice(null); session.setError('')}}><X size={18}/></BrowserIconButton>
     </div>}
   </div>
@@ -854,7 +854,7 @@ function BrowserFullPage({title, children}: {title: string; children: ReactNode}
 }
 
 function ActionRow({icon: Icon, label, onClick, disabled = false}: {icon: typeof Bookmark; label: string; onClick: () => void; disabled?: boolean}) {
-  return <button type="button" disabled={disabled} onClick={onClick} className="flex min-h-14 w-full items-center gap-3 rounded-lg px-1 py-3 text-left text-[14px] text-paper disabled:opacity-30 active:bg-haze">
+  return <button type="button" disabled={disabled} onClick={onClick} className="flex min-h-14 w-full items-center gap-3 rounded-lg px-1 py-3 text-left text-ui text-paper disabled:opacity-30 active:bg-haze">
     <Icon size={19} strokeWidth={1.7} className="text-paper-muted"/><span className="min-w-0 flex-1">{label}</span><ChevronRight size={17} className="text-paper-faint"/>
   </button>
 }
@@ -862,8 +862,8 @@ function ActionRow({icon: Icon, label, onClick, disabled = false}: {icon: typeof
 function MediaResourceSummary({resource}: {resource: MediaResourceDescriptor}) {
   const tracks = browserResourceTracks(resource)
   return <div className="min-w-0 flex-1">
-    <p className="line-clamp-2 break-words text-[14px] font-medium leading-relaxed text-paper">{browserResourceTitle(resource)}</p>
-    <p className="mt-1 break-words text-[12px] leading-relaxed text-paper-muted">{browserResourceDetails(resource).join(' · ')}</p>
-    {!!tracks.length && <div className="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-[12px] leading-relaxed text-paper-muted" aria-label={resource.videoTracks.length > 1 ? '同一视频的清晰度选项' : '媒体轨道'}>{tracks.map((detail, index) => <span key={index}>{detail}</span>)}</div>}
+    <p className="line-clamp-2 break-words text-ui font-medium leading-relaxed text-paper">{browserResourceTitle(resource)}</p>
+    <p className="mt-1 break-words text-meta leading-relaxed text-paper-muted">{browserResourceDetails(resource).join(' · ')}</p>
+    {!!tracks.length && <div className="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-meta leading-relaxed text-paper-muted" aria-label={resource.videoTracks.length > 1 ? '同一视频的清晰度选项' : '媒体轨道'}>{tracks.map((detail, index) => <span key={index}>{detail}</span>)}</div>}
   </div>
 }

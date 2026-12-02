@@ -58,7 +58,7 @@ type PickerKind =
 
 function FieldLabel({ children }: { children: React.ReactNode }) {
   return (
-    <span className="mb-1.5 block font-mono text-[10px] tracking-[0.12em] text-paper-faint">
+    <span className="mb-1.5 block font-mono text-label tracking-[0.12em] text-paper-faint">
       {children}
     </span>
   )
@@ -89,9 +89,9 @@ function PickerField({
         className="flex min-h-11 w-full items-center gap-3 rounded-xl border border-haze bg-ink-raised px-3.5 text-left transition-colors hover:border-cinnabar/40 disabled:opacity-45"
       >
         <span className="min-w-0 flex-1">
-          <span className="block truncate text-[13px] text-paper">{value}</span>
+          <span className="block truncate text-ui text-paper">{value}</span>
           {caption && (
-            <span className="mt-0.5 block truncate font-mono text-[9.5px] text-paper-faint">
+            <span className="mt-0.5 block truncate font-mono text-label text-paper-faint">
               {caption}
             </span>
           )}
@@ -283,13 +283,13 @@ export function ReadAloudScreen({
                 }`}
               >
                 <span
-                  className={`block text-[13px] ${
+                  className={`block text-ui ${
                     prefs.engine === id ? 'text-cinnabar-soft' : 'text-paper'
                   }`}
                 >
                   {title}
                 </span>
-                <span className="mt-1 block font-mono text-[9.5px] leading-relaxed text-paper-faint">
+                <span className="mt-1 block font-mono text-label leading-relaxed text-paper-faint">
                   {description}
                 </span>
               </button>
@@ -303,7 +303,7 @@ export function ReadAloudScreen({
             prefs.ai.protocol === 'chat-completions' ? (
               <div className="rounded-xl border border-haze bg-ink-raised/70 px-3.5 py-3">
                 <FieldLabel>语速</FieldLabel>
-                <p className="font-mono text-[9.5px] leading-relaxed text-paper-faint">
+                <p className="font-body text-label leading-relaxed text-paper-faint">
                   Chat Completions Audio 不发送 speed 参数，语速由模型或 Provider 决定。
                 </p>
               </div>
@@ -311,7 +311,7 @@ export function ReadAloudScreen({
               <label className="block">
                 <span className="flex items-center justify-between">
                   <FieldLabel>语速</FieldLabel>
-                  <span className="font-mono text-[11px] text-cinnabar-soft">
+                  <span className="font-mono text-meta text-cinnabar-soft">
                     {prefs.rate.toFixed(2)}×
                   </span>
                 </span>
@@ -336,7 +336,7 @@ export function ReadAloudScreen({
               <label className="block">
                 <span className="flex items-center justify-between">
                   <FieldLabel>音调</FieldLabel>
-                  <span className="font-mono text-[11px] text-cinnabar-soft">
+                  <span className="font-mono text-meta text-cinnabar-soft">
                     {prefs.pitch.toFixed(2)}
                   </span>
                 </span>
@@ -359,8 +359,8 @@ export function ReadAloudScreen({
 
             <div className="flex items-center justify-between gap-4">
               <span className="min-w-0 flex-1">
-                <span className="block text-[13px] text-paper">自动连续朗读</span>
-                <span className="mt-0.5 block font-mono text-[9.5px] text-paper-faint">
+                <span className="block text-ui text-paper">自动连续朗读</span>
+                <span className="mt-0.5 block font-body text-label text-paper-faint">
                   当前段结束后自动进入下一段
                 </span>
               </span>
@@ -390,11 +390,11 @@ export function ReadAloudScreen({
                 onClick={() => setPicker('system-voice')}
               />
               {voiceMessage && (
-                <p className="mt-2 text-[11px] text-cinnabar-soft">
+                <p className="mt-2 text-meta text-cinnabar-soft">
                   {voiceMessage}
                 </p>
               )}
-              <p className="mt-3 flex items-start gap-2 font-mono text-[9.5px] leading-relaxed text-paper-faint">
+              <p className="mt-3 flex items-start gap-2 font-mono text-label leading-relaxed text-paper-faint">
                 <Volume2 size={13} className="mt-0.5 shrink-0" />
                 Android 使用系统安装的 TTS 引擎；Web 使用浏览器暴露的 SpeechSynthesis 声音。语音列表按当前语言与本地 Voice 优先排序，也可以直接搜索语言或 Voice 名称。
               </p>
@@ -448,7 +448,7 @@ export function ReadAloudScreen({
                 </>
               ) : (
                 <div className="rounded-xl border border-cinnabar/30 bg-cinnabar/10 p-3.5">
-                  <p className="text-[12px] leading-relaxed text-cinnabar-soft">
+                  <p className="text-meta leading-relaxed text-cinnabar-soft">
                     还没有 AI Provider 明确启用 TTS 能力。
                   </p>
                 </div>
@@ -461,7 +461,7 @@ export function ReadAloudScreen({
                 管理 AI Provider 与 TTS 能力
               </SettingsButton>
 
-              <p className="flex items-start gap-2 rounded-xl bg-ink-raised/70 p-3 text-[10.5px] leading-relaxed text-paper-faint">
+              <p className="flex items-start gap-2 rounded-xl bg-ink-raised/70 p-3 text-label leading-relaxed text-paper-faint">
                 <AudioLines size={14} className="mt-0.5 shrink-0 text-cinnabar-soft" />
                 AI 朗读会把当前朗读段落发送到你选择的第三方 Provider，并可能产生 API 费用；播放的是 AI 生成语音，不是真人录音。
               </p>

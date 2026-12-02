@@ -207,7 +207,7 @@ export function PresetSwitcher({
         <button
           type="button"
           aria-label="关闭"
-          className="absolute inset-0 bg-black/55"
+          className="absolute inset-0 bg-canvas/55"
           onClick={() => setOpen(false)}
         />
 
@@ -230,10 +230,10 @@ export function PresetSwitcher({
                 <LayoutTemplate size={16} />
               </div>
               <div className="min-w-0">
-                <h2 id={titleId} className="font-display text-[18px] font-semibold leading-none text-paper">
+                <h2 id={titleId} className="font-display text-heading font-semibold leading-none text-paper">
                   切换场景
                 </h2>
-                <p className="mt-1 truncate text-[11px] text-paper-faint">
+                <p className="mt-1 truncate text-meta text-paper-faint">
                   当前：<span className="font-medium text-cinnabar">{activeName}</span>
                 </p>
               </div>
@@ -256,7 +256,7 @@ export function PresetSwitcher({
                   setOpen(false)
                   onManage()
                 }}
-                className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-haze/90 bg-ink px-3 py-1.5 font-mono text-[11px] font-medium text-paper-muted transition-colors hover:border-cinnabar/60 hover:text-cinnabar"
+                className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-haze/90 bg-ink px-3 py-1.5 font-body text-meta font-medium text-paper-muted transition-colors hover:border-cinnabar/60 hover:text-cinnabar"
               >
                 <Settings2 size={13} strokeWidth={1.7} />
                 管理预设
@@ -308,7 +308,7 @@ export function PresetSwitcher({
                       placeholder="搜索或输入网址..."
                       enterKeyHint="search"
                       aria-label="搜索或输入网址"
-                      className="min-w-0 flex-1 bg-transparent px-1.5 py-1 text-[13px] text-paper placeholder:text-paper-faint outline-none"
+                      className="min-w-0 flex-1 bg-transparent px-1.5 py-1 text-ui text-paper placeholder:text-paper-faint outline-none"
                     />
                     {browserQuery ? (
                       <button
@@ -346,7 +346,7 @@ export function PresetSwitcher({
                   role="tab"
                   aria-selected={presetTab === 'builtin'}
                   onClick={() => setPresetTab('builtin')}
-                  className={`flex items-center justify-center gap-1.5 rounded-lg px-3 py-2 text-[12px] font-medium transition-all ${
+                  className={`flex items-center justify-center gap-1.5 rounded-lg px-3 py-2 text-meta font-medium transition-all ${
                     presetTab === 'builtin'
                       ? 'bg-ink-raised text-paper shadow-xs'
                       : 'text-paper-faint hover:text-paper-muted'
@@ -360,7 +360,7 @@ export function PresetSwitcher({
                   role="tab"
                   aria-selected={presetTab === 'custom'}
                   onClick={() => setPresetTab('custom')}
-                  className={`flex items-center justify-center gap-1.5 rounded-lg px-3 py-2 text-[12px] font-medium transition-all ${
+                  className={`flex items-center justify-center gap-1.5 rounded-lg px-3 py-2 text-meta font-medium transition-all ${
                     presetTab === 'custom'
                       ? 'bg-cinnabar text-white shadow-xs'
                       : 'text-paper-faint hover:text-paper-muted'
@@ -374,7 +374,7 @@ export function PresetSwitcher({
                   role="tab"
                   aria-selected={presetTab === 'cms'}
                   onClick={() => setPresetTab('cms')}
-                  className={`flex items-center justify-center gap-1.5 rounded-lg px-2 py-2 text-[12px] font-medium transition-all ${presetTab === 'cms' ? 'bg-ink-raised text-paper shadow-xs' : 'text-paper-faint hover:text-paper-muted'}`}
+                  className={`flex items-center justify-center gap-1.5 rounded-lg px-2 py-2 text-meta font-medium transition-all ${presetTab === 'cms' ? 'bg-ink-raised text-paper shadow-xs' : 'text-paper-faint hover:text-paper-muted'}`}
                 >
                   <Layers3 size={14} strokeWidth={1.8} />
                   CMS 站点
@@ -398,7 +398,7 @@ export function PresetSwitcher({
                     ))}
                   </ul>
                 ) : (
-                  <div className="rounded-xl border border-haze/80 bg-ink/45 px-4 py-6 text-center text-[12px] text-paper-faint">
+                  <div className="rounded-xl border border-haze/80 bg-ink/45 px-4 py-6 text-center text-meta text-paper-faint">
                     暂无可用内置预设
                   </div>
                 )
@@ -429,7 +429,7 @@ export function PresetSwitcher({
                               setOpen(false)
                               onSites()
                             }}
-                            className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-xl border border-haze/90 bg-ink/30 px-3 py-2 text-[11.5px] font-medium text-paper-muted transition-colors hover:border-cinnabar/50 hover:text-paper active:scale-[0.99]"
+                            className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-xl border border-haze/90 bg-ink/30 px-3 py-2 text-meta font-medium text-paper-muted transition-colors hover:border-cinnabar/50 hover:text-paper active:scale-[0.99]"
                           >
                             <Layers3 size={13} strokeWidth={1.8} />
                             全部站点
@@ -442,7 +442,7 @@ export function PresetSwitcher({
                               setOpen(false)
                               onAddCms()
                             }}
-                            className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-xl border border-dashed border-haze/90 bg-ink/30 px-3 py-2 text-[11.5px] font-medium text-paper-muted transition-colors hover:border-cinnabar/50 hover:text-paper active:scale-[0.99]"
+                            className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-xl border border-dashed border-haze/90 bg-ink/30 px-3 py-2 text-meta font-medium text-paper-muted transition-colors hover:border-cinnabar/50 hover:text-paper active:scale-[0.99]"
                           >
                             <Plus size={13} strokeWidth={2} />
                             添加更多 CMS 站点
@@ -559,7 +559,7 @@ export function PresetSwitcher({
               className="relative text-cinnabar transition-transform duration-200 group-hover:scale-105"
             />
           </span>
-          <span className="font-mono text-[10.5px] font-medium tracking-[0.14em] text-paper-muted transition-colors group-hover:text-cinnabar">
+          <span className="font-body text-label font-medium tracking-[0.14em] text-paper-muted transition-colors group-hover:text-cinnabar">
             场景
           </span>
         </button>
@@ -588,9 +588,9 @@ export function PresetSwitcher({
               strokeWidth={1.7}
               className="shrink-0 text-cinnabar-soft transition-colors group-hover:text-cinnabar"
             />
-            <span className="text-[13.5px] tracking-wide">场景</span>
+            <span className="text-meta tracking-wide">场景</span>
           </span>
-          <span className="max-w-[104px] truncate font-mono text-[9.5px] text-paper-faint transition-colors group-hover:text-paper-muted">
+          <span className="max-w-[104px] truncate font-mono text-label text-paper-faint transition-colors group-hover:text-paper-muted">
             {activeName}
           </span>
         </button>
@@ -612,11 +612,11 @@ export function PresetSwitcher({
           className="group relative w-full rounded-xl border border-haze/90 bg-ink-raised/90 p-2.5 text-left transition-all duration-200 hover:border-cinnabar/60 hover:bg-ink-raised hover:shadow-sm active:scale-[0.99] focus-visible:outline-hidden"
         >
           <div className="flex items-center justify-between mb-1.5">
-            <span className="flex items-center gap-1 font-mono text-[10px] tracking-[0.16em] text-paper-faint">
+            <span className="flex items-center gap-1 font-body text-label tracking-[0.16em] text-paper-faint">
               <span className="size-1.5 rounded-full bg-cinnabar" />
               布局与场景
             </span>
-            <span className="font-mono text-[9.5px] font-medium text-cinnabar group-hover:translate-x-0.5 transition-transform duration-200">
+            <span className="font-body text-label font-medium text-cinnabar group-hover:translate-x-0.5 transition-transform duration-200">
               切换 →
             </span>
           </div>
@@ -627,7 +627,7 @@ export function PresetSwitcher({
                 <LayoutTemplate size={14} strokeWidth={1.8} />
               </div>
               <div className="min-w-0">
-                <div className="truncate font-display text-[14.5px] font-semibold text-paper group-hover:text-cinnabar transition-colors duration-200">
+                <div className="truncate font-display text-ui font-semibold text-paper group-hover:text-cinnabar transition-colors duration-200">
                   {activeName}
                 </div>
               </div>
@@ -659,7 +659,7 @@ export function PresetSwitcher({
           strokeWidth={1.8}
           className="shrink-0 text-cinnabar group-hover:scale-105 transition-transform"
         />
-        <span className="min-w-0 truncate font-mono text-[11px] font-medium tracking-wide text-paper group-hover:text-cinnabar transition-colors">
+        <span className="min-w-0 truncate font-mono text-meta font-medium tracking-wide text-paper group-hover:text-cinnabar transition-colors">
           {activeName}
         </span>
         <ChevronDown
@@ -708,14 +708,14 @@ function CustomPresetEmptyState({ onCreate }: { onCreate: () => void }) {
           <Plus size={13} strokeWidth={2.2} />
         </span>
       </div>
-      <h3 className="mt-3 font-display text-[15px] font-semibold text-paper">还没有自定义预设</h3>
-      <p className="mt-1 max-w-[260px] text-[11px] leading-relaxed text-paper-faint">
+      <h3 className="mt-3 font-display text-body font-semibold text-paper">还没有自定义预设</h3>
+      <p className="mt-1 max-w-[260px] text-meta leading-relaxed text-paper-faint">
         按你的阅读偏好组合分类与信源，创建一套自己的首页布局。
       </p>
       <button
         type="button"
         onClick={onCreate}
-        className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-cinnabar px-4 py-2 text-[11.5px] font-medium text-white shadow-xs transition-opacity hover:opacity-90"
+        className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-cinnabar px-4 py-2 text-meta font-medium text-white shadow-xs transition-opacity hover:opacity-90"
       >
         <Plus size={13} strokeWidth={2} />
         新建预设
@@ -779,7 +779,7 @@ const PresetGridCard = memo(function PresetGridCard({
           </span>
 
           <span
-            className={`min-w-0 flex-1 truncate pb-[2px] font-display text-[13.5px] font-semibold leading-[1.4] transition-colors ${
+            className={`min-w-0 flex-1 truncate pb-[2px] font-display text-meta font-semibold leading-[1.4] transition-colors ${
               item.active ? 'text-cinnabar' : 'text-paper group-hover:text-cinnabar'
             }`}
           >
@@ -787,7 +787,7 @@ const PresetGridCard = memo(function PresetGridCard({
           </span>
 
           <span
-            className={`shrink-0 rounded-full px-1.5 py-0.5 font-mono text-[8.5px] font-semibold leading-none tracking-[0.06em] transition-colors ${
+            className={`shrink-0 rounded-full px-1.5 py-0.5 font-mono text-label font-semibold leading-none tracking-[0.06em] transition-colors ${
               item.active
                 ? 'bg-cinnabar/15 text-cinnabar'
                 : 'border border-haze/80 bg-ink-raised/70 text-paper-faint group-hover:border-cinnabar/30 group-hover:text-cinnabar'
@@ -800,7 +800,7 @@ const PresetGridCard = memo(function PresetGridCard({
         </span>
 
         {item.description && (
-          <span className="mt-1.5 block line-clamp-2 pl-9 text-[10px] leading-[1.35] text-paper-faint transition-colors group-hover:text-paper-muted">
+          <span className="mt-1.5 block line-clamp-2 pl-9 text-label leading-[1.35] text-paper-faint transition-colors group-hover:text-paper-muted">
             {item.description}
           </span>
         )}
@@ -828,15 +828,15 @@ function CmsPresetEmptyState({
           <Plus size={13} strokeWidth={2.2} />
         </span>
       </div>
-      <h3 className="mt-3 font-display text-[15px] font-semibold text-paper">让熟悉的网站成为你的阅读空间</h3>
-      <p className="mt-1 max-w-[260px] text-[11px] leading-relaxed text-paper-faint">
+      <h3 className="mt-3 font-display text-body font-semibold text-paper">让熟悉的网站成为你的阅读空间</h3>
+      <p className="mt-1 max-w-[260px] text-meta leading-relaxed text-paper-faint">
         支持识别已适配的 CMS 站点。添加站点后，可在这里集中浏览。
       </p>
       <div className="mt-3.5 flex flex-wrap items-center justify-center gap-2">
         <button
           type="button"
           onClick={onAdd}
-          className="inline-flex items-center gap-1.5 rounded-full bg-cinnabar px-4 py-2 text-[11.5px] font-medium text-white shadow-xs transition-opacity hover:opacity-90 active:scale-95"
+          className="inline-flex items-center gap-1.5 rounded-full bg-cinnabar px-4 py-2 text-meta font-medium text-white shadow-xs transition-opacity hover:opacity-90 active:scale-95"
         >
           <Plus size={13} strokeWidth={2} />
           添加站点
@@ -846,7 +846,7 @@ function CmsPresetEmptyState({
             type="button"
             onClick={onOpenHelp}
             aria-label="查看 CMS 站点说明"
-            className="inline-flex items-center gap-1.5 rounded-full border border-haze/90 bg-ink px-3.5 py-2 text-[11.5px] font-medium text-paper-muted transition-colors hover:border-cinnabar/60 hover:text-cinnabar active:scale-95"
+            className="inline-flex items-center gap-1.5 rounded-full border border-haze/90 bg-ink px-3.5 py-2 text-meta font-medium text-paper-muted transition-colors hover:border-cinnabar/60 hover:text-cinnabar active:scale-95"
           >
             <CircleAlert size={13} strokeWidth={1.8} className="text-cinnabar" />
             了解用途与支持类型

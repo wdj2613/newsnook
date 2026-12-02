@@ -21,7 +21,7 @@ export function WatchInboxButton({
       <Bell size={19} strokeWidth={1.65} className={unreadCount ? 'text-cinnabar' : undefined} aria-hidden="true" />
       {unreadCount > 0 && (
         <span
-          className="absolute -right-1 -top-1 flex h-[17px] min-w-[17px] items-center justify-center rounded-full border-2 border-ink bg-cinnabar px-[2px] text-[10px] font-semibold leading-none text-white"
+          className="absolute -right-1 -top-1 flex h-[17px] min-w-[17px] items-center justify-center rounded-full border-2 border-ink bg-cinnabar px-[2px] text-label font-semibold leading-none text-white"
           aria-hidden="true"
         >
           {unreadCount > 99 ? '99+' : unreadCount}

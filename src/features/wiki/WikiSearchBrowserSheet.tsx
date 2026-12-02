@@ -305,15 +305,15 @@ export function WikiSearchBrowserSheet({
             <div className="mb-3 rounded-full bg-haze/25 p-3 text-cinnabar-soft">
               <Search size={26} />
             </div>
-            <h3 className="mb-1 text-[15px] font-semibold">Web 开发预览</h3>
-            <p className="mb-4 max-w-xs text-[12.5px] text-paper-muted">
+            <h3 className="mb-1 text-body font-semibold">Web 开发预览</h3>
+            <p className="mb-4 max-w-xs text-meta text-paper-muted">
               当前引擎：<strong className="text-paper">{currentProvider.name}</strong>。在 Android 设备中将以原生 WebView 呈现。
             </p>
             <a
               href={currentSearchUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 rounded-xl bg-cinnabar px-4 py-2 text-[12.5px] font-medium text-white shadow-sm transition hover:opacity-90 active:scale-95"
+              className="inline-flex items-center gap-1.5 rounded-xl bg-cinnabar px-4 py-2 text-meta font-medium text-white shadow-sm transition hover:opacity-90 active:scale-95"
             >
               <span>在外部浏览器打开搜索</span>
               <ExternalLink size={14} />
@@ -325,12 +325,12 @@ export function WikiSearchBrowserSheet({
 
         {searchError && isAndroid && (
           <div className="absolute inset-0 flex flex-col items-center justify-center p-6 text-center bg-ink">
-            <p className="mb-3 text-[14px] text-paper-muted">{searchError}</p>
+            <p className="mb-3 text-ui text-paper-muted">{searchError}</p>
             {searchError.includes('不支持隔离搜索') && onOpenInFullBrowser ? (
               <button
                 type="button"
                 onClick={() => { void handleOpenFullBrowser() }}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-haze px-3 py-1.5 text-[13px]"
+                className="inline-flex items-center gap-1.5 rounded-lg border border-haze px-3 py-1.5 text-ui"
               >
                 <ExternalLink size={14} />
                 <span>在完整浏览器中打开</span>
@@ -339,7 +339,7 @@ export function WikiSearchBrowserSheet({
               <button
                 type="button"
                 onClick={() => void session.command('reload')}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-haze px-3 py-1.5 text-[13px]"
+                className="inline-flex items-center gap-1.5 rounded-lg border border-haze px-3 py-1.5 text-ui"
               >
                 <RefreshCw size={14} />
                 <span>重新加载</span>

@@ -129,9 +129,9 @@ export function ContextActionMenu({
         }}
       >
         <div className="border-b border-haze/70 px-2.5 py-2">
-          <p className="truncate text-[12.5px] font-medium text-paper">{title}</p>
+          <p className="truncate text-meta font-medium text-paper">{title}</p>
           {caption && (
-            <p className="mt-0.5 truncate font-mono text-[9.5px] tracking-wide text-paper-faint">
+            <p className="mt-0.5 truncate font-mono text-label tracking-wide text-paper-faint">
               {caption}
             </p>
           )}
@@ -146,7 +146,7 @@ export function ContextActionMenu({
                 onSelect()
                 onClose()
               }}
-              className={`flex min-h-10 w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-left text-[12.5px] outline-none transition-colors focus-visible:bg-paper/10 ${
+              className={`flex min-h-10 w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-left text-meta outline-none transition-colors focus-visible:bg-paper/10 ${
                 tone === 'danger'
                   ? 'text-cinnabar-soft hover:bg-cinnabar/12 active:bg-cinnabar/18'
                   : tone === 'accent'

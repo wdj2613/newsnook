@@ -65,28 +65,28 @@ function MediaResourceRow({
       }`}
     >
       <span
-        className={`flex h-7 min-w-7 items-center justify-center rounded-full font-mono text-[10px] ${
+        className={`flex h-7 min-w-7 items-center justify-center rounded-full font-mono text-label ${
           active ? 'bg-paper/15 text-paper' : 'bg-paper/10'
         }`}
       >
         {index + 1}
       </span>
       <span className="min-w-0 flex-1">
-        <span className="flex flex-wrap items-center gap-x-1.5 gap-y-1 text-[13px]">
+        <span className="flex flex-wrap items-center gap-x-1.5 gap-y-1 text-ui">
           <span className="min-w-0 break-words font-medium text-paper">{title}</span>
-          <span className="rounded border border-paper/15 px-1.5 py-0.5 text-[9px] font-semibold tracking-wide text-paper/65">{mediaResourceFormatLabel(resource)}</span>
+          <span className="rounded border border-paper/15 px-1.5 py-0.5 text-label font-semibold tracking-wide text-paper/65">{mediaResourceFormatLabel(resource)}</span>
           {resource.isAd && (
-            <span className="rounded bg-cinnabar/20 px-1.5 py-0.5 text-[9px] text-cinnabar-soft">疑似广告</span>
+            <span className="rounded bg-cinnabar/20 px-1.5 py-0.5 text-label text-cinnabar-soft">疑似广告</span>
           )}
           {active && (
-            <span className="rounded-full border border-paper/25 px-1.5 py-0.5 text-[9px] leading-none text-paper/85">
+            <span className="rounded-full border border-paper/25 px-1.5 py-0.5 text-label leading-none text-paper/85">
               当前播放
             </span>
           )}
         </span>
-        <span className="mt-1 block break-words text-[10px] leading-relaxed text-paper/50">{details.join(' · ')}</span>
+        <span className="mt-1 block break-words text-label leading-relaxed text-paper/50">{details.join(' · ')}</span>
         {tracks.length > 0 && (
-          <span className="mt-1.5 flex flex-wrap gap-x-2 gap-y-1 text-[10px] leading-relaxed text-paper/70">
+          <span className="mt-1.5 flex flex-wrap gap-x-2 gap-y-1 text-label leading-relaxed text-paper/70">
             {tracks.map((track, trackIndex) => <span key={trackIndex}>{track}</span>)}
           </span>
         )}
@@ -167,14 +167,14 @@ export function MediaResourceOverlay({
           <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-cinnabar/15 text-cinnabar">
             <ListVideo size={13} strokeWidth={2} />
           </span>
-          <span className="font-mono text-[12px] font-medium tracking-[0.03em]">嗅探 {resources.length}</span>
+          <span className="font-mono text-meta font-medium tracking-[0.03em]">嗅探 {resources.length}</span>
         </button>
       )}
 
       {open && (
         <div
           data-theme="dark"
-          className="ink-player-resource-dialog fixed inset-0 z-[100] flex items-end justify-center bg-black/40 p-0 md:items-center md:p-4"
+          className="ink-player-resource-dialog fixed inset-0 z-[100] flex items-end justify-center bg-canvas/40 p-0 md:items-center md:p-4"
           role="presentation"
           style={{ zIndex: layer }}
           data-no-page-tap=""
@@ -201,7 +201,7 @@ export function MediaResourceOverlay({
             <div className="flex shrink-0 justify-center pt-2.5 pb-1 md:hidden" aria-hidden>
               <span className="h-1 w-10 rounded-full bg-haze" />
             </div>
-            <h3 className="shrink-0 border-b border-haze/50 px-5 pt-3 pb-3 font-display text-[17px] font-medium text-paper">
+            <h3 className="shrink-0 border-b border-haze/50 px-5 pt-3 pb-3 font-display text-heading font-medium text-paper">
               已嗅探到 {resources.length} 个资源
             </h3>
             <ul className="scroll-hidden min-h-0 flex-1 divide-y divide-haze overflow-y-auto overscroll-contain">
@@ -269,15 +269,15 @@ export function MediaResourceScreen({
             <ChevronLeft size={24} strokeWidth={2} />
           </button>
           <div className="min-w-0 flex-1">
-            <div className="font-display text-[16px] font-medium leading-tight text-paper">媒体资源</div>
-            {title && <div className="mt-0.5 truncate text-[11px] text-paper/50">{title}</div>}
+            <div className="font-display text-heading font-medium leading-tight text-paper">媒体资源</div>
+            {title && <div className="mt-0.5 truncate text-meta text-paper/50">{title}</div>}
           </div>
-          <span className="shrink-0 rounded-full border border-haze px-2.5 py-1 font-mono text-[10px] text-paper-muted">
+          <span className="shrink-0 rounded-full border border-haze px-2.5 py-1 font-mono text-label text-paper-muted">
             {resources.length} 个资源
           </span>
         </header>
 
-        <div className="shrink-0 bg-black">
+        <div className="shrink-0 bg-[var(--media-letterbox)]">
           <MediaResourcePageProvider suppressOverlay>
             {children}
           </MediaResourcePageProvider>
@@ -286,10 +286,10 @@ export function MediaResourceScreen({
         <section className="min-h-0 flex-1 overflow-y-auto overscroll-contain bg-ink-raised">
           <div className="sticky top-0 z-[1] flex items-end justify-between gap-3 border-b border-haze/60 bg-ink-raised/95 px-5 py-3 backdrop-blur-md">
             <div>
-              <h2 className="font-display text-[15px] font-medium text-paper">嗅探资源</h2>
-              <p className="mt-0.5 text-[10px] text-paper/45">优先显示已确认画质；候选线路会标明待确认</p>
+              <h2 className="font-display text-body font-medium text-paper">嗅探资源</h2>
+              <p className="mt-0.5 text-label text-paper/45">优先显示已确认画质；候选线路会标明待确认</p>
             </div>
-            <span className="font-mono text-[10px] text-paper/45">{resources.length}</span>
+            <span className="font-mono text-label text-paper/45">{resources.length}</span>
           </div>
           <ul
             className="divide-y divide-haze/70"

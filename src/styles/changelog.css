@@ -1,6 +1,6 @@
 /* Release notes / 更新日志：紧凑 Markdown，不复用 reader-prose */
 .changelog-md {
-  font-size: 13px;
+  font-size: 14.0px;
   line-height: 1.65;
   color: var(--color-paper-muted);
   overflow-wrap: anywhere;

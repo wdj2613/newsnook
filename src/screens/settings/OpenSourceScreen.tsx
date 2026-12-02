@@ -18,13 +18,13 @@ function LicenseRow({ entry }: { entry: OssLicenseEntry }) {
     <>
       <div className="min-w-0 flex-1">
         <div className="flex flex-wrap items-center gap-2">
-          <span className="text-[14px] font-medium text-paper">{entry.name}</span>
-          <span className="inline-flex items-center rounded bg-ink-raised px-1.5 py-0.5 font-mono text-[9px] text-paper-muted">
+          <span className="text-ui font-medium text-paper">{entry.name}</span>
+          <span className="inline-flex items-center rounded bg-ink-raised px-1.5 py-0.5 font-mono text-label text-paper-muted">
             {entry.license}
           </span>
         </div>
         {entry.note ? (
-          <p className="mt-0.5 text-[11px] text-paper-faint">{entry.note}</p>
+          <p className="mt-0.5 text-meta text-paper-faint">{entry.note}</p>
         ) : null}
       </div>
       {entry.url ? (

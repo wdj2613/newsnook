@@ -64,10 +64,10 @@ Object.assign(globalThis, { React })
   assert.ok(full.includes('lucide-battery-full'))
   for (const markup of [unknown, low, middle, full]) {
     assert.ok(markup.includes('text-paper/90'), 'unplugged battery must stay white at every level')
-    assert.ok(!markup.includes('text-[#4ade80]'), 'unplugged battery must not be green')
+    assert.ok(!markup.includes('var(--status-positive)'), 'unplugged battery must not be green')
   }
   assert.ok(charging.includes('lucide-battery-charging'))
-  assert.ok(charging.includes('text-[#4ade80]'), 'charging battery must be green')
+  assert.ok(charging.includes('text-[var(--status-positive)]'), 'charging battery must use the status-positive token')
   assert.ok(charging.includes('aria-label="电量 55%，充电中"'))
   assert.ok(low.includes('aria-label="电量 12%"'))
 }

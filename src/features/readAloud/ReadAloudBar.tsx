@@ -91,7 +91,7 @@ export function ReadAloudBar({
           aria-hidden
         />
         <span className="min-w-0 flex-1">
-          <span className="block truncate text-[12px] text-paper">
+          <span className="block truncate text-meta text-paper">
             {snapshot.state === 'error'
               ? '朗读遇到问题'
               : snapshot.state === 'ended'
@@ -102,7 +102,7 @@ export function ReadAloudBar({
                     ? '正在朗读'
                     : '朗读已暂停'}
           </span>
-          <span className="mt-0.5 block truncate font-mono text-[9px] tracking-[0.08em] text-paper-faint">
+          <span className="mt-0.5 block truncate font-mono text-label tracking-[0.08em] text-paper-faint">
             {snapshot.error ||
               `${segmentLabel}${snapshot.sourceName ? ` · ${snapshot.sourceName}` : ''}`}
           </span>

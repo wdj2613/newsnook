@@ -138,8 +138,8 @@ export function BackupPanel() {
               {busy ? <Loader2 size={18} className="animate-spin text-cinnabar-soft" /> : <Download size={18} />}
             </div>
             <div>
-              <span className="block text-[13.5px] font-medium text-paper">导出配置</span>
-              <span className="mt-0.5 block font-mono text-[10px] text-paper-faint">
+              <span className="block text-meta font-medium text-paper">导出配置</span>
+              <span className="mt-0.5 block font-body text-label text-paper-faint">
                 生成本机 JSON 备份
               </span>
             </div>
@@ -155,8 +155,8 @@ export function BackupPanel() {
               <Upload size={18} />
             </div>
             <div>
-              <span className="block text-[13.5px] font-medium text-paper">导入配置</span>
-              <span className="mt-0.5 block font-mono text-[10px] text-paper-faint">
+              <span className="block text-meta font-medium text-paper">导入配置</span>
+              <span className="mt-0.5 block font-body text-label text-paper-faint">
                 选择备份文件后可挑分区
               </span>
             </div>
@@ -164,14 +164,14 @@ export function BackupPanel() {
         </div>
 
         {notice && (
-          <p className="mt-3 flex items-center gap-1.5 font-mono text-[11px] text-paper-muted">
+          <p className="mt-3 flex items-center gap-1.5 font-mono text-meta text-paper-muted">
             <Check size={12} strokeWidth={2} className="shrink-0 text-cinnabar-soft" />
             {notice}
           </p>
         )}
 
         {error && (
-          <div className="mt-3 flex items-start gap-2 rounded-xl border border-cinnabar/35 bg-cinnabar/10 p-3 text-[12px] leading-relaxed text-cinnabar-soft">
+          <div className="mt-3 flex items-start gap-2 rounded-xl border border-cinnabar/35 bg-cinnabar/10 p-3 text-meta leading-relaxed text-cinnabar-soft">
             <AlertCircle size={15} className="mt-0.5 shrink-0" />
             <span className="min-w-0 flex-1">{error}</span>
           </div>
@@ -185,7 +185,7 @@ export function BackupPanel() {
 
       {pending && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-canvas/60 p-4 backdrop-blur-sm"
           onClick={() => setPending(null)}
         >
           <div
@@ -194,8 +194,8 @@ export function BackupPanel() {
           >
             <div className="flex items-start justify-between gap-3 border-b border-haze pb-4">
               <div className="min-w-0">
-                <h2 className="font-display text-[18px] font-medium text-paper">导入配置备份</h2>
-                <p className="mt-0.5 font-mono text-[11px] text-paper-faint">
+                <h2 className="font-display text-heading font-medium text-paper">导入配置备份</h2>
+                <p className="mt-0.5 font-mono text-meta text-paper-faint">
                   {pending.summary.exportedAt
                     ? `导出于 ${relativeTime(pending.summary.exportedAt)}`
                     : '导出时间未知'}
@@ -225,17 +225,17 @@ export function BackupPanel() {
                     className="mt-0.5 rounded border-haze text-cinnabar focus:ring-0"
                   />
                   <span className="min-w-0 flex-1">
-                    <span className="block text-[13.5px] font-medium text-paper">
+                    <span className="block text-meta font-medium text-paper">
                       {BACKUP_SECTION_LABELS[section]}
                     </span>
-                    <span className="mt-0.5 block text-[11.5px] leading-relaxed text-paper-faint">
+                    <span className="mt-0.5 block text-meta leading-relaxed text-paper-faint">
                       {sectionDetail(section, pending.summary)}
                     </span>
                   </span>
                 </label>
               ))}
 
-              <p className="rounded-2xl border border-cinnabar/30 bg-cinnabar/10 px-3.5 py-3 text-[12px] leading-relaxed text-cinnabar-soft">
+              <p className="rounded-2xl border border-cinnabar/30 bg-cinnabar/10 px-3.5 py-3 text-meta leading-relaxed text-cinnabar-soft">
                 所选分区会整段覆盖本机现有配置，不做合并。导入完成后应用会自动重载。
               </p>
             </div>
@@ -244,7 +244,7 @@ export function BackupPanel() {
               <button
                 type="button"
                 onClick={() => setPending(null)}
-                className="rounded-full border border-haze px-4 py-2 font-mono text-[12px] text-paper-faint hover:text-paper"
+                className="rounded-full border border-haze px-4 py-2 font-body text-meta text-paper-faint hover:text-paper"
               >
                 取消
               </button>
@@ -252,7 +252,7 @@ export function BackupPanel() {
                 type="button"
                 disabled={busy || selected.size === 0}
                 onClick={() => void commitImport()}
-                className="flex items-center gap-1.5 rounded-full border border-cinnabar bg-cinnabar/25 px-5 py-2 font-mono text-[12px] font-medium text-cinnabar-soft hover:bg-cinnabar/35 disabled:opacity-40"
+                className="flex items-center gap-1.5 rounded-full border border-cinnabar bg-cinnabar/25 px-5 py-2 font-mono text-meta font-medium text-cinnabar-soft hover:bg-cinnabar/35 disabled:opacity-40"
               >
                 <ArrowDownToLine size={14} />
                 覆盖导入 ({selected.size})

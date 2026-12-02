@@ -115,10 +115,10 @@ export function DlnaCastBanner() {
             <Cast size={14} strokeWidth={2.2} />
           </span>
           <span className="min-w-0">
-            <span className="block max-w-44 truncate text-[12px] font-medium leading-tight">
+            <span className="block max-w-44 truncate text-meta font-medium leading-tight">
               {session.deviceName}
             </span>
-            <span className="mt-0.5 block text-[10px] leading-tight text-paper/55">
+            <span className="mt-0.5 block text-label leading-tight text-paper/55">
               {modeLabel} · {stateLabel}
             </span>
           </span>
@@ -143,7 +143,7 @@ export function DlnaCastBanner() {
         <div
           data-theme="dark"
           data-no-page-tap=""
-          className="fixed inset-0 z-[130] flex items-end justify-center bg-black/65 backdrop-blur-sm md:items-center md:p-4"
+          className="fixed inset-0 z-[130] flex items-end justify-center bg-canvas/65 backdrop-blur-sm md:items-center md:p-4"
           role="presentation"
           onClick={() => setOpen(false)}
         >
@@ -160,8 +160,8 @@ export function DlnaCastBanner() {
                 <Cast size={18} strokeWidth={2} />
               </span>
               <div className="min-w-0 flex-1">
-                <h3 className="truncate text-[16px] font-medium">{session.deviceName}</h3>
-                <p className="mt-0.5 text-[11px] text-paper/55">
+                <h3 className="truncate text-heading font-medium">{session.deviceName}</h3>
+                <p className="mt-0.5 text-meta text-paper/55">
                   {modeLabel} · {stateLabel}
                 </p>
               </div>
@@ -177,8 +177,8 @@ export function DlnaCastBanner() {
 
             <div className="px-5 py-5">
               <div className="mb-4 rounded-2xl border border-paper/10 bg-paper/5 px-3.5 py-3">
-                <div className="text-[12px] font-medium text-paper/90">{modeLabel}</div>
-                <p className="mt-1 text-[11px] leading-relaxed text-paper/55">
+                <div className="text-meta font-medium text-paper/90">{modeLabel}</div>
+                <p className="mt-1 text-meta leading-relaxed text-paper/55">
                   {direct
                     ? '电视已直接连接视频源。手机可以熄屏、退出应用或关机，不影响电视继续播放。'
                     : '当前视频需要手机兼容中转。可以熄屏或退出应用，请保持手机开机并连接当前 Wi-Fi。'}
@@ -186,12 +186,12 @@ export function DlnaCastBanner() {
               </div>
 
               {error && (
-                <div className="mb-3 rounded-xl border border-cinnabar/30 bg-cinnabar/10 px-3 py-2 text-[12px] leading-relaxed text-cinnabar-soft">
+                <div className="mb-3 rounded-xl border border-cinnabar/30 bg-cinnabar/10 px-3 py-2 text-meta leading-relaxed text-cinnabar-soft">
                   {error}
                 </div>
               )}
 
-              <div className="rounded-2xl bg-black/25 px-4 py-4">
+              <div className="rounded-2xl bg-canvas/25 px-4 py-4">
                 <input
                   type="range"
                   min={0}
@@ -209,7 +209,7 @@ export function DlnaCastBanner() {
                     }
                   }}
                 />
-                <div className="mt-1 flex justify-between font-mono text-[11px] tabular-nums text-paper/55">
+                <div className="mt-1 flex justify-between font-mono text-meta tabular-nums text-paper/55">
                   <span>{formatCastTime(seekValue)}</span>
                   <span>{formatCastTime(total)}</span>
                 </div>
@@ -269,7 +269,7 @@ export function DlnaCastBanner() {
                         }
                       }}
                     />
-                    <span className="w-9 text-right font-mono text-[11px] text-paper/55">
+                    <span className="w-9 text-right font-mono text-meta text-paper/55">
                       {Math.round(volumeValue * 100)}%
                     </span>
                   </div>
@@ -283,7 +283,7 @@ export function DlnaCastBanner() {
                     .catch(() => undefined)
                     .finally(() => setOpen(false))
                 }}
-                className="mt-4 w-full rounded-2xl border border-paper/15 py-3 text-[13px] font-medium text-paper/80 active:bg-paper/10"
+                className="mt-4 w-full rounded-2xl border border-paper/15 py-3 text-ui font-medium text-paper/80 active:bg-paper/10"
               >
                 结束投屏
               </button>

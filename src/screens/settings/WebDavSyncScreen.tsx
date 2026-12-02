@@ -63,7 +63,7 @@ function Field({
 }) {
   return (
     <label className="block">
-      <span className="mb-1.5 block font-mono text-[10px] tracking-[0.12em] text-paper-faint">
+      <span className="mb-1.5 block font-mono text-label tracking-[0.12em] text-paper-faint">
         {label}
       </span>
       <span className="flex min-h-11 items-center rounded-xl border border-haze bg-ink px-3.5 focus-within:border-cinnabar/55">
@@ -76,7 +76,7 @@ function Field({
           autoCorrect="off"
           onChange={(event: ChangeEvent<HTMLInputElement>) => onChange(event.target.value)}
           onBlur={onBlur}
-          className="min-w-0 flex-1 bg-transparent py-2.5 text-[13px] text-paper outline-none placeholder:text-paper-faint/65"
+          className="min-w-0 flex-1 bg-transparent py-2.5 text-ui text-paper outline-none placeholder:text-paper-faint/65"
         />
         {suffix}
       </span>
@@ -201,10 +201,10 @@ export function WebDavSyncScreen({ onBack }: { onBack: () => void }) {
               </SettingsButton>
             )}
           </div>
-          {formMessage && <p className="text-[12px] leading-relaxed text-paper-muted">{formMessage}</p>}
+          {formMessage && <p className="text-meta leading-relaxed text-paper-muted">{formMessage}</p>}
         </div>
         <SettingsHint>
-          坚果云：服务器填 <span className="font-mono">https://dav.jianguoyun.com/dav/newsnook/</span>（根目录不允许直接放文件，会自动创建子目录），用户名填注册邮箱，密码需在坚果云网页端「账户信息 → 安全选项 → 添加应用」生成的应用密码（不是登录密码）。凭据只存在本机安全存储，不会上传。
+          坚果云：服务器填 <span className="font-body">https://dav.jianguoyun.com/dav/newsnook/</span>（根目录不允许直接放文件，会自动创建子目录），用户名填注册邮箱，密码需在坚果云网页端「账户信息 → 安全选项 → 添加应用」生成的应用密码（不是登录密码）。凭据只存在本机安全存储，不会上传。
         </SettingsHint>
       </SettingsSection>
 
@@ -214,8 +214,8 @@ export function WebDavSyncScreen({ onBack }: { onBack: () => void }) {
             {SYNC_SCOPES.map((scope) => (
               <li key={scope} className="flex items-center gap-3 py-2.5">
                 <div className="min-w-0 flex-1">
-                  <p className="text-[13px] text-paper">{SYNC_SCOPE_LABELS[scope]}</p>
-                  <p className="mt-0.5 text-[11.5px] leading-relaxed text-paper-faint">
+                  <p className="text-ui text-paper">{SYNC_SCOPE_LABELS[scope]}</p>
+                  <p className="mt-0.5 text-meta leading-relaxed text-paper-faint">
                     {SYNC_SCOPE_HINTS[scope]}
                   </p>
                 </div>
@@ -234,7 +234,7 @@ export function WebDavSyncScreen({ onBack }: { onBack: () => void }) {
             onChange={setDeviceName}
             onBlur={() => saveDeviceName(deviceName)}
           />
-          <p className="text-[11px] leading-relaxed text-paper-faint">
+          <p className="text-meta leading-relaxed text-paper-faint">
             只同步勾选的分类；未勾选的分区不会被云端覆盖，也不会被本机上传。更改范围后下次同步生效。
           </p>
         </div>
@@ -255,17 +255,17 @@ export function WebDavSyncScreen({ onBack }: { onBack: () => void }) {
             {state.phase === 'syncing' ? '同步中…' : '立即同步'}
           </SettingsButton>
           {state.message && (
-            <p className={`text-[12px] leading-relaxed ${state.phase === 'error' ? 'text-cinnabar' : 'text-paper-muted'}`}>
+            <p className={`text-meta leading-relaxed ${state.phase === 'error' ? 'text-cinnabar' : 'text-paper-muted'}`}>
               {state.message}
             </p>
           )}
           {state.lastSyncedAt != null && (
-            <p className="text-[11px] text-paper-faint">
+            <p className="text-meta text-paper-faint">
               上次同步：{relativeTime(state.lastSyncedAt)}
             </p>
           )}
           {!supported && (
-            <p className="text-[12px] leading-relaxed text-paper-faint">
+            <p className="text-meta leading-relaxed text-paper-faint">
               同步功能仅在 Android 客户端可用。
             </p>
           )}
@@ -275,14 +275,14 @@ export function WebDavSyncScreen({ onBack }: { onBack: () => void }) {
       {state.conflict && (
         <SettingsSection title="发现冲突">
           <div className="page-x space-y-3 py-4">
-            <p className="text-[12px] leading-relaxed text-paper-muted">
+            <p className="text-meta leading-relaxed text-paper-muted">
               本地与云端都有改动，请保留其中一份。选择只影响「{describeSyncScopes(state.conflict.scopes)}」；覆盖前建议先导出本地备份留底。
             </p>
-            <div className="rounded-xl border border-haze bg-ink px-3.5 py-3 text-[12px] leading-relaxed text-paper-muted">
+            <div className="rounded-xl border border-haze bg-ink px-3.5 py-3 text-meta leading-relaxed text-paper-muted">
               <p className="mb-1 font-medium text-paper">云端数据</p>
               <p>标题/分组 {state.conflict.remoteSummary.presetCount} · 信源 {state.conflict.remoteSummary.enabledSourceCount} · 收藏 {state.conflict.remoteSummary.favoriteCount} · 稍后读 {state.conflict.remoteSummary.laterCount} · 已读 {state.conflict.remoteSummary.readCount}</p>
             </div>
-            <div className="rounded-xl border border-haze bg-ink px-3.5 py-3 text-[12px] leading-relaxed text-paper-muted">
+            <div className="rounded-xl border border-haze bg-ink px-3.5 py-3 text-meta leading-relaxed text-paper-muted">
               <p className="mb-1 font-medium text-paper">本地数据</p>
               <p>标题/分组 {state.conflict.localSummary.presetCount} · 信源 {state.conflict.localSummary.enabledSourceCount} · 收藏 {state.conflict.localSummary.favoriteCount} · 稍后读 {state.conflict.localSummary.laterCount} · 已读 {state.conflict.localSummary.readCount}</p>
             </div>

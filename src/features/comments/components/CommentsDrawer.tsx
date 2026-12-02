@@ -150,7 +150,7 @@ export function CommentsDrawer({ open, onClose, article }: Props) {
     <div className="fixed inset-0 z-50 flex justify-end">
       {/* 遮罩背景 */}
       <div
-        className="fixed inset-0 bg-black/60 backdrop-blur-sm transition-opacity"
+        className="fixed inset-0 bg-canvas/60 backdrop-blur-sm transition-opacity"
         onClick={onClose}
       />
 
@@ -169,10 +169,10 @@ export function CommentsDrawer({ open, onClose, article }: Props) {
           <div className="flex items-center gap-2.5 min-w-0">
             <MessageSquare size={18} className="text-cinnabar shrink-0" />
             <div className="min-w-0">
-              <h2 className="text-[15px] font-semibold text-paper truncate">
+              <h2 className="text-body font-semibold text-paper truncate">
                 网友跟贴讨论
               </h2>
-              <p className="text-[11px] text-paper-faint truncate max-w-xs">
+              <p className="text-meta text-paper-faint truncate max-w-xs">
                 {article.title}
               </p>
             </div>
@@ -207,7 +207,7 @@ export function CommentsDrawer({ open, onClose, article }: Props) {
                 key={tab.id}
                 type="button"
                 onClick={() => setActiveTab(tab.id)}
-                className={`flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-[12px] font-medium transition ${
+                className={`flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-meta font-medium transition ${
                   activeTab === tab.id
                     ? 'bg-cinnabar text-white shadow-sm'
                     : 'bg-ink-raised border border-haze/60 text-paper-muted hover:bg-haze hover:text-paper'
@@ -216,7 +216,7 @@ export function CommentsDrawer({ open, onClose, article }: Props) {
                 {renderTabIcon(tab.id)}
                 <span>{tab.label}</span>
                 {tab.count != null && tab.count > 0 && (
-                  <span className="opacity-80 text-[11px]">({tab.count})</span>
+                  <span className="opacity-80 text-meta">({tab.count})</span>
                 )}
               </button>
             ))}
@@ -232,18 +232,18 @@ export function CommentsDrawer({ open, onClose, article }: Props) {
           {loading && comments.length === 0 && (
             <div className="flex flex-col items-center justify-center py-20 text-paper-faint">
               <LoaderCircle size={28} className="animate-spin text-cinnabar" />
-              <p className="mt-3 text-[13px]">正在探索跟贴与讨论...</p>
+              <p className="mt-3 text-ui">正在探索跟贴与讨论...</p>
             </div>
           )}
 
           {error && comments.length === 0 && (
             <div className="flex flex-col items-center justify-center py-16 text-center">
               <AlertCircle size={32} className="text-cinnabar" />
-              <p className="mt-2 text-[13px] text-paper-muted">{error}</p>
+              <p className="mt-2 text-ui text-paper-muted">{error}</p>
               <button
                 type="button"
                 onClick={() => void loadComments(activeTab, true)}
-                className="mt-3 rounded-lg bg-ink-raised border border-haze px-3.5 py-1.5 text-[12px] font-medium text-paper hover:bg-haze"
+                className="mt-3 rounded-lg bg-ink-raised border border-haze px-3.5 py-1.5 text-meta font-medium text-paper hover:bg-haze"
               >
                 重试加载
               </button>
@@ -253,7 +253,7 @@ export function CommentsDrawer({ open, onClose, article }: Props) {
           {!loading && !error && comments.length === 0 && (
             <div className="flex flex-col items-center justify-center py-20 text-center text-paper-faint">
               <MessageSquare size={36} className="opacity-30 mb-2" />
-              <p className="text-[13px]">暂无跟贴评论或该报道讨论已关闭</p>
+              <p className="text-ui">暂无跟贴评论或该报道讨论已关闭</p>
             </div>
           )}
 
@@ -265,7 +265,7 @@ export function CommentsDrawer({ open, onClose, article }: Props) {
           {hasMore && (
             <div className="py-4 text-center">
               {loadingMore ? (
-                <div className="inline-flex items-center gap-2 rounded-xl border border-haze bg-ink-raised px-4 py-2 text-[12px] font-medium text-paper-muted">
+                <div className="inline-flex items-center gap-2 rounded-xl border border-haze bg-ink-raised px-4 py-2 text-meta font-medium text-paper-muted">
                   <LoaderCircle size={13} className="animate-spin text-cinnabar" />
                   <span>正在加载更多跟贴...</span>
                 </div>
@@ -273,7 +273,7 @@ export function CommentsDrawer({ open, onClose, article }: Props) {
                 <button
                   type="button"
                   onClick={() => void handleLoadMore()}
-                  className="inline-flex items-center gap-1.5 rounded-xl border border-haze bg-ink-raised px-4 py-2 text-[12px] font-medium text-paper-muted hover:bg-haze hover:text-paper"
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-haze bg-ink-raised px-4 py-2 text-meta font-medium text-paper-muted hover:bg-haze hover:text-paper"
                 >
                   <span>继续上拉或点击加载更多</span>
                 </button>
@@ -283,7 +283,7 @@ export function CommentsDrawer({ open, onClose, article }: Props) {
 
           {/* 已加载完毕提示 */}
           {!hasMore && !loading && comments.length > 0 && (
-            <div className="py-6 text-center text-[11px] font-mono tracking-wider text-paper-faint">
+            <div className="py-6 text-center text-meta font-body tracking-wider text-paper-faint">
               — 已展示全部跟贴讨论 —
             </div>
           )}

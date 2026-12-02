@@ -105,7 +105,7 @@ export const ReaderTranslationMenu = memo(function ReaderTranslationMenu({
       <button
         type="button"
         aria-label="关闭翻译菜单"
-        className="min-h-0 flex-1 bg-black/60 backdrop-blur-xs transition-opacity animate-in fade-in duration-200"
+        className="min-h-0 flex-1 bg-canvas/60 backdrop-blur-xs transition-opacity animate-in fade-in duration-200"
         onClick={onClose}
       />
 
@@ -122,10 +122,10 @@ export const ReaderTranslationMenu = memo(function ReaderTranslationMenu({
                 <Languages size={16} strokeWidth={2} />
               </span>
               <div>
-                <h3 className="font-display text-[15px] font-semibold text-paper">
+                <h3 className="font-display text-body font-semibold text-paper">
                   译文呈现方式
                 </h3>
-                <p className="font-mono text-[10.5px] text-paper-faint">
+                <p className="font-mono text-label text-paper-faint">
                   {sourceLang} → {targetLang} · {providerName}
                 </p>
               </div>
@@ -169,13 +169,13 @@ export const ReaderTranslationMenu = memo(function ReaderTranslationMenu({
                     </div>
                     <div className="min-w-0">
                       <div
-                        className={`font-display text-[14px] leading-tight ${
+                        className={`font-display text-ui leading-tight ${
                           selected ? 'font-semibold text-paper' : 'font-medium text-paper'
                         }`}
                       >
                         {title}
                       </div>
-                      <div className="mt-1 font-mono text-[11px] text-paper-faint">
+                      <div className="mt-1 font-mono text-meta text-paper-faint">
                         {caption}
                       </div>
                     </div>
@@ -192,7 +192,7 @@ export const ReaderTranslationMenu = memo(function ReaderTranslationMenu({
 
           {/* 报错重试条 */}
           {hasError && onRetry && (
-            <div className="rounded-xl border border-cinnabar/40 bg-cinnabar/10 p-3 text-[12px] text-cinnabar-soft flex items-center justify-between gap-2">
+            <div className="rounded-xl border border-cinnabar/40 bg-cinnabar/10 p-3 text-meta text-cinnabar-soft flex items-center justify-between gap-2">
               <span className="truncate">{errorMessage || '部分内容翻译失败'}</span>
               <button
                 type="button"
@@ -213,7 +213,7 @@ export const ReaderTranslationMenu = memo(function ReaderTranslationMenu({
                   onClose()
                   onOpenSettings()
                 }}
-                className="flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-haze text-paper-muted hover:text-paper hover:border-paper/30 font-mono text-[11px] transition"
+                className="flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-haze text-paper-muted hover:text-paper hover:border-paper/30 font-body text-meta transition"
               >
                 <Settings size={13} strokeWidth={1.8} />
                 <span>翻译引擎与偏好设置</span>

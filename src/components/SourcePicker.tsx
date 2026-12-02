@@ -172,7 +172,7 @@ export function SourcePicker({
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder={placeholder}
-              className="w-full rounded-xl border border-haze bg-ink py-2 pr-9 pl-9 text-[13.5px] text-paper placeholder-paper-faint/50 transition-colors focus:border-cinnabar focus:outline-none"
+              className="w-full rounded-xl border border-haze bg-ink py-2 pr-9 pl-9 text-meta text-paper placeholder-paper-faint/50 transition-colors focus:border-cinnabar focus:outline-none"
             />
             {searchQuery && (
               <button
@@ -192,7 +192,7 @@ export function SourcePicker({
               <button
                 type="button"
                 onClick={() => setFilterMode('all')}
-                className={`rounded-lg px-2.5 py-1 text-[11px] font-medium transition-all ${
+                className={`rounded-lg px-2.5 py-1 text-meta font-medium transition-all ${
                   filterMode === 'all'
                     ? 'border border-cinnabar bg-cinnabar/20 text-cinnabar-soft'
                     : 'border border-haze/70 bg-ink text-paper-muted hover:border-paper/40 hover:text-paper'
@@ -204,7 +204,7 @@ export function SourcePicker({
               <button
                 type="button"
                 onClick={() => setFilterMode('selected')}
-                className={`flex items-center gap-1 rounded-lg px-2.5 py-1 text-[11px] font-medium transition-all ${
+                className={`flex items-center gap-1 rounded-lg px-2.5 py-1 text-meta font-medium transition-all ${
                   filterMode === 'selected'
                     ? 'border border-cinnabar bg-cinnabar/20 text-cinnabar-soft'
                     : 'border border-haze/70 bg-ink text-paper-muted hover:border-paper/40 hover:text-paper'
@@ -218,7 +218,7 @@ export function SourcePicker({
                 <button
                   type="button"
                   onClick={() => setFilterMode('custom')}
-                  className={`flex items-center gap-1 rounded-lg px-2.5 py-1 text-[11px] font-medium transition-all ${
+                  className={`flex items-center gap-1 rounded-lg px-2.5 py-1 text-meta font-medium transition-all ${
                     filterMode === 'custom'
                       ? 'border border-cinnabar bg-cinnabar/20 text-cinnabar-soft'
                       : 'border border-haze/70 bg-ink text-paper-muted hover:border-paper/40 hover:text-paper'
@@ -235,7 +235,7 @@ export function SourcePicker({
               <button
                 type="button"
                 onClick={toggleAllGroups}
-                className="flex items-center gap-1 rounded-lg border border-haze/60 bg-ink px-2 py-1 font-mono text-[10.5px] text-paper-faint transition-colors hover:border-paper/30 hover:text-paper"
+                className="flex items-center gap-1 rounded-lg border border-haze/60 bg-ink px-2 py-1 font-mono text-label text-paper-faint transition-colors hover:border-paper/30 hover:text-paper"
               >
                 {allAreCollapsed ? (
                   <>
@@ -256,7 +256,7 @@ export function SourcePicker({
 
       {/* 搜索/过滤状态提示 */}
       {isSearching && (
-        <div className="page-x flex items-center justify-between text-[11px] text-paper-faint">
+        <div className="page-x flex items-center justify-between text-meta text-paper-faint">
           <span className="flex items-center gap-1.5 font-mono">
             <Filter size={12} className="text-cinnabar-soft" />
             包含「{searchQuery}」的信源：共找到 {filteredSources.length} 个
@@ -264,7 +264,7 @@ export function SourcePicker({
           <button
             type="button"
             onClick={() => setSearchQuery('')}
-            className="font-mono text-cinnabar-soft hover:underline"
+            className="font-body text-cinnabar-soft hover:underline"
           >
             清除搜索
           </button>
@@ -277,12 +277,12 @@ export function SourcePicker({
           <div className="mx-auto flex h-11 w-11 items-center justify-center rounded-full border border-haze bg-paper/5 text-paper-faint">
             <Search size={18} />
           </div>
-          <p className="mt-3 text-[13.5px] font-medium text-paper">
+          <p className="mt-3 text-meta font-medium text-paper">
             {filterMode === 'selected'
               ? '当前尚未勾选任何信源'
               : `未找到与「${searchQuery}」相关的信源`}
           </p>
-          <p className="mt-1 text-[11.5px] text-paper-faint">
+          <p className="mt-1 text-meta text-paper-faint">
             {filterMode === 'selected'
               ? '请切换至「全部」胶囊开始添加信源。'
               : '请尝试更换关键词，或切换上方过滤选项。'}
@@ -311,7 +311,7 @@ export function SourcePicker({
               >
                 <div className="flex items-center gap-2.5 min-w-0">
                   <div
-                    className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-lg border text-[11px] ${
+                    className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-lg border text-meta ${
                       item.selectedCount > 0
                         ? 'border-cinnabar/40 bg-cinnabar/15 text-cinnabar-soft'
                         : 'border-haze bg-paper/5 text-paper-muted'
@@ -322,11 +322,11 @@ export function SourcePicker({
 
                   <div className="min-w-0">
                     <div className="flex items-center gap-2">
-                      <span className="font-display text-[14px] font-medium text-paper">
+                      <span className="font-display text-ui font-medium text-paper">
                         {item.info.title}
                       </span>
                       <span
-                        className={`rounded-full px-2 py-0.5 font-mono text-[10px] font-medium ${
+                        className={`rounded-full px-2 py-0.5 font-mono text-label font-medium ${
                           item.selectedCount > 0
                             ? 'bg-cinnabar/20 text-cinnabar-soft border border-cinnabar/30'
                             : 'bg-paper/5 text-paper-faint border border-haze/60'
@@ -336,7 +336,7 @@ export function SourcePicker({
                       </span>
                     </div>
                     {item.info.caption && (
-                      <span className="block truncate font-mono text-[10px] text-paper-faint">
+                      <span className="block truncate font-mono text-label text-paper-faint">
                         {item.info.caption}
                       </span>
                     )}
@@ -347,7 +347,7 @@ export function SourcePicker({
                   <button
                     type="button"
                     onClick={() => handleToggleGroup(allGroupSourceIds, item.allSelected)}
-                    className="rounded-lg border border-haze/70 bg-ink px-2.5 py-1 font-mono text-[10.5px] text-cinnabar-soft transition-colors hover:border-cinnabar/50 hover:bg-cinnabar/10"
+                    className="rounded-lg border border-haze/70 bg-ink px-2.5 py-1 font-mono text-label text-cinnabar-soft transition-colors hover:border-cinnabar/50 hover:bg-cinnabar/10"
                   >
                     {item.allSelected ? '取消全选' : '全选本组'}
                   </button>
@@ -401,19 +401,19 @@ export function SourcePicker({
                             <span className="min-w-0 flex-1">
                               <span className="flex items-center gap-1.5">
                                 {source.isCustom && (
-                                  <span className="rounded border border-cinnabar/30 bg-cinnabar/10 px-1 py-0.2 font-mono text-[9px] font-medium text-cinnabar-soft">
+                                  <span className="rounded border border-cinnabar/30 bg-cinnabar/10 px-1 py-0.2 font-body text-label font-medium text-cinnabar-soft">
                                     自建
                                   </span>
                                 )}
-                                <span className="truncate text-[13.5px] font-medium text-paper">
+                                <span className="truncate text-meta font-medium text-paper">
                                   {source.name}
                                 </span>
                               </span>
-                              <span className="mt-0.5 block truncate font-mono text-[10px] text-paper-faint">
+                              <span className="mt-0.5 block truncate font-mono text-label text-paper-faint">
                                 {source.url.replace(/^https?:\/\//, '').slice(0, 48)}
                               </span>
                               {usageBySourceId?.[source.id]?.length ? (
-                                <span className="mt-0.5 block truncate font-mono text-[10px] text-paper-faint">
+                                <span className="mt-0.5 block truncate font-mono text-label text-paper-faint">
                                   亦用于 · {usageBySourceId[source.id].join(' · ')}
                                 </span>
                               ) : null}

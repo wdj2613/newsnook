@@ -113,7 +113,7 @@ interface Props {
 /**
  * 邻页预览：排版与正式列表对齐，并恢复该分类上次滚动位置，避免滑入时先顶后跳。
  *
- * 日期标题必须与正式列表同款类名与同款分桶：预览层只带 `font-mono text-[11px]`
+ * 日期标题必须与正式列表同款类名与同款分桶：预览层只带 `font-mono text-meta`
  * 而正页的 `editorial-feed-day` 会被编辑式排版放大到 18px，横向滑入时就会出现
  * 「今天 / 昨天」由小突然变大的跳变。
  */
@@ -166,7 +166,7 @@ const CategoryPeek = memo(function CategoryPeek({
           <div className="h-14 rounded-xl bg-haze/50" />
           <div className="h-14 rounded-xl bg-haze/40" />
         </div>
-        <p className="mt-8 text-center font-mono text-[10px] tracking-[0.14em] text-paper-faint">
+        <p className="mt-8 text-center font-body text-label tracking-[0.14em] text-paper-faint">
           邻页加载中
         </p>
       </div>
@@ -196,7 +196,7 @@ const CategoryPeek = memo(function CategoryPeek({
           grouped.map(([bucket, items]) => (
             <div key={bucket} className="editorial-feed-day-group">
               <div className="editorial-feed-day page-x flex items-center gap-2.5 pt-5 pb-2 lg:px-6 xl:px-8 2xl:px-10">
-                <span className="font-mono text-[11px] font-medium tracking-[0.18em] text-paper-muted/90">{bucket}</span>
+                <span className="font-mono text-meta font-medium tracking-[0.18em] text-paper-muted/90">{bucket}</span>
                 <span className="h-px w-8 bg-gradient-to-r from-haze/80 to-transparent" aria-hidden />
               </div>
               <ul className="editorial-feed-rows divide-y divide-haze/35">
@@ -701,7 +701,7 @@ export const FeedScreen = memo(function FeedScreen({
               onChange={(e) => setSearchQuery(e.target.value)}
               onKeyDown={(e) => e.key === 'Enter' && handleSearch()}
               placeholder="站内搜索…"
-              className="w-full rounded-xl border border-haze bg-ink py-2 pl-8 pr-8 text-[13px] text-paper placeholder:text-paper-muted/50 focus:border-cinnabar/40 focus:outline-none"
+              className="w-full rounded-xl border border-haze bg-ink py-2 pl-8 pr-8 text-ui text-paper placeholder:text-paper-muted/50 focus:border-cinnabar/40 focus:outline-none"
             />
             {searchQuery && (
               <button
@@ -717,7 +717,7 @@ export const FeedScreen = memo(function FeedScreen({
             type="button"
             onClick={handleSearch}
             disabled={searching || !searchQuery.trim()}
-            className="rounded-xl border border-haze bg-paper/5 px-3 py-2 font-mono text-[11px] text-paper-muted transition-colors hover:border-cinnabar/60 hover:text-paper disabled:opacity-40"
+            className="rounded-xl border border-haze bg-paper/5 px-3 py-2 font-mono text-meta text-paper-muted transition-colors hover:border-cinnabar/60 hover:text-paper disabled:opacity-40"
           >
             {searching ? <Loader2 size={13} className="animate-spin" /> : '搜索'}
           </button>
@@ -725,7 +725,7 @@ export const FeedScreen = memo(function FeedScreen({
       )}
 
       {searchError && (
-        <p className="page-x lg:px-6 xl:px-8 2xl:px-10 py-2 text-[12px] text-red-400">{searchError}<button type="button" className="ml-3 text-cinnabar" onClick={() => void catalogSession?.retry()}>重试</button></p>
+        <p className="page-x lg:px-6 xl:px-8 2xl:px-10 py-2 text-meta text-cinnabar">{searchError}<button type="button" className="ml-3 text-cinnabar" onClick={() => void catalogSession?.retry()}>重试</button></p>
       )}
 
       {frameworkCategories && frameworkCategories.length > 0 && (
@@ -733,7 +733,7 @@ export const FeedScreen = memo(function FeedScreen({
           <button
             type="button"
             onClick={() => selectFwCategory(null)}
-            className={`shrink-0 rounded-full px-3 py-1 text-[12px] transition-colors ${
+            className={`shrink-0 rounded-full px-3 py-1 text-meta transition-colors ${
               activeFwCat === null
                 ? 'bg-cinnabar text-white'
                 : 'bg-paper/10 text-paper-muted hover:bg-paper/20'
@@ -746,7 +746,7 @@ export const FeedScreen = memo(function FeedScreen({
               key={cat.url}
               type="button"
               onClick={() => selectFwCategory(idx)}
-              className={`shrink-0 rounded-full px-3 py-1 text-[12px] transition-colors ${
+              className={`shrink-0 rounded-full px-3 py-1 text-meta transition-colors ${
                 activeFwCat === idx
                   ? 'bg-cinnabar text-white'
                   : 'bg-paper/10 text-paper-muted hover:bg-paper/20'
@@ -761,13 +761,13 @@ export const FeedScreen = memo(function FeedScreen({
       {searchResults !== null ? (
         <div className="page-x lg:px-6 xl:px-8 2xl:px-10">
           <div className="flex items-center justify-between py-2">
-            <span className="font-mono text-[11px] text-paper-muted">
+            <span className="font-mono text-meta text-paper-muted">
               搜索结果：{searchResults.length} 条
             </span>
             <button
               type="button"
               onClick={clearSearch}
-              className="font-mono text-[11px] text-cinnabar-soft hover:text-cinnabar"
+              className="font-body text-meta text-cinnabar-soft hover:text-cinnabar"
             >
               返回列表
             </button>
@@ -785,8 +785,8 @@ export const FeedScreen = memo(function FeedScreen({
               />
             ))}
           </ul>
-          {!catalogState.exhausted && searchResults.length > 0 && <button type="button" disabled={searching} onClick={() => void catalogSession?.next()} className="my-4 rounded-xl border border-haze px-4 py-2 text-[12px] text-paper-muted">加载更多</button>}
-          {!searching && !searchError && !searchResults.length && <p className="py-6 text-center text-[13px] text-paper-muted">未找到相关内容</p>}
+          {!catalogState.exhausted && searchResults.length > 0 && <button type="button" disabled={searching} onClick={() => void catalogSession?.next()} className="my-4 rounded-xl border border-haze px-4 py-2 text-meta text-paper-muted">加载更多</button>}
+          {!searching && !searchError && !searchResults.length && <p className="py-6 text-center text-ui text-paper-muted">未找到相关内容</p>}
         </div>
       ) : fwCatArticles !== null ? (
         <div className="page-x lg:px-6 xl:px-8 2xl:px-10">
@@ -810,14 +810,14 @@ export const FeedScreen = memo(function FeedScreen({
                 type="button"
                 onClick={loadMoreFwCat}
                 disabled={fwCatLoading}
-                className="rounded-xl border border-haze bg-paper/5 px-4 py-2 font-mono text-[11px] text-paper-muted transition-colors hover:border-cinnabar/60 hover:text-paper disabled:opacity-40"
+                className="rounded-xl border border-haze bg-paper/5 px-4 py-2 font-mono text-meta text-paper-muted transition-colors hover:border-cinnabar/60 hover:text-paper disabled:opacity-40"
               >
                 {fwCatLoading ? <Loader2 size={13} className="animate-spin" /> : '加载更多'}
               </button>
             </div>
           )}
           {fwCatExhausted && fwCatArticles.length > 0 && (
-            <p className="py-4 text-center font-mono text-[10px] text-paper-faint">没有更多了</p>
+            <p className="py-4 text-center font-body text-label text-paper-faint">没有更多了</p>
           )}
         </div>
       ) : (
@@ -827,14 +827,14 @@ export const FeedScreen = memo(function FeedScreen({
           )}
 
           {articles.length === 0 && !refreshing && (
-            <div className="page-x py-16 text-center text-[13px] leading-relaxed text-paper-faint">
+            <div className="page-x py-16 text-center text-ui leading-relaxed text-paper-faint">
               {selectedSourceId ? (
                 <>
                   <p>该信源暂无已缓存文章。</p>
                   <button
                     type="button"
                     onClick={() => onSelectSource?.(null)}
-                    className="mt-3 inline-flex items-center gap-1 rounded-full border border-haze bg-ink-raised px-3.5 py-1 text-[11.5px] text-paper-muted transition-colors hover:text-paper hover:border-paper-faint"
+                    className="mt-3 inline-flex items-center gap-1 rounded-full border border-haze bg-ink-raised px-3.5 py-1 text-meta text-paper-muted transition-colors hover:text-paper hover:border-paper-faint"
                   >
                     查看分类全部信源
                   </button>
@@ -856,7 +856,7 @@ export const FeedScreen = memo(function FeedScreen({
                       <button
                         type="button"
                         onClick={() => onCategoryChange(IGNORED_CATEGORY_ID)}
-                        className="mt-3 inline-flex items-center gap-1 rounded-full border border-haze bg-ink-raised px-3.5 py-1 text-[11.5px] text-paper-muted transition-colors hover:text-paper hover:border-paper-faint"
+                        className="mt-3 inline-flex items-center gap-1 rounded-full border border-haze bg-ink-raised px-3.5 py-1 text-meta text-paper-muted transition-colors hover:text-paper hover:border-paper-faint"
                       >
                         去历史看看
                       </button>
@@ -897,7 +897,7 @@ export const FeedScreen = memo(function FeedScreen({
             grouped.map(([bucket, items]) => (
               <div key={bucket} className="editorial-feed-day-group">
                 <div className="editorial-feed-day page-x flex items-center gap-2.5 pt-5 pb-2 lg:px-6 xl:px-8 2xl:px-10">
-                  <span className="font-mono text-[11px] font-medium tracking-[0.18em] text-paper-muted/90">{bucket}</span>
+                  <span className="font-mono text-meta font-medium tracking-[0.18em] text-paper-muted/90">{bucket}</span>
                   <span className="h-px w-8 bg-gradient-to-r from-haze/80 to-transparent" aria-hidden />
                 </div>
                 <ul className="editorial-feed-rows divide-y divide-haze/35">
@@ -925,7 +925,7 @@ export const FeedScreen = memo(function FeedScreen({
               {grouped.map(([bucket, items]) => (
                 <div key={bucket} className="editorial-feed-day-group">
                   <div className="editorial-feed-day flex items-center gap-2.5 pt-5 pb-2">
-                    <span className="font-mono text-[11px] font-medium tracking-[0.18em] text-paper-muted/90">{bucket}</span>
+                    <span className="font-mono text-meta font-medium tracking-[0.18em] text-paper-muted/90">{bucket}</span>
                     <span className="h-px w-8 bg-gradient-to-r from-haze/80 to-transparent" aria-hidden />
                   </div>
                   <ul className="editorial-feed-rows divide-y divide-haze/35">
@@ -977,12 +977,12 @@ export const FeedScreen = memo(function FeedScreen({
             type="button"
             disabled={ignoreAllBusy}
             onClick={() => setIgnoreAllAsking(true)}
-            className="mx-auto flex items-center justify-center gap-2 rounded-full border border-haze bg-ink-raised/50 px-5 py-2 font-mono text-[11.5px] text-paper-muted transition-colors hover:border-cinnabar/50 hover:text-paper active:scale-[0.99] disabled:opacity-40 disabled:hover:border-haze disabled:hover:text-paper-muted"
+            className="mx-auto flex items-center justify-center gap-2 rounded-full border border-haze bg-ink-raised/50 px-5 py-2 font-body text-meta text-paper-muted transition-colors hover:border-cinnabar/50 hover:text-paper active:scale-[0.99] disabled:opacity-40 disabled:hover:border-haze disabled:hover:text-paper-muted"
           >
             <Archive size={14} strokeWidth={1.7} aria-hidden />
             忽略全部
           </button>
-          <p className="mt-2.5 text-center font-mono text-[10px] leading-relaxed text-paper-faint">
+          <p className="mt-2.5 text-center font-mono text-label leading-relaxed text-paper-faint">
             {ignoreAllBusy
               ? '刷新中，稍后可一次性归入「历史」'
               : `将上方 ${listIds.length} 篇移到「历史」，之后可在历史分组找回`}
@@ -991,7 +991,7 @@ export const FeedScreen = memo(function FeedScreen({
       )}
 
       <footer
-        className={`page-x lg:px-6 xl:px-8 2xl:px-10 pt-10 pb-8 text-center font-mono text-[10px] leading-relaxed text-paper-faint ${
+        className={`page-x lg:px-6 xl:px-8 2xl:px-10 pt-10 pb-8 text-center font-mono text-label leading-relaxed text-paper-faint ${
           articles.length === 0 && refreshing ? 'hidden' : ''
         }`}
       >
@@ -1083,29 +1083,29 @@ export const FeedScreen = memo(function FeedScreen({
                       size={18}
                       className="h-[18px] w-auto shrink-0"
                     />
-                    <span className="truncate font-display text-[13px] sm:text-[13.5px] font-normal tracking-[0.03em] text-paper-muted leading-none pb-[1px]">
+                    <span className="truncate font-display text-ui sm:text-meta font-normal tracking-[0.03em] text-paper-muted leading-none pb-[1px]">
                       更大的世界，更好的判断
                     </span>
                     <span className="sr-only">有所闻X</span>
                   </div>
                 <div className="hidden lg:flex items-center gap-2.5 pl-2.5 border-l border-haze/60">
-                  <p className="min-w-0 truncate font-mono text-[11px] lg:text-[11.5px] tracking-[0.12em] text-paper-faint">
+                  <p className="min-w-0 truncate font-mono text-meta lg:text-meta tracking-[0.12em] text-paper-faint">
                     {activeCategory?.caption || caption}
                   </p>
-                  <span className="inline-flex items-center px-1.5 py-0.5 rounded-full border border-haze/80 bg-ink-raised/60 text-[9.5px] lg:text-[10px] font-mono text-paper-faint">
+                  <span className="inline-flex items-center px-1.5 py-0.5 rounded-full border border-haze/80 bg-ink-raised/60 text-label lg:text-label font-mono text-paper-faint">
                     {articles.length} 篇
                   </span>
                 </div>
               </div>
             ) : (
               <div className="flex min-w-0 items-center gap-2">
-                <h1 className="min-w-0 truncate font-display text-[19px] sm:text-[20px] leading-tight text-paper md:text-[20px] lg:text-[22px]">
+                <h1 className="min-w-0 truncate font-display text-heading sm:text-title leading-tight text-paper md:text-title lg:text-title">
                   {title}
                 </h1>
-                <p className="hidden md:inline-block min-w-0 truncate font-mono text-[11px] lg:text-[11.5px] tracking-[0.12em] text-paper-faint">
+                <p className="hidden md:inline-block min-w-0 truncate font-mono text-meta lg:text-meta tracking-[0.12em] text-paper-faint">
                   {activeCategory?.caption || caption}
                 </p>
-                <span className="inline-flex items-center px-1.5 py-0.5 rounded-full border border-haze/80 bg-ink-raised/60 text-[9.5px] lg:text-[10px] font-mono text-paper-faint">
+                <span className="inline-flex items-center px-1.5 py-0.5 rounded-full border border-haze/80 bg-ink-raised/60 text-label lg:text-label font-mono text-paper-faint">
                   {articles.length} 篇
                 </span>
               </div>
@@ -1113,7 +1113,7 @@ export const FeedScreen = memo(function FeedScreen({
           </div>
 
           <div className="flex shrink-0 items-center gap-2">
-            <span className="hidden lg:inline-block font-mono text-[11px] text-paper-faint">
+            <span className="hidden lg:inline-block font-mono text-meta text-paper-faint">
               {lastUpdated ? `更新于 ${relativeTime(lastUpdated)}` : ''}
             </span>
 
@@ -1150,7 +1150,7 @@ export const FeedScreen = memo(function FeedScreen({
                 strokeWidth={1.7}
                 className={`text-paper-muted ${refreshing ? 'animate-spin text-cinnabar' : ''}`}
               />
-              <span className="hidden lg:inline font-mono text-[11px] text-paper-muted">
+              <span className="hidden lg:inline font-mono text-meta text-paper-muted">
                 {refreshing ? '刷新中' : '刷新'}
               </span>
               <span
@@ -1199,7 +1199,7 @@ export const FeedScreen = memo(function FeedScreen({
 
         {refreshing && refreshProgress && phase === 'idle' && (
           <div className="page-x lg:px-6 xl:px-8 pt-1.5 pb-0.5 animate-fade-in">
-            <div className="flex items-center justify-between gap-2 font-mono text-[10.5px] leading-tight text-paper-muted">
+            <div className="flex items-center justify-between gap-2 font-mono text-label leading-tight text-paper-muted">
               <span className="min-w-0 truncate">
                 {(() => {
                   const currentSource = refreshProgress.pendingSourceIds

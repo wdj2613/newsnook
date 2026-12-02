@@ -1,7 +1,8 @@
 # 设置界面统一规范（按钮 / 页面类型归档）
 
 本文是设置工作区的**单一标准**：先统计现状，再定义类型与尺寸，最后给出落地规则。
-新增或修改设置页时先读本文，不另起一套写法。视觉间距仍遵循 [`design-spacing.md`](./design-spacing.md) 的黄金比例刻度。
+新增或修改设置页时先读本文，不另起一套写法。视觉间距仍遵循 [`design-spacing.md`](./design-spacing.md) 的黄金比例刻度；
+颜色与字号不在本文自定，统一走 [`design-system.md`](./design-system.md) 的语义令牌与六档字号。
 
 ## 1. 现状统计（2026-11 盘点）
 
@@ -69,6 +70,8 @@
 
 ## 4. 背景与边框
 
+- 页面底色只能引用 `--surface-canvas`（透过 `.paper-settings-root` 的 `--paper-bg`）：设置域**不再**为任何主题方案写死纸色，否则「我的」、其它设置页与阅读历史会出现三段不同底色。
+- 顶栏与底栏与页面同色，靠 `--rule` 分隔，不要用 `bg-ink/90` 这类二次底色叠在画布上。
 - 分组表面统一由 `SettingsSection` 提供：外层 `margin: var(--gr-3)`，内容 `border: 1px solid var(--paper-outline)`、`border-radius: 17px`。
 - 分组内容必须自己加 `page-x`（左右黄金间距）和 `py-4`（上下 21px），控件不得贴边。
 - 两个及以上按钮并排时放进 `.settings-btn-row`：`flex-wrap` + 子项 `flex:0 1 auto; min-width:44px`，按内容收拢。**禁止在外层 `flex` 行里给按钮写 `w-full`**——这正是 WebDAV 越界的根因。
@@ -79,6 +82,8 @@
 
 - 不写 `.paper-settings-shell button { min-height: ... }` 这类后代兜底（旧 WebView CSS 兼容测试明令禁止）。
 - 不在设置样式里用 `color-mix()`（旧 WebView 会错误转换含变量的表达式）。
+- 不写任意字号（`text-[13px]`）与调色板类（`rose-*`／`emerald-*`／`amber-*`）：`npm run test:design-token` 会拦。
+- 不把 `.font-display` 在设置域强行降级成正文字体：标题族全 App 只有一个含义。
 - 不新增原生 `select` / `alert` / `confirm` / `prompt`。
 - 不把设置做成底部弹窗、手风琴或就地展开面板。
 - 不在 `src/` 里写 `console.*`；日志走 `lib/logger.ts`。

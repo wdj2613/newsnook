@@ -179,7 +179,7 @@ export function BrowserPlacesPanel({
             description={hasQuery ? '试试其他标题或网址。' : isHistory ? privateMode ? '已暂停记录新的浏览历史。' : '访问过的网页会显示在这里。' : '在网页菜单中添加书签。'}/>}
         {showPrivate && <section aria-label="隐私书签" className="mt-5 border-t border-haze pt-4">
           <div className="mb-2 flex items-center justify-between gap-3">
-            <h3 className="flex items-center gap-2 text-[14px] font-semibold text-paper">
+            <h3 className="flex items-center gap-2 text-ui font-semibold text-paper">
               <ShieldCheck size={17} strokeWidth={1.8} aria-hidden="true"/>隐私书签
             </h3>
             {privateEntries.length > 0 && onPrivateClear && <button type="button" aria-label="清空隐私书签" className="browser-text-button"
@@ -187,7 +187,7 @@ export function BrowserPlacesPanel({
           </div>
           {privateGroups.length ? <PlaceGroups groups={privateGroups} isHistory={false} isPrivate privateMode
             pending={pending} onOpen={onOpen} onRemove={url => onPrivateRemove?.(url)}
-            onHistoryOptions={onHistoryOptions}/> : <p className="py-5 text-center text-[13px] text-paper-muted">
+            onHistoryOptions={onHistoryOptions}/> : <p className="py-5 text-center text-ui text-paper-muted">
               {hasQuery ? '没有找到隐私书签' : '暂无隐私书签'}
             </p>}
         </section>}

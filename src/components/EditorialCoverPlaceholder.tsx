@@ -39,19 +39,19 @@ export const EditorialCoverPlaceholder = memo(function EditorialCoverPlaceholder
       <EditorialVectorScene config={config} />
 
       {/* 封面微型排印层：右上角期刊号 */}
-      <span className="editorial-cover-tag pointer-events-none absolute right-2.5 top-2 z-10 font-mono text-[9px] font-medium tracking-[0.14em] opacity-60">
+      <span className="editorial-cover-tag pointer-events-none absolute right-2.5 top-2 z-10 font-mono text-label font-medium tracking-[0.14em] opacity-60">
         {config.issueTag}
       </span>
 
       {/* 封面微型排印层：左下角信源刊印水印 */}
-      <span className="editorial-cover-watermark pointer-events-none absolute bottom-2 left-2.5 z-10 flex items-center gap-1 font-mono text-[8.5px] tracking-[0.12em] opacity-50">
+      <span className="editorial-cover-watermark pointer-events-none absolute bottom-2 left-2.5 z-10 flex items-center gap-1 font-mono text-label tracking-[0.12em] opacity-50">
         <span className="inline-block h-1 w-1 rounded-full bg-current opacity-70" />
         <span className="truncate max-w-[105px]">{config.imprintLabel}</span>
       </span>
 
       {/* 视频类型角标 */}
       {article.contentType === 'video' && showVideoBadge && (
-        <span className="absolute bottom-2 right-2 z-20 rounded-full border border-white/12 bg-black/55 px-1.5 py-0.5 font-mono text-[9px] tracking-[0.08em] text-white/85 backdrop-blur-sm">
+        <span className="absolute bottom-2 right-2 z-20 rounded-full border border-white/12 bg-canvas/55 px-1.5 py-0.5 font-body text-label tracking-[0.08em] text-white/85 backdrop-blur-sm">
           视频
         </span>
       )}
@@ -225,7 +225,7 @@ function SealMotif({ config }: { config: EditorialCoverConfig }) {
         textAnchor="middle"
         fill="var(--ec-accent)"
         fontSize="7.5"
-        fontFamily="var(--font-mono), monospace"
+        fontFamily="var(--font-body), monospace"
         letterSpacing="0.22em"
         opacity="0.85"
       >
@@ -538,7 +538,7 @@ function BookplateMotif({ config }: { config: EditorialCoverConfig }) {
         textAnchor="middle"
         fill="var(--ec-accent)"
         fontSize="7"
-        fontFamily="var(--font-mono), monospace"
+        fontFamily="var(--font-body), monospace"
         letterSpacing="0.28em"
         opacity="0.9"
       >

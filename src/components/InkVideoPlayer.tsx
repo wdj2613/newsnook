@@ -184,8 +184,8 @@ function ManagedInkVideoSlot({ props, manager }: { props: Props; manager: VideoS
   return <div data-reader-block="" data-video-session-slot="" ref={slotRef}>
     {session && session.mode !== 'inline' && <div className="reader-video-aspect flex flex-col items-center justify-center gap-3 rounded-xl border border-haze bg-ink-raised text-paper-muted">
       <PictureInPicture2 size={24} />
-      <span className="text-[12px]">正在悬浮播放</span>
-      <button type="button" className="rounded-lg border border-haze px-3 py-2 text-[12px]" onClick={() => manager.restore(id)}>恢复到此处</button>
+      <span className="text-meta">正在悬浮播放</span>
+      <button type="button" className="rounded-lg border border-haze px-3 py-2 text-meta" onClick={() => manager.restore(id)}>恢复到此处</button>
     </div>}
     {!session && ownerRef.current && <button type="button" className="reader-video-aspect w-full rounded-xl border border-haze bg-ink-raised text-paper-muted" onClick={() => setRevision(value => value + 1)}>视频已关闭 · 点击重新加载</button>}
   </div>
@@ -354,7 +354,7 @@ export function InkVideoPlayerRuntime({
     <>
       <MediaResourcePageProvider open={openMediaResourcePage}>
         {mediaPage ? (
-          <div className="reader-video-aspect w-full bg-[#0c0d10]" aria-hidden data-reader-block />
+          <div className="reader-video-aspect w-full bg-[var(--media-letterbox)]" aria-hidden data-reader-block />
         ) : (
           player
         )}
@@ -2116,11 +2116,11 @@ function InkVideoPlayerReady({
       <div
         ref={stageRef}
         data-video-stage=""
-        className={`relative overflow-hidden bg-black ${immersive ? 'h-full min-h-[240px]' : 'reader-video-aspect'}`}
+        className={`relative overflow-hidden bg-[var(--media-letterbox)] ${immersive ? 'h-full min-h-[240px]' : 'reader-video-aspect'}`}
       >
         <div
           data-video-rotation={videoView.rotation}
-          className="absolute left-1/2 top-1/2 overflow-hidden bg-black"
+          className="absolute left-1/2 top-1/2 overflow-hidden bg-[var(--media-letterbox)]"
           style={{
             width: orientedViewport.width > 0 ? `${orientedViewport.width}px` : '100%',
             height: orientedViewport.height > 0 ? `${orientedViewport.height}px` : '100%',
@@ -2170,7 +2170,7 @@ function InkVideoPlayerReady({
 
         {scrim > 0 && (
           <div
-            className="pointer-events-none absolute inset-0 z-[2] bg-black"
+            className="pointer-events-none absolute inset-0 z-[2] bg-[var(--media-letterbox)]"
             style={{ opacity: scrim }}
           />
         )}
@@ -2200,7 +2200,7 @@ function InkVideoPlayerReady({
             <div className={`flex shrink-0 items-center gap-3 pl-2 pr-2 text-paper/90 ${showChrome ? 'pointer-events-auto' : ''}`}>
               {presentation && <button type="button" aria-label="悬浮播放" title="悬浮播放" onClick={() => void floatPlayer()} className="ink-player-top-action flex h-10 w-10 items-center justify-center rounded-full active:bg-paper/15"><PictureInPicture2 size={18} /></button>}
               {integratedSourcePicker && <button type="button" aria-label="媒体资源" title="媒体资源" aria-expanded={resourceMenuOpen} onClick={() => { setResourceMenuOpen(open => !open); setRateMenuOpen(false); setRotationMenuOpen(false) }} className="ink-player-top-action flex h-10 w-10 items-center justify-center rounded-full active:bg-paper/15"><ListVideo size={18} /></button>}
-              <span className="ink-player-top-clock text-[13px] font-medium tracking-wide drop-shadow-md tabular-nums">{clock}</span>
+              <span className="ink-player-top-clock text-ui font-medium tracking-wide drop-shadow-md tabular-nums">{clock}</span>
               <button
                 type="button"
                 className={`flex h-8 w-8 items-center justify-center rounded-full active:bg-paper/15 ${
@@ -2229,7 +2229,7 @@ function InkVideoPlayerReady({
               event.stopPropagation()
               void togglePlay()
             }}
-            className={`ink-video-abs-center ${compact ? 'ink-video-mini-toggle' : ''} z-[5] flex h-14 w-14 items-center justify-center rounded-full border border-paper/20 bg-black/45 text-paper shadow-[0_8px_32px_rgba(0,0,0,0.35)] backdrop-blur-md`}
+            className={`ink-video-abs-center ${compact ? 'ink-video-mini-toggle' : ''} z-[5] flex h-14 w-14 items-center justify-center rounded-full border border-paper/20 bg-canvas/45 text-paper shadow-[0_8px_32px_rgba(0,0,0,0.35)] backdrop-blur-md`}
           >
             {playing
               ? <Pause size={23} strokeWidth={1.7} fill="currentColor" fillOpacity={0.12} />
@@ -2255,7 +2255,7 @@ function InkVideoPlayerReady({
             className="pointer-events-none absolute inset-x-0 z-[2] flex justify-center"
             style={{ top: 'calc(var(--sat, 0px) + 12px)' }}
           >
-            <span className="inline-block whitespace-nowrap rounded-full bg-ink-raised/85 px-3 py-1 text-[11px] leading-none text-paper">
+            <span className="inline-block whitespace-nowrap rounded-full bg-ink-raised/85 px-3 py-1 text-meta leading-none text-paper">
               {BOOST_RATE}x 快进中
             </span>
           </div>
@@ -2266,7 +2266,7 @@ function InkVideoPlayerReady({
             <div
               role="status"
               aria-live="polite"
-              className="rounded-full bg-black/85 px-4 py-2 text-[12px] font-medium text-paper shadow-xl"
+              className="rounded-full bg-canvas/85 px-4 py-2 text-meta font-medium text-paper shadow-xl"
             >
               {playerToast}
             </div>
@@ -2275,7 +2275,7 @@ function InkVideoPlayerReady({
 
         {statusMessage && !scrubbing && (
           <div className="ink-video-status-notice pointer-events-none absolute inset-0 z-[2] flex items-center justify-center">
-            <div className="flex items-center gap-2 rounded-full bg-ink-raised/80 px-3 py-2 text-[12px] text-paper">
+            <div className="flex items-center gap-2 rounded-full bg-ink-raised/80 px-3 py-2 text-meta text-paper">
               <LoaderCircle className="h-4 w-4 animate-spin text-paper/80" strokeWidth={1.8} />
               <span>{statusMessage}</span>
             </div>
@@ -2283,13 +2283,13 @@ function InkVideoPlayerReady({
         )}
 
         {fatal && (
-          <div className="absolute inset-0 z-[4] flex flex-col items-center justify-center gap-2 bg-black/70 px-4 text-center">
+          <div className="absolute inset-0 z-[4] flex flex-col items-center justify-center gap-2 bg-canvas/70 px-4 text-center">
             <AlertCircle className="h-6 w-6 text-cinnabar-soft" strokeWidth={1.6} />
-            <div className="text-[13px] text-paper">{fatal}</div>
+            <div className="text-ui text-paper">{fatal}</div>
             <button
               type="button"
               aria-label="重试当前视频"
-              className="rounded-full border border-paper/30 px-3 py-1.5 text-[12px] text-paper"
+              className="rounded-full border border-paper/30 px-3 py-1.5 text-meta text-paper"
               onClick={(event) => {
                 event.stopPropagation()
                 setReloadRevision(value => value + 1)
@@ -2297,11 +2297,11 @@ function InkVideoPlayerReady({
             >
               重试播放
             </button>
-            {presentation?.detached && <div className="text-[11px] text-paper/65">地址可能已失效，请返回来源页重新探测</div>}
+            {presentation?.detached && <div className="text-meta text-paper/65">地址可能已失效，请返回来源页重新探测</div>}
             {onRefreshSource && (
               <button
                 type="button"
-                className="rounded-full border border-paper/30 px-3 py-1.5 text-[12px] text-paper"
+                className="rounded-full border border-paper/30 px-3 py-1.5 text-meta text-paper"
                 onClick={(event) => {
                   event.stopPropagation()
                   onRefreshSource()
@@ -2313,7 +2313,7 @@ function InkVideoPlayerReady({
           </div>
         )}
 
-        {presentation && !compact && (!ready || fatal) && <button type="button" aria-label="悬浮播放" title="悬浮播放" onClick={() => void floatPlayer()} className="absolute right-2 top-2 z-[7] flex h-10 w-10 items-center justify-center rounded-full bg-black/50 text-paper"><PictureInPicture2 size={18} /></button>}
+        {presentation && !compact && (!ready || fatal) && <button type="button" aria-label="悬浮播放" title="悬浮播放" onClick={() => void floatPlayer()} className="absolute right-2 top-2 z-[7] flex h-10 w-10 items-center justify-center rounded-full bg-canvas/50 text-paper"><PictureInPicture2 size={18} /></button>}
 
         {ready && !fatal && (
           <div
@@ -2325,7 +2325,7 @@ function InkVideoPlayerReady({
           >
             {/* Seek Bar Row */}
             <div className={`flex items-center gap-3 mb-1 touch-none ${showChrome ? 'pointer-events-auto' : ''}`}>
-              <span className="video-time text-[11px] font-mono tracking-wide text-paper/90 shrink-0 tabular-nums">
+              <span className="video-time text-meta font-mono tracking-wide text-paper/90 shrink-0 tabular-nums">
                 {formatTime(current)}
               </span>
               <div className="relative flex-1 h-5 flex items-center">
@@ -2368,7 +2368,7 @@ function InkVideoPlayerReady({
                   }}
                 />
               </div>
-              <span className="video-time text-[11px] font-mono tracking-wide text-paper/90 shrink-0 tabular-nums">
+              <span className="video-time text-meta font-mono tracking-wide text-paper/90 shrink-0 tabular-nums">
                 {duration > 0 ? formatTime(duration) : '直播'}
               </span>
             </div>
@@ -2417,7 +2417,7 @@ function InkVideoPlayerReady({
                       setResourceMenuOpen(false)
                       revealControls()
                     }}
-                    className="ink-player-rate-button flex h-10 min-w-10 items-center justify-center rounded-full px-2 font-mono text-[13px] tracking-wide text-paper transition-colors active:bg-paper/15"
+                    className="ink-player-rate-button flex h-10 min-w-10 items-center justify-center rounded-full px-2 font-mono text-ui tracking-wide text-paper transition-colors active:bg-paper/15"
                   >
                     x{Number.isInteger(rate) ? rate.toFixed(1) : rate}
                   </button>
@@ -2430,7 +2430,7 @@ function InkVideoPlayerReady({
                           onClick={() => applyRate(value)}
                           role="menuitemradio"
                           aria-checked={value === rate}
-                          className={`px-3 py-1.5 text-center font-mono text-[12px] ${
+                          className={`px-3 py-1.5 text-center font-mono text-meta ${
                             value === rate ? 'text-cinnabar-soft' : 'text-paper/80'
                           }`}
                         >
@@ -2492,7 +2492,7 @@ function InkVideoPlayerReady({
       </div>
 
       {hint && (
-        <div className="border-t border-haze px-3 py-2 text-[11px] leading-relaxed text-paper-muted">
+        <div className="border-t border-haze px-3 py-2 text-meta leading-relaxed text-paper-muted">
           {hint}
         </div>
       )}

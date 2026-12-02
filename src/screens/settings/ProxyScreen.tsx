@@ -119,10 +119,10 @@ export function ProxyScreen({
           <div className="page-x">
             <div className="flex items-center justify-between gap-4 rounded-2xl border border-haze bg-ink-raised p-4 shadow-[var(--shadow-lift)]">
               <div className="min-w-0 flex-1">
-                <span className="font-display text-[15px] font-medium text-paper">
+                <span className="font-display text-body font-medium text-paper">
                   仅 Wi-Fi 自动加载图片和视频
                 </span>
-                <p className="mt-1 text-[12px] leading-relaxed text-paper-muted">
+                <p className="mt-1 text-meta leading-relaxed text-paper-muted">
                   移动网络下显示占位，点一下再加载。Wi-Fi 下仍自动加载。
                 </p>
               </div>
@@ -163,8 +163,8 @@ export function ProxyScreen({
                   </span>
 
                   <span className="min-w-0 flex-1">
-                    <span className="block text-[14.5px] text-paper">{item.label}</span>
-                    <span className="mt-0.5 block truncate font-mono text-[10px] text-paper-faint">
+                    <span className="block text-ui text-paper">{item.label}</span>
+                    <span className="mt-0.5 block truncate font-mono text-label text-paper-faint">
                       {item.caption}
                     </span>
                   </span>
@@ -184,12 +184,12 @@ export function ProxyScreen({
           <div className="page-x">
             <div className="mx-auto max-w-3xl space-y-4 rounded-2xl border border-haze bg-ink-raised p-5 shadow-[var(--shadow-lift)]">
               <label htmlFor={proxyInputId} className="block">
-                <span className="mb-1.5 flex items-center justify-between gap-3 font-mono text-[10px] tracking-[0.12em] text-paper-faint">
+                <span className="mb-1.5 flex items-center justify-between gap-3 font-mono text-label tracking-[0.12em] text-paper-faint">
                   <span>PROXY URL</span>
                   {prefs.proxyUrl.trim() ? (
                     <span
                       className={
-                        parsedAddress.isValid ? 'text-emerald-500' : 'text-cinnabar-soft'
+                        parsedAddress.isValid ? 'text-paper' : 'text-cinnabar-soft'
                       }
                     >
                       {parsedAddress.isValid
@@ -210,13 +210,13 @@ export function ProxyScreen({
                     autoCapitalize="none"
                     autoCorrect="off"
                     onChange={(e) => handleUrlChange(e.target.value)}
-                    className="min-w-0 flex-1 bg-transparent py-3 font-mono text-[13px] text-paper outline-none placeholder:text-paper-faint/65"
+                    className="min-w-0 flex-1 bg-transparent py-3 font-mono text-ui text-paper outline-none placeholder:text-paper-faint/65"
                   />
                 </span>
               </label>
 
               {tunnelUnsupportedHint ? (
-                <p className="rounded-xl border border-cinnabar/35 bg-cinnabar/10 px-3.5 py-2.5 text-[11.5px] leading-relaxed text-cinnabar-soft">
+                <p className="rounded-xl border border-cinnabar/35 bg-cinnabar/10 px-3.5 py-2.5 text-meta leading-relaxed text-cinnabar-soft">
                   {tunnelUnsupportedHint}
                 </p>
               ) : null}
@@ -225,7 +225,7 @@ export function ProxyScreen({
                 type="button"
                 onClick={() => void runTest()}
                 disabled={testing || !prefs.proxyUrl.trim()}
-                className="flex min-h-12 w-full items-center justify-center gap-2 rounded-full border border-cinnabar/50 bg-cinnabar/12 px-4 text-[12.5px] text-paper disabled:opacity-35"
+                className="flex min-h-12 w-full items-center justify-center gap-2 rounded-full border border-cinnabar/50 bg-cinnabar/12 px-4 text-meta text-paper disabled:opacity-35"
               >
                 {testing ? (
                   <LoaderCircle size={15} className="animate-spin" />
@@ -240,16 +240,16 @@ export function ProxyScreen({
                       key={`${res.target}-${res.label}`}
                       className="flex items-center justify-between gap-3 py-2.5"
                     >
-                      <span className="min-w-0 truncate text-[12.5px] text-paper-muted">
+                      <span className="min-w-0 truncate text-meta text-paper-muted">
                         {res.label}
                       </span>
                       {res.success ? (
-                        <span className="flex shrink-0 items-center gap-1.5 font-mono text-[11px] text-emerald-500">
+                        <span className="flex shrink-0 items-center gap-1.5 font-body text-meta text-paper">
                           <CheckCircle2 size={13} strokeWidth={1.8} />
                           {res.latencyMs}ms
                         </span>
                       ) : (
-                        <span className="flex max-w-[46%] shrink-0 items-center gap-1.5 truncate font-mono text-[11px] text-cinnabar-soft">
+                        <span className="flex max-w-[46%] shrink-0 items-center gap-1.5 truncate font-mono text-meta text-cinnabar-soft">
                           <XCircle size={13} strokeWidth={1.8} className="shrink-0" />
                           <span className="truncate">{res.errorMessage || '超时'}</span>
                         </span>
@@ -273,8 +273,8 @@ export function ProxyScreen({
               className="page-x flex w-full items-center gap-3 py-4 text-left"
             >
               <span className="min-w-0 flex-1">
-                <span className="block text-[14.5px] text-paper">自定义域名规则</span>
-                <span className="mt-0.5 block font-mono text-[10px] text-paper-faint">
+                <span className="block text-ui text-paper">自定义域名规则</span>
+                <span className="mt-0.5 block font-body text-label text-paper-faint">
                   直连白名单与强制代理域名
                 </span>
               </span>
@@ -288,7 +288,7 @@ export function ProxyScreen({
             {showAdvanced && (
               <div className="page-x space-y-4 border-t border-haze pb-5 pt-4">
                 <label className="block">
-                  <span className="mb-1.5 block font-mono text-[10px] tracking-[0.12em] text-paper-faint">
+                  <span className="mb-1.5 block font-body text-label tracking-[0.12em] text-paper-faint">
                     直连白名单
                   </span>
                   <textarea
@@ -298,15 +298,15 @@ export function ProxyScreen({
                     onChange={(e) =>
                       onChange({ ...prefs, customBypassDomains: splitDomains(e.target.value) })
                     }
-                    className="w-full rounded-xl border border-haze bg-ink-raised px-3.5 py-3 text-[12.5px] leading-relaxed text-paper outline-none focus:border-cinnabar/55 placeholder:text-paper-faint/65"
+                    className="w-full rounded-xl border border-haze bg-ink-raised px-3.5 py-3 text-meta leading-relaxed text-paper outline-none focus:border-cinnabar/55 placeholder:text-paper-faint/65"
                   />
-                  <span className="mt-1.5 block text-[10.5px] text-paper-faint">
+                  <span className="mt-1.5 block text-label text-paper-faint">
                     逗号或换行分隔
                   </span>
                 </label>
 
                 <label className="block">
-                  <span className="mb-1.5 block font-mono text-[10px] tracking-[0.12em] text-paper-faint">
+                  <span className="mb-1.5 block font-body text-label tracking-[0.12em] text-paper-faint">
                     强制代理
                   </span>
                   <textarea
@@ -316,9 +316,9 @@ export function ProxyScreen({
                     onChange={(e) =>
                       onChange({ ...prefs, customProxyDomains: splitDomains(e.target.value) })
                     }
-                    className="w-full rounded-xl border border-haze bg-ink-raised px-3.5 py-3 text-[12.5px] leading-relaxed text-paper outline-none focus:border-cinnabar/55 placeholder:text-paper-faint/65"
+                    className="w-full rounded-xl border border-haze bg-ink-raised px-3.5 py-3 text-meta leading-relaxed text-paper outline-none focus:border-cinnabar/55 placeholder:text-paper-faint/65"
                   />
-                  <span className="mt-1.5 block text-[10.5px] text-paper-faint">
+                  <span className="mt-1.5 block text-label text-paper-faint">
                     逗号或换行分隔
                   </span>
                 </label>

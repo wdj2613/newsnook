@@ -534,10 +534,10 @@ export function CategorySettingsScreen({
           <div className="flex h-8 w-8 items-center justify-center rounded-full border border-haze/80 bg-paper/5 text-paper-muted transition-colors group-hover:border-cinnabar/60 group-hover:bg-cinnabar/20 group-hover:text-cinnabar-soft">
             <Plus size={16} strokeWidth={2.2} />
           </div>
-          <span className="mt-2 font-display text-[15px] font-medium text-paper group-hover:text-cinnabar-soft">
+          <span className="mt-2 font-display text-body font-medium text-paper group-hover:text-cinnabar-soft">
             新建分类
           </span>
-          <span className="mt-0.5 font-mono text-[9.5px] text-paper-faint">
+          <span className="mt-0.5 font-body text-label text-paper-faint">
             自选信源组合
           </span>
         </button>
@@ -589,7 +589,7 @@ export function CategorySettingsScreen({
                     armLongPress(event, category.id, true)
                   }}
                   onClick={(event) => event.preventDefault()}
-                  className="-ml-1 flex min-h-8 min-w-8 items-center gap-1 rounded-md px-1 py-0.5 font-mono text-[10px] tracking-[0.14em] text-paper-faint"
+                  className="-ml-1 flex min-h-8 min-w-8 items-center gap-1 rounded-md px-1 py-0.5 font-mono text-label tracking-[0.14em] text-paper-faint"
                   style={{ touchAction: 'none' }}
                 >
                   <GripVertical size={12} strokeWidth={1.6} className="text-paper-faint/70" />
@@ -610,36 +610,36 @@ export function CategorySettingsScreen({
 
               <div className={`mt-2.5 min-w-0 flex-1 ${visible ? '' : 'opacity-60'}`}>
                 <div className="flex items-center gap-1.5">
-                  <h2 className="truncate font-display text-[17px] leading-none text-paper">
+                  <h2 className="truncate font-display text-heading leading-none text-paper">
                     {category.label}
                   </h2>
                   {category.isCustom ? (
-                    <span className="shrink-0 rounded-full bg-cinnabar/25 px-1.5 py-px font-mono text-[9px] font-medium text-cinnabar-soft">
+                    <span className="shrink-0 rounded-full bg-cinnabar/25 px-1.5 py-px font-body text-label font-medium text-cinnabar-soft">
                       自建
                     </span>
                   ) : customized ? (
-                    <span className="shrink-0 rounded-full bg-cinnabar/20 px-1.5 py-px font-mono text-[9px] text-cinnabar-soft">
+                    <span className="shrink-0 rounded-full bg-cinnabar/20 px-1.5 py-px font-body text-label text-cinnabar-soft">
                       自定义
                     </span>
                   ) : null}
                 </div>
-                <p className="mt-1.5 line-clamp-2 font-mono text-[10px] leading-relaxed text-paper-faint">
+                <p className="mt-1.5 line-clamp-2 font-mono text-label leading-relaxed text-paper-faint">
                   {summary}
                 </p>
               </div>
 
               {category.isCustom ? (
-                <span className="mt-2 inline-flex items-center gap-0.5 self-end font-mono text-[9px] tracking-[0.12em] text-cinnabar-soft">
+                <span className="mt-2 inline-flex items-center gap-0.5 self-end font-body text-label tracking-[0.12em] text-cinnabar-soft">
                   编辑
                   <ChevronRight size={11} strokeWidth={1.6} />
                 </span>
               ) : !followsChannels ? (
-                <span className="mt-2 inline-flex items-center gap-0.5 self-end font-mono text-[9px] tracking-[0.12em] text-paper-faint">
+                <span className="mt-2 inline-flex items-center gap-0.5 self-end font-body text-label tracking-[0.12em] text-paper-faint">
                   信源
                   <ChevronRight size={11} strokeWidth={1.6} />
                 </span>
               ) : (
-                <span className="mt-2 inline-flex items-center gap-0.5 self-end font-mono text-[9px] tracking-[0.12em] text-paper-faint">
+                <span className="mt-2 inline-flex items-center gap-0.5 self-end font-body text-label tracking-[0.12em] text-paper-faint">
                   频道启用
                   <ChevronRight size={11} strokeWidth={1.6} />
                 </span>
@@ -655,15 +655,15 @@ export function CategorySettingsScreen({
 
       {/* 恢复默认确认弹窗 */}
       {showResetConfirm && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-canvas/60 p-4 backdrop-blur-sm">
           <div className="w-full max-w-sm rounded-2xl border border-haze bg-ink-raised p-5 shadow-2xl">
             <div className="flex items-center gap-2 text-cinnabar-soft">
               <RotateCcw size={18} strokeWidth={2} />
-              <h3 className="font-display text-[17px] font-medium text-paper">
+              <h3 className="font-display text-heading font-medium text-paper">
                 {restoreFactory ? '恢复出厂配置？' : '恢复分类默认配置？'}
               </h3>
             </div>
-            <p className="mt-2 text-[12.5px] leading-relaxed text-paper-muted">
+            <p className="mt-2 text-meta leading-relaxed text-paper-muted">
               {restoreFactory
                 ? `将「${presetLabel ?? '当前预设'}」恢复为内置出厂的分类顺序、显隐与信源。当前改动会丢掉。`
                 : '将重置所有分类的排列顺序、显隐状态以及内置推荐信源为出厂预设。'}
@@ -677,7 +677,7 @@ export function CategorySettingsScreen({
                   onChange={(e) => setRemoveCustomOnReset(e.target.checked)}
                   className="h-4 w-4 rounded accent-cinnabar"
                 />
-                <span className="text-[12px] text-paper-muted">
+                <span className="text-meta text-paper-muted">
                   同时清空我新建的 {prefs.customCategories?.length} 个自定义分类
                 </span>
               </label>

@@ -18,7 +18,7 @@
 
 .newsnook-tour .driver-popover-title {
   font-family: var(--font-display, serif);
-  font-size: 18px;
+  font-size: 16.0px;
   font-weight: 500;
   line-height: 1.45;
   color: var(--tone-paper);
@@ -27,7 +27,7 @@
 .newsnook-tour .driver-popover-description {
   max-height: max(60px, calc(100dvh - 200px));
   overflow-y: auto;
-  font-size: 13px;
+  font-size: 14.0px;
   line-height: 1.8;
   color: var(--tone-paper-muted);
 }
@@ -39,7 +39,7 @@
 .newsnook-tour .driver-popover-close-btn {
   width: 36px;
   height: 34px;
-  font-size: 19px;
+  font-size: 16.0px;
   color: var(--tone-paper-faint);
 }
 
@@ -50,7 +50,7 @@
 
 .newsnook-tour .driver-popover-progress-text {
   font-family: var(--font-mono, monospace);
-  font-size: 10px;
+  font-size: 10.5px;
   letter-spacing: 0.16em;
   color: var(--tone-paper-faint);
 }
@@ -71,7 +71,7 @@
   color: var(--tone-paper-muted);
   padding: 6px 14px;
   font-family: var(--font-mono, monospace);
-  font-size: 11px;
+  font-size: 12.0px;
   line-height: 1.4;
   transition:
     color 0.2s,
