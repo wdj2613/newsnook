@@ -10,6 +10,20 @@ function markRevealed(item: HTMLElement) {
   clearInlineMotion(item)
 }
 
+/**
+ * 列表入场档位。
+ *
+ * - `instant`：整页内容刚换过一遍（首次挂载、切 Tab、点分类、横滑换页），
+ *   直接标为已露出。再从 opacity:0 淡入就会先空一屏，而且从「我的」回到
+ *   「速闻」是重新挂载，每次都会重播那段由下往上的入场动画。
+ * - `stagger`：同一分组内列表内容更新（刷新、分页、已读变化）才保留错落入场。
+ */
+export type FeedEntranceMode = 'instant' | 'stagger'
+
+export function feedEntranceMode(seeded: boolean, categoryChanged: boolean): FeedEntranceMode {
+  return seeded && !categoryChanged ? 'stagger' : 'instant'
+}
+
 /** 横滑切分类后立即标为已露出，避免重复执行入场动画 */
 export function markRevealedAll(root: HTMLElement | null, selector = '[data-reveal]') {
   if (!root) return

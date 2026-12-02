@@ -15,7 +15,7 @@ import { useIsDesktop } from '../hooks/useMediaQuery'
 import { usePullToRefresh } from '../hooks/usePullToRefresh'
 import { useReducedMotion } from '../hooks/useReducedMotion'
 import { useSwipeCategory, type SwipeDirection } from '../hooks/useSwipeCategory'
-import { inkPulse, markRevealedAll, revealItems } from '../lib/motion'
+import { feedEntranceMode, inkPulse, markRevealedAll, revealItems } from '../lib/motion'
 import { haptics } from '../lib/haptics'
 import {
   ARCHIVE_RECHECK_MS,
@@ -26,7 +26,7 @@ import {
 } from '../lib/feedArchive'
 import { SCROLL_SURFACE_ATTR } from '../lib/gestureStyles'
 import type { PaginationViewState } from '../lib/feedPagination'
-import { articleGroupBucket, chineseDate, dayBucket, relativeTime } from '../lib/time'
+import { articleGroupBucket, chineseDate, relativeTime } from '../lib/time'
 import type { Article, RefreshProgress, SourceStatus } from '../lib/types'
 import { DEFAULT_TRANSLATION_PREFS } from '../features/translation/config'
 import { useFeedTranslation } from '../features/translation/useFeedTranslation'
@@ -110,7 +110,13 @@ interface Props {
   resolvedTheme?: ResolvedTheme
 }
 
-/** 邻页预览：排版与正式列表对齐，并恢复该分类上次滚动位置，避免滑入时先顶后跳 */
+/**
+ * 邻页预览：排版与正式列表对齐，并恢复该分类上次滚动位置，避免滑入时先顶后跳。
+ *
+ * 日期标题必须与正式列表同款类名与同款分桶：预览层只带 `font-mono text-[11px]`
+ * 而正页的 `editorial-feed-day` 会被编辑式排版放大到 18px，横向滑入时就会出现
+ * 「今天 / 昨天」由小突然变大的跳变。
+ */
 const CategoryPeek = memo(function CategoryPeek({
   articles,
   readIds,
@@ -118,6 +124,8 @@ const CategoryPeek = memo(function CategoryPeek({
   prestoredIds,
   homeFeedLayout,
   scrollTop = 0,
+  historyGroup = false,
+  historyStamps,
   onOpen,
 }: {
   articles: Article[]
@@ -126,21 +134,28 @@ const CategoryPeek = memo(function CategoryPeek({
   prestoredIds: ReadonlySet<string>
   homeFeedLayout: HomeFeedLayout
   scrollTop?: number
+  /** 该邻页是不是「历史」分组：决定分桶用归档时间还是发布时间 */
+  historyGroup?: boolean
+  historyStamps?: Readonly<Record<string, number | undefined>>
   onOpen: (article: Article) => void
 }) {
   // 邻页预览只取前 8 篇，既满足横滑露出的视觉效果，又避免在横滑拖拽时三页 DOM 爆炸引发严重掉帧
   const previewArticles = useMemo(() => articles.slice(0, 8), [articles])
   const rest = previewArticles
+  const stampOf = useCallback(
+    (article: Article) => (historyGroup ? historyStamps?.[article.id] : undefined),
+    [historyGroup, historyStamps],
+  )
   const grouped = useMemo(() => {
     const map = new Map<string, Article[]>()
     rest.forEach((article) => {
-      const key = dayBucket(article.publishedAt)
+      const key = articleGroupBucket(article, stampOf(article))
       const list = map.get(key)
       if (list) list.push(article)
       else map.set(key, [article])
     })
     return [...map.entries()]
-  }, [rest])
+  }, [rest, stampOf])
 
   if (articles.length === 0) {
     return (
@@ -179,12 +194,12 @@ const CategoryPeek = memo(function CategoryPeek({
           </ul>
         ) : (
           grouped.map(([bucket, items]) => (
-            <div key={bucket}>
-              <div className="page-x flex items-center gap-2.5 pt-5 pb-2">
+            <div key={bucket} className="editorial-feed-day-group">
+              <div className="editorial-feed-day page-x flex items-center gap-2.5 pt-5 pb-2 lg:px-6 xl:px-8 2xl:px-10">
                 <span className="font-mono text-[11px] font-medium tracking-[0.18em] text-paper-muted/90">{bucket}</span>
                 <span className="h-px w-8 bg-gradient-to-r from-haze/80 to-transparent" aria-hidden />
               </div>
-              <ul className="divide-y divide-haze/35">
+              <ul className="editorial-feed-rows divide-y divide-haze/35">
                 {items.map((article) => (
                   <ArticleRow
                     key={article.id}
@@ -423,13 +438,17 @@ export const FeedScreen = memo(function FeedScreen({
   }, [groupStampOf, rest])
 
   // 同一分组内列表内容更新（刷新/分页/已读）时执行优雅入场交错；
-  // 切换分组时内容已整页换新，直接从透明淡入会先空一屏，改为就地就绪。
+  // 首次挂载（含从「我的」切回「速闻」重新挂载）与切换分组时内容已整页换新，
+  // 播入场只会先空一屏或重播一段由下往上的动画，改为就地就绪。
   useLayoutEffect(() => {
-    const switched = entranceSeededRef.current && entranceCategoryRef.current !== categoryId
+    const mode = feedEntranceMode(
+      entranceSeededRef.current,
+      entranceCategoryRef.current !== categoryId,
+    )
     entranceSeededRef.current = true
     entranceCategoryRef.current = categoryId
     if (!listRef.current) return
-    if (switched) {
+    if (mode === 'instant') {
       markRevealedAll(listRef.current)
       return
     }
@@ -1234,6 +1253,8 @@ export const FeedScreen = memo(function FeedScreen({
                 prestoredIds={prestoredIds}
                 homeFeedLayout={homeFeedLayout}
                 scrollTop={scrollByCategory.current[prevCategory.id] ?? 0}
+                historyGroup={prevCategory.id === IGNORED_CATEGORY_ID}
+                historyStamps={historyStamps}
                 onOpen={onOpen}
               />
             </div>
@@ -1280,6 +1301,8 @@ export const FeedScreen = memo(function FeedScreen({
                 prestoredIds={prestoredIds}
                 homeFeedLayout={homeFeedLayout}
                 scrollTop={scrollByCategory.current[nextCategory.id] ?? 0}
+                historyGroup={nextCategory.id === IGNORED_CATEGORY_ID}
+                historyStamps={historyStamps}
                 onOpen={onOpen}
               />
             </div>
