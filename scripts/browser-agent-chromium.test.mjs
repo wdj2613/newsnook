@@ -1,10 +1,16 @@
 import assert from 'node:assert/strict'
 import {readFile} from 'node:fs/promises'
 import {createServer} from 'node:http'
-import {chromium} from 'playwright'
+import {createBrowserSession, probeBrowserMcp, skipNotice} from './lib/browserMcp.mjs'
 
-// Real DOM geometry/event behavior. Set BROWSER_AGENT_CHROMIUM for an installed Chrome binary.
+// Real DOM geometry/event behavior. 真实 Chromium 由浏览器 MCP 提供（本地不再安装 Playwright 浏览器）；
+// MCP 不可达时明确跳过并提示，而不是把环境缺失报成缺陷。
 // Native port authorization, MotionEvent pacing and cancellation are exercised by Android tests.
+if (!(await probeBrowserMcp())) {
+  console.log(skipNotice('browser-agent-chromium'))
+  process.exit(0)
+}
+
 const script=await readFile(new URL('../android/app/src/main/assets/browser-agent.js',import.meta.url),'utf8')
 const servers=[]
 async function serve(render){
@@ -30,99 +36,155 @@ const closed=document.querySelector('#closed').attachShadow({mode:'closed'});clo
 document.querySelector('#canvas').addEventListener('pointerdown',event=>window.canvasTrusted=event.isTrusted);
 document.querySelector('#query').addEventListener('input',event=>window.lastInput=document.querySelector('#query').value);
 </script>`)
-let browser
+
+let session
 try{
-  browser=await chromium.launch({headless:true,executablePath:process.env.BROWSER_AGENT_CHROMIUM||undefined,args:['--no-sandbox']})
-  const context=await browser.newContext({viewport:{width:1000,height:1000}})
-  await context.addInitScript({content:`window.__agentMessages=[];window.__newsNookAgentBridge={postMessage(value){window.__agentMessages.push(JSON.parse(value))}};`+script.replace('__ARGS__',JSON.stringify({action:'bootstrap'}))})
-  const page=await context.newPage()
-  const errors=[];page.on('pageerror',error=>errors.push(error.message))
-  await page.goto(mainUrl)
-  const execute=(frame,args)=>frame.evaluate(args=>window.__newsNookAgentExecute(args),args)
-  const observe=()=>execute(page,{action:'observe'})
-  const target=(observation,label)=>{
-    const found=observation.elements.find(item=>item.text===label)
-    assert(found,'Missing visible target: '+label);return {snapshot:observation.snapshot,id:found.id}
+  session=await createBrowserSession({label:'browser-agent-chromium'})
+
+  // 整套流程（含跨 frame 断言与可信点击）必须在一次 run() 里跑完：
+  // MCP 单次调用不保留闭包，而这里要在同一文档上连续做注入、点击与取值。
+  const out=await session.run(async(page,args)=>{
+    const {mainUrl,frameUrl,script}=args
+    await page.setViewportSize({width:1000,height:1000})
+    await page.addInitScript({content:`window.__agentMessages=[];window.__newsNookAgentBridge={postMessage(value){window.__agentMessages.push(JSON.parse(value))}};`+script.replace('__ARGS__',JSON.stringify({action:'bootstrap'}))})
+    const errors=[];page.on('pageerror',error=>errors.push(error.message))
+    await page.goto(mainUrl)
+    const r={steps:[],errors}
+    const execute=(frame,payload)=>frame.evaluate(a=>window.__newsNookAgentExecute(a),payload)
+    const observe=(frame)=>execute(frame,{action:'observe'})
+    const target=(observation,label)=>{
+      const found=observation.elements.find(item=>item.text===label)
+      return found?{snapshot:observation.snapshot,id:found.id}:null
+    }
+    const need=(observation,label)=>{const t=target(observation,label);if(!t)throw new Error('Missing visible target: '+label);return t}
+
+    let observation=await observe(page)
+    r.shadowLocal=observation.elements.some(item=>item.text==='影子搜索')
+    r.closedRoots=observation.elements.some(item=>item.text==='封闭组件')
+    r.leaksPassword=JSON.stringify(observation).includes('never-observe-this')
+    r.leaksOtp=JSON.stringify(observation).includes('123456')
+    const file=observation.elements.find(item=>item.type==='file')
+    r.fileMultiple=file?.multiple;r.fileAccept=file?.accept
+
+    for(const label of ['影子搜索','封闭组件']){
+      observation=await observe(page)
+      const prepared=await execute(page,{action:'prepare_click',...need(observation,label)})
+      r.steps.push({step:'prepare_click:'+label,ok:prepared.ok,error:prepared.error??null})
+      await page.mouse.click(prepared.x,prepared.y)
+    }
+    r.shadowAndClosedClicked=await page.evaluate(()=>Boolean(window.shadowClicked&&window.closedClicked))
+
+    observation=await observe(page)
+    const typed=await execute(page,{action:'type',...need(observation,'检索词'),text:'  保留空格  '})
+    r.typeOk=typed.ok
+    r.queryValue=await page.locator('#query').inputValue()
+    r.lastInput=await page.evaluate(()=>window.lastInput)
+    observation=await observe(page)
+    r.observedValue=observation.elements.find(item=>item.text==='检索词')?.value
+    await execute(page,{action:'type',...need(observation,'检索词'),text:''})
+    r.clearedValue=await page.locator('#query').inputValue()
+    await page.locator('#query').evaluate(input=>input.addEventListener('beforeinput',event=>event.preventDefault(),{once:true}))
+    observation=await observe(page)
+    const rejected=await execute(page,{action:'type',...need(observation,'检索词'),text:'被网页拒绝'})
+    r.rejectedDispatched=rejected.dispatched
+    r.rejectedValue=await page.locator('#query').inputValue()
+
+    observation=await observe(page)
+    const previous=need(observation,'搜索')
+    await page.locator('#go').evaluate(button=>button.textContent='确认付款')
+    r.targetChanged=(await execute(page,{action:'click',...previous})).code
+    r.clicksBeforeCover=await page.evaluate(()=>window.clicked||0)
+
+    observation=await observe(page)
+    const covered=need(observation,'确认付款')
+    await page.locator('#go').evaluate(button=>{
+      const rect=button.getBoundingClientRect(),cover=document.createElement('div')
+      cover.id='cover';cover.style=`position:fixed;left:${rect.left}px;top:${rect.top}px;width:${rect.width}px;height:${rect.height}px;z-index:9999;background:white`;document.body.append(cover)
+    })
+    r.obscured=(await execute(page,{action:'click',...covered})).code
+    await page.locator('#cover').evaluate(element=>element.remove())
+    observation=await observe(page)
+    r.disabled=(await execute(page,{action:'click',...need(observation,'不可用')})).code
+
+    observation=await observe(page)
+    await execute(page,{action:'choose',...need(observation,'顺序'),text:'b'})
+    r.selectValue=await page.locator('select').inputValue()
+    observation=await observe(page)
+    await execute(page,{action:'scroll',...need(observation,'滚动区域'),direction:'right'})
+    r.scrollLeft=await page.locator('#scroll').evaluate(element=>element.scrollLeft)
+    observation=await observe(page)
+    await page.locator('#query').evaluate(input=>input.setAttribute('placeholder','变更'))
+    r.staleScreen=(await execute(page,{action:'validate_snapshot',snapshot:observation.snapshot})).code
+
+    const child=page.frames().find(frame=>frame.url().startsWith(frameUrl))
+    const nested=page.frames().find(frame=>frame.url()===mainUrl+'/inner')
+    r.hasChild=Boolean(child);r.hasNested=Boolean(nested)
+    const ids=new Set([observation.frameId])
+    const frameResults=[]
+    for(const [frame,label] of [[child,'跨域框架按钮'],[nested,'嵌套框架按钮']]){
+      if(!frame){frameResults.push({label,missing:true});continue}
+      const inner=await execute(frame,{action:'observe'})
+      ids.add(inner.frameId)
+      const clicked=await execute(frame,{action:'click',...need(inner,label)})
+      frameResults.push({label,ok:clicked.ok,clicked:await frame.evaluate(()=>window.clicked)})
+    }
+    r.frameResults=frameResults
+    r.frameIdCount=ids.size
+
+    if(child){
+      await child.evaluate(()=>window.__newsNookAgentBridge.onmessage({data:JSON.stringify({type:'cancel',runId:'old-run',requestId:'barrier'})}))
+      await child.evaluate(()=>window.__newsNookAgentBridge.onmessage({data:JSON.stringify({type:'command',runId:'old-run',requestId:'stale',args:{action:'observe'}})}))
+      const reply=await child.evaluate(()=>window.__agentMessages.at(-1))
+      r.staleReplyDispatched=reply?.result?.dispatched
+      r.staleReplyError=reply?.result?.error??null
+    }
+
+    const canvas=await page.locator('#canvas').boundingBox()
+    await page.mouse.click(canvas.x+20,canvas.y+20)
+    r.canvasTrusted=await page.evaluate(()=>window.canvasTrusted)
+    return r
+  },{mainUrl,frameUrl,script})
+
+  assert.equal(out.shadowLocal,true,'shadow-local aria-labelledby resolves')
+  assert.equal(out.closedRoots,true,'document-start hook captures closed roots')
+  assert.equal(out.leaksPassword,false)
+  assert.equal(out.leaksOtp,false)
+  assert.equal(out.fileMultiple,true)
+  assert.equal(out.fileAccept,'image/*,.pdf')
+
+  for(const step of out.steps){
+    assert.equal(step.ok,true,`${step.step}: ${step.error}`)
   }
-  let observation=await observe()
-  assert(observation.elements.some(item=>item.text==='影子搜索'),'shadow-local aria-labelledby resolves')
-  assert(observation.elements.some(item=>item.text==='封闭组件'),'document-start hook captures closed roots')
-  assert(!JSON.stringify(observation).includes('never-observe-this'))
-  assert(!JSON.stringify(observation).includes('123456'))
-  const file=observation.elements.find(item=>item.type==='file')
-  assert.equal(file.multiple,true);assert.equal(file.accept,'image/*,.pdf')
+  assert.equal(out.shadowAndClosedClicked,true)
+  assert.equal(out.typeOk,true)
+  assert.equal(out.queryValue,'  保留空格  ')
+  assert.equal(out.lastInput,'  保留空格  ')
+  assert.equal(out.observedValue,'  保留空格  ')
+  assert.equal(out.clearedValue,'')
+  assert.equal(out.rejectedDispatched,false)
+  assert.equal(out.rejectedValue,'')
+  assert.equal(out.targetChanged,'TARGET_CHANGED')
+  assert.equal(out.clicksBeforeCover,0)
+  assert.equal(out.obscured,'OBSCURED')
+  assert.equal(out.disabled,'DISABLED')
+  assert.equal(out.selectValue,'b')
+  assert.ok(out.scrollLeft>0)
+  assert.equal(out.staleScreen,'STALE_SCREENSHOT')
 
-  for(const label of ['影子搜索','封闭组件']){
-    observation=await observe()
-    const prepared=await execute(page,{action:'prepare_click',...target(observation,label)})
-    assert.equal(prepared.ok,true,prepared.error)
-    await page.mouse.click(prepared.x,prepared.y)
+  assert.equal(out.hasChild,true,'cross-origin nested frames load')
+  assert.equal(out.hasNested,true,'cross-origin nested frames load')
+  for(const result of out.frameResults){
+    assert.equal(result.missing,undefined,`frame for ${result.label} must exist`)
+    assert.equal(result.ok,true,`${result.label} click must succeed`)
+    assert.equal(result.clicked,true,`${result.label} click must land`)
   }
-  assert.equal(await page.evaluate(()=>window.shadowClicked&&window.closedClicked),true)
-
-  observation=await observe()
-  const input=target(observation,'检索词')
-  assert.equal((await execute(page,{action:'type',...input,text:'  保留空格  '})).ok,true)
-  assert.equal(await page.locator('#query').inputValue(),'  保留空格  ')
-  assert.equal(await page.evaluate(()=>window.lastInput),'  保留空格  ')
-  observation=await observe()
-  assert.equal(observation.elements.find(item=>item.text==='检索词').value,'  保留空格  ')
-  await execute(page,{action:'type',...target(observation,'检索词'),text:''})
-  assert.equal(await page.locator('#query').inputValue(),'')
-  await page.locator('#query').evaluate(input=>input.addEventListener('beforeinput',event=>event.preventDefault(),{once:true}))
-  observation=await observe()
-  assert.equal((await execute(page,{action:'type',...target(observation,'检索词'),text:'被网页拒绝'})).dispatched,false)
-  assert.equal(await page.locator('#query').inputValue(),'')
-
-  observation=await observe()
-  const previous=target(observation,'搜索')
-  await page.locator('#go').evaluate(button=>button.textContent='确认付款')
-  assert.equal((await execute(page,{action:'click',...previous})).code,'TARGET_CHANGED')
-  assert.equal(await page.evaluate(()=>window.clicked||0),0)
-  observation=await observe()
-  const covered=target(observation,'确认付款')
-  await page.locator('#go').evaluate(button=>{
-    const r=button.getBoundingClientRect(),cover=document.createElement('div')
-    cover.id='cover';cover.style=`position:fixed;left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px;z-index:9999;background:white`;document.body.append(cover)
-  })
-  assert.equal((await execute(page,{action:'click',...covered})).code,'OBSCURED')
-  await page.locator('#cover').evaluate(element=>element.remove())
-  observation=await observe()
-  assert.equal((await execute(page,{action:'click',...target(observation,'不可用')})).code,'DISABLED')
-
-  observation=await observe()
-  await execute(page,{action:'choose',...target(observation,'顺序'),text:'b'})
-  assert.equal(await page.locator('select').inputValue(),'b')
-  observation=await observe()
-  await execute(page,{action:'scroll',...target(observation,'滚动区域'),direction:'right'})
-  assert((await page.locator('#scroll').evaluate(element=>element.scrollLeft))>0)
-  observation=await observe()
-  await page.locator('#query').evaluate(input=>input.setAttribute('placeholder','变更'))
-  assert.equal((await execute(page,{action:'validate_snapshot',snapshot:observation.snapshot})).code,'STALE_SCREENSHOT')
-
-  const child=page.frames().find(frame=>frame.url().startsWith(frameUrl))
-  const nested=page.frames().find(frame=>frame.url()===mainUrl+'/inner')
-  assert(child&&nested,'cross-origin nested frames load')
-  const ids=new Set([observation.frameId])
-  for(const [frame,label] of [[child,'跨域框架按钮'],[nested,'嵌套框架按钮']]){
-    const inner=await execute(frame,{action:'observe'})
-    ids.add(inner.frameId)
-    assert.equal((await execute(frame,{action:'click',...target(inner,label)})).ok,true)
-    assert.equal(await frame.evaluate(()=>window.clicked),true)
-  }
-  assert.equal(ids.size,3,'each real frame has its own document identity')
-  await child.evaluate(()=>window.__newsNookAgentBridge.onmessage({data:JSON.stringify({type:'cancel',runId:'old-run',requestId:'barrier'})}))
-  await child.evaluate(()=>window.__newsNookAgentBridge.onmessage({data:JSON.stringify({type:'command',runId:'old-run',requestId:'stale',args:{action:'observe'}})}))
-  const reply=await child.evaluate(()=>window.__agentMessages.at(-1))
-  assert.equal(reply.result.dispatched,false)
-  assert.match(reply.result.error,/停止|暂停/)
-
-  const canvas=await page.locator('#canvas').boundingBox()
-  await page.mouse.click(canvas.x+20,canvas.y+20)
-  assert.equal(await page.evaluate(()=>window.canvasTrusted),true)
-  assert.deepEqual(errors,[])
+  assert.equal(out.frameIdCount,3,'each real frame has its own document identity')
+  assert.equal(out.staleReplyDispatched,false)
+  assert.match(out.staleReplyError??'',/停止|暂停/)
+  assert.equal(out.canvasTrusted,true)
+  assert.deepEqual(out.errors,[])
   console.log('Chromium: real shadow/frame geometry, trusted clicks, input events, values, stale/covered targets and cancellation PASS')
 }finally{
-  if(browser)await browser.close()
+  await session?.close()
   for(const server of servers)await new Promise(resolve=>server.close(resolve))
 }

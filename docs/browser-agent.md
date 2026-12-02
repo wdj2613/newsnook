@@ -177,6 +177,10 @@ npm run test:browser-agent:chromium
 
 本地已有独立 Chrome 二进制时可设置 `BROWSER_AGENT_CHROMIUM`，避免重复下载。Chromium 测试使用两个本地来源和真实页面，不复用个人浏览器会话。
 
+**本地改用浏览器 MCP 执行（不装 Playwright 浏览器）**：`test:browser-agent:chromium`、`test:tab-navigation`、`test:settings-focus` 三条用例的真实 Chromium 由已运行的浏览器 MCP 提供，默认端点是 `http://localhost:8932/mcp`，可用 `NEWSNOOK_MCP_URL` 覆盖。脚本把「浏览器里的完整流程」写成一次 `browser_run_code_unsafe` 调用交给 MCP 进程执行，观测值回到 Node 侧再跑 `node:assert`——断言没有放宽，只是换了执行器；页面级状态（视口、`page.route` 挂起、初始化脚本）在同一会话内保留，但单次调用不保留闭包，所以需要「中途挂起再放行」的用例必须在一次调用内完成。MCP 不可达时三条用例打印 `skipped (no browser MCP at …)` 并退出 0，不会把环境缺失报成通过。
+
+CI 仍然走上面的原生路径：`browser-agent-ci.yml` 里 `npx playwright install --with-deps chromium` 后执行 `npm run test:browser-agent:chromium`，不依赖 MCP。
+
 原生本地门禁（JDK 21、SDK 36）：
 
 ```bash
