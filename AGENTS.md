@@ -232,6 +232,10 @@ npm run test:share-og
 npm run test:config-backup
 npm run test:local-search
 npm run test:product-tour
+npm run test:source-watch
+npm run test:haptics
+npm run test:netease-docid
+npm run test:article-time
 
 # WebDAV 配置同步与 Secret 存储
 npm run test:webdav-config
