@@ -91,7 +91,6 @@ export function MeScreen({
   favoriteCount,
   later,
   historyCount,
-  readCount,
   customSourcesSummary,
   categoriesSummary,
   typographySummary,
@@ -126,10 +125,19 @@ export function MeScreen({
   const rootRef = useRef<HTMLDivElement>(null)
   useEffect(() => { revealItems(rootRef.current, reduced) }, [historyCount, later.length, favoriteCount, reduced])
   return <section className="paper-settings-root flex min-h-0 flex-1 flex-col">
-    <header className="paper-settings-header">
-      <div className="paper-settings-container">
-        <div className="paper-settings-brand">{onBackToReading && <button type="button" onClick={onBackToReading} aria-label="返回阅读" className="paper-settings-back"><ArrowLeft size={20}/></button>}<span className="paper-settings-brand-dot"/>有所闻X</div>
-        <h1>设置</h1><p className="paper-settings-reading-count">已读 {readCount} 篇</p>
+    {/*
+      「我的」一级页标题栏：全 App 唯一结构「返回（有则最左）+ 大字标题」。
+      品牌行、「已读 N 篇」与解释性副标题都已移除，标题只留「设置」。
+       字号/字重/字距/行高全部来自共享 .titlebar-title 与 .titlebar-back-button
+      （22px/650/-0.024em），这里不写第二套取值，也不再挂 .paper-settings-header
+      （那套 CSS 还给 h1 带 margin 与方案级字重覆盖）。
+      列宽沿用 .paper-settings-container，标题与下方网格同列，桌面端不错开。
+    */}
+    <header className="flex-none pt-3 pb-[13px]">
+      {/* 桌面端网格自带 36px 内缩，标题行跟上同一基线，避免标题比列表左移一截。 */}
+      <div className="paper-settings-container flex items-center gap-2 md:pl-9!">
+        {onBackToReading && <button type="button" onClick={onBackToReading} aria-label="返回阅读" className="titlebar-back-button"><ArrowLeft size={20} aria-hidden/></button>}
+        <h1 className="titlebar-title">设置</h1>
       </div>
     </header>
     <div ref={rootRef} className="paper-settings-scroller scroll-hidden">
@@ -143,7 +151,7 @@ export function MeScreen({
           <ul className="paper-settings-panel paper-settings-search-panel"><Entry icon={Search} title="本地搜索" onClick={onOpenLocalSearch}/></ul>
         </section>
         <Group title="订阅与内容">
-          <Entry icon={Rss} title="RSS 订阅源" subtitle={customSourcesSummary ?? '手动添加 · RSS / Atom · OPML 导入导出'} onClick={onOpenCustomSources} dataTour="me-custom-sources"/>
+          <Entry icon={Rss} title="RSS 订阅源" subtitle={customSourcesSummary} onClick={onOpenCustomSources} dataTour="me-custom-sources"/>
           <Entry icon={LayoutGrid} title="分组管理" subtitle={categoriesSummary ?? '订阅源分组与展示顺序'} onClick={onOpenCategories}/>
           <Entry icon={History} title="阅读历史" subtitle={historyCount ? `${historyCount} 篇 · 本机保存最近打开的文章` : '打开过的文章会出现在这里'} onClick={onOpenHistory}/>
         </Group>

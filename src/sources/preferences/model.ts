@@ -108,6 +108,8 @@ export interface Preferences {
   rsshubInstances: RssHubInstance[]
   /** Android：仅 Wi-Fi 下自动加载阅读页图片和视频；默认 false */
   wifiOnlyAutoLoadMedia: boolean
+  /** 底栏是否显示「动态」（关注动态）入口；默认 false，旧数据缺该键按 false */
+  showWatchTab: boolean
   /** 当前预设的正文预存策略；关闭仅停止更新，不主动删除已预存正文 */
   prestore: PrestorePrefs
 }
@@ -146,6 +148,7 @@ export const DEFAULT_PREFERENCES: Preferences = {
   proxy: DEFAULT_PROXY_PREFS,
   rsshubInstances: [...DEFAULT_RSSHUB_INSTANCES],
   wifiOnlyAutoLoadMedia: false,
+  showWatchTab: false,
   prestore: DEFAULT_PRESTORE_PREFS,
 }
 

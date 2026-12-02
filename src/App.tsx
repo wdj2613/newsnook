@@ -522,6 +522,17 @@ export default function App() {
   const [focusSourceId, setFocusSourceId] = useState<string | null>(null)
   const [categoryFilterSourceId, setCategoryFilterSourceId] = useState<string | null>(null)
 
+  // 底栏「动态」入口默认关闭（偏好 showWatchTab，旧数据缺键按 false）。
+  // 开关被关掉时，停在关注页的人要平滑回到速闻：直接 replace 当前 tab，
+  // 不压历史，否则返回键会回到一个已经没有入口的页面。
+  const showWatchTab = prefs.showWatchTab === true
+  useEffect(() => {
+    if (showWatchTab || tab !== 'watch') return
+    setTab('today')
+    setFocusSourceId(null)
+    setFocusReturnRoute(null)
+  }, [showWatchTab, tab])
+
   /**
    * 功能引导：首次进首页（启动页撤除后）自动播放一次；「关于」页可重看。
    * ready 限定在无遮挡层的「速闻」页，分享深链冷启动等场景会等回到首页再播。
@@ -1238,11 +1249,11 @@ export default function App() {
     openArticle(entry.article)
   }, [openArticle])
 
+  // 「我的」各入口的小字只放真实计数：解释性文案（怎么导入、支持什么格式）不进列表行，
+  // 否则每行都在说明功能，标题栏规范里也没有第二行位置。
   const customSourcesSummary = useMemo(() => {
     const count = prefs.customSources?.length ?? 0
-    return count
-      ? `${count} 个自建订阅源 · 支持 OPML 导入与导出`
-      : '添加 RSS/Atom 订阅源 · OPML 导入与导出'
+    return count ? `${count} 个自建订阅源` : '未添加订阅源'
   }, [prefs.customSources])
 
   // 缓存模块显式刷新快照，避免返回设置页后显示旧统计。
@@ -1739,6 +1750,24 @@ export default function App() {
       )
     }
 
+    if (tab === 'watch') {
+      return (
+        <SourceWatchScreen
+          sources={allRegisteredSources(prefs)}
+          homeFeedLayout={prefs.homeFeedLayout}
+          readIds={readIds}
+          savedIds={laterIds}
+          prestoredIds={prestore.articleIds}
+          translationPrefs={prefs.translation}
+          onBack={() => setTab('today')}
+          onOpenArticle={(article) => {
+            setTab('today')
+            openArticle(article)
+          }}
+        />
+      )
+    }
+
     if (tab === 'sites') {
       const allFrameworkSites = cmsSources.map((s) => ({
         source: s,
@@ -1853,6 +1882,8 @@ export default function App() {
           theme={prefs.theme}
           resolvedTheme={resolvedTheme}
           hasUpdate={appUpdate.hasUpdate}
+          showWatchTab={showWatchTab}
+          watchUnreadCount={watchUnreadCount}
           onToggleTheme={() => {
             update((prev) => setThemeMode(prev, resolvedTheme === 'dark' ? 'light' : 'dark'))
           }}
@@ -1860,6 +1891,12 @@ export default function App() {
             setTab('today')
             setSettingsRoute(null)
             setFocusSourceId(null)
+          }}
+          onNavigateWatch={() => {
+            setTab('watch')
+            setSettingsRoute(null)
+            setFocusSourceId(null)
+            setFocusReturnRoute(null)
           }}
           onNavigateFavorites={() => setSettingsRoute({ name: 'favorites' })}
           onNavigateLater={() => setSettingsRoute({ name: 'later' })}
@@ -1891,12 +1928,14 @@ export default function App() {
                 </Suspense>
               )}
 
-              {!focusSource && tab !== 'sites' && (
+              {/* 关注页与站点页一样是整屏自有标题栏，底栏让位给页面自己的返回。 */}
+              {!focusSource && tab !== 'sites' && tab !== 'watch' && (
                 <TabBar
                   active={tab}
                   laterCount={later.length}
                   watchUnreadCount={watchUnreadCount}
                   hasUpdate={appUpdate.hasUpdate}
+                  showWatchTab={showWatchTab}
                   onChange={(key) => {
                     // Tab taps are urgent; Suspense shows a loading state for cold tabs.
                     setFocusSourceId(null)

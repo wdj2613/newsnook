@@ -6,6 +6,7 @@ import {
   Info,
   Moon,
   Newspaper,
+  Radio,
   Settings,
   Sun,
 } from 'lucide-react'
@@ -30,8 +31,12 @@ interface Props {
   resolvedTheme: 'light' | 'dark'
   onToggleTheme: () => void
   hasUpdate?: boolean
+  /** 偏好 `showWatchTab`：为真时桌面侧栏也给出「关注动态」入口，与底栏一致。 */
+  showWatchTab?: boolean
+  watchUnreadCount?: number
   presetSwitcher?: Omit<PresetSwitcherProps, 'variant'>
   onNavigateHome: () => void
+  onNavigateWatch: () => void
   onNavigateFavorites: () => void
   onNavigateLater: () => void
   onNavigateHistory: () => void
@@ -51,8 +56,11 @@ export const DesktopSidebar = memo(function DesktopSidebar({
   resolvedTheme,
   onToggleTheme,
   hasUpdate,
+  showWatchTab = false,
+  watchUnreadCount = 0,
   presetSwitcher,
   onNavigateHome,
+  onNavigateWatch,
   onNavigateFavorites,
   onNavigateLater,
   onNavigateHistory,
@@ -60,6 +68,7 @@ export const DesktopSidebar = memo(function DesktopSidebar({
   onNavigateAbout,
 }: Props) {
   const isHomeActive = activeTab === 'today' && !settingsRouteName
+  const isWatchActive = showWatchTab && activeTab === 'watch' && !settingsRouteName
   const isFavoritesActive = settingsRouteName === 'favorites'
   const isLaterActive = settingsRouteName === 'later'
   const isHistoryActive = settingsRouteName === 'history'
@@ -137,6 +146,34 @@ export const DesktopSidebar = memo(function DesktopSidebar({
                 )}
               </button>
             </li>
+
+            {showWatchTab && (
+              <li>
+                <button
+                  type="button"
+                  onClick={onNavigateWatch}
+                  className={`group flex w-full items-center justify-between rounded-xl px-3 py-2 text-left transition-all duration-200 ${
+                    isWatchActive
+                      ? 'bg-ink-raised text-paper font-medium shadow-xs border border-haze'
+                      : 'text-paper-muted hover:bg-ink-raised/50 hover:text-paper'
+                  }`}
+                >
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    <Radio
+                      size={16}
+                      strokeWidth={isWatchActive ? 2 : 1.6}
+                      className={isWatchActive ? 'text-cinnabar' : 'text-paper-faint group-hover:text-paper-muted'}
+                    />
+                    <span className="text-meta tracking-wide">关注动态</span>
+                  </div>
+                  {watchUnreadCount > 0 && (
+                    <span className="flex h-4.5 min-w-4.5 items-center justify-center rounded-full bg-cinnabar px-1.5 font-mono text-label font-semibold text-white">
+                      {watchUnreadCount > 99 ? '99+' : watchUnreadCount}
+                    </span>
+                  )}
+                </button>
+              </li>
+            )}
 
             {presetSwitcher && (
               <li>

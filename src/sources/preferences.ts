@@ -88,6 +88,7 @@ export {
   setHomeFeedLayout,
   setPrestoreEnabled,
   setPrestorePerSourceLimit,
+  setShowWatchTab,
   setThemeMode,
   setThemeScheme,
   setWifiOnlyAutoLoadMedia,

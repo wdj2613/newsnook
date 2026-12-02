@@ -267,6 +267,8 @@ export function normalizePreferences(raw: unknown): Preferences {
     // 旧数据里的 recommendEnabled 已随推荐栏移除，直接忽略
     wifiOnlyAutoLoadMedia:
       typeof input.wifiOnlyAutoLoadMedia === 'boolean' ? input.wifiOnlyAutoLoadMedia : false,
+    // 底栏「动态」入口默认关闭：旧偏好、旧备份缺该键时按 false，不做迁移。
+    showWatchTab: typeof input.showWatchTab === 'boolean' ? input.showWatchTab : false,
     prestore: normalizePrestorePrefs(input.prestore),
     typography: {
       fontScale: clamp(typography.fontScale, DEFAULT_TYPOGRAPHY.fontScale, 0.8, 1.4),

@@ -84,6 +84,7 @@ export const SETTINGS_PREF_KEYS = [
   'proxy',
   'rsshubInstances',
   'wifiOnlyAutoLoadMedia',
+  'showWatchTab',
   'prestore',
 ] as const
 

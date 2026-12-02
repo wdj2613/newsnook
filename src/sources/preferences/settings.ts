@@ -58,6 +58,11 @@ export function setWifiOnlyAutoLoadMedia(prefs: Preferences, enabled: boolean): 
     : { ...prefs, wifiOnlyAutoLoadMedia: enabled }
 }
 
+/** 底栏「动态」入口开关；关闭后 App 会把停留在关注页的用户送回速闻。 */
+export function setShowWatchTab(prefs: Preferences, enabled: boolean): Preferences {
+  return prefs.showWatchTab === enabled ? prefs : { ...prefs, showWatchTab: enabled }
+}
+
 export function setPrestoreEnabled(prefs: Preferences, enabled: boolean): Preferences {
   if (prefs.prestore.enabled === enabled) return prefs
   return { ...prefs, prestore: { ...prefs.prestore, enabled } }
