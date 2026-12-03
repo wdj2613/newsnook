@@ -34,7 +34,16 @@ const svg = container.querySelector('svg[data-brand-logo="tight"]')
 assert.ok(svg, 'tight 模式下应渲染 data-brand-logo="tight" 的内联 SVG')
 assert.equal(svg.getAttribute('viewBox'), '217.5 234.1 659.5 604', 'viewBox 应紧贴图形真实像素边界')
 assert.equal(svg.getAttribute('width'), '18')
-assert.ok(svg.querySelector('linearGradient'), '浅色主题下应具备主题蓝色渐变')
+assert.equal(
+  svg.querySelector('path')?.getAttribute('fill'),
+  '#007FFF',
+  '浅色主题下应填充品牌蓝纯色',
+)
+assert.equal(
+  svg.querySelector('linearGradient'),
+  null,
+  '改成纯色后不应再输出渐变定义',
+)
 
 await act(async () => {
   root.render(<BrandLogo tight size={18} resolvedTheme="dark" />)

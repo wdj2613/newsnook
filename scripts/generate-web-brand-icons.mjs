@@ -14,9 +14,11 @@ const publicDir = path.join(projectRoot, 'public')
 const markPathFile = path.join(iconDir, 'mark-path.txt')
 const monoPng = path.join(iconDir, 'ic_launcher_monochrome.png')
 
-const GRADIENT = { start: '#004BFA', end: '#05C8FB' }
-/** Favicon：对角蓝渐变，亮端保持饱和蓝，避免接近白而冲掉标 */
-const FAVICON_GRADIENT = { start: '#0038FF', mid: '#0066FF', end: '#00A8E8' }
+/**
+ * 品牌蓝：单一纯色，不再用渐变。
+ * 蓝底 + 白标时对比度约 3.83:1，满足图形 3:1 门槛（见 docs/design-system.md）。
+ */
+const BRAND_BLUE = '#007FFF'
 const wantTrace = process.argv.includes('--trace')
 
 function roundPath(d, digits = 1) {
@@ -78,33 +80,22 @@ function writeSvgs(d) {
   const logoDark = `<?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1080" viewBox="0 0 1080 1080" fill="none">
   <title>Suwen - light mode</title>
-  <desc>Blue gradient paper-wing mark for light UI.</desc>
-  <defs>
-    <linearGradient id="g" x1="220" y1="540" x2="880" y2="540" gradientUnits="userSpaceOnUse">
-      <stop stop-color="${GRADIENT.start}"/>
-      <stop offset="1" stop-color="${GRADIENT.end}"/>
-    </linearGradient>
-  </defs>
-  <path fill-rule="evenodd" clip-rule="evenodd" fill="url(#g)" d="${d}"/>
+  <desc>Solid ${BRAND_BLUE} paper-wing mark for light UI.</desc>
+  <path fill-rule="evenodd" clip-rule="evenodd" fill="${BRAND_BLUE}" d="${d}"/>
 </svg>
 `
 
   const favicon = `<?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 1080 1080" fill="none">
   <title>Suwen favicon</title>
-  <desc>Rounded app icon: punchy diagonal blue gradient with enlarged white mark for tab readability.</desc>
+  <desc>Rounded app icon: solid ${BRAND_BLUE} background with enlarged white mark for tab readability.</desc>
   <defs>
-    <linearGradient id="bg" x1="80" y1="1000" x2="1000" y2="80" gradientUnits="userSpaceOnUse">
-      <stop stop-color="${FAVICON_GRADIENT.start}"/>
-      <stop offset="0.45" stop-color="${FAVICON_GRADIENT.mid}"/>
-      <stop offset="1" stop-color="${FAVICON_GRADIENT.end}"/>
-    </linearGradient>
     <clipPath id="clip">
       <rect width="1080" height="1080" rx="200" ry="200"/>
     </clipPath>
   </defs>
   <g clip-path="url(#clip)">
-    <rect width="1080" height="1080" fill="url(#bg)"/>
+    <rect width="1080" height="1080" fill="${BRAND_BLUE}"/>
     <g transform="translate(540 540) scale(1.18) translate(-540 -540)">
       <path fill-rule="evenodd" clip-rule="evenodd" fill="#FFFFFF" d="${d}"/>
     </g>

@@ -18,27 +18,26 @@ const outFile = path.join(projectRoot, 'public/og-default.png')
 
 const WIDTH = 1200
 const HEIGHT = 630
-/** 与 favicon 同一套对角蓝渐变，聊天缩略图里也认得出品牌 */
-const GRADIENT = { start: '#0038FF', mid: '#0066FF', end: '#00A8E8' }
+/** 与 favicon / Android 图标同一个品牌蓝纯色 */
+const BRAND_BLUE = '#007FFF'
+/**
+ * 本机若没有 Noto CJK，会回退到文泉驿正黑；字体族里显式列出，
+ * 避免 librsvg 落到无中文字形的默认族上把汉字渲染成方块。
+ */
+const TITLE_FONT = 'Noto Serif CJK SC, Noto Serif SC, WenQuanYi Zen Hei, sans-serif'
+const BODY_FONT = 'Noto Sans CJK SC, Noto Sans SC, WenQuanYi Zen Hei, sans-serif'
 
 const markPath = fs.readFileSync(markPathFile, 'utf8').trim()
 
 // 纸翼标在左，文字在右：微信/WhatsApp 缩略裁切时中央内容仍完整
 const svg = `<?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" width="${WIDTH}" height="${HEIGHT}" viewBox="0 0 ${WIDTH} ${HEIGHT}">
-  <defs>
-    <linearGradient id="bg" x1="90" y1="580" x2="1110" y2="50" gradientUnits="userSpaceOnUse">
-      <stop stop-color="${GRADIENT.start}"/>
-      <stop offset="0.45" stop-color="${GRADIENT.mid}"/>
-      <stop offset="1" stop-color="${GRADIENT.end}"/>
-    </linearGradient>
-  </defs>
-  <rect width="${WIDTH}" height="${HEIGHT}" fill="url(#bg)"/>
+  <rect width="${WIDTH}" height="${HEIGHT}" fill="${BRAND_BLUE}"/>
   <g transform="translate(208 315) scale(0.26) translate(-540 -540)">
     <path fill-rule="evenodd" clip-rule="evenodd" fill="#FFFFFF" d="${markPath}"/>
   </g>
-  <text x="392" y="342" font-family="Noto Serif CJK SC" font-weight="700" font-size="150" fill="#FFFFFF">有所闻</text>
-  <text x="398" y="432" font-family="Noto Sans CJK SC" font-size="40" fill="#FFFFFF" fill-opacity="0.82">News Nook · 点开链接站内读全文</text>
+  <text x="392" y="342" font-family="${TITLE_FONT}" font-weight="700" font-size="150" fill="#FFFFFF">有所闻</text>
+  <text x="398" y="432" font-family="${BODY_FONT}" font-size="40" fill="#FFFFFF" fill-opacity="0.82">News Nook · 点开链接站内读全文</text>
 </svg>
 `
 
