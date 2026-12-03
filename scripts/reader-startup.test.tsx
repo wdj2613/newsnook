@@ -129,7 +129,7 @@ try {
 
   const more = document.querySelector('button[aria-label^="更多操作"]')!
   await act(async () => { more.dispatchEvent(new window.Event('click', { bubbles: true })) })
-  const original = Array.from(document.querySelectorAll('[role="dialog"] button'))
+  const original = Array.from(document.querySelectorAll('[role="menu"] button'))
     .find(button => button.textContent?.includes('在浏览器核对原文'))
   assert.ok(original)
   await act(async () => { original.dispatchEvent(new window.Event('click', { bubbles: true })) })

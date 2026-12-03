@@ -158,6 +158,8 @@ export function ReaderScreen({
   const shellRef = useRef<HTMLDivElement>(null)
   const rootRef = useRef<HTMLDivElement>(null)
   const proseRef = useRef<HTMLDivElement>(null)
+  /** 顶栏三点按钮：更多菜单以它为锚点展开在右下方。 */
+  const moreMenuTriggerRef = useRef<HTMLButtonElement>(null)
   const videoFullscreenRef = useRef<InkVideoPlayerFullscreenHandle | null>(null)
   const originPlayerCloseRef = useRef<OriginPlayerCloseHandle | null>(null)
 
@@ -1431,9 +1433,6 @@ export function ReaderScreen({
             </div>
             <div className="titlebar-main">
               <h1 className="titlebar-title">{article.sourceName}</h1>
-              <p className="titlebar-meta">
-                {originHost || articleRelativeTime(article)}
-              </p>
             </div>
             <div className="titlebar-trailing">
               <button
@@ -1471,10 +1470,11 @@ export function ReaderScreen({
               </button>
               <div className="titlebar-more">
                 <button
+                  ref={moreMenuTriggerRef}
                   type="button"
-                  onClick={() => setMoreMenuOpen(true)}
+                  onClick={() => setMoreMenuOpen((open) => !open)}
                   aria-label="更多操作：翻译、跟贴、分享、复制链接、浏览器核对原文"
-                  aria-haspopup="dialog"
+                  aria-haspopup="menu"
                   aria-expanded={moreMenuOpen}
                   className="titlebar-more-trigger"
                 >
@@ -1820,6 +1820,7 @@ export function ReaderScreen({
 
       <ReaderMoreMenu
         open={moreMenuOpen}
+        anchorRef={moreMenuTriggerRef}
         hasOriginUrl={Boolean(originUrl)}
         canExportMarkdown={loadState === 'ready' && Boolean(html.trim())}
         exportingMarkdown={exportingMarkdown}
@@ -1841,7 +1842,8 @@ export function ReaderScreen({
                   openSpeedRead()
                 }}
                 aria-label={speedReadState === 'loading' ? '速读生成中' : speedReadOpen ? '查看速读' : '打开速读'}
-                className="group flex min-h-[72px] w-full items-center gap-3.5 px-4 py-3 text-left transition-colors hover:bg-paper/5 active:bg-paper/8"
+                title="把长文压缩成要点与脉络"
+                className="disabled:cursor-default disabled:opacity-40"
               >
                 {speedReadState === 'loading' ? (
                   <LoaderCircle size={18} strokeWidth={1.7} className="shrink-0 animate-spin text-cinnabar-soft" aria-hidden />
@@ -1849,19 +1851,12 @@ export function ReaderScreen({
                   <ScrollText
                     size={18}
                     strokeWidth={1.65}
-                    className={`shrink-0 transition-colors group-hover:text-paper ${
-                      speedReadOpen ? 'text-cinnabar-soft' : 'text-paper-muted'
-                    }`}
+                    className={`shrink-0 ${speedReadOpen ? 'text-cinnabar-soft' : 'text-paper-muted'}`}
                     aria-hidden
                   />
                 )}
-                <span className="min-w-0 flex-1">
-                  <span className="block text-ui font-medium leading-[1.4] text-paper">
-                    {speedReadState === 'loading' ? '速读中' : '速读'}
-                  </span>
-                  <span className="mt-1 block text-meta leading-[1.5] text-paper-muted">
-                    把长文压缩成要点与脉络
-                  </span>
+                <span className={`min-w-0 flex-1 truncate ${speedReadOpen ? 'text-cinnabar-soft' : ''}`}>
+                  速读
                 </span>
               </button>
             )}
@@ -1880,18 +1875,21 @@ export function ReaderScreen({
                     : '朗读文章'
               }
               aria-pressed={readAloudBusy}
-              className="group flex min-h-[72px] w-full items-center gap-3.5 px-4 py-3 text-left transition-colors hover:bg-paper/5 active:bg-paper/8 disabled:cursor-default disabled:opacity-40"
+              title={
+                loadState === 'ready' && readAloudDocument?.segments.length
+                  ? '用系统语音把正文读出来'
+                  : '正文加载完成后可朗读'
+              }
+              className="disabled:cursor-default disabled:opacity-40"
             >
-              <Volume2 size={18} strokeWidth={1.65} className="shrink-0 text-paper-muted transition-colors group-hover:text-paper" aria-hidden />
-              <span className="min-w-0 flex-1">
-                <span className="block text-ui font-medium leading-[1.4] text-paper">
-                  {readAloudBusy ? '暂停' : readAloudCurrent && readAloudState === 'paused' ? '继续' : '朗读'}
-                </span>
-                <span className="mt-1 block text-meta leading-[1.5] text-paper-muted">
-                  {loadState === 'ready' && readAloudDocument?.segments.length
-                    ? '用系统语音把正文读出来'
-                    : '正文加载完成后可朗读'}
-                </span>
+              <Volume2
+                size={18}
+                strokeWidth={1.65}
+                aria-hidden
+                className={`shrink-0 ${readAloudBusy ? 'text-cinnabar-soft' : 'text-paper-muted'}`}
+              />
+              <span className={`min-w-0 flex-1 truncate ${readAloudBusy ? 'text-cinnabar-soft' : ''}`}>
+                {readAloudBusy ? '暂停朗读' : readAloudCurrent && readAloudState === 'paused' ? '继续朗读' : '朗读'}
               </span>
             </button>
           </>
