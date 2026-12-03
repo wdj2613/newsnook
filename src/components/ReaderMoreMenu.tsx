@@ -251,13 +251,21 @@ export function ReaderMoreMenu({
             : '正文加载完成后可翻译'
 
   /**
-   * 方向键在菜单项之间循环、Home/End 跳到首尾——与 ContextActionMenu 的 moveFocus 同一套行为，
-   * 只是这里还包含译文显示方式的 menuitemradio；禁用的项（如正文未就绪时的导出）直接跳过。
+   * 方向键在菜单项之间循环、Home/End 跳到首尾——与 ContextActionMenu 的 moveFocus 同一套行为。
+   *
+   * 选择器用前缀 `[role^="menuitem"]`：翻译这类普通项是 menuitem，译文显示方式三档是
+   * menuitemradio，朗读是 menuitemcheckbox。写死列举会漏角色（朗读曾因此只能靠 Tab 到达），
+   * 前缀匹配则是「以后再加 menuitem* 子类也自动进入方向键链路」。
+   *
+   * 与 ContextActionMenu 唯一的差别：焦点落在卡片本身（点开菜单但还没落到任何项）时按 ArrowUp，
+   * 这里落到末项，ContextActionMenu 的取模算式则落到倒数第二。这是有意为之——末项就是列表中
+   * 视觉上最后一个动作，从「没有焦点」向上找最近的一项自然是最后一项；anchor test 里用
+   * 「焦点在卡片上按 ArrowUp 落末项」的断言固定这条语义，避免被当成 bug 顺手改掉。
    */
   const moveFocus = (event: ReactKeyboardEvent<HTMLDivElement>) => {
     if (!['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(event.key)) return
     const items = Array.from(
-      event.currentTarget.querySelectorAll<HTMLButtonElement>('[role="menuitem"], [role="menuitemradio"]'),
+      event.currentTarget.querySelectorAll<HTMLButtonElement>('[role^="menuitem"]'),
     ).filter((item) => !item.disabled)
     if (!items.length) return
     event.preventDefault()
@@ -268,8 +276,7 @@ export function ReaderMoreMenu({
         : event.key === 'End'
           ? items.length - 1
           : event.key === 'ArrowUp'
-            ? // 焦点不在任何项上时（例如刚点开卡片），ArrowUp 落到最后一项。
-              (current <= 0 ? items.length : current) - 1
+            ? (current <= 0 ? items.length : current) - 1
             : (current + 1) % items.length
     items[next]?.focus()
   }

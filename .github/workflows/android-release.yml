@@ -147,7 +147,7 @@ jobs:
         run: npm run test:hardware-back
 
       - name: Verify UI control text-selection contract
-        run: npm run test:control-text-selection && npx tsx scripts/context-actions.test.ts
+        run: npm run test:control-text-selection && npx tsx scripts/context-actions.test.ts && node --experimental-test-module-mocks --import tsx scripts/reader-more-menu-anchor.test.tsx
 
       - name: Build signed APKs
         run: npm run android:apk

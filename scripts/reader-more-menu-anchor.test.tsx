@@ -1,12 +1,17 @@
 /**
- * 阅读页「更多操作」锚定几何回归测试。
+ * 阅读页「更多操作」锚定几何 + 键盘导航回归测试。
  *
- * 锁定 t12 的定位契约：卡片挂在 body 上按视口定位，宽度 = min(280, 视口宽 - 24)，
- * 右边缘与三点按钮右边缘对齐，永远从按钮下方展开，任何宽度都不溢出视口。
+ * 锁定三件事：
+ * 1. 定位契约：卡片挂在 body 上按视口定位，宽度 = min(280, 视口宽 - 24)，右边缘与三点按钮
+ *    右边缘对齐，永远从按钮下方展开，任何宽度都不溢出视口。
+ * 2. 方向键契约：ArrowDown/ArrowUp 循环、Home/End 跳首尾，并且**覆盖全部 menuitem\* 子角色**
+ *    （menuitem / menuitemradio / menuitemcheckbox）——朗读行曾因选择器漏掉 menuitemcheckbox
+ *    而无法用方向键到达，夹具里特意放了朗读项来拦这类回归。
+ * 3. 跳过必须可见：注入失败在 CI / 非交互环境直接 assert.fail，只有本地交互式运行才允许跳过，
+ *    且跳过时打印机器可读的 `skipped=true`，不让「跳过」被当成通过。
  *
  * linkedom 没有真实排版引擎，`getBoundingClientRect()` 恒返回全零、`innerWidth`/`innerHeight`
- * 也不存在。所以这里显式注入视口尺寸与触发按钮的矩形；若环境不允许注入（未来换了 DOM 实现），
- * 测试会打印跳过原因并只在静态约束层面断言，绝不写成必然失败的断言。
+ * 也不存在，所以这里显式注入视口尺寸与触发按钮的矩形。
  */
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
@@ -15,6 +20,21 @@ import { parseHTML } from 'linkedom'
 
 const MENU_WIDTH_PX = 280
 const VIEWPORT_EDGE_PX = 12
+/** 方向键选择器必须与组件同源：前缀匹配覆盖 menuitem / menuitemradio / menuitemcheckbox。 */
+const NAV_ITEM_SELECTOR = '[role^="menuitem"]'
+
+/**
+ * 只有「本地交互式」运行才允许在注入失败时跳过；CI（process.env.CI）与非 TTY（例如各种
+ * 无头 runner、npm script）一律硬失败，避免换 DOM 实现后静默变绿灯。
+ */
+const ALLOW_SKIP = !process.env.CI && Boolean(process.stdin.isTTY)
+
+function skipOrFail(message: string) {
+  if (!ALLOW_SKIP) {
+    assert.fail(`${message}（CI/非交互环境不允许跳过，请修正注入方式而不是放宽断言）`)
+  }
+  console.log(`reader-more-menu-anchor: skipped=true reason="${message}"`)
+}
 
 const { window } = parseHTML('<html><body></body></html>')
 
@@ -43,7 +63,7 @@ Object.assign(globalThis, {
 const { ReaderMoreMenu } = await import('../src/components/ReaderMoreMenu')
 const { createRoot } = await import('react-dom/client')
 
-/** 注入视口尺寸；环境不支持时返回 false，由调用方走显式跳过分支。 */
+/** 注入视口尺寸；环境不支持时返回 false，由调用方交给 skipOrFail 决定跳过还是硬失败。 */
 function setViewport(width: number, height: number): boolean {
   try {
     Object.defineProperty(window, 'innerWidth', { value: width, configurable: true, writable: true })
@@ -84,11 +104,19 @@ interface TriggerRect {
   bottom: number
 }
 
+interface RenderOptions {
+  /** 模拟 ReaderScreen 接到菜单末尾的速读 / 朗读行（一条 menuitem、一条 menuitemcheckbox）。 */
+  withReaderExtras?: boolean
+  /** false 时「导出 Markdown」是 disabled：用来验证方向键跳过禁用项。 */
+  canExportMarkdown?: boolean
+}
+
 /**
  * 渲染一次菜单。矩形必须在 render 之前注入：定位发生在 useLayoutEffect 里，
  * 挂载后再补矩形就赶不上了（那正是测试 DOM 里卡片停在 visibility:hidden 的原因）。
  */
-async function renderMenu(rect: TriggerRect) {
+async function renderMenu(rect: TriggerRect, options: RenderOptions = {}) {
+  const { withReaderExtras = false, canExportMarkdown = true } = options
   const trigger = window.document.createElement('button')
   window.document.body.appendChild(trigger)
   const rectStubbed = stubRect(trigger, rect)
@@ -97,17 +125,31 @@ async function renderMenu(rect: TriggerRect) {
   window.document.body.appendChild(container)
   const root = createRoot(container)
 
+  const extraActions = withReaderExtras
+    ? React.createElement(
+        React.Fragment,
+        null,
+        React.createElement('button', { type: 'button', role: 'menuitem', key: 'speed-read' }, '速读'),
+        React.createElement(
+          'button',
+          { type: 'button', role: 'menuitemcheckbox', 'aria-checked': false, key: 'read-aloud' },
+          '朗读',
+        ),
+      )
+    : undefined
+
   await act(async () => {
     root.render(
       React.createElement(ReaderMoreMenu, {
         open: true,
         anchorRef,
         hasOriginUrl: true,
-        canExportMarkdown: true,
+        canExportMarkdown,
         exportingMarkdown: false,
         translation: { ready: true, state: 'idle', mode: 'compare' },
         canComment: true,
         commentCount: 3,
+        extraActions,
         onClose() {},
         onShare() {},
         onCopyLink() {},
@@ -150,13 +192,12 @@ const DEFAULT_RECT: TriggerRect = { left: 333, top: 13, right: 377, bottom: 57 }
     [],
     'role="menu" 内不得直接塞没有 menuitem* role 的 button',
   )
-  const items = Array.from(card.querySelectorAll('[role="menuitem"], [role="menuitemradio"]'))
+  const items = Array.from(card.querySelectorAll(NAV_ITEM_SELECTOR))
   assert.ok(items.length >= 8, `菜单项应覆盖全部动作，实际 ${items.length} 项`)
   cleanup()
 }
 
 // ── 几何契约：需要注入视口与按钮矩形 ──────────────────────────────────────────
-let geometryReady = true
 for (const viewportWidth of [430, 390, 320, 300]) {
   const viewportHeight = 844
   const triggerRight = viewportWidth - 13
@@ -172,11 +213,7 @@ for (const viewportWidth of [430, 390, 320, 300]) {
   const { card, rectStubbed, cleanup } = await renderMenu(rect)
 
   if (!viewportInjected || !rectStubbed) {
-    geometryReady = false
-    // 环境无法注入排版信息：显式跳过几何断言，只保留上面已经验证过的静态约束。
-    console.log(
-      `reader-more-menu-anchor: 跳过 ${viewportWidth}px 的几何断言（该 DOM 环境不支持注入视口/矩形）`,
-    )
+    skipOrFail(`无法注入 ${viewportWidth}px 的视口/按钮矩形，几何断言无法执行`)
     cleanup()
     continue
   }
@@ -214,83 +251,111 @@ for (const viewportWidth of [430, 390, 320, 300]) {
   cleanup()
 }
 
-if (!geometryReady) {
-  console.log('reader-more-menu-anchor: 几何断言已按环境能力跳过，静态 ARIA 约束仍已锁定')
-}
-
-// ── 键盘方向键：与 ContextActionMenu 同一套 ArrowUp/ArrowDown/Home/End 行为 ──────
+// ── 键盘方向键：ArrowUp/ArrowDown 循环、Home/End 跳首尾、跳过 disabled ──────────
 // linkedom 的 focus() 不更新 document.activeElement，但会真的调用 focus；
-// 因此这里用「记录最后一次 focus 的目标 + 自建 activeElement」还原键盘移动轨迹。
-{
-  const focusedHolder: { current: HTMLElement | null } = { current: null }
-  const lastFocused = () => focusedHolder.current
-  const proto = window.HTMLElement.prototype as unknown as { focus?: (...args: unknown[]) => void }
-  const originalFocus = proto.focus
-  // 记录 focus() 的目标：linkedom 不维护 activeElement，只能拦截 focus 来还原键盘移动轨迹。
-  proto.focus = function focusPatched(this: HTMLElement, ...args: unknown[]) {
-    focusedHolder.current = this
-    originalFocus?.apply(this, args)
-  }
-  let activeElementReadable = true
-  try {
-    Object.defineProperty(window.document, 'activeElement', {
-      configurable: true,
-      get: () => focusedHolder.current,
-    })
-  } catch {
-    activeElementReadable = false
-  }
-
-  const { card, cleanup } = await renderMenu(DEFAULT_RECT)
-  const items = Array.from(
-    card.querySelectorAll<HTMLElement>('[role="menuitem"], [role="menuitemradio"]'),
-  )
-  const enabled = items.filter((item) => !(item as HTMLButtonElement).disabled)
-  const focusable = (element: HTMLElement | null) => (element?.textContent ?? '').trim()
-  const press = (key: string) => {
-    // linkedom 没有 KeyboardEvent 构造器：用 Event + 赋值 key 还原 React 合成事件。
-    const event = new window.Event('keydown', { bubbles: true, cancelable: true })
-    Object.assign(event, { key })
-    card.dispatchEvent(event)
-    return event
-  }
-
-  // 打开时焦点应已落到首项（ReaderMoreMenu 的 useLayoutEffect/useEffect 行为）。
-  const firstAfterOpen = focusable(lastFocused())
-  if (!activeElementReadable || firstAfterOpen !== focusable(enabled[0])) {
-    console.log(
-      'reader-more-menu-anchor: 跳过键盘焦点断言（该 DOM 环境不投递 React 合成键盘事件或不记录焦点）',
-    )
-  } else {
-    assert.equal(firstAfterOpen, '译文显示方式', '打开菜单后焦点应落在第一项')
-
-    const arrowDown = press('ArrowDown')
-    assert.equal(arrowDown.defaultPrevented, true, '方向键必须被菜单接管（preventDefault）')
-    assert.equal(focusable(lastFocused()), focusable(enabled[1]), 'ArrowDown 移到下一项')
-
-    press('ArrowUp')
-    assert.equal(focusable(lastFocused()), focusable(enabled[0]), 'ArrowUp 回到上一项')
-
-    press('End')
-    assert.equal(focusable(lastFocused()), focusable(enabled.at(-1)), 'End 跳到最后一项')
-
-    press('ArrowDown')
-    assert.equal(focusable(lastFocused()), focusable(enabled[0]), '最后一项 ArrowDown 应循环回首项')
-
-    press('ArrowUp')
-    assert.equal(focusable(lastFocused()), focusable(enabled.at(-1)), '首项 ArrowUp 应循环到末项')
-
-    press('Home')
-    assert.equal(focusable(lastFocused()), focusable(enabled[0]), 'Home 跳到首项')
-
-    const plainKey = press('a')
-    assert.equal(plainKey.defaultPrevented, false, '非导航键不应被菜单吞掉')
-  }
-  cleanup()
-  proto.focus = originalFocus
+// 因此这里拦截 focus 记录目标，并自建 activeElement 还原键盘移动轨迹。
+const focusedHolder: { current: HTMLElement | null } = { current: null }
+const proto = window.HTMLElement.prototype as unknown as { focus?: (...args: unknown[]) => void }
+const originalFocus = proto.focus
+proto.focus = function focusPatched(this: HTMLElement, ...args: unknown[]) {
+  focusedHolder.current = this
+  originalFocus?.apply(this, args)
+}
+try {
+  Object.defineProperty(window.document, 'activeElement', {
+    configurable: true,
+    get: () => focusedHolder.current,
+  })
+} catch {
+  skipOrFail('该 DOM 环境不支持覆盖 document.activeElement，键盘断言无法执行')
 }
 
-// ── 源码契约：速读 / 朗读行的 role ───────────────────────────────────────────
+const focusLabel = () => (focusedHolder.current?.textContent ?? '').trim()
+
+function press(card: HTMLElement, key: string) {
+  // linkedom 没有 KeyboardEvent 构造器：用 Event + 赋值 key 还原 React 合成事件。
+  const event = new window.Event('keydown', { bubbles: true, cancelable: true })
+  Object.assign(event, { key })
+  card.dispatchEvent(event)
+  return event
+}
+
+{
+  // 夹具带速读（menuitem）与朗读（menuitemcheckbox），导出项置为 disabled。
+  const { card, cleanup } = await renderMenu(DEFAULT_RECT, {
+    withReaderExtras: true,
+    canExportMarkdown: false,
+  })
+
+  // 用完整选择器独立枚举期望顺序，不复用组件里的那一份。
+  const all = Array.from(card.querySelectorAll<HTMLButtonElement>(NAV_ITEM_SELECTOR))
+  const expected = all.filter((item) => !item.disabled).map((item) => (item.textContent ?? '').trim())
+  const disabled = all.filter((item) => item.disabled).map((item) => (item.textContent ?? '').trim())
+
+  assert.ok(expected.includes('速读'), `方向键链路必须包含速读行，实际：${expected.join(' / ')}`)
+  assert.ok(
+    expected.includes('朗读'),
+    `方向键链路必须包含朗读行（menuitemcheckbox），实际：${expected.join(' / ')}`,
+  )
+  assert.deepEqual(disabled, ['导出 Markdown'], '夹具里应恰有一个被禁用、需被跳过的菜单项')
+  assert.equal(
+    expected.at(-1),
+    '朗读',
+    `末项应是朗读（menuitemcheckbox），实际 ${expected.at(-1)}；可导航 ${expected.length}/${all.length}`,
+  )
+
+  assert.equal(focusLabel(), expected[0], '打开菜单后焦点应落在首项')
+
+  const arrowDown = press(card, 'ArrowDown')
+  assert.equal(arrowDown.defaultPrevented, true, '方向键必须被菜单接管（preventDefault）')
+  assert.equal(focusLabel(), expected[1], 'ArrowDown 移到下一项')
+
+  press(card, 'ArrowUp')
+  assert.equal(focusLabel(), expected[0], 'ArrowUp 回到上一项')
+
+  press(card, 'End')
+  assert.equal(focusLabel(), '朗读', 'End 必须落在「朗读」（menuitemcheckbox 也要在方向键链路里）')
+
+  press(card, 'ArrowDown')
+  assert.equal(focusLabel(), expected[0], '朗读上按 ArrowDown 应循环回首项')
+
+  press(card, 'ArrowUp')
+  assert.equal(focusLabel(), '朗读', '首项按 ArrowUp 应循环到末项「朗读」')
+
+  press(card, 'Home')
+  assert.equal(focusLabel(), expected[0], 'Home 跳到首项')
+
+  // 逐项走一遍，确认每个可用项都能到达，且从不落到 disabled 的「导出 Markdown」上。
+  const visited: string[] = [focusLabel()]
+  for (let step = 0; step < expected.length; step++) {
+    press(card, 'ArrowDown')
+    visited.push(focusLabel())
+  }
+  assert.deepEqual(
+    visited,
+    [...expected, expected[0]],
+    'ArrowDown 应逐项经过全部可用项后回到首项',
+  )
+  assert.ok(!visited.includes('导出 Markdown'), '方向键不得停在 disabled 的导出项上')
+
+  // 焦点在卡片本身（还没落到任何项）时按 ArrowUp：有意落末项，与 ContextActionMenu 的
+  // 取模算式（落倒数第二）不同；这条断言把该语义固定下来。
+  focusedHolder.current = card
+  press(card, 'ArrowUp')
+  assert.equal(focusLabel(), '朗读', '焦点在卡片上按 ArrowUp 应落到末项「朗读」')
+
+  const plainKey = press(card, 'a')
+  assert.equal(plainKey.defaultPrevented, false, '非导航键不应被菜单吞掉')
+
+  console.log(
+    `reader-more-menu-anchor: 方向键可导航 ${expected.length}/${all.length}` +
+      `（跳过 disabled：${disabled.join(' / ')}）`,
+  )
+  cleanup()
+}
+proto.focus = originalFocus
+
+// ── 源码契约：速读 / 朗读行的 role，以及方向键选择器不得回退成列举式 ─────────────
 // 这两行由 ReaderScreen 自己拼（不是 ReaderMoreMenuItem）。朗读行在 scripts/reader-startup.test.tsx
 // 的运行时断言里已被覆盖；速读行在那份测试里因 useSpeedRead 被 mock 成 available:false 而不渲染，
 // 所以用源码契约锁定——与 scripts/read-aloud.test.ts、control-text-selection.test.ts 的既有做法一致。
@@ -318,6 +383,21 @@ if (!geometryReady) {
     /aria-checked=\{readAloudBusy\}/,
     '朗读行的开关状态必须经 aria-checked 暴露',
   )
+
+  // 选择器契约：列举式 [role="menuitem"], [role="menuitemradio"] 会漏掉朗读的 menuitemcheckbox，
+  // 这里锁死「必须是前缀匹配，或至少同时列出 menuitemcheckbox」。
+  const menuSource = readFileSync(
+    new URL('../src/components/ReaderMoreMenu.tsx', import.meta.url),
+    'utf8',
+  )
+  const selectorLine = menuSource
+    .split('\n')
+    .find((line) => line.includes('querySelectorAll') && line.includes('menuitem'))
+  assert.ok(selectorLine, 'ReaderMoreMenu 的 moveFocus 必须按角色筛选菜单项')
+  assert.ok(
+    selectorLine.includes('[role^="menuitem"]') || selectorLine.includes('menuitemcheckbox'),
+    `方向键选择器必须用 [role^="menuitem"] 前缀匹配（或显式包含 menuitemcheckbox），实际：${selectorLine.trim()}`,
+  )
 }
 
-console.log('reader-more-menu-anchor: 锚定几何与菜单 ARIA 结构 OK')
+console.log('reader-more-menu-anchor: 锚定几何、方向键导航与菜单 ARIA 结构 OK')
