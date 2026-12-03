@@ -109,6 +109,8 @@ interface RenderOptions {
   withReaderExtras?: boolean
   /** false 时「导出 Markdown」是 disabled：用来验证方向键跳过禁用项。 */
   canExportMarkdown?: boolean
+  /** true 时朗读行 disabled（正文还没就绪）：用来验证方向键同样跳过它。 */
+  readAloudDisabled?: boolean
 }
 
 /**
@@ -116,7 +118,7 @@ interface RenderOptions {
  * 挂载后再补矩形就赶不上了（那正是测试 DOM 里卡片停在 visibility:hidden 的原因）。
  */
 async function renderMenu(rect: TriggerRect, options: RenderOptions = {}) {
-  const { withReaderExtras = false, canExportMarkdown = true } = options
+  const { withReaderExtras = false, canExportMarkdown = true, readAloudDisabled = false } = options
   const trigger = window.document.createElement('button')
   window.document.body.appendChild(trigger)
   const rectStubbed = stubRect(trigger, rect)
@@ -132,7 +134,13 @@ async function renderMenu(rect: TriggerRect, options: RenderOptions = {}) {
         React.createElement('button', { type: 'button', role: 'menuitem', key: 'speed-read' }, '速读'),
         React.createElement(
           'button',
-          { type: 'button', role: 'menuitemcheckbox', 'aria-checked': false, key: 'read-aloud' },
+          {
+            type: 'button',
+            role: 'menuitemcheckbox',
+            'aria-checked': false,
+            disabled: readAloudDisabled,
+            key: 'read-aloud',
+          },
           '朗读',
         ),
       )
@@ -251,7 +259,70 @@ for (const viewportWidth of [430, 390, 320, 300]) {
   cleanup()
 }
 
-// ── 键盘方向键：ArrowUp/ArrowDown 循环、Home/End 跳首尾、跳过 disabled ──────────
+// ── 几何契约（可证伪版）：按钮在视口中部，"贴按钮"与"贴视口右边"必须能区分 ──────
+// 上面四档的按钮右沿都是 vw-13，与贴边约束 VIEWPORT_EDGE_PX=12 只差 1px，恰好落在断言的
+// 1px 容差内——于是「右边缘贴按钮」和「右边缘贴视口」在数值上重合，把组件改成纯视口夹取
+// （完全不读按钮位置）测试也抓不到。这条用例把按钮挪到视口中部，让两种语义产生几十像素的
+// 差异：只有真的按按钮对齐才能过。
+for (const { viewportWidth, triggerRight, label } of [
+  { viewportWidth: 430, triggerRight: 300, label: '430px 宽屏中部' },
+  { viewportWidth: 390, triggerRight: 300, label: '390px 窄屏中部' },
+]) {
+  const viewportHeight = 844
+  const triggerBottom = 57
+  const width = Math.min(MENU_WIDTH_PX, viewportWidth - VIEWPORT_EDGE_PX * 2)
+
+  // 前提：按钮得离视口右边足够远，否则贴边约束会重新吞掉差异。
+  assert.ok(
+    triggerRight >= width + VIEWPORT_EDGE_PX,
+    `${label}：夹具前提不成立——按钮右沿 ${triggerRight} 太靠右，贴边约束会掩盖贴按钮语义`,
+  )
+  assert.ok(
+    viewportWidth - triggerRight > 1,
+    `${label}：夹具前提不成立——按钮右沿与视口右边只差 ${viewportWidth - triggerRight}px，无法区分两种语义`,
+  )
+
+  const rect: TriggerRect = {
+    left: triggerRight - 44,
+    top: triggerBottom - 44,
+    right: triggerRight,
+    bottom: triggerBottom,
+  }
+  const viewportInjected = setViewport(viewportWidth, viewportHeight)
+  const { card, rectStubbed, cleanup } = await renderMenu(rect)
+
+  if (!viewportInjected || !rectStubbed) {
+    skipOrFail(`无法注入 ${label} 的视口/按钮矩形，几何断言无法执行`)
+    cleanup()
+    continue
+  }
+
+  const style = card.style
+  const left = Number.parseFloat(style.left)
+  const top = Number.parseFloat(style.top)
+  const actualWidth = Number.parseFloat(style.width)
+
+  assert.equal(style.visibility, 'visible', `${label}：定位完成后卡片必须可见`)
+  assert.ok(
+    Math.abs(left + actualWidth - triggerRight) <= 1,
+    `${label}：右边缘应贴合按钮右边缘 ${triggerRight}，实际 ${left + actualWidth}`,
+  )
+  // 反向对照：这条把「贴视口右边」（= vw-12）显式排除掉，免得又退回不可证伪的状态。
+  assert.ok(
+    Math.abs(left + actualWidth - (viewportWidth - VIEWPORT_EDGE_PX)) > 1,
+    `${label}：右边缘不得贴视口右边（${viewportWidth - VIEWPORT_EDGE_PX}），实际 ${left + actualWidth}`,
+  )
+  assert.ok(
+    top >= triggerBottom,
+    `${label}：菜单必须从按钮下方展开（top=${top}，按钮 bottom=${triggerBottom}）`,
+  )
+  assert.ok(left >= 0, `${label}：left 不得为负（${left}）`)
+  assert.ok(
+    left + actualWidth <= viewportWidth,
+    `${label}：右边缘不得溢出视口（${left + actualWidth} > ${viewportWidth}）`,
+  )
+  cleanup()
+}
 // linkedom 的 focus() 不更新 document.activeElement，但会真的调用 focus；
 // 因此这里拦截 focus 记录目标，并自建 activeElement 还原键盘移动轨迹。
 const focusedHolder: { current: HTMLElement | null } = { current: null }
@@ -353,6 +424,52 @@ function press(card: HTMLElement, key: string) {
   )
   cleanup()
 }
+
+{
+  // 朗读行 disabled（正文还没就绪时的真实路径）：方向键必须同样跳过它，
+  // 而不是把焦点停在一个按不动的项上。
+  const { card, cleanup } = await renderMenu(DEFAULT_RECT, {
+    withReaderExtras: true,
+    readAloudDisabled: true,
+  })
+
+  const all = Array.from(card.querySelectorAll<HTMLButtonElement>(NAV_ITEM_SELECTOR))
+  const enabled = all.filter((item) => !item.disabled).map((item) => (item.textContent ?? '').trim())
+  const disabled = all.filter((item) => item.disabled).map((item) => (item.textContent ?? '').trim())
+
+  assert.ok(disabled.includes('朗读'), '夹具前提：朗读行此刻应当是 disabled')
+  assert.ok(!enabled.includes('朗读'), 'disabled 的朗读行不应出现在可导航项里')
+  assert.equal(enabled.at(-1), '速读', `朗读 disabled 后末项应回落到速读，实际 ${enabled.at(-1)}`)
+
+  assert.equal(focusLabel(), enabled[0], '打开菜单后焦点仍落在首项')
+  press(card, 'End')
+  assert.equal(focusLabel(), '速读', '朗读 disabled 时 End 应落在速读，不得停在朗读上')
+
+  press(card, 'ArrowDown')
+  assert.equal(focusLabel(), enabled[0], '速读上 ArrowDown 应循环回首项')
+
+  press(card, 'ArrowUp')
+  assert.equal(focusLabel(), '速读', '首项 ArrowUp 应循环到末项速读')
+
+  const visited: string[] = []
+  for (let step = 0; step < enabled.length; step++) {
+    press(card, 'ArrowDown')
+    visited.push(focusLabel())
+  }
+  assert.ok(!visited.includes('朗读'), '方向键不得停在 disabled 的朗读项上')
+  assert.deepEqual(
+    [...new Set(visited)].sort(),
+    [...enabled].sort(),
+    '走完一圈应恰好经过全部可用项（含速读、不含朗读）',
+  )
+  assert.equal(focusLabel(), '速读', '从速读出发走满一圈应回到速读')
+
+  console.log(
+    `reader-more-menu-anchor: 朗读 disabled 时可导航 ${enabled.length}/${all.length}` +
+      `（跳过 disabled：${disabled.join(' / ')}）`,
+  )
+  cleanup()
+}
 proto.focus = originalFocus
 
 // ── 源码契约：速读 / 朗读行的 role，以及方向键选择器不得回退成列举式 ─────────────
@@ -386,17 +503,39 @@ proto.focus = originalFocus
 
   // 选择器契约：列举式 [role="menuitem"], [role="menuitemradio"] 会漏掉朗读的 menuitemcheckbox，
   // 这里锁死「必须是前缀匹配，或至少同时列出 menuitemcheckbox」。
+  //
+  // 定位方式：先按函数名 `const moveFocus` 找到起点，再用花括号配对切出整个函数体，
+  // 只在这段切片里找 querySelectorAll。旧写法是「取全文第一行同时含 querySelectorAll 与
+  // menuitem 的行」——一旦 moveFocus 之前新增同类查询就会静默盯错行，等于没有约束。
   const menuSource = readFileSync(
     new URL('../src/components/ReaderMoreMenu.tsx', import.meta.url),
     'utf8',
   )
-  const selectorLine = menuSource
+  const moveFocusSource = (() => {
+    const anchor = menuSource.indexOf('const moveFocus')
+    assert.ok(anchor >= 0, 'ReaderMoreMenu 应当有 const moveFocus 定义')
+    const open = menuSource.indexOf('{', menuSource.indexOf('=>', anchor))
+    assert.ok(open > anchor, 'moveFocus 应当是带函数体的箭头函数')
+    let depth = 0
+    for (let index = open; index < menuSource.length; index++) {
+      const char = menuSource[index]
+      if (char === '{') depth++
+      else if (char === '}' && --depth === 0) return menuSource.slice(anchor, index + 1)
+    }
+    return assert.fail('moveFocus 的花括号没有配平，无法切出函数体')
+  })()
+  const selectorCall = moveFocusSource
     .split('\n')
     .find((line) => line.includes('querySelectorAll') && line.includes('menuitem'))
-  assert.ok(selectorLine, 'ReaderMoreMenu 的 moveFocus 必须按角色筛选菜单项')
+  assert.ok(selectorCall, 'moveFocus 内部必须按角色筛选菜单项（querySelectorAll + menuitem）')
   assert.ok(
-    selectorLine.includes('[role^="menuitem"]') || selectorLine.includes('menuitemcheckbox'),
-    `方向键选择器必须用 [role^="menuitem"] 前缀匹配（或显式包含 menuitemcheckbox），实际：${selectorLine.trim()}`,
+    selectorCall.includes('[role^="menuitem"]') || selectorCall.includes('menuitemcheckbox'),
+    `方向键选择器必须用 [role^="menuitem"] 前缀匹配（或显式包含 menuitemcheckbox），实际：${selectorCall.trim()}`,
+  )
+  // 反向对照：确认切出来的确实是 moveFocus 本体，而不是别的函数。
+  assert.ok(
+    moveFocusSource.includes('ArrowDown') && moveFocusSource.includes('items[next]?.focus()'),
+    '按函数名切出的切片应当是 moveFocus 本体（含方向键判定与 focus 调用）',
   )
 }
 
