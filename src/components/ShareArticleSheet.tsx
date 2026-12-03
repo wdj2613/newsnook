@@ -1,3 +1,4 @@
+import { useEffect } from 'react'
 import { Copy, Share2, X } from 'lucide-react'
 
 import { openContentLink } from '../features/browser/browserOpen'
@@ -29,6 +30,7 @@ const SHEET_PRIMARY_CLASS =
 /**
  * 分享预览：先在应用内按现有 paper 主题排一张卡片，确认后再调系统面板。
  * 卡片只用主题变量着色，明暗与配色方案都跟着 data-scheme 走。
+ * 呈现为居中对话框：不再从屏幕底部升起，Esc / 点遮罩 / 系统返回都能关。
  */
 export function ShareArticleSheet({
   open,
@@ -43,25 +45,38 @@ export function ShareArticleSheet({
   onShare,
   onCopy,
 }: Props) {
+  useEffect(() => {
+    if (!open) return
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') onClose()
+    }
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
+  }, [onClose, open])
+
   if (!open) return null
 
   const time = articleRelativeTime({ publishedAt, hasRealDate })
 
   return (
-    <div className="absolute inset-0 z-50 flex flex-col justify-end" data-no-page-tap>
+    <div
+      className="absolute inset-0 z-50 flex items-center justify-center p-4"
+      style={{ paddingTop: 'max(var(--sat) + 12px, 16px)', paddingBottom: 'max(var(--sab) + 12px, 16px)' }}
+      data-no-page-tap
+    >
       <button
         type="button"
         aria-label="关闭分享卡片"
-        className="min-h-0 flex-1 bg-ink/40"
+        className="absolute inset-0 bg-ink/40"
         onClick={onClose}
       />
       <div
         role="dialog"
+        aria-modal="true"
         aria-label="分享文章"
-        className="shrink-0 border-t border-haze bg-ink pt-3"
-        style={{ paddingBottom: 'calc(var(--sab) + 12px)' }}
+        className="relative z-10 flex max-h-full w-full max-w-md flex-col overflow-hidden rounded-2xl border border-haze bg-ink-raised shadow-[var(--shadow-lift)]"
       >
-        <div className="page-x mx-auto w-full max-w-3xl space-y-3">
+        <div className="page-x scroll-hidden min-h-0 w-full space-y-3 overflow-y-auto overscroll-contain pt-3 pb-3">
           <div className="flex items-center justify-between gap-2">
             <span className="font-body text-label tracking-[0.16em] text-paper-faint">
               分享这篇

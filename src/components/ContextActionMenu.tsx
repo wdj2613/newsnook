@@ -129,9 +129,9 @@ export function ContextActionMenu({
         }}
       >
         <div className="border-b border-haze/70 px-2.5 py-2">
-          <p className="truncate text-meta font-medium text-paper">{title}</p>
+          <p className="truncate whitespace-nowrap text-meta font-medium text-paper">{title}</p>
           {caption && (
-            <p className="mt-0.5 truncate font-mono text-label tracking-wide text-paper-faint">
+            <p className="mt-0.5 truncate whitespace-nowrap font-mono text-label tracking-wide text-paper-faint">
               {caption}
             </p>
           )}
@@ -159,7 +159,7 @@ export function ContextActionMenu({
                 strokeWidth={1.7}
                 className={tone === 'accent' ? 'text-cinnabar-soft' : undefined}
               />
-              <span className="min-w-0 flex-1 truncate">{label}</span>
+              <span className="min-w-0 flex-1 truncate whitespace-nowrap">{label}</span>
             </button>
           ))}
         </div>

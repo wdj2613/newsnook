@@ -174,7 +174,6 @@ function WatchSourceSheet({
         aria-labelledby="sw-source-title"
         onClick={(event) => event.stopPropagation()}
       >
-        <div className="sw-modal-grip" aria-hidden="true" />
         <div className="sw-modal-heading">
           <div>
             <h2 id="sw-source-title" className="sw-modal-title">{source.name}</h2>

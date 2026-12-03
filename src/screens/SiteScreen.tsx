@@ -108,6 +108,16 @@ export const SiteScreen = memo(function SiteScreen({
     return true
   })
 
+  // 桌面 / 网页端用 Esc 关闭同一弹层，和系统返回键等价。
+  useEffect(() => {
+    if (!siteSheetOpen) return
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setSiteSheetOpen(false)
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [siteSheetOpen])
+
   useEffect(() => {
     setQuery('')
     setSearchActive(false)
@@ -696,36 +706,32 @@ export const SiteScreen = memo(function SiteScreen({
         )}
       </main>
 
-      {/* 快捷切换站点底栏抽屉 (Site Switcher Bottom Sheet / Dialog) */}
+      {/* 快捷切换站点：居中对话框 */}
       {siteSheetOpen &&
         createPortal(
           <div
-            className="fixed inset-0 z-[90] flex items-end justify-center md:items-center p-0 md:p-6"
+            className="fixed inset-0 z-[90] flex items-center justify-center p-4"
+            style={{
+              paddingTop: 'max(var(--sat, 0px) + 12px, 16px)',
+              paddingBottom: 'max(var(--sab, 0px) + 12px, 16px)',
+            }}
             role="presentation"
           >
             {/* 遮罩 */}
             <button
               type="button"
               aria-label="关闭站点切换"
-              className="absolute inset-0 bg-canvas/60 transition-opacity"
+              className="absolute inset-0 bg-canvas/60"
               onClick={() => setSiteSheetOpen(false)}
             />
 
-            {/* 抽屉卡片主体 */}
+            {/* 对话框卡片主体 */}
             <div
               role="dialog"
               aria-modal="true"
               aria-labelledby={sheetTitleId}
-              className="preset-switcher-sheet relative z-10 flex max-h-[min(88vh,680px)] w-full max-w-lg flex-col overflow-hidden rounded-t-3xl md:rounded-2xl border border-haze/90 bg-ink-raised shadow-lg"
-              style={{
-                paddingBottom: 'calc(var(--sab, 0px) + 14px)',
-              }}
+              className="preset-switcher-sheet relative z-10 flex max-h-full w-full max-w-lg flex-col overflow-hidden rounded-2xl border border-haze/90 bg-ink-raised shadow-[var(--shadow-lift)]"
             >
-              {/* 顶部把手指示器 */}
-              <div className="flex shrink-0 justify-center pt-2.5 pb-1 md:hidden" aria-hidden>
-                <span className="h-1 w-10 rounded-full bg-haze" />
-              </div>
-
               {/* 头部标题与管理入口 */}
               <div className="page-x flex shrink-0 items-center justify-between gap-3 border-b border-haze/50 pt-3 pb-3">
                 <div className="flex min-w-0 items-center gap-2.5">

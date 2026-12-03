@@ -196,12 +196,17 @@ export function PresetSwitcher({
   }
 
   // 不用 backdrop-blur：全屏毛玻璃在 Android WebView 上会强制栅格化整页信息流，
-  // 打开时常卡数百毫秒～1s+。半透明遮罩 + 轻位移入场即可，兼容 Chrome 69。
+  // 打开时常卡数百毫秒～1s+。半透明遮罩 + 淡入即可，兼容 Chrome 69。
+  // 弹层统一为居中对话框（不再从底部升起），最大高度同时扣掉上下安全区。
   const sheet =
     open &&
     createPortal(
       <div
-        className="fixed inset-0 z-[80] flex items-end justify-center md:items-center p-0 md:p-6"
+        className="fixed inset-0 z-[80] flex items-center justify-center p-4"
+        style={{
+          paddingTop: 'max(var(--sat, 0px) + 12px, 16px)',
+          paddingBottom: 'max(var(--sab, 0px) + 12px, 16px)',
+        }}
         role="presentation"
       >
         <button
@@ -215,15 +220,8 @@ export function PresetSwitcher({
           role="dialog"
           aria-modal="true"
           aria-labelledby={titleId}
-          className="preset-switcher-sheet relative z-10 flex max-h-[min(88vh,680px)] w-full max-w-lg flex-col overflow-hidden rounded-t-3xl md:rounded-2xl border border-haze/90 bg-ink-raised shadow-lg"
-          style={{
-            paddingBottom: 'calc(var(--sab, 0px) + 14px)',
-          }}
+          className="preset-switcher-sheet relative z-10 flex max-h-full w-full max-w-lg flex-col overflow-hidden rounded-2xl border border-haze/90 bg-ink-raised shadow-[var(--shadow-lift)]"
         >
-          <div className="flex shrink-0 justify-center pt-2.5 pb-1 md:hidden" aria-hidden>
-            <span className="h-1 w-10 rounded-full bg-haze" />
-          </div>
-
           <div className="page-x flex shrink-0 items-center justify-between gap-3 pt-3 pb-3 border-b border-haze/50">
             <div className="flex min-w-0 items-center gap-2.5">
               <div className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-cinnabar/15 text-cinnabar">

@@ -24,9 +24,9 @@ interface Props {
 }
 
 /**
- * 译文呈现方式底部抽屉面板（Bottom Sheet）：
- * 全面适配移动端真机屏幕宽度与单手触达，带有实体不透明背景与毛玻璃遮罩，
- * 彻底杜绝文字重叠穿透与屏幕左侧溢出裁切问题。
+ * 译文呈现方式：居中对话框。
+ * 弹层统一从屏幕中间出现（不再从下方升起），内容自身滚动，
+ * 最大高度扣掉顶部/底部安全区，长文案不会溢出到状态栏或手势条。
  */
 export const ReaderTranslationMenu = memo(function ReaderTranslationMenu({
   open,
@@ -95,26 +95,24 @@ export const ReaderTranslationMenu = memo(function ReaderTranslationMenu({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex flex-col justify-end"
+      className="fixed inset-0 z-50 flex items-center justify-center p-4"
+      style={{ paddingTop: 'max(var(--sat) + 12px, 16px)', paddingBottom: 'max(var(--sab) + 12px, 16px)' }}
       data-no-page-tap
       role="dialog"
       aria-modal="true"
       aria-label="译文显示方式"
     >
-      {/* 遮罩背景：半透明毛玻璃，点击任意空白区域关闭菜单 */}
+      {/* 遮罩背景：半透明，点击任意空白区域关闭菜单 */}
       <button
         type="button"
         aria-label="关闭翻译菜单"
-        className="min-h-0 flex-1 bg-canvas/60 backdrop-blur-xs transition-opacity animate-in fade-in duration-200"
+        className="absolute inset-0 bg-canvas/60 backdrop-blur-xs"
         onClick={onClose}
       />
 
-      {/* 底部面板：实体不透明背景，杜绝正文文字穿透；圆角与内边距贴合系统安全区 */}
-      <div
-        className="w-full shrink-0 border-t border-haze bg-ink shadow-2xl transition-transform animate-in slide-in-from-bottom-6 duration-200"
-        style={{ paddingBottom: 'calc(var(--sab) + 16px)' }}
-      >
-        <div className="page-x mx-auto w-full max-w-lg pt-4 pb-2 space-y-3">
+      {/* 居中对话框：实体不透明背景，杜绝正文文字穿透；内容自身滚动 */}
+      <div className="relative z-10 flex max-h-full w-full max-w-lg flex-col overflow-hidden rounded-2xl border border-haze bg-ink-raised shadow-[var(--shadow-lift)]">
+        <div className="page-x scroll-hidden min-h-0 w-full space-y-3 overflow-y-auto overscroll-contain pt-4 pb-4">
           {/* 顶栏：标题与关闭按钮 */}
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2.5 text-paper">

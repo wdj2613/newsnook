@@ -626,9 +626,9 @@ export function BrowserAgentPanel({tabId,tabs,sheetRef,minimized,onMinimize,onNe
       </div>}
     </>}
     </div>
-    {(approval||closePrompt)&&<div className="absolute inset-0 z-30 flex items-end justify-center bg-ink/40 px-4 pb-[calc(var(--sab)+18px)]" role="presentation">
+    {(approval||closePrompt)&&<div className="absolute inset-0 z-30 flex items-center justify-center bg-ink/40 p-4" role="presentation">
       <div ref={dialogRef} role="alertdialog" tabIndex={-1} aria-modal="true" aria-labelledby="agent-confirm-title" aria-describedby="agent-confirm-reason"
-        className="max-h-[calc(100dvh-64px)] w-full max-w-md overflow-y-auto overscroll-contain rounded-[19px] border border-haze bg-ink-raised p-5 shadow-lg">
+        className="max-h-full w-full max-w-md overflow-y-auto overscroll-contain rounded-2xl border border-haze bg-ink-raised p-5 shadow-[var(--shadow-lift)]">
         <h3 id="agent-confirm-title" className="text-heading font-semibold">{approval?'确认网页操作':'停止当前任务？'}</h3>
         <p id="agent-confirm-reason" className="mt-2 whitespace-pre-wrap break-words text-ui leading-[1.65] text-paper-muted">{approval?.reason||'关闭后任务将停止。收起面板可保留任务。'}</p>
         {approval?.target&&<p className="mt-2 break-words text-ui leading-relaxed">{approval.target}</p>}

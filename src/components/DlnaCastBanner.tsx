@@ -40,6 +40,16 @@ export function DlnaCastBanner() {
     return true
   })
 
+  // 桌面 / 网页端用 Esc 关闭遥控器弹层，和系统返回键等价。
+  useEffect(() => {
+    if (!open) return
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setOpen(false)
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [open])
+
   useEffect(() => {
     if (!isDlnaCastAvailable()) return
     void restoreActiveDlnaCast()
@@ -143,7 +153,11 @@ export function DlnaCastBanner() {
         <div
           data-theme="dark"
           data-no-page-tap=""
-          className="fixed inset-0 z-[130] flex items-end justify-center bg-canvas/65 backdrop-blur-sm md:items-center md:p-4"
+          className="fixed inset-0 z-[130] flex items-center justify-center bg-canvas/65 backdrop-blur-sm p-4"
+          style={{
+            paddingTop: 'max(var(--sat, 0px) + 12px, 16px)',
+            paddingBottom: 'max(var(--sab, 0px) + 12px, 16px)',
+          }}
           role="presentation"
           onClick={() => setOpen(false)}
         >
@@ -151,8 +165,7 @@ export function DlnaCastBanner() {
             role="dialog"
             aria-modal="true"
             aria-label="投屏遥控器"
-            className="w-full max-w-md overflow-hidden rounded-t-3xl border border-haze bg-ink-raised text-paper shadow-2xl md:rounded-3xl"
-            style={{ paddingBottom: 'calc(var(--sab, 0px) + 12px)' }}
+            className="flex max-h-full w-full max-w-md flex-col overflow-hidden rounded-2xl border border-haze bg-ink-raised text-paper shadow-[var(--shadow-lift)]"
             onClick={(event) => event.stopPropagation()}
           >
             <div className="flex items-center gap-3 border-b border-haze/60 px-4 py-3">
@@ -175,7 +188,7 @@ export function DlnaCastBanner() {
               </button>
             </div>
 
-            <div className="px-5 py-5">
+            <div className="scroll-hidden min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 py-5">
               <div className="mb-4 rounded-2xl border border-paper/10 bg-paper/5 px-3.5 py-3">
                 <div className="text-meta font-medium text-paper/90">{modeLabel}</div>
                 <p className="mt-1 text-meta leading-relaxed text-paper/55">

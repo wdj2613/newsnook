@@ -569,8 +569,7 @@ html[data-scheme='buer'] .browser-workspace svg.lucide[fill='none'] { fill: none
 .browser-bookmark-open { display: grid; grid-template-columns: 34px minmax(0, 1fr); grid-gap: 12px; align-items: center; padding-right: 8px; }
 .browser-delete-button { color: var(--color-paper-muted); }
 
-.browser-sheet { display: flex; flex-direction: column; width: 100%; max-width: 680px; max-height: 85%; overflow: hidden; padding-bottom: 12px; border-top: 1px solid var(--color-haze); border-radius: 24px 24px 0 0; background: var(--color-ink-raised); outline: none; animation: browser-sheet-enter 220ms var(--ease-ink) both; }
-.browser-sheet-handle { width: 36px; height: 4px; flex-shrink: 0; margin: 10px auto 0; border-radius: 4px; background: var(--color-haze); }
+.browser-sheet { display: flex; flex-direction: column; width: 100%; max-width: 560px; max-height: 100%; overflow: hidden; padding-bottom: 12px; border: 1px solid var(--color-haze); border-radius: 20px; background: var(--color-ink-raised); box-shadow: var(--shadow-lift); outline: none; animation: browser-sheet-enter 200ms var(--ease-ink) both; }
 .browser-sheet-header { display: flex; align-items: center; flex-shrink: 0; min-height: 58px; padding: 4px 12px 4px 18px; }
 .browser-sheet-header h2 { min-width: 0; flex: 1; margin-right: 10px; }
 .browser-sheet-content { min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 0 16px 8px; }
@@ -651,8 +650,7 @@ html[data-scheme='buer'] .browser-workspace svg.lucide[fill='none'] { fill: none
 .browser-tools-grid > button > span:last-child { font-size: 14.0px; line-height: 1.5; }
 .browser-tools-grid > button svg { stroke-width: 1.8; }
 /* Keep sheets bounded on WebView versions without dvh or max(). */
-.browser-script-manager { max-height: 93vh; padding-bottom: 1.25rem; }
-@supports (height: 100dvh) { .browser-script-manager { max-height: 93dvh; } }
+.browser-script-manager { max-height: 100%; padding-bottom: 1.25rem; }
 @supports (padding-bottom: max(1px, 0px)) {
   .browser-script-manager { padding-bottom: max(1.25rem, var(--sab, 0px)); }
   .browser-sheet { padding-bottom: max(var(--sab, 0px), 12px); }
@@ -685,7 +683,7 @@ html[data-scheme='buer'] .browser-workspace svg.lucide[fill='none'] { fill: none
   to { stroke-dashoffset: -74.5; }
 }
 @keyframes browser-spin { to { transform: rotate(360deg); } }
-@keyframes browser-sheet-enter { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes browser-sheet-enter { from { opacity: 0; } to { opacity: 1; } }
 @keyframes browser-panel-enter { from { opacity: 0; } to { opacity: 1; } }
 @media (min-width: 600px) {
   .browser-provider-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }

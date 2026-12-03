@@ -499,24 +499,27 @@ html .sw-feed-bleed .editorial-article-item[data-read='true'] .editorial-card-su
   inset: 0;
   z-index: 100;
   display: flex;
-  align-items: flex-end;
+  align-items: center;
   justify-content: center;
+  padding: 16px;
+  padding-top: max(calc(var(--sat, 0px) + 12px), 16px);
+  padding-bottom: max(calc(var(--sab, 0px) + 12px), 16px);
   background: rgb(0 0 0 / .56);
 }
 .sw-modal {
   width: 100%;
   max-width: 540px;
-  border-radius: 23px 23px 0 0;
+  max-height: 100%;
+  border-radius: 20px;
   background: var(--paper-surface, var(--tone-ink-raised));
   color: var(--paper-text, var(--tone-paper));
   border: 1px solid var(--paper-stroke, var(--tone-haze));
-  padding: 10px 21px calc(var(--sab, 0px) + 20px);
-  max-height: 87vh;
+  box-shadow: var(--shadow-lift);
+  padding: 21px;
   overflow-y: auto;
-  animation: sw-sheet-enter 270ms cubic-bezier(.2,.8,.2,1);
+  animation: sw-dialog-enter 200ms ease-out;
 }
-@keyframes sw-sheet-enter { from { transform: translateY(22px); opacity: .8; } to { transform: translateY(0); opacity: 1; } }
-.sw-modal-grip { width: 34px; height: 4px; border-radius: 5px; background: var(--paper-stroke, var(--tone-haze)); margin: 0 auto 22px; }
+@keyframes sw-dialog-enter { from { opacity: .85; } to { opacity: 1; } }
 .sw-modal-heading { display: flex; align-items: flex-start; gap: 15px; justify-content: space-between; }
 .sw-modal-title { margin: 0; font-size: 22.0px; line-height: 1.35; font-weight: 680; letter-spacing: -.025em; overflow-wrap: anywhere; }
 .sw-modal-subtitle { font-size: 14.0px; color: var(--paper-muted, var(--tone-paper-muted)); line-height: 1.6; margin: 7px 0 0; }
@@ -533,8 +536,6 @@ html .sw-feed-bleed .editorial-article-item[data-read='true'] .editorial-card-su
 .sw-modal-done { min-width: 126px; }
 .sw-text-destructive { color: var(--paper-muted, var(--tone-paper-muted)); font-size: 14.0px; padding: 11px 5px; }
 @media (min-width: 780px) {
-  .sw-modal-layer { align-items: center; padding: 18px; }
-  .sw-modal { border-radius: 21px; padding-bottom: 24px; }
   .sw-page { padding-top: 32px; }
 }
 @media (max-width: 360px) {

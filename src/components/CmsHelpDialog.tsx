@@ -51,32 +51,28 @@ export const CmsHelpDialog = memo(function CmsHelpDialog({
 
   return createPortal(
     <div
-      className="fixed inset-0 z-[100] flex items-end justify-center md:items-center p-0 md:p-6"
+      className="fixed inset-0 z-[100] flex items-center justify-center p-4"
+      style={{
+        paddingTop: 'max(var(--sat, 0px) + 12px, 16px)',
+        paddingBottom: 'max(var(--sab, 0px) + 12px, 16px)',
+      }}
       role="presentation"
     >
       {/* 半透明遮罩，点击关闭 */}
       <button
         type="button"
         aria-label="关闭说明弹窗"
-        className="absolute inset-0 bg-canvas/65 transition-opacity animate-in fade-in duration-200"
+        className="absolute inset-0 bg-canvas/65"
         onClick={onClose}
       />
 
-      {/* 弹窗主体容器 */}
+      {/* 居中对话框主体 */}
       <div
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
-        className="relative z-10 flex max-h-[min(90vh,700px)] w-full max-w-lg flex-col overflow-hidden rounded-t-3xl md:rounded-2xl border border-haze/90 bg-ink-raised shadow-2xl"
-        style={{
-          paddingBottom: 'calc(var(--sab, 0px) + 12px)',
-        }}
+        className="relative z-10 flex max-h-full w-full max-w-lg flex-col overflow-hidden rounded-2xl border border-haze/90 bg-ink-raised shadow-[var(--shadow-lift)]"
       >
-        {/* 移动端顶部拉手把 */}
-        <div className="flex shrink-0 justify-center pt-2.5 pb-1 md:hidden" aria-hidden>
-          <span className="h-1 w-10 rounded-full bg-haze" />
-        </div>
-
         {/* 头部标题与关闭按钮 */}
         <div className="page-x flex shrink-0 items-center justify-between gap-3 border-b border-haze/50 pt-3 pb-3">
           <div className="flex min-w-0 items-center gap-2.5">
@@ -265,7 +261,7 @@ export const CmsHelpDialog = memo(function CmsHelpDialog({
         </div>
 
         {/* 底部操作按钮 */}
-        <div className="page-x flex shrink-0 items-center gap-2 border-t border-haze/50 pt-3">
+        <div className="page-x flex shrink-0 items-center gap-2 border-t border-haze/50 pt-3 pb-3">
           <button
             type="button"
             onClick={onClose}

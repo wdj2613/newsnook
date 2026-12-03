@@ -865,11 +865,14 @@ export function ImageLightbox({ src, actionSrc, alt = '', onClose, onPrevious, o
       </div>
 
       {menuOpen && (
-        <div className="absolute inset-0 z-20 flex flex-col justify-end bg-ink/55">
+        <div
+          className="absolute inset-0 z-20 flex items-center justify-center p-4"
+          style={{ paddingTop: 'max(var(--sat) + 12px, 16px)', paddingBottom: 'max(var(--sab) + 12px, 16px)' }}
+        >
           <button
             type="button"
             aria-label="关闭菜单"
-            className="min-h-0 flex-1"
+            className="absolute inset-0 bg-ink/55"
             onClick={() => {
               if (busy) return
               setMenuOpen(false)
@@ -877,7 +880,10 @@ export function ImageLightbox({ src, actionSrc, alt = '', onClose, onPrevious, o
             }}
           />
           <div
-            className="border-t border-haze bg-ink-raised px-4 pt-3 safe-pb-16"
+            role="dialog"
+            aria-modal="true"
+            aria-label="图片操作菜单"
+            className="relative z-10 max-h-full w-full max-w-sm overflow-y-auto overscroll-contain rounded-2xl border border-haze bg-ink-raised px-4 py-4 shadow-[var(--shadow-lift)]"
           >
             <p className={'mb-3 ' + (browserMode ? 'text-ui text-paper-muted' : 'font-body text-label tracking-[0.16em] text-paper-faint')}>图片操作</p>
             <div className="grid gap-2">

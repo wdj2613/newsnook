@@ -35,10 +35,9 @@ export function BrowserSiteIcon({url, name, size = 'normal', allowRemote = true}
 
 export function BrowserSheet({title, children, onClose}: {title: string; children: ReactNode; onClose: () => void}) {
   const section = useBrowserDialogFocus<HTMLElement>()
-  return <div className="browser-overlay absolute inset-0 z-50 flex items-end justify-center bg-canvas/50" role="presentation" onClick={onClose}>
+  return <div className="browser-overlay absolute inset-0 z-50 flex items-center justify-center bg-canvas/50 p-4" role="presentation" onClick={onClose}>
     <section ref={section} tabIndex={-1} role="dialog" aria-modal="true" aria-label={title}
       className="browser-sheet" onClick={event => event.stopPropagation()}>
-      <div className="browser-sheet-handle" aria-hidden="true"/>
       <header className="browser-sheet-header">
         <h2>{title}</h2>
         <BrowserIconButton label={'关闭' + title} onClick={onClose}><X size={20} strokeWidth={1.8}/></BrowserIconButton>

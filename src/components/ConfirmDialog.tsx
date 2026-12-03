@@ -75,7 +75,11 @@ export function OptionPickerDialog<T extends string>({
 
   return createPortal(
     <div
-      className="fixed inset-0 z-[60] flex items-end justify-center bg-canvas/60 p-0 backdrop-blur-sm md:items-center md:p-4"
+      className="fixed inset-0 z-[60] flex items-center justify-center bg-canvas/60 p-4 backdrop-blur-sm"
+      style={{
+        paddingTop: 'max(var(--sat, 0px) + 12px, 16px)',
+        paddingBottom: 'max(var(--sab, 0px) + 12px, 16px)',
+      }}
       role="presentation"
       onClick={onCancel}
     >
@@ -83,13 +87,9 @@ export function OptionPickerDialog<T extends string>({
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
-        className="flex max-h-[min(78vh,520px)] w-full max-w-sm flex-col overflow-hidden rounded-t-3xl border border-haze bg-ink-raised shadow-2xl md:rounded-2xl"
-        style={{ paddingBottom: 'calc(var(--sab, 0px) + 12px)' }}
+        className="flex max-h-full w-full max-w-sm flex-col overflow-hidden rounded-2xl border border-haze bg-ink-raised shadow-[var(--shadow-lift)]"
         onClick={(event) => event.stopPropagation()}
       >
-        <div className="flex shrink-0 justify-center pt-2.5 pb-1 md:hidden" aria-hidden>
-          <span className="h-1 w-10 rounded-full bg-haze" />
-        </div>
         <h3
           id={titleId}
           className="shrink-0 border-b border-haze/50 px-5 pt-3 pb-3 font-display text-heading font-medium text-paper"
@@ -244,11 +244,22 @@ export function ConfirmDialog({
     onCancel()
     return true
   })
+
+  // Esc 与系统返回、点遮罩三路等价；桌面端不再只能靠点按钮退出。
+  useEffect(() => {
+    if (!open) return
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') onCancel()
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [open, onCancel])
+
   if (!open) return null
 
   return (
     <div
-      className={placement === 'bottom' ? 'history-archive-sheet-backdrop fixed inset-0 z-[60] flex items-end justify-center bg-canvas/60' : 'fixed inset-0 z-[60] flex items-center justify-center bg-canvas/60 p-4 backdrop-blur-sm'}
+      className="fixed inset-0 z-[60] flex items-center justify-center bg-canvas/60 p-4 backdrop-blur-sm"
       role="presentation"
       onClick={onCancel}
     >
@@ -256,19 +267,26 @@ export function ConfirmDialog({
         role="dialog"
         aria-modal="true"
         aria-labelledby="ink-confirm-title"
-        className={placement === 'bottom' ? 'history-archive-sheet-panel w-full' : 'w-full max-w-sm rounded-2xl border border-haze bg-ink-raised p-5 shadow-2xl'}
+        className={
+          placement === 'bottom'
+            ? 'w-full max-w-sm overflow-y-auto overscroll-contain rounded-2xl border border-haze bg-ink-raised p-5 shadow-[var(--shadow-lift)]'
+            : 'w-full max-w-sm rounded-2xl border border-haze bg-ink-raised p-5 shadow-2xl'
+        }
         onClick={(event) => event.stopPropagation()}
       >
-        {placement === 'bottom' && <div className="history-archive-sheet-grabber" aria-hidden />}
         <h3 id="ink-confirm-title" className="font-display text-heading font-medium text-paper">
           {title}
         </h3>
         <div className="mt-2 text-meta leading-relaxed text-paper-muted">{message}</div>
-        <div className={placement === 'bottom' ? 'history-archive-sheet-actions' : 'mt-5 flex items-center justify-end gap-2.5'}>
-          <button type="button" onClick={onCancel} className={placement === 'bottom' ? 'history-archive-sheet-cancel' : DIALOG_CANCEL_CLASS}>
+        <div className="mt-5 flex items-center justify-end gap-2.5">
+          <button type="button" onClick={onCancel} className={DIALOG_CANCEL_CLASS}>
             {cancelLabel}
           </button>
-          <button type="button" onClick={onConfirm} className={placement === 'bottom' ? 'history-archive-sheet-danger' : DIALOG_CONFIRM_CLASS}>
+          <button
+            type="button"
+            onClick={onConfirm}
+            className={`${DIALOG_CONFIRM_CLASS}${placement === 'bottom' ? ' history-archive-sheet-danger' : ''}`}
+          >
             {confirmLabel}
           </button>
         </div>

@@ -99,7 +99,11 @@ export function CastOverlay({
     <div
       data-theme="dark"
       data-no-page-tap=""
-      className="ink-player-cast-dialog fixed inset-0 z-[140] flex items-end justify-center bg-canvas/40 md:items-center md:p-4"
+      className="ink-player-cast-dialog fixed inset-0 z-[140] flex items-center justify-center bg-canvas/40 p-4"
+      style={{
+        paddingTop: 'max(var(--sat, 0px) + 12px, 16px)',
+        paddingBottom: 'max(var(--sab, 0px) + 12px, 16px)',
+      }}
       role="presentation"
       onClick={onClose}
     >
@@ -116,8 +120,8 @@ export function CastOverlay({
         role="dialog"
         aria-modal="true"
         aria-label={session ? '投屏遥控器' : '选择投屏设备'}
-        className="ink-player-cast-panel w-full max-w-md overflow-hidden rounded-t-3xl border border-haze bg-ink-raised text-paper shadow-2xl md:rounded-3xl"
-        style={{ paddingBottom: 'calc(var(--sab, 0px) + 12px)', outline: dialogRef ? 'none' : undefined }}
+        className="ink-player-cast-panel flex max-h-full w-full max-w-md flex-col overflow-hidden rounded-2xl border border-haze bg-ink-raised text-paper shadow-[var(--shadow-lift)]"
+        style={{ outline: dialogRef ? 'none' : undefined }}
         onClick={(event) => event.stopPropagation()}
         onPointerDown={(event) => event.stopPropagation()}
       >
@@ -161,7 +165,7 @@ export function CastOverlay({
         )}
 
         {!session ? (
-          <div className="max-h-[58vh] overflow-y-auto overscroll-contain px-3 py-3">
+          <div className="scroll-hidden min-h-0 flex-1 overflow-y-auto overscroll-contain px-3 py-3">
             {searching && devices.length === 0 && (
               <div className="flex min-h-36 flex-col items-center justify-center gap-2 text-paper/60">
                 <LoaderCircle size={22} className="animate-spin" />

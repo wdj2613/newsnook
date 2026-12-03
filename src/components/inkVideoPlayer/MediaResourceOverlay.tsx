@@ -174,9 +174,13 @@ export function MediaResourceOverlay({
       {open && (
         <div
           data-theme="dark"
-          className="ink-player-resource-dialog fixed inset-0 z-[100] flex items-end justify-center bg-canvas/40 p-0 md:items-center md:p-4"
+          className="ink-player-resource-dialog fixed inset-0 z-[100] flex items-center justify-center bg-canvas/40 p-4"
           role="presentation"
-          style={{ zIndex: layer }}
+          style={{
+            zIndex: layer,
+            paddingTop: 'max(var(--sat, 0px) + 12px, 16px)',
+            paddingBottom: 'max(var(--sab, 0px) + 12px, 16px)',
+          }}
           data-no-page-tap=""
           onClick={onToggle}
         >
@@ -193,17 +197,18 @@ export function MediaResourceOverlay({
             role="dialog"
             aria-modal="true"
             aria-label={`已嗅探到 ${resources.length} 个资源`}
-            className="ink-player-resource-panel flex max-h-[min(78vh,520px)] w-full max-w-sm flex-col overflow-hidden rounded-t-3xl border border-haze bg-ink-raised shadow-2xl md:rounded-2xl"
-            style={{ paddingBottom: 'calc(var(--sab, 0px) + 12px)', outline: dialogRef ? 'none' : undefined }}
+            className="ink-player-resource-panel flex max-h-full w-full max-w-sm flex-col overflow-hidden rounded-2xl border border-haze bg-ink-raised shadow-[var(--shadow-lift)]"
+            style={{ outline: dialogRef ? 'none' : undefined }}
             onClick={(event) => event.stopPropagation()}
             onPointerDown={(event) => event.stopPropagation()}
           >
-            <div className="flex shrink-0 justify-center pt-2.5 pb-1 md:hidden" aria-hidden>
-              <span className="h-1 w-10 rounded-full bg-haze" />
+            {/* 标题行按基线对齐：标题与右侧计数同一条基线 */}
+            <div className="flex shrink-0 items-end justify-between gap-2 border-b border-haze/50 px-5 pt-3 pb-3">
+              <h3 className="min-w-0 font-display text-heading font-medium text-paper">
+                已嗅探到资源
+              </h3>
+              <span className="shrink-0 font-mono text-label text-paper/55">{resources.length} 个</span>
             </div>
-            <h3 className="shrink-0 border-b border-haze/50 px-5 pt-3 pb-3 font-display text-heading font-medium text-paper">
-              已嗅探到 {resources.length} 个资源
-            </h3>
             <ul className="scroll-hidden min-h-0 flex-1 divide-y divide-haze overflow-y-auto overscroll-contain">
               {resources.map((resource, index) => (
                 <li key={`${resource.id || resource.url}:${index}`}>

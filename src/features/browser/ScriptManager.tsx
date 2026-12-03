@@ -151,9 +151,9 @@ export function ScriptManager({ onClose, onChanged, pageStatus, onReload }: Prop
   const dangerous = candidate?.grants.filter(grant => risky.includes(grant)) ?? []
   const runAtLabel = candidate?.runAt === 'document-start' ? '网页开始加载时' : candidate?.runAt === 'document-idle' ? '网页空闲时' : '网页加载完成时'
 
-  return <div className="fixed inset-0 z-[99] flex items-end justify-center bg-ink-deep/80 sm:items-center" onClick={closeTopLayer} role="presentation">
+  return <div className="fixed inset-0 z-[99] flex items-center justify-center bg-ink-deep/80 p-4" onClick={closeTopLayer} role="presentation">
     <section ref={managerDialog} tabIndex={-1} role="dialog" aria-modal="true" aria-label="用户脚本管理" onClick={event => event.stopPropagation()}
-      className="browser-script-manager relative flex w-full max-w-xl flex-col overflow-hidden rounded-t-3xl border border-haze bg-ink-raised px-4 pt-5 shadow-xl outline-none sm:rounded-2xl sm:px-6">
+      className="browser-script-manager relative flex max-h-full w-full max-w-xl flex-col overflow-hidden rounded-2xl border border-haze bg-ink-raised px-4 pt-5 shadow-[var(--shadow-lift)] outline-none sm:px-6">
       <header className="flex items-center justify-between gap-3 border-b border-haze pb-4">
         <div><h2 className="text-heading font-semibold leading-6 text-paper">用户脚本</h2><p className="mt-1 text-xs text-paper-muted">保存在本机，按网站规则运行 · {scripts.length}/128</p></div>
         <button aria-label="关闭脚本管理" type="button" onClick={closeTopLayer} className="flex size-11 shrink-0 items-center justify-center rounded-full text-paper-muted hover:bg-haze"><X size={20}/></button>
@@ -210,8 +210,8 @@ export function ScriptManager({ onClose, onChanged, pageStatus, onReload }: Prop
           </div>
         </div>
       </div>
-      {candidate && <div className="absolute inset-0 z-10 flex items-end justify-center bg-ink-deep/80 sm:items-center" onClick={() => { setCandidate(null); setMessage('') }}>
-        <div ref={permissionDialog} tabIndex={-1} role="dialog" aria-modal="true" aria-label="脚本权限确认" onClick={event => event.stopPropagation()} className="max-h-full w-full overflow-y-auto rounded-2xl border border-haze bg-ink-raised p-5 shadow-2xl outline-none">
+      {candidate && <div className="absolute inset-0 z-10 flex items-center justify-center bg-ink-deep/80 p-4" onClick={() => { setCandidate(null); setMessage('') }}>
+        <div ref={permissionDialog} tabIndex={-1} role="dialog" aria-modal="true" aria-label="脚本权限确认" onClick={event => event.stopPropagation()} className="max-h-full w-full overflow-y-auto overscroll-contain rounded-2xl border border-haze bg-ink-raised p-5 shadow-[var(--shadow-lift)] outline-none">
           <div className="flex items-center gap-3"><ShieldAlert size={21} className="shrink-0 text-cinnabar"/><div><h3 className="font-semibold text-paper">{replacing ? '确认更新脚本' : '确认脚本权限'}</h3><p className="mt-1 break-words text-xs text-paper-muted">{candidate.name} · {candidate.version}</p></div></div>
           {replacing && <p className="mt-3 text-xs leading-relaxed text-paper-muted">将替换已安装的同一脚本，并保留当前启用状态。</p>}
           <div className="mt-5 space-y-3 text-meta text-paper-muted">
@@ -227,8 +227,8 @@ export function ScriptManager({ onClose, onChanged, pageStatus, onReload }: Prop
           <div className="mt-5 flex justify-end gap-2"><button type="button" onClick={() => { setCandidate(null); setMessage('') }} className={secondaryButton}>返回编辑</button><button type="button" onClick={approve} className={primaryButton}><ShieldCheck size={16} className="mr-2 inline"/>{replacing ? '确认更新' : '确认安装'}</button></div>
         </div>
       </div>}
-      {deleting && <div className="absolute inset-0 z-10 flex items-end justify-center bg-ink-deep/80 sm:items-center" onClick={() => { setDeleting(null); setMessage('') }}>
-        <div ref={deletionDialog} tabIndex={-1} role="dialog" aria-modal="true" aria-label="删除用户脚本" onClick={event => event.stopPropagation()} className="w-full rounded-2xl border border-haze bg-ink-raised p-5 shadow-2xl outline-none">
+      {deleting && <div className="absolute inset-0 z-10 flex items-center justify-center bg-ink-deep/80 p-4" onClick={() => { setDeleting(null); setMessage('') }}>
+        <div ref={deletionDialog} tabIndex={-1} role="dialog" aria-modal="true" aria-label="删除用户脚本" onClick={event => event.stopPropagation()} className="max-h-full w-full overflow-y-auto overscroll-contain rounded-2xl border border-haze bg-ink-raised p-5 shadow-[var(--shadow-lift)] outline-none">
           <h3 className="font-semibold text-paper">删除用户脚本</h3><p className="mt-3 break-words text-sm leading-relaxed text-paper-muted">删除「{deleting.name}」？如需再次使用，需要重新安装。</p>
           {message && <p role="alert" className="mt-4 text-xs leading-relaxed text-cinnabar-soft">{message}</p>}
           <div className="mt-5 flex justify-end gap-2"><button type="button" onClick={() => { setDeleting(null); setMessage('') }} className={secondaryButton}>取消</button><button type="button" onClick={remove} className={primaryButton}>删除脚本</button></div>
