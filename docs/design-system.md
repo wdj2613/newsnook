@@ -132,7 +132,9 @@
 
 - 标题 + 一行小字（篇数、当前预设、版本号、已选数量这类**状态**）。
 - 右侧一个提交动作：保存、创建、完成。
-- 右侧一个三点菜单；菜单内容由调用方传入 `more`，开合、点击外部关闭、Esc 与 Android 返回键都由 `TitleBar` 处理。菜单是**右上角锚定的二级菜单**（宽 180–260px、`border-radius: 13px`、`border: 1px solid var(--rule-strong)`、`background: var(--surface-overlay)`、`box-shadow: var(--shadow-lift)`），任何页面都不得改成居中对话框或从下方升起的 sheet。
+- 右侧一个三点菜单；菜单内容由调用方传入 `more`，开合、点击外部关闭、Esc 与 Android 返回键都由 `TitleBar` 处理。菜单是**右上角锚定的二级菜单**（`border-radius: 13px`、`border: 1px solid var(--rule-strong)`、`background: var(--surface-overlay)`、`box-shadow: var(--shadow-lift)`），任何页面都不得改成居中对话框或从下方升起的 sheet。
+  - 宽度：标签栏/设置页这类短菜单是内容宽度（基础 `min-width: 180px`）；阅读页菜单动作多，固定 `280px`，并在窄屏收窄到 `100vw - 24px`，硬上限 `300px`。
+  - 定位取舍：纵向复用 `resolveContextMenuPosition` 做上下判定（空间不足时内部滚动而不翻到标题栏上方）；横向按「右边缘与触发按钮右边缘对齐」直接计算并夹在视口内，**不做左右翻转**——这是有意为之，因为三个入口（速闻分类轨、设置页、阅读页）的三点按钮都在右上角，翻转永远用不上。
 
 ### 禁止
 
