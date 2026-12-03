@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type ReactNode, type RefObject } from 'react'
 import { createPortal } from 'react-dom'
 import { Copy, FileDown, Globe, Languages, MessageSquare, RefreshCw, Share2, type LucideIcon } from 'lucide-react'
 
@@ -250,6 +250,30 @@ export function ReaderMoreMenu({
             ? '生成译文，支持双语对照与仅看译文'
             : '正文加载完成后可翻译'
 
+  /**
+   * 方向键在菜单项之间循环、Home/End 跳到首尾——与 ContextActionMenu 的 moveFocus 同一套行为，
+   * 只是这里还包含译文显示方式的 menuitemradio；禁用的项（如正文未就绪时的导出）直接跳过。
+   */
+  const moveFocus = (event: ReactKeyboardEvent<HTMLDivElement>) => {
+    if (!['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(event.key)) return
+    const items = Array.from(
+      event.currentTarget.querySelectorAll<HTMLButtonElement>('[role="menuitem"], [role="menuitemradio"]'),
+    ).filter((item) => !item.disabled)
+    if (!items.length) return
+    event.preventDefault()
+    const current = items.indexOf(document.activeElement as HTMLButtonElement)
+    const next =
+      event.key === 'Home'
+        ? 0
+        : event.key === 'End'
+          ? items.length - 1
+          : event.key === 'ArrowUp'
+            ? // 焦点不在任何项上时（例如刚点开卡片），ArrowUp 落到最后一项。
+              (current <= 0 ? items.length : current) - 1
+            : (current + 1) % items.length
+    items[next]?.focus()
+  }
+
   return createPortal(
     // 直接挂在 body 上按视口定位：没有全屏包装层，也就没有看不见的点击拦截层。
     <div
@@ -257,6 +281,7 @@ export function ReaderMoreMenu({
       role="menu"
       aria-label="更多操作"
       data-no-page-tap
+      onKeyDown={moveFocus}
       // 卡片挂在 body 上，超出 .editorial-app-shell 的作用域，共享的 :focus-visible
       // 描边够不到它，所以在卡片上自带一份：键盘与读屏用户始终能看见焦点落在哪一项。
       className="titlebar-more-menu overflow-y-auto overscroll-contain [&_button:focus-visible]:outline-2 [&_button:focus-visible]:outline-offset-2 [&_button:focus-visible]:outline-paper"

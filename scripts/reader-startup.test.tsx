@@ -128,7 +128,22 @@ try {
   assert.equal(androidClick.defaultPrevented, true)
 
   const more = document.querySelector('button[aria-label^="更多操作"]')!
+  // 三点按钮的 aria-label 必须覆盖菜单里真实存在的动作（曾漏掉导出/重新抽取/速读/朗读）。
+  const moreLabel = more.getAttribute('aria-label') ?? ''
+  for (const action of ['翻译', '跟贴', '分享', '导出', '复制链接', '核对原文', '重新抽取', '速读', '朗读']) {
+    assert.ok(moreLabel.includes(action), `更多按钮的 aria-label 必须提到「${action}」，实际：${moreLabel}`)
+  }
   await act(async () => { more.dispatchEvent(new window.Event('click', { bubbles: true })) })
+  // ARIA 结构：role="menu" 里不允许出现没有 menuitem* role 的裸 button（速读/朗读行曾漏 role）。
+  const menuButtons = Array.from(document.querySelectorAll('[role="menu"] button'))
+  assert.ok(menuButtons.length >= 5, `菜单应渲染全部可用动作，实际 ${menuButtons.length} 项`)
+  assert.deepEqual(
+    menuButtons
+      .filter(button => !(button.getAttribute('role') ?? '').startsWith('menuitem'))
+      .map(button => button.textContent?.trim()),
+    [],
+    'role="menu" 内不得直接塞没有 menuitem* role 的 button',
+  )
   const original = Array.from(document.querySelectorAll('[role="menu"] button'))
     .find(button => button.textContent?.includes('在浏览器核对原文'))
   assert.ok(original)

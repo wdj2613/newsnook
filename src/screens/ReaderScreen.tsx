@@ -1473,7 +1473,7 @@ export function ReaderScreen({
                   ref={moreMenuTriggerRef}
                   type="button"
                   onClick={() => setMoreMenuOpen((open) => !open)}
-                  aria-label="更多操作：翻译、跟贴、分享、复制链接、浏览器核对原文"
+                  aria-label="更多操作：翻译、跟贴、分享、导出、复制链接、核对原文、重新抽取、速读、朗读"
                   aria-haspopup="menu"
                   aria-expanded={moreMenuOpen}
                   className="titlebar-more-trigger"
@@ -1843,6 +1843,7 @@ export function ReaderScreen({
                 }}
                 aria-label={speedReadState === 'loading' ? '速读生成中' : speedReadOpen ? '查看速读' : '打开速读'}
                 title="把长文压缩成要点与脉络"
+                role="menuitem"
                 className="disabled:cursor-default disabled:opacity-40"
               >
                 {speedReadState === 'loading' ? (
@@ -1874,7 +1875,10 @@ export function ReaderScreen({
                     ? '继续朗读'
                     : '朗读文章'
               }
-              aria-pressed={readAloudBusy}
+              // 朗读是开关动作：用 menuitemcheckbox + aria-checked 表达「正在朗读」，
+              // 而不是 menuitem 配 aria-pressed（后者不被 menuitem 角色支持，读屏会忽略）。
+              aria-checked={readAloudBusy}
+              role="menuitemcheckbox"
               title={
                 loadState === 'ready' && readAloudDocument?.segments.length
                   ? '用系统语音把正文读出来'
