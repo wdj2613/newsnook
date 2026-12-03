@@ -139,9 +139,12 @@ export function MeScreen({
       （那套 CSS 还给 h1 带 margin 与方案级字重覆盖）。
       列宽沿用 .paper-settings-container，标题与下方网格同列，桌面端不错开。
     */}
-    <header className="flex-none pt-3 pb-[13px]">
+    {/* 高度与共享 .titlebar 同值：上 8 + 行 40 + 下 9 = 57px。
+        这里不走 TitleBar 组件（「我的」列表自带网格列宽），但数字必须与它一致，
+        改动前请先改 editorial-system.css 的 .titlebar，勿在此自创第二套高度。 */}
+    <header className="flex-none pt-2 pb-[9px]">
       {/* 桌面端网格自带 36px 内缩，标题行跟上同一基线，避免标题比列表左移一截。 */}
-      <div className="paper-settings-container flex items-center gap-2 md:pl-9!">
+      <div className="paper-settings-container flex min-h-10 items-center gap-2 md:pl-9!">
         {onBackToReading && <button type="button" onClick={onBackToReading} aria-label="返回阅读" className="titlebar-back-button"><ArrowLeft size={20} aria-hidden/></button>}
         <h1 className="titlebar-title">设置</h1>
       </div>

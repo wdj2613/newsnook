@@ -48,13 +48,37 @@ html .editorial-feed-header {
   border-bottom: 1px solid var(--rule) !important;
 }
 
-html .editorial-category-rail [role='tablist'] {
-  padding-top: 5px;
+/* 分类轨一行的留白都在轨上，不在 .editorial-feed-header 上：
+   · 垂直 4+4：单源聚焦页（header 里只有标题栏）才能保持精确的 57px；
+   · 右侧内缩与 .page-x / .titlebar-row 完全同档，右侧「⋯」因此与标题栏的
+     「⋯」落在同一条右基线（按钮 44×44 + 自身 -8px 外边距，见 .titlebar-more-trigger）；
+   · 左侧内缩由滚动区自己的 .page-x 给（mask 渐隐要落在标签之外）。 */
+html .editorial-category-rail {
+  padding-block: 4px;
+  padding-inline-end: var(--gr-3);
 }
 
+@media (min-width: 640px) {
+  html .editorial-category-rail { padding-inline-end: var(--gr-4); }
+}
+
+@media (min-width: 768px) {
+  html .editorial-category-rail { padding-inline-end: var(--gr-4); }
+}
+
+@media (min-width: 1024px) {
+  html .editorial-category-rail { padding-inline-end: var(--gr-5); }
+}
+
+@media (min-width: 1280px) {
+  html .editorial-category-rail { padding-inline-end: var(--gr-5); }
+}
+
+/* 分类文字字号只来自共享档位（CategoryRail 的 text-title = 22px），
+   与设置页、阅读页的 .titlebar-title 同一档；这里不再写私有 font-size，
+   行高与 .titlebar-title 取同一个 1.3，避免两套标题各写一套行高。 */
 html .editorial-category-rail [role='tab'] > span:first-child {
-  font-size: 15.0px;
-  line-height: 1.18;
+  line-height: 1.3;
 }
 
 html .editorial-category-rail [role='tab'][aria-selected='true'] > span:first-child {
@@ -66,15 +90,14 @@ html .editorial-source-filters > .horizontal-scroll-rail {
   padding-bottom: 7px;
 }
 
+/* 芯片字号：`text-meta` 已经是 12px，这条 12.0px 只是把同一档再写一遍，
+   所以去掉 !important，保留几何（28px 最小高度）与字距。 */
 html .editorial-source-filters button {
   min-height: 28px;
-  font-size: 12.0px !important;
   letter-spacing: 0.01em;
 }
 
-html .editorial-source-filters button > span.font-mono {
-  font-size: 10.5px;
-}
+/* 未读数槽位：`text-label` 就是 10.5px，与共享令牌同值，故不再写私有字号。 */
 
 /* 桌面经典时间线：让列表合理利用中间内容区，而不是悬在宽屏中央一条窄带。 */
 @media (min-width: 1024px) {
@@ -172,11 +195,6 @@ html .editorial-article-cover {
 }
 
 @media (max-width: 767px) {
-  html .editorial-feed-header {
-    padding-top: 8px;
-    padding-bottom: 5px;
-  }
-
   html .editorial-feed-day {
     padding-top: 18px !important;
     padding-bottom: 5px !important;
@@ -205,18 +223,18 @@ html .editorial-article-cover {
   }
 }
 
-/* 阅读器：让控制区更易辨认，保留阅读偏好中的字号、行距、缩进配置。 */
+/* 阅读器工具条只保留底色与分隔线；高度不再私有——统一由 .titlebar 的
+   8 + 40 + 9 = 57px 决定，阅读页与速闻、设置页同高（原先这里写 7px 会压成 54px）。 */
 .editorial-reader-toolbar {
-  padding-top: 7px !important;
-  padding-bottom: 7px !important;
   background: var(--surface-canvas) !important;
   border-bottom: 1px solid var(--rule) !important;
 }
 
-.editorial-reader-toolbar > div {
-  max-width: 900px !important;
-}
-
+/* 下面三条只服务阅读页「收藏 / 稍后读」这两个文字按钮（阅读工具条专属，
+   不是标题栏几何）：保留它们的圆角与图标尺寸，标题栏那一对 44×44 圆钮由
+   reader/surface.css 的更高优先级规则还原成圆形。
+   列宽不在这里重写：阅读页顶栏就是 .titlebar-row 的 800px + page-x，
+   原先这里写 900px 会与「全 App 单列宽」打架，已删除。 */
 .editorial-reader-toolbar button {
   min-height: 38px;
   border-radius: 9px;
@@ -231,8 +249,8 @@ html .editorial-article-cover {
   height: 16px;
 }
 
+/* 文字标签不再写私有字号：按钮已带 text-meta（12px），字号只来自共享档位。 */
 .editorial-reader-toolbar button > span {
-  font-size: 12.0px !important;
   letter-spacing: 0.025em !important;
 }
 
@@ -412,8 +430,9 @@ html [data-surface='tabbar'] button[aria-current='page'] {
  * ---------------------------------------------------------------------- */
 .titlebar {
   flex: none;
-  /* 上下留白也只有一份：页面不再各自写 68px 顶栏或私有 py。 */
-  padding: 12px 0 13px;
+  /* 高度只有一份：8 + 40 + 9 = 57px。页面不再各自写 68px 顶栏或私有 py，
+     也不许再自加 padding —— 速闻、设置、阅读、关注动态共用这一条。 */
+  padding: 8px 0 9px;
   background: var(--surface-canvas);
   color: var(--text-primary);
 }
@@ -423,7 +442,7 @@ html [data-surface='tabbar'] button[aria-current='page'] {
   gap: 8px;
   width: 100%;
   max-width: 800px;
-  min-height: 44px;
+  min-height: 40px;
   margin-inline: auto;
   padding-inline: var(--gr-3);
 }
@@ -451,6 +470,9 @@ html [data-surface='tabbar'] button[aria-current='page'] {
   place-items: center;
   width: 44px;
   height: 44px;
+  /* 行高收到 40px 后 44×44 圆钮会多出 4px：用负外边距吃掉这 2px/边，
+     视觉上与行居中对齐，命中区仍是完整 44×44，不缩触控区。 */
+  margin-block: -2px;
   margin-left: -8px;
   padding: 0;
   border: 0;
@@ -525,6 +547,7 @@ html [data-surface='tabbar'] button[aria-current='page'] {
   place-items: center;
   width: 44px;
   height: 44px;
+  margin-block: -2px;
   margin-right: -8px;
   padding: 0;
   border: 0;
@@ -540,10 +563,11 @@ html [data-surface='tabbar'] button[aria-current='page'] {
 }
 .titlebar-more-menu {
   position: absolute;
-  top: 46px;
+  top: 44px;
   right: 0;
   z-index: 30;
   min-width: 180px;
+  max-width: min(260px, calc(100vw - 24px));
   padding: 5px;
   border: 1px solid var(--rule-strong);
   border-radius: 13px;
@@ -564,6 +588,10 @@ html [data-surface='tabbar'] button[aria-current='page'] {
   font-family: var(--font-body);
   font-size: 14.0px;
   text-align: left;
+  /* 菜单文案永远单行：长订阅名不许把二级菜单撑成两行。 */
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
 }
 .titlebar-more-menu button:active {
   background: var(--surface-sunken);

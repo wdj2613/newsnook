@@ -1,6 +1,7 @@
 import { forwardRef, useEffect, useImperativeHandle, useLayoutEffect, useRef, useState } from 'react'
-import { ArrowLeft, ArrowRight, CircleMinus, PencilLine } from 'lucide-react'
+import { ArrowLeft, ArrowRight, CircleMinus, MoreHorizontal, PencilLine, Search } from 'lucide-react'
 
+import { useHardwareBackLayer } from '../hooks/useHardwareBackLayer'
 import { useLongPressAction } from '../hooks/useLongPressAction'
 import type { Point } from '../lib/contextActions'
 import {
@@ -23,6 +24,11 @@ interface Props {
   onRemoveCategory?: (id: CategoryId) => void
   onRenameCategory?: (id: CategoryId, name: string) => void
   onMoveCategory?: (id: CategoryId, direction: -1 | 1) => void
+  /**
+   * 分类轨右侧「⋯」里的唯一一项：打开本地离线搜索。
+   * 为空时不渲染三点按钮，分类轨保持原样（单源页、无分类页不受影响）。
+   */
+  onOpenLocalSearch?: () => void
 }
 
 const BASE_INDICATOR_WIDTH = 16 // 16px 精致杂志书签指示条
@@ -45,6 +51,7 @@ export const CategoryRail = forwardRef<CategoryRailGestureHandle, Props>(functio
   onRemoveCategory,
   onRenameCategory,
   onMoveCategory,
+  onOpenLocalSearch,
 }, gestureRef) {
   const indicatorRef = useRef<HTMLSpanElement>(null)
   const lastSwipeTargetRef = useRef<CategoryId | null>(null)
@@ -61,8 +68,31 @@ export const CategoryRail = forwardRef<CategoryRailGestureHandle, Props>(functio
     null,
   )
   const [renameCategoryId, setRenameCategoryId] = useState<CategoryId | null>(null)
+  const [moreOpen, setMoreOpen] = useState(false)
+  const moreRef = useRef<HTMLDivElement>(null)
   const longPress = useLongPressAction<CategoryId>((categoryId, anchor) => {
     setActionMenu({ categoryId, anchor })
+  })
+
+  // 分类轨右侧「⋯」= 普通右上角二级菜单：点外部 / Esc / Android 返回都能收起。
+  useEffect(() => {
+    if (!moreOpen) return
+    const closeOnOutside = (event: PointerEvent) => {
+      if (!moreRef.current?.contains(event.target as Node)) setMoreOpen(false)
+    }
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setMoreOpen(false)
+    }
+    document.addEventListener('pointerdown', closeOnOutside)
+    document.addEventListener('keydown', closeOnEscape)
+    return () => {
+      document.removeEventListener('pointerdown', closeOnOutside)
+      document.removeEventListener('keydown', closeOnEscape)
+    }
+  }, [moreOpen])
+  useHardwareBackLayer(moreOpen, () => {
+    setMoreOpen(false)
+    return true
   })
 
   const isDragging = dragX !== 0
@@ -305,10 +335,12 @@ export const CategoryRail = forwardRef<CategoryRailGestureHandle, Props>(functio
   }, [activeId, currentCenter, isDragging, transitionMs])
 
   return (
-    <div className="editorial-category-rail relative">
+    <div className="editorial-category-rail relative flex items-center">
+      {/* 滚动区自己带 .page-x：mask-fade-x 的两端渐隐才落在标签之外，
+          否则首个分类会被左侧渐隐吃掉。行容器的右内缩只负责「⋯」的右基线。 */}
       <div
         ref={scrollerRef}
-        className="page-x horizontal-scroll-rail scroll-hidden mask-fade-x relative flex gap-0.5 overflow-x-auto"
+        className="page-x horizontal-scroll-rail scroll-hidden mask-fade-x relative flex min-w-0 flex-1 gap-0.5 overflow-x-auto"
         role="tablist"
         aria-label="新闻分类"
       >
@@ -377,7 +409,9 @@ export const CategoryRail = forwardRef<CategoryRailGestureHandle, Props>(functio
               }}
               className="custom-long-press-target relative shrink-0 px-3.5 py-1.5 text-paper hover:opacity-90 first:pl-0"
             >
-              <span className={`block whitespace-nowrap font-display text-body leading-none tracking-[0.012em] ${weight >= 0.5 ? 'font-medium text-paper' : 'font-normal text-paper/80'}`}>
+              {/* 字号只取共享档位 text-title（22px），与设置页、阅读页的 .titlebar-title 同一档。
+                  行高由 editorial-system.css 的 .editorial-category-rail [role='tab'] 统一给 1.3。 */}
+              <span className={`block whitespace-nowrap font-display text-title tracking-[0.012em] ${weight >= 0.5 ? 'font-medium text-paper' : 'font-normal text-paper/80'}`}>
                 {category.label}
               </span>
               {/* 占位间距，保持高度与垂直居中一致 */}
@@ -425,6 +459,41 @@ export const CategoryRail = forwardRef<CategoryRailGestureHandle, Props>(functio
         }}
         onCancel={() => setRenameCategoryId(null)}
       />
+      {/*
+        右侧「⋯」：与设置页标题栏同一个触发器与同一个菜单卡片（逐字复用
+        .titlebar-more / .titlebar-more-trigger / .titlebar-more-menu），
+        所以两处永远是同一套宽 180–260px、13px 圆角、右上角锚定的二级菜单，
+        不是居中对话框、也不是底部 sheet。按钮在滚动容器之外，不跟着标签滚走。
+      */}
+      {onOpenLocalSearch ? (
+        <div ref={moreRef} className="titlebar-more flex-none">
+          <button
+            type="button"
+            className="titlebar-more-trigger"
+            aria-label="更多操作"
+            aria-haspopup="menu"
+            aria-expanded={moreOpen}
+            onClick={() => setMoreOpen((open) => !open)}
+          >
+            <MoreHorizontal size={20} strokeWidth={1.7} aria-hidden />
+          </button>
+          {moreOpen && (
+            <div
+              className="titlebar-more-menu"
+              role="menu"
+              onClick={(event) => {
+                // 点中菜单项后收起；点卡片空白处不改变菜单状态。
+                if ((event.target as HTMLElement).closest('button')) setMoreOpen(false)
+              }}
+            >
+              <button type="button" role="menuitem" onClick={onOpenLocalSearch}>
+                <Search size={15} strokeWidth={1.7} aria-hidden />
+                搜索
+              </button>
+            </div>
+          )}
+        </div>
+      ) : null}
     </div>
   )
 })

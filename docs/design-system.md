@@ -103,11 +103,36 @@
 
 列宽与内边距唯一：`max-width: 800px` + 黄金比例 `page-x`（`--gr-3` / `--gr-4` / `--gr-5`）。页面不得再写自己的标题栏高度（如 `68px`）、私有 gap 或第二套字号。
 
+### 高度：全 App 约 57px，只有一处定义
+
+- `.titlebar` 的 `padding: 8px 0 9px` + `.titlebar-row` 的 `min-height: 40px` = **57px**，写在 `src/styles/editorial-system.css` 一处。
+- 阅读页、关注动态、设置各页都**不得**再写私有的 `padding-top/padding-bottom`（阅读页原先各写 7px 会把高度压成 54px，已删除）。「我的」一级页不走 `TitleBar` 组件（列表自带网格列宽），但用的是同一组数字（`pt-2 pb-[9px]` + 行 `min-h-10`）。
+- 返回按钮 `.titlebar-back-button` 与「⋯」`.titlebar-more-trigger` 的命中区**仍是 44×44**；4px 的高度差用 `margin-block: -2px` 做视觉压缩，**不得缩小触控区**。
+
+### 速闻页：两栏，没有独立的标题行
+
+速闻（「速闻」Tab 的主信息流）是全 App 唯一的例外形态——它的顶栏**只有两栏**，不存在「第二栏大字标题」：
+
+| 行 | 内容 |
+|---|---|
+| 第一栏 | 分类轨：分类 tab 横滑（`text-title` 22px，与标题栏同一档）+ 右侧固定「⋯」 |
+| 第二栏 | 信源筛选条：每个信源的**未读数**（0 时不渲染），「全部」为当前分组未读合计 |
+| 之下 | 列表 / 下拉刷新进度；`.editorial-feed-header` 只用 1px `--rule` 与列表分隔 |
+
+要点：
+
+- 分组身份由分类轨的选中 tab 表达，**不再有第二处大字标题**，也没有「N 篇」这种第二处计数。
+- 分类轨右侧「⋯」与设置页标题栏的「⋯」**是同一个触发器与同一张菜单卡片**（`titlebar-more` / `titlebar-more-trigger` / `titlebar-more-menu`），所以永远是「锚定按钮下方、右对齐」的二级菜单，**不是居中对话框、也不是底部 sheet**。
+- 「⋯」只有一项「搜索」，进入本地离线搜索；文案单行、不换行（`.titlebar-more-menu button` 带 `white-space: nowrap` + `text-overflow: ellipsis`）。
+- 分类轨这一行的实际高度不超过 57px（`.editorial-category-rail` 上下各 4px + 标签行高）。
+
+桌面（`lg+`）分类交给左侧栏，这一行改由共享标题栏承担「分组名 + 篇数 + 搜索」；单源聚焦页（无分类轨）用共享标题栏给出返回与信源名。这两处都不是「速闻页的第二栏」。
+
 ### 允许
 
 - 标题 + 一行小字（篇数、当前预设、版本号、已选数量这类**状态**）。
 - 右侧一个提交动作：保存、创建、完成。
-- 右侧一个三点菜单；菜单内容由调用方传入 `more`，开合、点击外部关闭、Esc 与 Android 返回键都由 `TitleBar` 处理。
+- 右侧一个三点菜单；菜单内容由调用方传入 `more`，开合、点击外部关闭、Esc 与 Android 返回键都由 `TitleBar` 处理。菜单是**右上角锚定的二级菜单**（宽 180–260px、`border-radius: 13px`、`border: 1px solid var(--rule-strong)`、`background: var(--surface-overlay)`、`box-shadow: var(--shadow-lift)`），任何页面都不得改成居中对话框或从下方升起的 sheet。
 
 ### 禁止
 
@@ -119,6 +144,8 @@
 ### 字号档位
 
 标题只用 `text-title`（22px），同行小字只用 `text-meta`（12px）。这两档之外的取值都会被 `npm run test:design-token` 拦下。
+
+速闻的分类轨标签也属于 `text-title` 档：它与标题栏是同一屏上的主标题级文字，因此不另开一套 15px 私有字号（该覆盖已删除，字号只来自共享令牌）。
 
 ### 复用
 

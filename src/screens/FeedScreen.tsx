@@ -637,13 +637,28 @@ export const FeedScreen = memo(function FeedScreen({
     scheduleIgnoreScan(target)
   }
 
-  const sourceCounts = useMemo(() => {
-    const map: Record<string, number> = {}
-    articles.forEach((a) => {
-      map[a.sourceId] = (map[a.sourceId] || 0) + 1
+  /**
+   * 信源筛选芯片上的小字是「未读数」，不是文章总数：该信源在当前分组里还没读过的条数。
+   *
+   * 分母取**分组全量**而不是本页的 `articles`：后者在选中单个信源时已被收窄，
+   * 只看它会以为其它信源一条未读都没有。`articlesForCategory` 由调用方给同一套
+   * 过滤/排序（「历史」分组全是已读，未读自然为 0）；单源聚焦页没有分类，
+   * 直接退回本页 articles。
+   */
+  const unreadArticles = useMemo(
+    () => (categoryId && articlesForCategory ? articlesForCategory(categoryId) : articles),
+    [articles, articlesForCategory, categoryId],
+  )
+  const unreadCounts = useMemo(() => {
+    const bySource: Record<string, number> = {}
+    let total = 0
+    unreadArticles.forEach((article) => {
+      if (readIds.has(article.id)) return
+      bySource[article.sourceId] = (bySource[article.sourceId] || 0) + 1
+      total += 1
     })
-    return map
-  }, [articles])
+    return { bySource, total }
+  }, [readIds, unreadArticles])
 
   /**
    * 列表末端的「忽略全部」：只出现在普通分组（历史分组本身不归档），
@@ -1052,12 +1067,17 @@ export const FeedScreen = memo(function FeedScreen({
   return (
     <section className="editorial-feed-shell relative flex min-h-0 flex-1 flex-col">
       {/*
-        顶栏结构唯一（见 docs/design-system.md「标题栏」）：分类栏是第一行，
-        下面是共享 TitleBar —— 大字标题 + 同行小字「N 篇」+ 右侧至多一个三点菜单。
-        品牌行、标语、布局切换、关注入口与顶栏刷新按钮都已移除：刷新只靠下拉或底栏双击。
+        速闻页顶栏只剩两段（见 docs/design-system.md「标题栏」）：
+        ① 分类轨第一行 —— 分类 tab 横滑 + 右侧「⋯」（菜单里只有「搜索」）；
+        ② 信源筛选条 —— 小字是未读数，为 0 时不渲染。
+        原先夹在中间的共享 TitleBar（大字标题 + 同行「N 篇」）整段删除：
+        分组身份已由选中 tab 表达，再写一遍标题就是第二块画布。
+        两处例外仍是共享 TitleBar 的合法用法，不是速闻页的第二栏：
+        · 桌面（lg+）分类轨交给侧栏，这一行换成标题栏的「分组名 + 篇数 + ⋯/搜索」；
+        · 单源聚焦页（无分类轨）用标题栏给出返回与信源名。
       */}
       <div className="editorial-feed-header relative z-20 shrink-0">
-        {categoryId && categories && categories.length > 0 && onCategoryChange && (
+        {categoryId && categories && categories.length > 0 && onCategoryChange ? (
           <div className="lg:hidden" data-tour="category-rail">
             <CategoryRail
               ref={categoryRailGestureRef}
@@ -1071,30 +1091,40 @@ export const FeedScreen = memo(function FeedScreen({
               onRemoveCategory={onRemoveCategory}
               onRenameCategory={onRenameCategory}
               onMoveCategory={onMoveCategory}
+              onOpenLocalSearch={onOpenLocalSearch}
             />
           </div>
-        )}
+        ) : null}
 
-        <TitleBar
-          back={onBack ? (
-            <button
-              type="button"
-              onClick={onBack}
-              aria-label="返回"
-              className="titlebar-back-button"
-            >
-              <ArrowLeft size={19} strokeWidth={1.6} aria-hidden />
-            </button>
-          ) : undefined}
-          title={displayTitle}
-          meta={`${articles.length} 篇`}
-          more={onOpenLocalSearch ? (
-            <button type="button" role="menuitem" onClick={onOpenLocalSearch}>
-              <Search size={15} strokeWidth={1.7} aria-hidden />
-              本地搜索已缓存内容
-            </button>
-          ) : undefined}
-        />
+        {categoryId && categories && categories.length > 0 && onCategoryChange ? (
+          <div className="hidden lg:block">
+            <TitleBar
+              title={displayTitle}
+              meta={`${articles.length} 篇`}
+              more={onOpenLocalSearch ? (
+                <button type="button" role="menuitem" onClick={onOpenLocalSearch}>
+                  <Search size={15} strokeWidth={1.7} aria-hidden />
+                  搜索
+                </button>
+              ) : undefined}
+            />
+          </div>
+        ) : (
+          <TitleBar
+            back={onBack ? (
+              <button
+                type="button"
+                onClick={onBack}
+                aria-label="返回"
+                className="titlebar-back-button"
+              >
+                <ArrowLeft size={19} strokeWidth={1.6} aria-hidden />
+              </button>
+            ) : undefined}
+            title={displayTitle}
+            meta={`${articles.length} 篇`}
+          />
+        )}
 
         {availableSources && availableSources.length > 0 && onSelectSource && (
           <div className="mt-1 lg:mt-1.5">
@@ -1102,7 +1132,8 @@ export const FeedScreen = memo(function FeedScreen({
               sources={availableSources}
               selectedSourceId={selectedSourceId ?? null}
               onSelect={onSelectSource}
-              counts={sourceCounts}
+              counts={unreadCounts.bySource}
+              unreadTotal={unreadCounts.total}
               favoriteSourceIds={favoriteSourceIds}
               onToggleFavorite={onToggleFavoriteSource}
               onRenameSource={onRenameSource}

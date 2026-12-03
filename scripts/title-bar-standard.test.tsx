@@ -284,19 +284,73 @@ for (const { page, Component, props, facts } of renderedPages) {
 const feedSource = read('src/screens/FeedScreen.tsx')
 const meSource = read('src/screens/MeScreen.tsx')
 
-// 速闻：使用共享 TitleBar，大字是分组名，同行小字是篇数，右侧只有三点菜单。
-assert.match(feedSource, /<TitleBar\b/, '速闻必须使用共享 TitleBar')
+// 速闻：顶栏收敛成两栏 —— ① 分类轨（右侧「⋯」）② 信源筛选条。
+// 这一条是本轮「去掉第二栏」的契约：移动端不再有独立的大字标题行，
+// 原 TitleBar 那一栏（分组名 + 「N 篇」+ 三点）整段删除，分组身份由选中 tab 表达。
+const railAt = feedSource.indexOf('data-tour="category-rail"')
+const chipsAt = feedSource.indexOf('<SourceFilterChips')
+const refreshAt = feedSource.indexOf('refreshProgress && phase')
+assert.ok(railAt > 0, '速闻顶栏第一行必须是分类轨')
+assert.ok(railAt < chipsAt && chipsAt < refreshAt,
+  '速闻顶栏顺序必须是「分类轨 → 信源筛选条 → 刷新进度」，中间不得再夹一栏标题')
+
+// 移动端第一行（到桌面分支为止）内只有分类轨，没有大字标题。
+const desktopAt = feedSource.indexOf('className="hidden lg:block"')
+assert.ok(desktopAt > railAt && desktopAt < chipsAt, '桌面标题栏必须夹在分类轨与筛选条之间')
+const railBranch = feedSource.slice(railAt, desktopAt)
+assert.match(railBranch, /<CategoryRail\b/, '分类轨行必须是共享 CategoryRail')
+assert.match(railBranch, /onOpenLocalSearch=\{onOpenLocalSearch\}/,
+  '分类轨右侧「⋯」的搜索入口必须由 FeedScreen 传入')
+assert.doesNotMatch(railBranch, /<TitleBar\b/,
+  '分类轨这一行不得再夹一个 TitleBar（那就是三栏回潮）')
+assert.doesNotMatch(railBranch, /displayTitle|篇`/,
+  '移动端第一行不得再现大字标题与「N 篇」小字：分组身份由选中 tab 表达')
+
+// 共享 TitleBar 在速闻只剩两种合法形态，都不是「速闻页的第二栏」：
+// 桌面（lg+）分类交给侧栏后由标题栏承担「分组名 + 篇数 + 搜索」，以及无分类轨的单源聚焦页。
+assert.equal((feedSource.match(/<TitleBar\b/g) ?? []).length, 2,
+  '速闻只允许两处共享 TitleBar：桌面分支与单源聚焦分支')
+assert.match(feedSource, /className="hidden lg:block"/, '桌面标题栏必须显式只在 lg+ 出现')
+assert.match(feedSource, /className="lg:hidden"\s+data-tour="category-rail"/,
+  '移动端分类轨必须与原桌面标题栏互斥（lg:hidden / hidden lg:block）')
+
 // 取 <TitleBar 到自闭合 " />" 之间的整段；内部的 back={...} 里也有 ">"，
 // 所以按行首缩进 + "/>" 收尾定位，避免切到返回按钮中途。
 const feedTitleBarStart = feedSource.indexOf('<TitleBar')
 const feedTitleBarEnd = feedSource.indexOf('\n        />', feedTitleBarStart)
 assert.ok(feedTitleBarEnd > feedTitleBarStart, '速闻 TitleBar 必须是自闭合标签')
 const feedTitleBar = feedSource.slice(feedTitleBarStart, feedTitleBarEnd)
-assert.match(feedTitleBar, /title=\{displayTitle\}/, '速闻大字标题必须是当前分组名')
-assert.match(feedTitleBar, /meta=\{`\$\{articles\.length\} 篇`\}/, '速闻同行小字必须是「N 篇」')
-assert.match(feedTitleBar, /more=\{/, '速闻右侧只放三点菜单')
-assert.doesNotMatch(feedTitleBar, /^\s*action=/m, '速闻标题栏不得再放第二个右侧元素')
-assert.doesNotMatch(feedTitleBar, /\bcaption=/, '速闻标题栏不得再有下行副标题')
+assert.match(feedTitleBar, /title=\{displayTitle\}/, '桌面标题栏大字必须是当前分组名')
+assert.match(feedTitleBar, /meta=\{`\$\{articles\.length\} 篇`\}/, '桌面标题栏同行小字必须是「N 篇」')
+assert.match(feedTitleBar, /more=\{/, '桌面标题栏右侧只放三点菜单')
+assert.doesNotMatch(feedTitleBar, /^\s*action=/m, '桌面标题栏不得再放第二个右侧元素')
+assert.doesNotMatch(feedTitleBar, /\bcaption=/, '桌面标题栏不得再有下行副标题')
+
+// 三点菜单只有一项，文案恰为「搜索」：与设置页标题栏同一个 .titlebar-more-menu，
+// 所以是右上角锚定的二级菜单，不是居中对话框、也不是底部 sheet。
+const railSource = read('src/components/CategoryRail.tsx')
+assert.match(railSource, /className="titlebar-more flex-none"/,
+  '分类轨三点按钮必须复用共享 .titlebar-more 结构')
+assert.match(railSource, /aria-label="更多操作"/, '三点按钮必须有 aria-label「更多操作」')
+assert.match(railSource, /aria-haspopup="menu"/, '三点按钮必须声明 aria-haspopup="menu"')
+assert.match(railSource, /aria-expanded=\{moreOpen\}/, '三点按钮必须暴露 aria-expanded')
+assert.match(railSource, /className="titlebar-more-menu"/,
+  '菜单必须复用共享 .titlebar-more-menu 卡片（与设置页同一套形态）')
+assert.doesNotMatch(railSource, /justify-end|rounded-t-\[|inset-0/,
+  '速闻三点菜单不得退回底部 sheet 或全屏浮层')
+const railMenuStart = railSource.indexOf('className="titlebar-more-menu"')
+const railMenu = railSource.slice(railMenuStart, railSource.indexOf('</div>', railMenuStart))
+assert.equal((railMenu.match(/role="menuitem"/g) ?? []).length, 1, '速闻三点菜单只能有一项')
+assert.match(railMenu, />\s*搜索\s*</, '三点菜单文案必须是「搜索」两字')
+assert.match(railMenu, /onClick=\{onOpenLocalSearch\}/, '点「搜索」必须走 onOpenLocalSearch（本地离线搜索）')
+
+// 未读数：信源芯片小字的语义是「还有多少没看」，0 时整块不渲染。
+const chipsSource = read('src/components/SourceFilterChips.tsx')
+assert.match(chipsSource, /const hasUnread = typeof count === 'number' && count > 0/,
+  '信源芯片小字必须按「未读 > 0」才渲染')
+assert.match(chipsSource, /unreadTotal/, '「全部」胶囊必须有未读合计')
+assert.doesNotMatch(chipsSource, /sources\.length \?\?/,
+  '「全部」胶囊不得再显示信源个数冒充未读')
 
 // 速闻顶栏不得再出现品牌行、标语或布局切换器（入口已移到 设置 → 外观）。
 for (const banned of ['BrandLogo', 'FeedLayoutSwitcher', '更大的世界，更好的判断']) {
@@ -330,6 +384,51 @@ assert.equal((titleBar.match(/<h1/g) ?? []).length, 1, 'TitleBar 只渲染一个
 assert.equal((titleBar.match(/titlebar-meta/g) ?? []).length, 1, 'TitleBar 只渲染一个同行小字')
 // action 与 more 互斥：两者同时给出时以 action 为准。
 assert.match(titleBar, /const trailing = action \?\? \(more \? \(/, 'TitleBar 右侧必须是「action 或 more」的互斥选择')
+
+/* ------------------------------------------------------------------ */
+/* 4. 高度与字号：全 App 只有一处定义                                   */
+/* ------------------------------------------------------------------ */
+
+const editorialCss = read('src/styles/editorial-system.css')
+const readerSurfaceCss = read('src/styles/reader/surface.css')
+
+// 高度口径：8 + 40 + 9 = 57px，且只在 editorial-system.css 定义一次。
+assert.match(editorialCss, /\.titlebar \{[^}]*padding: 8px 0 9px/, '.titlebar 高度必须收敛为 8/9px 上下留白')
+assert.match(editorialCss, /\.titlebar-row \{[^}]*min-height: 40px/, '.titlebar-row 行高必须收敛为 40px')
+for (const [name, source] of [['阅读页', readerSurfaceCss]] as const) {
+  assert.doesNotMatch(source, /padding-top:\s*\d+px !important/,
+    `${name}不得再写私有的标题栏 padding-top`)
+  assert.doesNotMatch(source, /padding-bottom:\s*\d+px !important/,
+    `${name}不得再写私有的标题栏 padding-bottom`)
+}
+assert.doesNotMatch(editorialCss, /\.editorial-reader-toolbar \{[^}]*padding/,
+  '阅读工具条不得私有 padding，高度只跟 .titlebar 一处')
+
+// 触控区仍是 44×44：压缩视觉高度只用负外边距，不缩命中区。
+for (const selector of ['.titlebar-back-button', '.titlebar-more-trigger']) {
+  const block = new RegExp(`${selector.replace('.', '\\.')} \\{[^}]*\\}`).exec(editorialCss)
+  assert.ok(block, `${selector} 必须在 editorial-system.css 定义`)
+  assert.match(block![0], /width: 44px/, `${selector} 命中区宽度必须是 44px`)
+  assert.match(block![0], /height: 44px/, `${selector} 命中区高度必须是 44px`)
+}
+assert.match(editorialCss, /\.titlebar-more-trigger \{[^}]*margin-block: -2px/,
+  '44×44 与 40px 行的 4px 差必须用负外边距吸收，不得缩触控区')
+
+// 分类轨字号只来自共享档位：不得再有 15.0px 私有覆盖，标签取 text-title。
+assert.doesNotMatch(
+  editorialCss,
+  /html \.editorial-category-rail[^{]*\{[^}]*font-size:/,
+  '分类轨不得再有私有字号，字号只来自共享档位',
+)
+assert.doesNotMatch(railSource, /text-body/, '分类轨标签不得再取 text-body，须与标题栏同为 text-title')
+assert.match(railSource, /font-display text-title/, '分类轨标签字号必须是共享档位 text-title')
+
+// 「我的」不走 TitleBar 组件（列表自带网格列宽），但高度必须是同一组数字：
+// 上 8 + 行 40 + 下 9 = 57px，与 .titlebar 完全同值，不得自创第二套。
+assert.match(meSource, /<header className="flex-none pt-2 pb-\[9px\]">/,
+  '「我的」标题栏上下留白必须与 .titlebar 同值（8px / 9px）')
+assert.match(meSource, /paper-settings-container flex min-h-10 items-center/,
+  '「我的」标题行必须自己撑到 40px（py 2/2.25 都到不了，靠 min-h-10）')
 
 const settingsShell = read('src/components/SettingsShell.tsx')
 assert.match(settingsShell, /<TitleBar\b/, 'SettingsShell 必须复用共享 TitleBar')

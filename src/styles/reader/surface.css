@@ -1,12 +1,11 @@
 /*
- * 阅读器顶栏已改用全局 .titlebar 结构：返回 / 大字来源 / 同行小字 / 收藏 · 稍后读 / 三点。
- * .editorial-reader-toolbar 的私有布局（900px 列宽、9px 圆角、16px 图标、窄屏 1px 间隙）
- * 属于旧的多按钮工具条，这里按更高优先级让位，不修改全局样式文件。
+ * 阅读器顶栏已改用全局 .titlebar 结构：返回 / 大字来源 / 收藏 · 稍后读 / 三点。
+ * 高度不在这里定义：全 App 共用 .titlebar padding 8px/9px + .titlebar-row min-height 40px = 57px，
+ * 阅读页自加 padding 就又是一套私有高度。
+ * .editorial-reader-toolbar 残留的旧多按钮工具条布局（9px 圆角、16px 图标、窄屏间隙）
+ * 属于「收藏 / 稍后读」这两个文字按钮，这里按更高优先级把标题栏那一对圆钮还原成 44×44，
+ * 不修改全局样式文件。列宽不再有第二套：900px 已删除，回归 .titlebar-row 的 800px。
  */
-.editorial-reader-toolbar.titlebar {
-  padding-top: 12px !important;
-  padding-bottom: 13px !important;
-}
 
 .editorial-reader-toolbar.titlebar > .titlebar-row {
   max-width: 800px !important;

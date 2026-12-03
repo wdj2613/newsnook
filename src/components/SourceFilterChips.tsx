@@ -18,8 +18,13 @@ interface Props {
   onRenameSource?: (sourceId: string, name: string) => void
   moveTargets?: NewsCategory[]
   onMoveSource?: (sourceId: string, targetCategoryId: string) => void
-  /** 可选：每个信源的文章数量统计 */
+  /**
+   * 未读数：`{ [sourceId]: 该源在当前分组里还没读过的条数 }`。
+   * 语义是「未读」而不是「总数」——小字只回答「还有多少没看」。
+   */
   counts?: Record<string, number>
+  /** 「全部」胶囊上的未读合计；为 0 或省略时不渲染小字。 */
+  unreadTotal?: number
 }
 
 export function SourceFilterChips({
@@ -33,6 +38,7 @@ export function SourceFilterChips({
   moveTargets = [],
   onMoveSource,
   counts,
+  unreadTotal,
 }: Props) {
   const [actionMenu, setActionMenu] = useState<{ sourceId: string; anchor: Point } | null>(null)
   const [renameSourceId, setRenameSourceId] = useState<string | null>(null)
@@ -102,6 +108,11 @@ export function SourceFilterChips({
           <button
             type="button"
             aria-pressed={selectedSourceId === null}
+            aria-label={
+              typeof unreadTotal === 'number' && unreadTotal > 0
+                ? `全部，${unreadTotal} 篇未读`
+                : '全部'
+            }
             onClick={() => onSelect(null)}
             className={`group flex h-[26px] shrink-0 cursor-pointer items-center gap-1.5 rounded-full px-2.5 font-mono text-meta transition-all duration-200 active:scale-95 ${
               selectedSourceId === null
@@ -110,15 +121,19 @@ export function SourceFilterChips({
             }`}
           >
             <span>全部</span>
-            <span className={`font-mono text-label leading-none ${selectedSourceId === null ? 'text-ink/70 font-semibold' : 'text-paper-faint/70 group-hover:text-paper-muted'}`}>
-              {sources.length}
-            </span>
+            {/* 未读为 0 时整块小字不渲染：没有待读就是没有，不写一个 0 占位。 */}
+            {typeof unreadTotal === 'number' && unreadTotal > 0 && (
+              <span className={`font-mono text-label leading-none tabular-nums ${selectedSourceId === null ? 'text-ink/70 font-semibold' : 'text-paper-faint/70 group-hover:text-paper-muted'}`}>
+                {unreadTotal}
+              </span>
+            )}
           </button>
         )}
 
         {sources.map((source) => {
           const isSelected = selectedSourceId === source.id
           const count = counts?.[source.id]
+          const hasUnread = typeof count === 'number' && count > 0
           const favorite = favoriteSourceIds.includes(source.id)
           return (
             <button
@@ -142,7 +157,7 @@ export function SourceFilterChips({
                 })
               }}
               aria-haspopup="menu"
-              aria-label={`${source.name}${favorite ? '，已收藏' : ''}，长按管理`}
+              aria-label={`${source.name}${favorite ? '，已收藏' : ''}${hasUnread ? `，${count} 篇未读` : ''}，长按管理`}
               className={`custom-long-press-target group flex h-[26px] shrink-0 cursor-pointer items-center gap-1.5 rounded-full px-2.5 text-meta transition-all duration-200 active:scale-95 ${
                 isSelected
                   ? 'bg-paper text-ink font-medium shadow-[0_1px_3px_rgba(0,0,0,0.08)] ring-1 ring-paper/20'
@@ -152,8 +167,9 @@ export function SourceFilterChips({
             >
               <span className="truncate max-w-[140px]">{source.name}</span>
               {favorite && <BookmarkCheck size={10} strokeWidth={1.8} className={isSelected ? 'text-ink/75' : 'text-cinnabar-soft'} />}
-              {typeof count === 'number' && (
-                <span className={`font-mono text-label leading-none ${isSelected ? 'text-ink/70 font-semibold' : 'text-paper-faint/70 group-hover:text-paper-muted'}`}>
+              {/* 未读数为 0 时不渲染小字：把「没有待读」留给留白，不放一个 0。 */}
+              {hasUnread && (
+                <span className={`font-mono text-label leading-none tabular-nums ${isSelected ? 'text-ink/70 font-semibold' : 'text-paper-faint/70 group-hover:text-paper-muted'}`}>
                   {count}
                 </span>
               )}
