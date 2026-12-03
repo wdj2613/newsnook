@@ -443,7 +443,6 @@ export function FavoritesScreen({
           message={removeCandidate?.article.title ?? ''}
           confirmLabel="取消收藏"
           danger
-          placement="bottom"
           onCancel={() => setRemoveCandidate(null)}
           onConfirm={() => {
             if (removeCandidate) handleRemoveSingle(removeCandidate)
@@ -456,7 +455,6 @@ export function FavoritesScreen({
           message="将从本机移除全部收藏。稍后读、阅读历史、订阅与缓存不受影响。"
           confirmLabel="清空收藏"
           danger
-          placement="bottom"
           onCancel={() => setConfirmClear(false)}
           onConfirm={() => {
             onClear()
@@ -473,7 +471,6 @@ export function FavoritesScreen({
           message="取消后可短时间内撤销。稍后读、阅读历史与订阅不受影响。"
           confirmLabel="取消收藏"
           danger
-          placement="bottom"
           onCancel={() => setConfirmBatchDelete(false)}
           onConfirm={handleConfirmBatchDelete}
         />

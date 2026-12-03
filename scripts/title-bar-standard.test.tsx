@@ -393,8 +393,19 @@ const editorialCss = read('src/styles/editorial-system.css')
 const readerSurfaceCss = read('src/styles/reader/surface.css')
 
 // 高度口径：8 + 40 + 9 = 57px，且只在 editorial-system.css 定义一次。
-assert.match(editorialCss, /\.titlebar \{[^}]*padding: 8px 0 9px/, '.titlebar 高度必须收敛为 8/9px 上下留白')
-assert.match(editorialCss, /\.titlebar-row \{[^}]*min-height: 40px/, '.titlebar-row 行高必须收敛为 40px')
+// 具体数字不在这里写死——下面统一从这份样式里解析出来再求和，
+// 免得「组件改了、测试里的字面量没改」或反过来。
+const titlebarPadding = /\.titlebar \{[^}]*padding:\s*(\d+)px 0 (\d+)px/.exec(editorialCss)
+assert.ok(titlebarPadding, '.titlebar 必须用 `padding: 上 0 下` 的写法给出唯一高度来源')
+const titlebarRow = /\.titlebar-row \{[^}]*min-height:\s*(\d+)px/.exec(editorialCss)
+assert.ok(titlebarRow, '.titlebar-row 必须给出唯一的行高')
+const [, padTop, padBottom] = titlebarPadding!
+const rowHeight = titlebarRow![1]
+assert.equal(
+  Number(padTop) + Number(padBottom) + Number(rowHeight),
+  57,
+  `标题栏总高必须仍是 57px（当前 ${padTop}+${rowHeight}+${padBottom}）`,
+)
 for (const [name, source] of [['阅读页', readerSurfaceCss]] as const) {
   assert.doesNotMatch(source, /padding-top:\s*\d+px !important/,
     `${name}不得再写私有的标题栏 padding-top`)
@@ -423,12 +434,133 @@ assert.doesNotMatch(
 assert.doesNotMatch(railSource, /text-body/, '分类轨标签不得再取 text-body，须与标题栏同为 text-title')
 assert.match(railSource, /font-display text-title/, '分类轨标签字号必须是共享档位 text-title')
 
-// 「我的」不走 TitleBar 组件（列表自带网格列宽），但高度必须是同一组数字：
-// 上 8 + 行 40 + 下 9 = 57px，与 .titlebar 完全同值，不得自创第二套。
-assert.match(meSource, /<header className="flex-none pt-2 pb-\[9px\]">/,
-  '「我的」标题栏上下留白必须与 .titlebar 同值（8px / 9px）')
-assert.match(meSource, /paper-settings-container flex min-h-10 items-center/,
-  '「我的」标题行必须自己撑到 40px（py 2/2.25 都到不了，靠 min-h-10）')
+/* ---- 4b. 反向锁：除 .titlebar-title 外不许再有第二份「大字标题」取值 ---- */
+
+/*
+ * 上面几条只保证 .titlebar-title 本身还是 22px。历史教训是相反方向：
+ * 一条页面私有的 `.xxx-title { font-size: 22px }` 留在样式里，谁把
+ * .titlebar-title 从 22px 改小，test:title-bar 依然全绿——因为测试只读了
+ * 「唯一来源」，没读「别处不许再写一份」。这里把第二份声明钉死。
+ *
+ * 判定单位是「一条 CSS 规则（选择器块）」，不是逐行 grep：
+ *   - 卡片标题、弹窗标题这类**正文级/卡片级**标题不在管辖范围（它们不是标题栏）；
+ *   - 只拦「标题栏大字」那组取值：22.0px 或 -0.024em。
+ */
+function declaredRules(source: string): { selector: string; body: string }[] {
+  const rules: { selector: string; body: string }[] = []
+  // 去掉注释再扫，避免注释里写的「22px/650/-0.024em」被当成声明。
+  const code = source.replace(/\/\*[\s\S]*?\*\//g, '')
+  for (const match of code.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
+    rules.push({ selector: compact(match[1]), body: match[2] })
+  }
+  return rules
+}
+
+const TITLE_HOST_CSS = [
+  'src/styles/editorial-system.css',
+  'src/styles/editorial-magazine.css',
+  'src/styles/settings-paper.css',
+  'src/styles/reader/surface.css',
+  'src/styles/history-editorial.css',
+  'src/styles/source-watch.css',
+  'src/styles/buer.css',
+  'src/styles/themes-extended.css',
+] as const
+
+/**
+ * 允许保留 22px / -0.024em 的例外：都不是「标题栏大字」。
+ */
+const TITLE_SIZE_EXEMPT = [
+  // 分类轨与卡片标题走共享 text-title 档位，那是字号令牌本身，不是标题栏复制品。
+  '.editorial-card-title',
+  '.editorial-desktop-card-grid',
+  // 关注动态页自己的页内大标题与数字，不是标题栏。
+  '.sw-',
+]
+const isExemptRule = (selector: string) =>
+  TITLE_SIZE_EXEMPT.some((exempt) => selector.includes(exempt))
+
+/**
+ * 是不是「第二份标题栏大字」。
+ *
+ * 判定按整条规则，不按关键字：`22px` 单独出现即为标题栏档位；`-0.024em` 只有
+ * 与该档位的字号同现时才算（列表条目标题在 16px 上用了 -.024em，那是正文级
+ * 排版微调，与标题栏无关）。
+ */
+function isTitleTypeRule(body: string): boolean {
+  const size = /font-size:\s*([0-9.]+)px/.exec(body)
+  const pixels = size ? Number.parseFloat(size[1]) : Number.NaN
+  if (pixels === 22) return true
+  const tracking = /letter-spacing:\s*-?0?\.?0*24em|letter-spacing:\s*-\.024em/.test(body)
+  // 字距与标题档字号同现，或只改字距不改字号（继承到标题上）且不是更小的正文档位。
+  if (!tracking) return false
+  return Number.isNaN(pixels) || pixels >= 20
+}
+
+for (const path of TITLE_HOST_CSS) {
+  const source = read(path)
+  for (const rule of declaredRules(source)) {
+    if (rule.selector.includes('.titlebar-title')) continue
+    if (isExemptRule(rule.selector)) continue
+    assert.ok(
+      !isTitleTypeRule(rule.body),
+      `${path} 的 \`${rule.selector}\` 不得再写一份标题栏大字（22px / -0.024em）：全 App 标题版式只由 .titlebar-title 一处负责`,
+    )
+  }
+}
+
+// `.paper-settings-shell-title` 只是 favorites-ui.test.tsx 的选择器钩子，
+// 标题版式全部继承 .titlebar-title——它自己一条声明都不能有。
+for (const path of TITLE_HOST_CSS) {
+  const source = read(path)
+  for (const rule of declaredRules(source)) {
+    if (!rule.selector.includes('.paper-settings-shell-title')) continue
+    assert.doesNotMatch(
+      rule.body,
+      /(font-size|font-weight|letter-spacing|line-height|font-family)\s*:/,
+      `${path} 的 \`${rule.selector}\` 只能当选择器钩子，不得再声明标题排版`,
+    )
+  }
+}
+
+// 设置域第二套外壳标题（.paper-settings-header h1）已经没有任何页面挂载。
+// settings-paper.css 里那份 font-size 已删除；主题方案若还留着 .paper-settings-header
+// 的规则，只许调字重/字距，绝不许再把字号写回来——否则又会变成「现成的第二份标题」。
+for (const path of TITLE_HOST_CSS) {
+  for (const rule of declaredRules(read(path))) {
+    if (!/\.paper-settings-header h1\s*(?:,|$)/.test(rule.selector)) continue
+    assert.doesNotMatch(
+      rule.body,
+      /font-size\s*:/,
+      `${path} 的 \`${rule.selector}\` 不得再给已无页面挂载的容器写标题字号`,
+    )
+  }
+}
+
+// 阅读页与「我的」的关键数字仍必须来自共享来源，不得自创第二套。
+assert.doesNotMatch(readerSurfaceCss, /\.titlebar-title[^{]*\{[^}]*font-size:/,
+  '阅读页不得重写标题栏字号')
+
+// 「我的」不走 TitleBar 组件（列表自带网格列宽），高度必须与 .titlebar 同值。
+// 断言不再写死 8 / 9 / 40：先从 editorial-system.css 读出唯一那份高度来源，
+// 再要求 MeScreen 的字面量与它逐项对齐。这样改 .titlebar 的内边距而忘改「我的」
+// 会被测试直接抓住，而不是两边各留一份数字、谁也不知道该跟谁。
+// Tailwind 刻度：pt-2 = 8px、min-h-10 = 40px（基准 16px）；9px 没有刻度，只能写字面量。
+const TWENTY_FOURTHS = { 4: '1', 8: '2', 12: '3', 16: '4', 20: '5', 24: '6', 28: '7', 32: '8', 40: '10', 44: '11' } as const
+const expectedPt = TWENTY_FOURTHS[Number(padTop) as keyof typeof TWENTY_FOURTHS]
+assert.ok(expectedPt, `${padTop}px 没有对应的 pt-* 刻度，标题栏上留白只能用刻度值`)
+assert.match(
+  meSource,
+  new RegExp(`<header className="flex-none pt-${expectedPt} pb-\\[${padBottom}px\\]">`),
+  `「我的」标题栏上下留白必须是 pt-${expectedPt} / pb-[${padBottom}px]，与 .titlebar 的 ${padTop}/${padBottom} 对齐`,
+)
+assert.match(
+  meSource,
+  new RegExp(`paper-settings-container flex min-h-${TWENTY_FOURTHS[Number(rowHeight) as keyof typeof TWENTY_FOURTHS]} items-center`),
+  `「我的」标题行必须自己撑到 ${rowHeight}px，与 .titlebar-row 的 min-height 对齐`,
+)
+// 反向：三个字面量任意一个消失（例如有人把高度搬去 padding），断言必须失败。
+assert.doesNotMatch(meSource, /\bpy-[0-9]/, '「我的」标题栏不得改用对称 py：上下留白不同值')
 
 const settingsShell = read('src/components/SettingsShell.tsx')
 assert.match(settingsShell, /<TitleBar\b/, 'SettingsShell 必须复用共享 TitleBar')

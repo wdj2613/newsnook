@@ -485,7 +485,6 @@ export function HistoryScreen({
           message={removeCandidate?.title ?? ''}
           confirmLabel="移出记录"
           danger
-          placement="bottom"
           onCancel={() => setRemoveCandidate(null)}
           onConfirm={() => {
             if (removeCandidate) handleRemoveSingle(removeCandidate)
@@ -498,7 +497,6 @@ export function HistoryScreen({
           message="将从本机移除全部阅读历史。收藏、稍后读、订阅与缓存不受影响。"
           confirmLabel="清空记录"
           danger
-          placement="bottom"
           onCancel={() => setConfirmClear(false)}
           onConfirm={() => {
             onClear()
@@ -515,7 +513,6 @@ export function HistoryScreen({
           message="删除后可在短时间内撤销。收藏、稍后读和订阅不受影响。"
           confirmLabel="删除记录"
           danger
-          placement="bottom"
           onCancel={() => setConfirmBatchDelete(false)}
           onConfirm={handleConfirmBatchDelete}
         />

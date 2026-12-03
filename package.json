@@ -13,6 +13,7 @@
     "build": "npm run build:contracts && tsc -b && vite build",
     "lint": "oxlint",
     "test:settings-focus": "node scripts/settings-focus.test.mjs",
+    "test:dialog-card-height": "node scripts/dialog-card-height.test.mjs",
     "test:design-token": "npx tsx scripts/design-token-audit.test.ts",
     "test:webdav-config": "npx tsx scripts/webdav-config.test.ts",
     "test:webdav-sync-scopes": "npx tsx scripts/webdav-sync-scopes.test.ts && npx tsx scripts/webdav-sync-ui.test.ts",

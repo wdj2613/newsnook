@@ -157,10 +157,12 @@ interface ConfirmDialogProps {
   message: ReactNode
   confirmLabel?: string
   cancelLabel?: string
-  /** 保留语义标记；视觉与主确认钮统一，避免另套 rose 浅字低对比 */
+  /**
+   * 危险操作标记：确认钮改用强调色（`.history-archive-sheet-danger`，配色定义在
+   * editorial-system.css，两档主题下都用 --accent / --accent-on）。
+   * 布局与普通确认完全一致——全 App 确认框只有一种居中卡片形态。
+   */
   danger?: boolean
-  /** 手机阅读历史使用与产品原型一致的底部确认面板，其余对话框默认居中 */
-  placement?: 'center' | 'bottom'
   onConfirm: () => void
   onCancel: () => void
 }
@@ -205,6 +207,10 @@ export function AlertDialog({
   return (
     <div
       className="fixed inset-0 z-[60] flex items-center justify-center bg-canvas/60 p-4 backdrop-blur-sm"
+      style={{
+        paddingTop: 'max(var(--sat, 0px) + 12px, 16px)',
+        paddingBottom: 'max(var(--sab, 0px) + 12px, 16px)',
+      }}
       role="presentation"
       onClick={onClose}
     >
@@ -212,14 +218,16 @@ export function AlertDialog({
         role="alertdialog"
         aria-modal="true"
         aria-labelledby={titleId}
-        className="w-full max-w-sm rounded-2xl border border-haze bg-ink-raised p-5 shadow-2xl"
+        className="flex max-h-full w-full max-w-sm flex-col overflow-hidden rounded-2xl border border-haze bg-ink-raised p-5 shadow-[var(--shadow-lift)]"
         onClick={(event) => event.stopPropagation()}
       >
-        <h3 id={titleId} className="font-display text-heading font-medium text-paper">
+        <h3 id={titleId} className="shrink-0 font-display text-heading font-medium text-paper">
           {title}
         </h3>
-        <div className="mt-2 text-meta leading-relaxed text-paper-muted">{message}</div>
-        <div className="mt-5 flex items-center justify-end">
+        <div className="mt-2 min-h-0 flex-1 overflow-y-auto overscroll-contain text-meta leading-relaxed text-paper-muted">
+          {message}
+        </div>
+        <div className="mt-5 flex shrink-0 items-center justify-end">
           <button type="button" onClick={onClose} className={DIALOG_CONFIRM_CLASS}>
             {confirmLabel}
           </button>
@@ -236,7 +244,7 @@ export function ConfirmDialog({
   message,
   confirmLabel = '确定',
   cancelLabel = '取消',
-  placement = 'center',
+  danger = false,
   onConfirm,
   onCancel,
 }: ConfirmDialogProps) {
@@ -260,6 +268,11 @@ export function ConfirmDialog({
   return (
     <div
       className="fixed inset-0 z-[60] flex items-center justify-center bg-canvas/60 p-4 backdrop-blur-sm"
+      style={{
+        // 安全区（刘海 / 手势条）之外再留 16px，卡片永远落在可点范围内。
+        paddingTop: 'max(var(--sat, 0px) + 12px, 16px)',
+        paddingBottom: 'max(var(--sab, 0px) + 12px, 16px)',
+      }}
       role="presentation"
       onClick={onCancel}
     >
@@ -267,25 +280,26 @@ export function ConfirmDialog({
         role="dialog"
         aria-modal="true"
         aria-labelledby="ink-confirm-title"
-        className={
-          placement === 'bottom'
-            ? 'w-full max-w-sm overflow-y-auto overscroll-contain rounded-2xl border border-haze bg-ink-raised p-5 shadow-[var(--shadow-lift)]'
-            : 'w-full max-w-sm rounded-2xl border border-haze bg-ink-raised p-5 shadow-2xl'
-        }
+        // 卡片自己钳制在遮罩内容区高度内：标题与按钮固定，长文案在中间滚动。
+        // 旧写法没有 max-height，标题就是整句文章标题时（阅读历史/收藏）卡片
+        // 会被 items-center 顶出屏幕上下，确认钮点不到。
+        className="flex max-h-full w-full max-w-sm flex-col overflow-hidden rounded-2xl border border-haze bg-ink-raised p-5 shadow-[var(--shadow-lift)]"
         onClick={(event) => event.stopPropagation()}
       >
-        <h3 id="ink-confirm-title" className="font-display text-heading font-medium text-paper">
+        <h3 id="ink-confirm-title" className="shrink-0 font-display text-heading font-medium text-paper">
           {title}
         </h3>
-        <div className="mt-2 text-meta leading-relaxed text-paper-muted">{message}</div>
-        <div className="mt-5 flex items-center justify-end gap-2.5">
+        <div className="mt-2 min-h-0 flex-1 overflow-y-auto overscroll-contain text-meta leading-relaxed text-paper-muted">
+          {message}
+        </div>
+        <div className="mt-5 flex shrink-0 items-center justify-end gap-2.5">
           <button type="button" onClick={onCancel} className={DIALOG_CANCEL_CLASS}>
             {cancelLabel}
           </button>
           <button
             type="button"
             onClick={onConfirm}
-            className={`${DIALOG_CONFIRM_CLASS}${placement === 'bottom' ? ' history-archive-sheet-danger' : ''}`}
+            className={`${DIALOG_CONFIRM_CLASS}${danger ? ' history-archive-sheet-danger' : ''}`}
           >
             {confirmLabel}
           </button>

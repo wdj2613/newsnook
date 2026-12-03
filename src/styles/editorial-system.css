@@ -597,6 +597,24 @@ html [data-surface='tabbar'] button[aria-current='page'] {
   background: var(--surface-sunken);
 }
 
+/*
+ * 危险确认钮配色：全 App 只有这一处，由 <ConfirmDialog danger> 挂类名。
+ * 历史/收藏页曾用页面级 --history-accent 上色，但确认框也会从普通设置页
+ * （存储、预设、自建源…）渲染，那里没有 --history-accent，颜色整条失效、
+ * 危险操作看起来和普通确认一样。这里统一走根令牌 --accent / --accent-on，
+ * 与挂在哪个页面无关。尺寸、圆角、内距不动，只换颜色。
+ */
+html .history-archive-sheet-danger {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--accent-on);
+}
+html .history-archive-sheet-danger:hover {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--accent-on);
+}
+
 /* Main settings and all nested routes use the same type hierarchy and column. */
 html .paper-settings-root,
 html .paper-settings-shell {
@@ -629,12 +647,10 @@ html .paper-settings-shell .paper-settings-shell-header-inner {
 html .paper-settings-shell-header {
   border-bottom: 1px solid var(--ui-rule);
 }
-html .paper-settings-shell-header .paper-settings-shell-title {
-  font-size: 22.0px;
-  line-height: 1.3;
-  font-weight: 650;
-  letter-spacing: -0.024em;
-}
+/* 设置域大字不再在这里声明字号/字重/字距/行高：`.paper-settings-shell-title`
+   只是「我的/设置」页面给 h1 挂的选择器钩子（SettingsShell 传 titleClassName，
+   favorites-ui 测试用它取节点），全部排版取自共享 .titlebar-title，保持全 App 一档。
+   —— 这里只保留上面那条 1px 分隔线。 */
 html .paper-settings-shell-header .paper-settings-shell-caption {
   font-size: 12.0px;
   line-height: 1.5;

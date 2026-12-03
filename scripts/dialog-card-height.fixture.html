@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="dark" data-scheme="ink">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>dialog card height</title>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module">
+      import '/src/index.css'
+      import React from 'react'
+      import { createRoot } from 'react-dom/client'
+      import { ConfirmDialog } from '/src/components/ConfirmDialog.tsx'
+
+      // 长到必然超出 320px 视口的标题 + 正文：真实场景（阅读历史 / 收藏）
+      // 里标题就是整句文章名，正文是「确定删除这 N 条记录吗」这类长句。
+      const LONG_TITLE = '关于加快推进城市轨道交通与常规公交协同发展的若干意见（征求意见稿）'
+      const LONG_MESSAGE = '这会永久删除所选记录，且无法恢复。'.repeat(40)
+
+      createRoot(document.getElementById('root')).render(
+        React.createElement(ConfirmDialog, {
+          open: true,
+          title: LONG_TITLE,
+          message: LONG_MESSAGE,
+          confirmLabel: '删除',
+          cancelLabel: '取消',
+          danger: true,
+          onConfirm: () => {},
+          onCancel: () => {},
+        }),
+      )
+      window.__dialogFixtureReady = true
+    </script>
+  </body>
+</html>
