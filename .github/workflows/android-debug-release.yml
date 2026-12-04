@@ -192,6 +192,17 @@ jobs:
             exit 1
           fi
           AAPT2="${ANDROID_HOME}/build-tools/36.0.0/aapt2"
+          # setup-android 只把 cmdline-tools / platform-tools 加进 PATH，build-tools
+          # 不在 PATH 里。aapt2 与 apksigner 都必须用绝对路径调用，裸调用会 exit 127。
+          APKSIGNER="${ANDROID_HOME}/build-tools/36.0.0/apksigner"
+          if [ ! -x "$AAPT2" ]; then
+            echo "::error::aapt2 not found at ${AAPT2}."
+            exit 1
+          fi
+          if [ ! -x "$APKSIGNER" ]; then
+            echo "::error::apksigner not found at ${APKSIGNER}."
+            exit 1
+          fi
           BADGING="$("$AAPT2" dump badging "$APK" | head -n 1)"
           # 锚定行首的 package:，不能用贪婪的 .*name='——badging 首行后面还跟着
           # compileSdkVersionCodename='16'，贪婪匹配会把包名读成 "16"。
@@ -211,7 +222,7 @@ jobs:
             exit 1
           fi
           KEYTOOL_SHA="$(keytool -list -v -keystore "$YOUWEN_KEYSTORE_FILE" -alias "$YOUWEN_KEY_ALIAS" -storepass "$YOUWEN_KEYSTORE_PASSWORD" | sed -n 's/.*SHA256: //p' | tr -d ':' | tr 'A-Z' 'a-z' | head -n 1)"
-          APK_SHA="$(apksigner verify --print-certs "$APK" | sed -n 's/.*certificate SHA-256 digest: //p' | tr 'A-Z' 'a-z' | head -n 1)"
+          APK_SHA="$("$APKSIGNER" verify --print-certs "$APK" | sed -n 's/.*certificate SHA-256 digest: //p' | tr 'A-Z' 'a-z' | head -n 1)"
           if [ -z "$KEYTOOL_SHA" ] || [ "$KEYTOOL_SHA" != "$APK_SHA" ]; then
             echo "::error::Debug APK is not signed with the release key; it could not replace the stable app."
             exit 1
