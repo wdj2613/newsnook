@@ -18,10 +18,10 @@
             android:theme="@style/AppTheme.NoActionBarLaunch"
             android:launchMode="singleTask"
             android:exported="true">
-            <intent-filter>
-                <action android:name="android.intent.action.MAIN" />
-                <category android:name="android.intent.category.LAUNCHER" />
-            </intent-filter>
+            <!--
+                桌面入口不再直挂在本 activity 上：由下方 5 个 activity-alias 各自提供一个
+                强调色图标，MainActivity 按当前 accent 启用其中一个（B-5）。
+            -->
 
             <!--
                 注册为 Android 系统识别的网页浏览器：
@@ -92,6 +92,80 @@
                 <data android:scheme="discourse" android:host="auth_redirect" />
             </intent-filter>
         </activity>
+
+        <!--
+            桌面图标随强调色（B-5）：五个 alias 指向同一个 MainActivity，各自一套 5 色自适应图标
+            （values/accent_icons.xml + mipmap-anydpi-v26|v33/ic_launcher_<accent>.xml）。
+            默认只启用绿色（DEFAULT_ACCENT）；MainActivity 在 onStop 按当前 accent 调
+            setComponentEnabledSetting 切换，并在覆盖安装后按偏好重放。
+            注意：切换会替换桌面组件，部分启动器会同时移除已放置的快捷方式，
+            「外观」页需要提示用户从应用抽屉重新添加。
+        -->
+        <activity-alias
+            android:name=".AliasGreen"
+            android:enabled="true"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_green"
+            android:roundIcon="@mipmap/ic_launcher_green_round"
+            android:label="@string/app_name"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".AliasBlue"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_blue"
+            android:roundIcon="@mipmap/ic_launcher_blue_round"
+            android:label="@string/app_name"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".AliasVermilion"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_vermilion"
+            android:roundIcon="@mipmap/ic_launcher_vermilion_round"
+            android:label="@string/app_name"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".AliasPurple"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_purple"
+            android:roundIcon="@mipmap/ic_launcher_purple_round"
+            android:label="@string/app_name"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".AliasOrange"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_orange"
+            android:roundIcon="@mipmap/ic_launcher_orange_round"
+            android:label="@string/app_name"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
 
         <service
             android:name=".DlnaCastForegroundService"

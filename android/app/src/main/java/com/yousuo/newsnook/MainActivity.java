@@ -1,5 +1,8 @@
 package com.yousuo.newsnook;
 
+import android.content.ComponentName;
+import android.content.SharedPreferences;
+import android.content.pm.PackageManager;
 import android.graphics.Color;
 import android.os.Build;
 import android.os.Bundle;
@@ -29,6 +32,8 @@ import com.getcapacitor.Plugin;
 import com.getcapacitor.PluginHandle;
 import com.getcapacitor.WebViewListener;
 import java.util.Locale;
+import org.json.JSONException;
+import org.json.JSONObject;
 
 public class MainActivity extends BridgeActivity implements BrowserFullscreenHost {
 
@@ -36,6 +41,97 @@ public class MainActivity extends BridgeActivity implements BrowserFullscreenHos
     private static void traceStartup(String stage) {
         if (!BuildConfig.DEBUG && !BuildConfig.STARTUP_BENCHMARK) return;
         Log.i(STARTUP_TRACE, stage + " elapsed=" + SystemClock.elapsedRealtime() + "ms");
+    }
+
+    /** B-5：桌面图标随强调色。顺序必须与 lib/theme.ts 的 ACCENTS、manifest 的 alias 一致。 */
+    private static final String[] LAUNCHER_ACCENTS = { "green", "blue", "vermilion", "purple", "orange" };
+    private static final String[] LAUNCHER_ALIASES = {
+        ".AliasGreen", ".AliasBlue", ".AliasVermilion", ".AliasPurple", ".AliasOrange",
+    };
+    /** Capacitor Preferences 的 SharedPreferences 文件；键前缀来自 lib/storage.ts */
+    private static final String CAPACITOR_STORAGE = "CapacitorStorage";
+    private static final String PREFERENCES_STORAGE_KEY = "newsnook:preferences";
+    private static final String LAUNCHER_PREFS = "newsnook:launcher";
+    private static final String APPLIED_ACCENT_KEY = "applied-accent";
+    private static final String LAUNCHER_TRACE = "NewsNookLauncherIcon";
+
+    /** 读取当前强调色；Web 侧还没写过偏好时按默认绿处理（与 DEFAULT_ACCENT 一致）。 */
+    private String readPreferredAccent() {
+        try {
+            SharedPreferences storage = getSharedPreferences(CAPACITOR_STORAGE, MODE_PRIVATE);
+            String raw = storage.getString(PREFERENCES_STORAGE_KEY, null);
+            if (raw == null) return LAUNCHER_ACCENTS[0];
+            String accent = new JSONObject(raw).optString("accent", LAUNCHER_ACCENTS[0]);
+            for (String candidate : LAUNCHER_ACCENTS) {
+                if (candidate.equals(accent)) return accent;
+            }
+        } catch (RuntimeException | JSONException error) {
+            Log.w(LAUNCHER_TRACE, "Could not read the accent preference", error);
+        }
+        return LAUNCHER_ACCENTS[0];
+    }
+
+    private int launcherAccentIndex(String accent) {
+        for (int index = 0; index < LAUNCHER_ACCENTS.length; index++) {
+            if (LAUNCHER_ACCENTS[index].equals(accent)) return index;
+        }
+        return 0;
+    }
+
+    private ComponentName launcherAlias(int index) {
+        return new ComponentName(getPackageName(), getPackageName() + LAUNCHER_ALIASES[index]);
+    }
+
+    private boolean launcherAliasEnabled(PackageManager manager, int index) {
+        int state = manager.getComponentEnabledSetting(launcherAlias(index));
+        if (state == PackageManager.COMPONENT_ENABLED_STATE_ENABLED) return true;
+        if (state == PackageManager.COMPONENT_ENABLED_STATE_DISABLED) return false;
+        // DEFAULT：沿用 manifest 的 android:enabled（只有默认绿是 true）
+        return index == 0;
+    }
+
+    /**
+     * 按当前强调色启用对应 alias 并停用其余 alias。
+     *
+     * 先启用目标、再停用旧组件，避免出现「一个入口都没有」的空档；任何一次系统调用失败
+     * 都整体回退到最近一次成功的选择，连它也失败时保持默认绿，绝不让应用从桌面消失。
+     * 只在状态与偏好不一致时才动系统设置（幂等），覆盖安装后由 onCreate 重放。
+     */
+    private void syncLauncherAlias() {
+        PackageManager manager = getPackageManager();
+        String accent = readPreferredAccent();
+        int desired = launcherAccentIndex(accent);
+        boolean matches = true;
+        for (int index = 0; index < LAUNCHER_ALIASES.length; index++) {
+            if (launcherAliasEnabled(manager, index) != (index == desired)) {
+                matches = false;
+                break;
+            }
+        }
+        if (matches) return;
+
+        String previous = getSharedPreferences(LAUNCHER_PREFS, MODE_PRIVATE)
+            .getString(APPLIED_ACCENT_KEY, LAUNCHER_ACCENTS[0]);
+        try {
+            manager.setComponentEnabledSetting(
+                launcherAlias(desired), PackageManager.COMPONENT_ENABLED_STATE_ENABLED, PackageManager.DONT_KILL_APP);
+            for (int index = 0; index < LAUNCHER_ALIASES.length; index++) {
+                if (index == desired) continue;
+                manager.setComponentEnabledSetting(
+                    launcherAlias(index), PackageManager.COMPONENT_ENABLED_STATE_DISABLED, PackageManager.DONT_KILL_APP);
+            }
+            getSharedPreferences(LAUNCHER_PREFS, MODE_PRIVATE)
+                .edit().putString(APPLIED_ACCENT_KEY, accent).apply();
+        } catch (RuntimeException error) {
+            Log.w(LAUNCHER_TRACE, "Could not switch the launcher alias", error);
+            int fallback = launcherAccentIndex(previous);
+            try {
+                manager.setComponentEnabledSetting(
+                    launcherAlias(fallback), PackageManager.COMPONENT_ENABLED_STATE_ENABLED, PackageManager.DONT_KILL_APP);
+            } catch (RuntimeException retry) {
+                Log.w(LAUNCHER_TRACE, "Could not restore the launcher alias", retry);
+            }
+        }
     }
 
     /** Splash recovery must never stand in for a committed document. */
@@ -566,6 +662,10 @@ public class MainActivity extends BridgeActivity implements BrowserFullscreenHos
 
         // 极端情况下 commit 回调没来：超时只撤系统开屏，不伪造页面完成。
         getWindow().getDecorView().postDelayed(releaseLaunchSplash, 2500L);
+
+        // B-5：覆盖安装 / 进程重启后按偏好重放桌面图标选择。系统组件状态不一致时才写设置，
+        // 且放在后台线程，不占用首屏关键路径（正常启动这里是纯读 + 比较）。
+        new Thread(this::syncLauncherAlias, LAUNCHER_TRACE).start();
     }
 
     @Override
@@ -598,6 +698,13 @@ public class MainActivity extends BridgeActivity implements BrowserFullscreenHos
         cancelFirstUiDraw();
         cancelScheduledCompositorWake();
         super.onPause();
+    }
+
+    @Override
+    public void onStop() {
+        // B-5：退到后台时按最新强调色同步桌面图标（设置页切换强调色只写偏好，不阻塞 UI）。
+        syncLauncherAlias();
+        super.onStop();
     }
 
     @Override

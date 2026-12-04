@@ -1,5 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Fallback / docs: adaptive icon uses the solid brand blue drawable background -->
-    <color name="ic_launcher_background">#007FFF</color>
+    <!-- B-6：默认（无强调色后缀）图标背景改为中性灰；桌面图标由 activity-alias 的
+         5 色自适应图标提供，系统界面与兜底场景保持中性。 -->
+    <color name="ic_launcher_background">#6E6E73</color>
+    <!-- B-6：启动图品牌标中性灰，与强调色无关，避免启动瞬间闪一层品牌色 -->
+    <color name="splash_logo">#6E6E73</color>
 </resources>
