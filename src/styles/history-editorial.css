@@ -1,5 +1,5 @@
 /*
- * 阅读历史 / 收藏：编辑式档案页，所有样式限制在 .history-archive-shell 内。
+ * 收藏 / 阅读历史 / 稍后读：编辑式档案页，所有样式限制在 .history-archive-shell 内。
  * 与设置页共用同一块画布和同一套语义色，这里只保留版式：
  * 不再自建 --history-* 色板，也不再用高优先级把 --paper-* 抢回旧值
  * （旧实现正是靠更高优先级让历史页比其它设置页暗一档）。
@@ -27,8 +27,8 @@
 .history-archive-shell :is(button,input) { font-family: inherit; -webkit-tap-highlight-color:transparent; }
 .history-archive-shell :is(button,input):focus-visible { outline:2px solid var(--history-accent); outline-offset:2px; }
 /*
- * 标题栏不再由本页私有定义：历史/收藏与其它页面共用 .titlebar
- * （editorial-system.css）。这里只保留属于本页内容的列表、搜索与底栏样式，
+ * 标题栏不再由本页私有定义：三个档案页与其它页面共用 .titlebar
+ * （editorial-system.css）。这里只保留属于本页内容的列表与搜索样式，
  * 否则就会出现「历史页顶栏 68px、其它页 44px」这类第二块画布。
  */
 .history-archive-shell .paper-settings-shell-header {
@@ -40,61 +40,8 @@
   -webkit-backdrop-filter:none;
   backdrop-filter:none;
 }
-/* 篇数 / 已选：与标题同行的小字，沿用共享 .titlebar-meta 的字号与颜色。 */
+/* 篇数：与标题同行的小字，沿用共享 .titlebar-meta 的字号与颜色。 */
 .history-archive-head-count { flex:none; }
-.history-archive-header-actions { display:flex; align-items:center; flex:none; gap:0; }
-.history-archive-manage {
-  height:44px;
-  padding:0 9px;
-  border:0;
-  border-radius:10px;
-  background:none;
-  color:var(--history-soft);
-  font-size: 14.0px;
-  font-weight:570;
-  white-space:nowrap;
-}
-.history-archive-manage--active { color:var(--history-accent); }
-.history-archive-header-menu-anchor { position:relative; }
-.history-archive-header-more {
-  display:grid;
-  place-items:center;
-  height:44px;
-  width:44px;
-  padding:0;
-  border:0;
-  border-radius:10px;
-  background:none;
-  color:var(--history-soft);
-}
-.history-archive-manage:active,.history-archive-header-more:active { background:var(--history-surface); }
-.history-archive-menu {
-  position:absolute;
-  top:46px;
-  right:0;
-  z-index:30;
-  width:180px;
-  padding:5px;
-  border:1px solid var(--history-strong-rule);
-  border-radius:13px;
-  background:var(--history-surface);
-  box-shadow:var(--shadow-lift);
-}
-.history-archive-menu button {
-  display:flex;
-  align-items:center;
-  gap:9px;
-  width:100%;
-  min-height:44px;
-  padding:10px;
-  border:0;
-  border-radius:9px;
-  color:var(--history-fg);
-  background:none;
-  font-size: 14.0px;
-  text-align:left;
-}
-.history-archive-menu button:active { background:var(--history-field); }
 .history-archive-shell .paper-settings-shell-toolbar { z-index:10; background:var(--history-bg); }
 .history-archive-toolbar { width:100%; max-width:800px; margin:0 auto; padding:0 var(--gr-3); }
 .history-archive-search {
@@ -124,66 +71,16 @@
 }
 .history-archive-search input::placeholder { color:var(--history-faint); opacity:.93; }
 .history-archive-search-clear { display:grid; place-items:center; flex:none; width:24px; height:24px; border:0; border-radius:50%; background:var(--history-rule); color:var(--history-soft); }
-.history-archive-filter-scroll {
-  margin-top:17px;
-  margin-right:calc(var(--gr-3) * -1);
-  overflow-x:auto;
-  overscroll-behavior-x:contain;
-  scrollbar-width:none;
-}
-.history-archive-filter-scroll::-webkit-scrollbar { display:none; }
-.history-archive-filters { display:flex; gap:7px; width:max-content; min-height:42px; padding:0 var(--gr-3) 1px 0; }
-.history-archive-filter {
-  display:flex;
-  align-items:center;
-  gap:6px;
-  min-height:40px;
-  white-space:nowrap;
-  padding:0 12px;
-  border:1px solid var(--history-rule);
-  border-radius:11px;
-  color:var(--history-muted);
-  background:transparent;
-  font-size: 12.0px;
-  font-weight:500;
-  transition:color 150ms,border-color 150ms,background 150ms;
-}
-.history-archive-filter[aria-pressed='true'] { color:var(--history-accent); border-color:var(--history-accent); background:var(--history-accent-wash); font-weight:650; }
-.history-archive-filter-count { font:550 10px/1.2 system-ui,sans-serif; opacity:.8; }
-.history-archive-sortbar { display:flex; justify-content:space-between; align-items:center; height:49px; gap:10px; padding:7px 0 0; color:var(--history-faint); font-size: 12.0px; font-weight:500; }
-.history-archive-sort { display:flex; align-items:center; gap:4px; min-height:44px; border:0; border-radius:8px; padding:0 0 0 9px; color:var(--history-soft); background:transparent; font-size: 12.0px; white-space:nowrap; }
-.history-archive-sort:active { color:var(--history-accent); }
 .history-archive-shell .paper-settings-shell-scroll { background:var(--history-bg); }
 /* 与 .titlebar-row 同一列宽、同一左右基线：标题与列表不能各缩进一次。 */
 .history-archive-shell .paper-settings-shell-scroll > div { max-width:800px; padding:0 0 26px; }
 .history-archive-content { min-height:100%; }
-.history-archive-day {
-  position:sticky;
-  top:0;
-  z-index:3;
-  display:flex;
-  justify-content:space-between;
-  align-items:center;
-  height:40px;
-  padding:0 20px;
-  border-top:1px solid var(--history-rule);
-  background:var(--history-glass);
-  -webkit-backdrop-filter:blur(12px);
-  backdrop-filter:blur(12px);
-}
-.history-archive-day h2 { display:flex; align-items:baseline; gap:8px; margin:0; color:var(--history-soft); font-size: 12.0px; font-weight:700; letter-spacing:.025em; line-height:1.4; }
-.history-archive-day h2 span { color:var(--history-faint); font-size: 12.0px; font-weight:500; letter-spacing:0; }
-.history-archive-day-count { color:var(--history-faint); font-size: 12.0px; }
+.history-archive-list { display:block; }
 .history-archive-entry { position:relative; padding:15px 18px 16px 20px; border-bottom:1px solid var(--history-rule); transition:background-color 150ms; }
 .history-archive-entry:last-child { border-bottom:0; }
 .history-archive-entry:active { background:var(--history-accent-wash); }
 .history-archive-open { display:block; width:100%; padding:0; margin:0; border:0; background:transparent; color:inherit; text-align:left; }
 .history-archive-entry-meta { display:flex; align-items:center; gap:8px; min-height:18px; margin-bottom:9px; padding-right:37px; color:var(--history-faint); }
-.history-entry-source-sign { display:grid; place-items:center; flex:none; width:18px; height:18px; border-radius:5px; font-size: 10.5px; font-weight:800; letter-spacing:-.06em; }
-/* 来源身份由文字/字母确定，着色仅借用主题强调色和正文色。 */
-.history-entry-source-sign { background:rgb(var(--tone-paper-rgb) / .09); color:var(--history-soft); }
-.history-entry-source--feed { background:var(--history-accent-wash); color:var(--history-accent); }
-.history-entry-source--cms { background:var(--history-accent-wash); color:var(--history-accent); }
 .history-archive-entry-source { min-width:0; max-width:155px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; color:var(--history-soft); font-size: 12.0px; font-weight:650; }
 .history-archive-entry-meta time { flex:none; color:var(--history-faint); font-size: 12.0px; font-weight:450; font-variant-numeric:tabular-nums; white-space:nowrap; }
 .history-archive-entry-body { display:flex; align-items:flex-start; gap:12px; width:100%; }
@@ -195,18 +92,6 @@
 .history-archive-entry-image { flex:none; width:80px; height:74px; border:1px solid var(--history-rule); border-radius:7px; object-fit:cover; background:var(--history-surface); }
 .history-entry-more { position:absolute; z-index:2; right:8px; top:2px; display:grid; place-items:center; width:44px; height:44px; padding:0; border:0; border-radius:10px; background:none; color:var(--history-faint); }
 .history-entry-more:active { background:var(--history-field); color:var(--history-fg); }
-.history-archive-entry--managing { padding-left:52px; cursor:pointer; }
-.history-archive-entry--managing .history-archive-entry-meta { padding-right:0; }
-.history-archive-entry--selected { background:var(--history-accent-wash); }
-.history-archive-check { position:absolute; top:20px; left:18px; display:flex; align-items:center; justify-content:center; width:21px; height:21px; border:1.5px solid var(--history-faint); border-radius:7px; color:transparent; }
-.history-archive-entry--selected .history-archive-check { background:var(--history-accent); border-color:var(--history-accent); color:var(--history-accent-on); }
-.history-archive-shell > footer { background:var(--history-glass); border-top:1px solid var(--history-rule); }
-.history-archive-shell > footer > div { max-width:800px; padding:10px var(--gr-3); }
-.history-archive-manage-footer { display:flex; align-items:center; justify-content:space-between; min-height:46px; gap:10px; }
-.history-archive-select-all { padding:10px 0; border:0; background:none; color:var(--history-soft); font-size: 14.0px; font-weight:550; white-space:nowrap; }
-.history-archive-manage-right { display:flex; align-items:center; gap:10px; color:var(--history-muted); font-size: 12.0px; white-space:nowrap; }
-.history-archive-delete-selected { min-height:41px; padding:10px 17px; border:0; border-radius:11px; color:var(--history-accent-on); background:var(--history-accent); font-size: 12.0px; font-weight:700; }
-.history-archive-delete-selected:disabled { opacity:.35; }
 .history-archive-empty { display:flex; flex-direction:column; justify-content:center; align-items:center; min-height:420px; padding:76px 35px 100px; text-align:center; }
 .history-archive-empty-icon { display:grid; place-items:center; width:76px; height:76px; border:1px solid var(--history-strong-rule); border-radius:22px; background:var(--history-surface); color:var(--history-faint); }
 .history-archive-empty h2 { margin:20px 0 5px; color:var(--history-fg); font-size: 16.0px; font-weight:650; }
@@ -216,22 +101,17 @@
 .history-archive-undo span { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size: 12.0px; }
 .history-archive-undo button { display:flex; gap:5px; align-items:center; flex:none; min-height:36px; border:0; background:none; color:var(--history-accent); font-size: 14.0px; font-weight:700; }
 /* 危险确认钮的配色统一在 editorial-system.css 的 .history-archive-sheet-danger：
-   弹层挂在 body 上，不在本 shell 内，且设置页也会渲染同一个确认框。本页只保留
-   .history-archive-delete-selected 这类真正属于本页的强调色按钮。 */
+   弹层挂在 body 上，不在本 shell 内，且设置页也会渲染同一个确认框。 */
 @media(max-width:360px) {
   /* 标题栏本身不再有本页私有覆盖；窄屏只收紧本页工具栏与列表留白。 */
-  .history-archive-manage { padding-inline:5px; }
   .history-archive-toolbar { padding-inline:16px; }
-  .history-archive-filter-scroll { margin-right:-16px; }
   .history-archive-entry { padding-left:16px; padding-right:14px; }
-  .history-archive-entry--managing { padding-left:48px; }
   .history-archive-entry-image { width:70px; height:68px; }
   .history-archive-entry-title { font-size: 15.0px; }
   .history-entry-more { right:10px; }
 }
 @media(hover:hover) {
-  .history-archive-entry:hover:not(.history-archive-entry--selected) { background:var(--history-accent-wash); }
-  .history-archive-filter:hover:not([aria-pressed='true']) { border-color:var(--history-strong-rule); }
+  .history-archive-entry:hover { background:var(--history-accent-wash); }
 }
 @media(prefers-reduced-motion:reduce) {
   .history-archive-shell * { transition:none!important; animation:none!important; }

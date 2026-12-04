@@ -22,8 +22,8 @@ const article: Article = {
 const initial: ReadingHistoryEntry[] = [
   { key: 'first', kind: 'article', article, origin: 'feed', title: article.title,
     sourceLabel: article.sourceLabel, readAt: now, firstReadAt: now, visits: 1 },
-  { key: 'second', kind: 'linuxdo', topicId: 23, slug: 'test', origin: 'linuxdo',
-    title: 'Linux.do 主题', sourceLabel: 'Linux.do', readAt: now - 1000, firstReadAt: now - 1000, visits: 2 },
+  { key: 'second', kind: 'article', article, origin: 'feed', title: '第二篇记录',
+    sourceLabel: article.sourceLabel, readAt: now - 1000, firstReadAt: now - 1000, visits: 2 },
 ]
 const root = createRoot(window.document.getElementById('root')!)
 let opened: string | undefined
@@ -34,7 +34,6 @@ const renderScreen = async (entries: ReadingHistoryEntry[] = initial) => {
     onBack={() => {}}
     onOpen={(entry) => { opened = entry.key }}
     onRemove={(key) => { removed.push(key) }}
-    onBatchRemove={(keys) => { removed = [...removed, ...keys] }}
     onClear={() => { cleared++ }}
     onRestore={() => {}}
   />))
@@ -48,33 +47,38 @@ try {
   await renderScreen()
   await click('.history-archive-open')
   assert.equal(opened, 'first', '正常模式点击文章必须进入原业务阅读器')
-  // 「选择」已从标题栏移到内容区工具条，仍是同一批 .history-archive-manage 控件。
-  assert.equal(window.document.querySelector('.titlebar-row .history-archive-manage'), null,
-    '「选择」不得再出现在标题栏内')
-  assert.ok(window.document.querySelector('.history-archive-toolbar .history-archive-manage'),
-    '「选择」入口位于内容区工具条')
-  await click('.history-archive-manage')
-  assert.ok(window.document.querySelector('.history-archive-check'), '管理模式有复选框')
-  await click('.history-archive-check')
-  assert.ok(window.document.querySelector('.history-archive-head-count')?.textContent?.includes('已选 1 篇'),
-    '点左侧复选框应立即选择记录')
-  await click('.history-archive-check')
-  assert.ok(window.document.querySelector('.history-archive-head-count')?.textContent?.includes('已选 0 篇'),
-    '再次点复选框应取消选择')
-  await click('.history-archive-select-all')
-  assert.ok(window.document.querySelector('.history-archive-head-count')?.textContent?.includes('已选 2 篇'),
-    '全选保留')
-  // 篇数小字一直是共享 .titlebar-meta（与大字同行），管理模式只换文案不换位置。
-  const meta = window.document.querySelector('.titlebar-meta')
-  assert.ok(meta, '同行小字必须是共享 .titlebar-meta')
-  assert.equal(meta!.querySelector('.history-archive-head-count')?.textContent, '已选 2 篇')
-  assert.equal(meta!.closest('.titlebar-row')?.querySelector('.titlebar-title')?.textContent, '阅读历史',
-    '大字标题固定为「阅读历史」，计数只出现在同行小字')
-  await click('.history-archive-delete-selected')
-  assert.ok(window.document.body.textContent?.includes('删除选中的 2 篇记录'), '批量删除确认仍存在')
+
+  // 筛选、排序、选择与批量入口已全部移除，页面只剩搜索框。
+  for (const gone of [
+    '.history-archive-manage', '.history-archive-filter', '.history-archive-sort',
+    '.history-archive-select-all', '.history-archive-delete-selected',
+  ]) {
+    assert.equal(window.document.querySelectorAll(gone).length, 0, `不应再渲染 ${gone}`)
+  }
+  assert.ok(window.document.querySelector('.history-archive-search'), '搜索框仍保留')
+  assert.equal(window.document.querySelector('.titlebar-meta')?.textContent, '共 2 篇',
+    '篇数小字一直是共享 .titlebar-meta（与大字同行）')
+
+  // 搜索：只按关键词过滤当前平铺列表。
+  const input = window.document.querySelector('.history-archive-search input') as HTMLInputElement
+  await act(async () => {
+    input.value = '第二篇'
+    input.dispatchEvent(new window.Event('input', { bubbles: true, cancelable: true }))
+  })
+  assert.equal(window.document.querySelectorAll('.history-archive-entry').length, 1, '搜索应过滤到命中项')
+  await act(async () => {
+    input.value = ''
+    input.dispatchEvent(new window.Event('input', { bubbles: true, cancelable: true }))
+  })
+  assert.equal(window.document.querySelectorAll('.history-archive-entry').length, 2, '清空关键词恢复全部')
+
+  // 单条移除：条目右上「⋯」→ 二次确认。
+  await click('.history-entry-more')
+  assert.ok(window.document.body.textContent?.includes('移出阅读历史'), '单条移除仍需确认')
   await click('.history-archive-sheet-danger')
-  assert.deepEqual(removed.sort(), ['first','second'], '批量删除必须回调既有业务')
-  // 清空入口改由共享 TitleBar 三点菜单承载。
+  assert.deepEqual(removed, ['first'], '确认后回调既有业务移除该条')
+
+  // 清空入口由共享 TitleBar 三点菜单承载。
   assert.equal(window.document.querySelector('.history-archive-header-more'), null,
     '页面不再自建私有更多按钮')
   await click('.titlebar-more-trigger')
@@ -88,4 +92,4 @@ try {
 } finally {
   await act(async () => root.unmount())
 }
-console.log('reading-history interactions: open, checkbox, select all, batch delete, clear OK')
+console.log('reading-history interactions: open, single remove, clear OK')

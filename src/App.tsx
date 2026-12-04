@@ -68,7 +68,7 @@ import { backfillHistoryStamps, listHistoryStamps, stampHistoryEntries } from '.
 import { shouldShowSchemeOnboarding } from './lib/schemeOnboarding'
 import { THEME_MODES, THEME_SCHEMES, schemeSeedColors } from './lib/theme'
 import { FeedScreen } from './screens/FeedScreen'
-import { clearReadingHistory, listReadingHistory, migrateCachedReadingHistory, recordArticleRead, removeReadingHistory, removeReadingHistories, restoreReadingHistories, type ReadingHistoryEntry } from './features/readingHistory/store'
+import { clearReadingHistory, listReadingHistory, migrateCachedReadingHistory, recordArticleRead, removeReadingHistory, restoreReadingHistories, type ReadingHistoryEntry } from './features/readingHistory/store'
 import { ConfirmDialog } from './components/ConfirmDialog'
 import { proxyModeLabel } from './features/proxy/config'
 import { useProductTour } from './features/productTour/useProductTour'
@@ -602,7 +602,7 @@ export default function App() {
     setCacheSnapshot(readCacheSnapshot())
   }, [])
   const { later, laterRef, toggleLater, removeLater } = useLaterArticles(notifyCacheChange)
-  const { favorites, favoriteIdSet, toggleFavorite, removeFavorite, removeFavorites, replaceFavorites } = useFavoriteArticles()
+  const { favorites, favoriteIdSet, toggleFavorite, removeFavorite, replaceFavorites } = useFavoriteArticles()
 
   useEffect(() => {
     const needsSnapshot =
@@ -1589,7 +1589,6 @@ export default function App() {
           favorites={favorites}
           onOpen={(entry) => openArticle(entry.article)}
           onRemove={removeFavorite}
-          onBatchRemove={removeFavorites}
           onRestore={(entries) => replaceFavorites(restoreFavorites(entries))}
           onClear={() => replaceFavorites(clearFavorites())}
           onBack={() => setSettingsRoute(null)}
@@ -1603,7 +1602,6 @@ export default function App() {
           history={readingHistory}
           onOpen={openHistoryEntry}
           onRemove={(key) => setReadingHistory(removeReadingHistory(key))}
-          onBatchRemove={(keys) => setReadingHistory(removeReadingHistories(keys))}
           onRestore={(entries) => setReadingHistory(restoreReadingHistories(entries))}
           onClear={() => setReadingHistory(clearReadingHistory())}
           onBack={() => setSettingsRoute(null)}

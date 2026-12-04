@@ -131,6 +131,7 @@
     "test:reading-history": "npx tsx scripts/reading-history.test.ts",
     "test:favorites": "npx tsx scripts/favorites.test.ts && npx tsx scripts/favorites-ui.test.tsx",
     "test:reading-history-ui": "npx tsx scripts/reading-history-ui.test.tsx && npx tsx scripts/reading-history-interactions.test.tsx",
+    "test:later": "npx tsx scripts/later-ui.test.tsx",
     "test:local-search": "npx tsx scripts/local-search.test.ts",
     "test:ignored-category": "npx tsx scripts/ignored-category.test.ts",
     "test:feed-archive": "npx tsx scripts/feed-archive.test.ts",
