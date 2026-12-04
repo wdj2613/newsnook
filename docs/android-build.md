@@ -125,12 +125,12 @@ npm run android:apk:debug-channel
 ```
 
 - 构建类型是 Gradle 的 `debugChannel`：**可调试但用正式签名**，包名仍是 `com.yousuo.newsnook`，`versionCode` 与同版本正式版相同（`core*1000+999`），因此两个渠道可以双向覆盖安装。
-- 前端以 `NEWSNOOK_CHANNEL=debug` 打包，「设置 → 关于」会显示 `v<版本>+<5 位提交>` 与「调试版」，并出现「更新渠道」切换项。
+- 前端以 `NEWSNOOK_CHANNEL=debug` 打包，「设置 → 关于」会显示 `v<版本>+<5 位提交>` 并标注「调试版」；应用内不再提供更新渠道切换。
 - 产物名 `artifacts/android/newsnook-<version>-debug-<5位提交>.apk`；提交 hash 取 `NEWSNOOK_COMMIT`，未设置时用 `git rev-parse --short=5 HEAD`。
 - 缺正式签名材料时构建直接失败，不会退回 debug 自签名——否则装不上正式版。
 - CI 由 `.github/workflows/android-debug-release.yml` 发布为 GitHub 预发布，tag 形如 `v<当前正式版本>-debug.<5位提交>`；正式发布工作流已排除这类 tag。
 
-设计细节与应用内渠道切换见 [`release-channels.md`](./release-channels.md)。
+设计细节与应用内更新渠道见 [`release-channels.md`](./release-channels.md)。
 
 在 Android Studio 中打开原生工程：
 
@@ -143,6 +143,7 @@ npm run android:open
 1. 确认包名 `com.yousuo.newsnook`；首次上架后不要修改。
 2. 更新版本：修改 `package.json` 并同步 `package-lock.json`，tag 与包内 `versionName` 保持一致。
 3. 执行 `npx tsc -b`、`npm run lint`、`npm run test:app-update`、`npm run build`。
+   桌面图标与 activity-alias 契约另跑 `npm run test:android-icons`（只读静态校验，不需要设备或 Gradle；改过强调色先 `npm run android:icons`）。
 4. 验证安装包时执行 `npm run android:apk` / `npm run android:aab`，并在至少一台真实 Android 设备上验证覆盖安装、启动、新闻加载、正文阅读、外链打开、返回键和持久化设置。
 5. 发调试渠道包时执行 `npm run android:apk:debug-channel`，并确认它能覆盖安装已安装的正式版、正式版也能反向覆盖它，且安装后订阅与收藏仍在。
 5. 仅在对应版本创建匹配 tag；CI 会拒绝错误的版本与 APK 元数据不一致。

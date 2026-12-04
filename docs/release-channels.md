@@ -98,7 +98,7 @@ npm run android:apk:debug-channel   # 产物 artifacts/android/newsnook-<version
 
 该命令设置 `NEWSNOOK_CHANNEL=debug`（前端据此在关于页显示调试标识与提交 hash），用 `assembleDebugChannel` 构建，并校验包名、`versionName`、`versionCode` 与签名证书。缺少正式签名材料时直接失败，**不会**退回 debug 自签名。
 
-> 本地日常开发用的 `npm run android:apk:debug` / `npm run android:run` 仍是独立包名 `com.yousuo.newsnook.debug` 的调试版，可以与正式版并存、**不能**互相覆盖。只有 `debug-channel` 产物参与覆盖安装与「更新渠道」切换。
+> 本地日常开发用的 `npm run android:apk:debug` / `npm run android:run` 仍是独立包名 `com.yousuo.newsnook.debug` 的调试版，可以与正式版并存、**不能**互相覆盖。只有 `debug-channel` 产物参与覆盖安装与调试渠道检查。
 
 ## 发布前检查
 
@@ -151,9 +151,9 @@ git diff --check
 
 ## 应用内更新渠道
 
-「设置 → 关于 → 更新渠道」可切换 **正式版 / 调试版**，选择保存在本机偏好 `appUpdate.track`（设备级，不随 WebDAV 同步）。
+**更新渠道由安装包构建决定**：设置 → 关于不提供渠道切换，运行时只认构建注入的 `APP_CHANNEL`（正式版或 `NEWSNOOK_CHANNEL=debug` 的调试渠道）。旧版本保存的 `appUpdate.track` 仅保留读取容错，不再是运行时真相，也不会被界面改写。
 
-- 同版本号换渠道也算可更新：从正式版切到调试版、或从调试版切回正式版，都会提示并下载对应渠道的包。
-- 同为调试版但提交不同时同样提示更新；同渠道同提交不提示。
-- 两个渠道同包名、同签名、同 `versionCode`，安装后**保留原用户数据**（订阅、收藏、缓存不丢），可以随时切回去。
-- 调试包的 debug 信息经 GitHub 预发布分发，只在用户主动切换渠道时才会被下载。
+- 正式包只检查正式 Release，调试包只检查调试渠道（GitHub 预发布）；不会因为旧偏好残留而串渠道。
+- 同为调试版但提交不同时提示更新；同渠道同提交不提示。
+- 两个渠道同包名、同签名、同 `versionCode`，安装后**保留原用户数据**（订阅、收藏、缓存不丢）；要换渠道时安装对应渠道的包即可。
+- 调试包的 debug 信息经 GitHub 预发布分发；调试包内的「检查更新」只取调试渠道。

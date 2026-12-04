@@ -18,7 +18,7 @@
 
 ## 关于本项目
 
-「有所闻X」是 NewsNook 的独立精简分支：只保留**手动添加 RSS 订阅源 + 自建分组**，移除内置源、订阅商店、站点工作区与品牌彩蛋；界面间距统一采用黄金比例（φ≈1.618）刻度。
+「有所闻X」是 NewsNook 的独立精简分支：只保留**手动添加 RSS 订阅源 + 自建分组**，移除内置源、订阅商店、站点工作区与品牌彩蛋；界面间距统一采用 4 / 8 / 12 / 16 / 24px 固定刻度。
 
 不登录也能完整使用。订阅、正文、缓存、阅读痕迹全部先落本机；需要跨设备时，可选用自己的 WebDAV 网盘同步，且**同步哪些内容由你勾选**。
 
@@ -29,7 +29,7 @@
 - **本地优先**：不强制注册，不依赖中心化账户；断网、云盘故障都不影响已有订阅、缓存与阅读。
 - **订阅自己管**：RSS / Atom / JSON Feed 手动添加，OPML 导入导出，自建分组与排序。
 - **站内全文**：Readability 解析 + 正文清洗，打开条目即可在读屏器里读完；「打开原文」只是兜底。
-- **阅读体验**：明暗主题与多套配色、自定义配色、正文字体/字号/行高/段距、收藏、稍后读、已读、阅读历史与阅读位置记忆。
+- **阅读体验**：浅色 / 深色 / 跟随系统，5 种强调色（默认绿）、正文字体/字号/行高/段距、收藏、稍后读、已读、阅读历史与阅读位置记忆。
 - **翻译与朗读**：Google / Azure / DeepL / DeepLX / OpenAI 兼容 AI 五种翻译通道，双语对照；系统 TTS 与 AI 速读。
 - **划词百科**：选中词句即可查询百科释义，可配置百科来源。
 - **内置浏览器与媒体嗅探**：网页内打开、脚本管理、图片灯箱、视频嗅探与悬浮播放。
@@ -38,18 +38,14 @@
 
 ## 截图
 
+> 界面统一改版后的信息流与分组截图待补；以下为设置页实拍（390×844）。
+>
+> 截图更新中，当前版本以实际界面为准。
+
 <p align="center">
-  <img src="docs/screenshots/home.jpg" alt="信息流 · 昼读" width="45%" />
-  <img src="docs/screenshots/home-dark.jpg" alt="信息流 · 夜读" width="45%" />
-</p>
-<p align="center">
-  <img src="docs/screenshots/categories.jpg" alt="分组与信源" width="45%" />
-  <img src="docs/screenshots/me.jpg" alt="设置" width="45%" />
-</p>
-<p align="center">
-  <img src="docs/screenshots/appearance.jpg" alt="外观" width="30%" />
-  <img src="docs/screenshots/reading-font.jpg" alt="阅读字体" width="30%" />
-  <img src="docs/screenshots/translation.jpg" alt="翻译" width="30%" />
+  <img src="docs/screenshots/me.jpg" alt="我的" width="30%" />
+  <img src="docs/screenshots/reading-font.jpg" alt="阅读与外观 · 排版" width="30%" />
+  <img src="docs/screenshots/appearance.jpg" alt="阅读与外观 · 外观" width="30%" />
 </p>
 
 ## 安装
@@ -66,7 +62,7 @@
 2. 在「同步范围」里勾选要同步的分区：
    - 订阅与分组（自建源、自建分类、顺序与显隐、启用状态）
    - 应用设置（外观、排版、翻译、朗读、代理、RSSHub 等）
-   - 场景预设
+   - 场景预设（引擎保留，当前无独立入口）
    - 收藏（默认开启，只同步条目元数据）
    - 稍后读 / 已读标记 / 阅读位置（默认关闭，属于阅读痕迹）
 3. 可填一个设备备注（如「主力手机」），只用于冲突提示。
@@ -117,7 +113,7 @@ src/
 - [`docs/fork-customization.md`](docs/fork-customization.md) — 分支定位与精简范围
 - [`docs/user-guide.md`](docs/user-guide.md) — 用户手册
 - [`docs/settings-ui-standard.md`](docs/settings-ui-standard.md) — 设置页与按钮规范
-- [`docs/design-spacing.md`](docs/design-spacing.md) — 黄金比例间距
+- [`docs/design-spacing.md`](docs/design-spacing.md) — 4/8/12/16/24 固定间距刻度
 - [`docs/performance.md`](docs/performance.md) — 首屏与响应速度
 - [`docs/sync-webdav.md`](docs/sync-webdav.md) — WebDAV 分区同步设计
 - [`docs/android-build.md`](docs/android-build.md) · [`docs/build-environment.md`](docs/build-environment.md)

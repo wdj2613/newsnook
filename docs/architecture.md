@@ -95,12 +95,12 @@ UI 不直接拼上游 URL；源 URL 与 kind 只来自 `sources/registry.ts`（�
 
 | 界面 | 职责 |
 |---|---|
-| 速闻 `FeedScreen` | 分类轨 + 多源混合时间线 + 下拉刷新 + 场景预设切换 |
+| 速闻 `FeedScreen` | 频道轨 + 多源混合时间线 + 下拉刷新 + 桌面信源筛选 |
 | 我的 `MeScreen` | 收藏、稍后读、阅读历史、本地搜索、设置入口 |
 | 阅读器 `ReaderScreen`（lazy） | 站内全文 / 视频 / 翻译 / 跟贴 / 分享 / 错误重试 |
-| 设置栈 | 自定义订阅、分类与信源、场景预设、排版、外观、翻译、代理、存储与备份、本地搜索、关于 |
+| 设置栈 | 我的（订阅源、分组管理、关注动态、阅读与外观、翻译与百科、朗读、AI 服务、网络与代理、数据与同步、关于）与三级子页；场景预设设置页已下线 |
 
-设置路由（`SettingsRoute`）包括：`typography`、`appearance`、`translation`、`proxy`、`presets`、`custom-sources`、`categories`、`channels`、`category-sources`、`category-edit`、`later`、`history`、`local-search`、`storage`、`about`、`changelog`、`licenses`。
+设置路由（`SettingsRoute`）包括：`source-watch`、`categories`、`category-sources`、`category-edit`、`custom-sources`、`feed-store`、`channels`、`reading-appearance`、`translation-wiki`、`translation-provider`、`read-aloud`、`ai`、`ai-editor`、`proxy`、`proxy-domains`、`data-sync`、`webdav-sync`、`webdav-server`、`offline-cache`、`later`、`favorites`、`history`、`local-search`、`about`、`changelog`、`licenses`；旧的 `presets` / `typography` / `appearance` / `storage` / `translation` / `wiki` 路由已删除。
 
 Android 物理返回键由 `@capacitor/app` 在 `App.tsx` 统一处理：阅读器 → 设置栈 → 单源焦点 → 退出确认。
 
@@ -128,7 +128,7 @@ Android 物理返回键由 `@capacitor/app` 在 `App.tsx` 统一处理：阅读�
 - **历史**（内部 id `ignored`，固定最左）：离开信息流条目的统一归档，内容 = 本机已读集合 `read` ∪ 滚动归档集合 `ignored`；普通分组只展示不在该并集里的条目。分组内按归档时间表 `history-at:v1` 倒序（新归档的在最前），日期分桶与行内时间标注同样按归档时间；缺时间的旧数据回落发布时间。系统分组：不可改名/删除/排序、不接受逐分类信源编辑、默认焦点永不落在它上面。普通分组列表末端提供「忽略全部」：确认后把当前可见列表的 id 一次提交给同一条归档通道（写 `ignored` 集合 + 归档时间），历史分组不显示该入口。集合与时间表都不进 WebDAV 同步与备份；id 与存储键沿用 `ignored` 以免老数据迁移
 - 其余分类：绑定默认 `sourceIds`，可由偏好覆盖；内置分类重命名只写当前预设的 `categoryNames` 显示覆盖，不改变稳定分类 id 与信源契约；主题栏按正文语言拆成中文栏与「·外刊」栏，内置预设默认隐藏「综合」
 
-场景预设（`sources/presets.ts` + `hooks/usePresets.ts`）：快照分类顺序/显隐/显示名称、各类别选源与综合频道启用列表。内置可就地改并覆盖存储，另存为才复制成用户预设；`activePresetId` 可直接指向内置 id。
+场景预设引擎（`sources/presets.ts` + `hooks/usePresets.ts`）：快照分类顺序/显隐/显示名称、各类别选源与综合频道启用列表，仍被信息流读取以兼容旧数据。设置入口与预设切换 UI 已下线，不要恢复；用户改为在「分组管理 / 订阅源」直接调整。
 
 ### 7.3 用户偏好
 
@@ -136,11 +136,11 @@ Android 物理返回键由 `@capacitor/app` 在 `App.tsx` 统一处理：阅读�
 
 - 分类顺序/显隐/显示名称、分类选源、综合频道启用列表
 - 正文字号/字体/行高/段距/首行缩进（CSS 变量注入阅读器）
-- 主题 `system | light | dark`；风格方案 `ink | celadon | pearl | amber | dusk | buer | custom`（与明暗正交，custom 配色见 `lib/customScheme.ts`）
+- 主题 `system | light | dark`；强调色 `accent: green | blue | vermilion | purple | orange`（默认 green）
 - 翻译引擎、语言、呈现方式、云 API 配置、列表标题翻译
 - 代理模式与地址
 
-主题（`lib/theme.ts`）：明暗解析后写入 `<html data-theme>`；风格方案写入 `<html data-scheme>`（默认 `ink` 墨问，另有天青、现代优雅、琥珀、松烟、暮山、不二六套内置配色与 `custom` 自定义；已下线方案在读取偏好时自动回落墨问）。`styles/theme.css` 语义色 `--color-ink / --color-paper / …` 统一指向 `--tone-*`；内置方案块按 `[data-scheme][data-theme]` 重绑同一组 token，`--tone-cinnabar` 是「主题强调色」语义 token（各方案取色不同，名称保留兼容）。自定义配色（`lib/customScheme.ts`）：用户只选昼/夜两档的「底色 + 强调色」（存 `prefs.customScheme`），其余 token 由 `deriveSchemeTokens` 按对比度推导并内联到 `<html>`（内联优先于样式表，故无静态方案块；切回内置方案按 `CUSTOM_TOKEN_KEYS` 移除）；推导含文字色/强调色可读性兜底。图片查看器与视频播放器局部 `data-theme="dark"`（自定义方案下保持墨问夜读底色，与既有「固定深色」设计一致）。首屏由 `index.html` 内联脚本先行定色，并同步写入 `data-scheme` 防闪。
+主题（`lib/theme.ts`）：明暗解析后写入 `<html data-theme>`；强调色写入 `<html data-accent>`，5 色块定义在 `styles/theme.css`（同时提供 `--accent-rgb` 供 `/alpha` 降级）。语义色令牌是 `--surface-canvas / raised / sunken`、`--rule`、`--text-primary / secondary`、`--accent / accent-strong / accent-on`、`--danger`；不再有 `--tone-*`、`data-scheme` 或自定义配色推导。图片查看器与视频播放器局部 `data-theme="dark"` 保持固定深色。首屏由 `index.html` 内联脚本先行写入 `data-theme` / `data-accent`（含旧 `scheme` 到强调色的迁移）防闪；旧字段由 `sources/preferences/legacyAppearance.ts` 只读迁移，不写回。
 
 ### 7.4 RSS 订阅商店
 
@@ -561,7 +561,7 @@ Android 侧由 `BrowserAgentSession`、`BrowserAgentRuntime`、`BrowserAgentInpu
 | `components/InkImage.tsx` / `InkVideoPlayer.tsx` | 图片渐进加载 / Progressive·HLS·DASH 播放 / 缩放、全屏与系统级横竖屏 |
 | `components/ReaderMoreMenu.tsx` | 滚动模式阅读器溢出菜单（分享、复制链接、浏览器核对、重新抽取） |
 | `components/ShareArticleSheet.tsx` | 分享预览卡片（标题、信源、摘要、品牌与站内短链） |
-| `components/BackupPanel.tsx` | 「离线存储与备份」里的配置导出/导入面板 |
+| `components/BackupPanel.tsx` | 「数据与同步」里的配置导出/导入面板 |
 | `lib/videoGestures.ts` / `lib/deviceMediaControls.ts` | 播放器手势 / 系统亮度、媒体音量与 Activity 方向控制 |
 | `features/mediaSniffer/*` | 媒体观察、候选评分、Manifest 解析、播放会话上下文 |
 | `hooks/useFeeds.ts` | 多源并行拉取与合并 |

@@ -91,11 +91,11 @@
 
 **本项目当前基线（精简版）**：品牌名「有所闻X」；当前发版版本见 `package.json`（0.1.x 线），采用三段式 `主.次.补丁`——小版本递增第三位（`0.1.2`），大版本递增第二位（`0.2.0`）。改版本时 `package.json` 与 `package-lock.json` 两处三值必须一致（见 **0.E**），Vite 注入 `__APP_VERSION__`、Android `versionName/versionCode` 自动派生，关于页随之同步。
 
-**精简范围（相对上游）**：只保留手动添加 RSS 订阅源 + 用户自建分组；已移除内置源、内置分类体系、场景预设、订阅商店/发现、推荐栏、站点工作区（知乎/Linux.do）、墨水屏模式与品牌彩蛋。首页「全部」聚合所有手动源，下方默认是「速闻 / 我的」两个居中 Tab，「我的」保留全部设置页与其他原有功能（浏览器、AI、翻译、同步等）。改代码前先确认不触碰这些已删除能力的残留引用。
+**精简范围（相对上游）**：只保留手动添加 RSS 订阅源 + 用户自建分组；已移除内置源、内置分类体系、场景预设入口（预设引擎仅供信息流内部依赖）、订阅商店/发现、推荐栏、站点工作区（知乎/Linux.do）、墨水屏模式与品牌彩蛋。首页「全部」聚合所有手动源，下方默认是「速闻 / 我的」两个居中 Tab，「我的」保留全部设置页与其他原有功能（浏览器、AI、翻译、同步等）。改代码前先确认不触碰这些已删除能力的残留引用。
 
 **关注动态（保留，默认关闭）**：功能保留，但底栏入口**默认关闭**——由偏好 `showWatchTab` 控制，默认 `false`，旧偏好与旧备份缺该键时同样按 `false` 处理，不做数据迁移。关闭时底栏仍是「速闻 / 我的」两个 Tab，从「我的 → 关注动态」进入；开关在关注动态页的「提醒设置 → 检测计划」分区（「在底栏显示入口」），打开后底栏为「速闻 / 动态 / 我的」三个 Tab。关闭入口不影响本机已存的关注规则与收件箱，只是不再显示底栏入口。
 
-**自有化方向**：本分支独立演进、不与上游合入；应用更新与仓库链接只指向本仓库，正式版与调试渠道共用一套版本号；项目与文档不放推广公众号与原仓库地址（致谢除外）；界面间距遵循黄金比例。细节见 `docs/` 下对应模块文档。
+**自有化方向**：本分支独立演进、不与上游合入；应用更新与仓库链接只指向本仓库，正式版与调试渠道共用一套版本号；项目与文档不放推广公众号与原仓库地址（致谢除外）；界面间距遵循 4 / 8 / 12 / 16 / 24px 固定刻度。细节见 `docs/` 下对应模块文档。
 
 ## 3. 仓库地图
 
@@ -143,9 +143,10 @@ newsnook/
 | CMS / 网页目录 | `features/siteCatalog/`（service · capabilities · session · profile）→ `catalogEngine/`；身份证据在 `frameworkDetect/`，规则与预算见 `docs/cms-catalog.md`；测试 `test:site-catalog` |
 | 新增或修复内置源 | `src/sources/registry.ts` → `lib/parseFeed.ts` / `lib/resolveBody.ts`；探测笔记 `docs/news-sources.md` |
 | 在线发现 / 网址发现 | `features/feedDiscovery/`（`onlineSearch.ts` · `siteDiscovery.ts` · `preview.ts`）· `features/rsshub/`；目录已移除，不再有内置源商店 |
-| 分类 / 场景预设 | `sources/categories.ts` · `presets.ts` · `hooks/usePresets.ts` |
+| 分类 / 场景预设 | 分类体系 `sources/categories.ts`；场景预设引擎 `sources/presets.ts` · `hooks/usePresets.ts` 仍被信息流依赖，但设置入口已删除，不要恢复预设 UI |
 | 列表拉取与缓存 | `hooks/useFeeds.ts` · `lib/http.ts` · `lib/storage.ts` |
-| 配置备份与恢复 | `lib/backup.ts` · `components/BackupPanel.tsx`（入口在 `screens/settings/StorageScreen.tsx`）；本地文件备份不依赖任何远端服务 |
+| 配置备份与恢复 | `lib/backup.ts` · `components/BackupPanel.tsx`（入口在 `screens/settings/DataSyncScreen.tsx`）；本地文件备份不依赖任何远端服务 |
+| 设置信息架构 | `screens/MeScreen.tsx` + `screens/settings/`：`ReadingAppearanceScreen`（阅读与外观） · `TranslationWikiScreen`（翻译与百科） · `TranslationProviderScreen` · `DataSyncScreen`（数据与同步） · `WebDavServerScreen` · `OfflineCacheScreen` · `ProxyDomainsScreen` · `AiEditorScreen`；路由见 `lib/settingsNavigation.ts`，规范见 [`docs/settings-ui-standard.md`](./docs/settings-ui-standard.md) |
 | WebDAV 配置同步 | `features/webdav/`：`client.ts`（WebDAV 读写） · `scopes.ts`（同步分区与键白名单） · `syncDocument.ts`（文档合并与冲突裁决） · `useWebDavSync.ts`（接 React）；入口在 `screens/settings/WebDavSyncScreen.tsx`，说明见 [`docs/sync-webdav.md`](./docs/sync-webdav.md)，测试 `test:webdav-sync-scopes` / `test:webdav-config` |
 | Secret 安全存储 | `features/secureStorage/`：`secureStore.ts`（Android Keystore 加密） · `secretStore.ts`（运行时 Secret 水合） · `secretFields.ts` · `native.ts`；**不含账户/登录**，仅作密码学存储层被 WebDAV、浏览器代理与偏好复用 |
 | 阅读位置记忆 | `lib/readingPosition.ts`（`newsnook:reading-pos`；按文章记滚动位置） |
@@ -159,8 +160,8 @@ newsnook/
 | 代理 / 网络 | `features/proxy/` · `lib/http.ts` · `vite.config.ts` · `functions/` |
 | 跟贴 | `features/comments/` |
 | 分享短链 / App 唤起深链 | `lib/shareToken.ts`（token 编解码） · `lib/shareLink.ts` · `lib/appDeepLink.ts` · `functions/lib/shareCard.ts`（爬虫 OG 卡片） · `wrangler.jsonc`（`run_worker_first`） |
-| 主题 / 排版 | `lib/theme.ts`（明暗 + 风格方案注册表） · `lib/customScheme.ts`（自定义配色推导） · `sources/preferences.ts` · `styles/theme.css`（语义令牌 + `data-scheme` 方案块） · `styles/reader/`（阅读排版）；`index.css` 仅维护导入顺序。**颜色与字号只走 [`docs/design-system.md`](./docs/design-system.md)**，校验 `npm run test:design-token` |
-| 应用更新 | `features/appUpdate/`（渠道语义 `types.ts` / `semver.ts` / `channel.ts` / `identity.ts`；渠道切换在 `screens/settings/AboutScreen.tsx`；调试渠道构建 `scripts/android-debug-channel.mjs`，发布 `.github/workflows/android-debug-release.yml`） |
+| 主题 / 排版 | `lib/theme.ts`（明暗模式 + 5 色强调色注册表） · `sources/preferences.ts` · `styles/theme.css`（语义令牌 + `data-accent` 强调色块） · `styles/reader/`（阅读排版）；`index.css` 仅维护导入顺序。**颜色与字号只走 [`docs/design-system.md`](./docs/design-system.md)**，校验 `npm run test:design-token` |
+| 应用更新 | `features/appUpdate/`（渠道语义 `types.ts` / `semver.ts` / `channel.ts` / `identity.ts`；关于页只读展示版本，更新渠道选择已下线；调试渠道构建 `scripts/android-debug-channel.mjs`，发布 `.github/workflows/android-debug-release.yml`） |
 | 日志 / 调试输出 | `lib/logger.ts`（`log.*` 命名空间；禁止 `src/` 直接 `console.*`） |
 | Android 构建 / 签名 | `docs/android-build.md` · `scripts/android-*.mjs` |
 | 产品设计背景 | [`docs/architecture.md`](./docs/architecture.md) · [`docs/fork-customization.md`](./docs/fork-customization.md) |
@@ -306,8 +307,8 @@ WebDAV 同步说明：[`docs/sync-webdav.md`](./docs/sync-webdav.md)。
 |---|---|
 | [`README.md`](./README.md) | 产品说明与特性 |
 | [`docs/fork-customization.md`](./docs/fork-customization.md) | 本分支自有化定位、上游致谢与精简范围 |
-| [`docs/design-system.md`](./docs/design-system.md) | 色彩与字体统一规范：语义色令牌、六档字号、字体分工与校验 |
-| [`docs/design-spacing.md`](./docs/design-spacing.md) | 黄金比例间距体系与用法 |
+| [`docs/design-system.md`](./docs/design-system.md) | 色彩与字体统一规范：语义色令牌、四档字号、字体分工与校验 |
+| [`docs/design-spacing.md`](./docs/design-spacing.md) | 4/8/12/16/24 固定间距刻度与用法 |
 | [`docs/release-channels.md`](./docs/release-channels.md) | 正式版与调试渠道的发布、产物命名与更新规范 |
 | [`docs/build-environment.md`](./docs/build-environment.md) | 本地编译环境、工具链版本与构建前设置 |
 | [`CONTRIBUTING.md`](./CONTRIBUTING.md) | 人类贡献与 PR 约定 |

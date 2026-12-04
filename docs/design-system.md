@@ -1,189 +1,182 @@
-# 色彩与字体统一规范（设计令牌体系）
+# 色彩、字体与组件规范（设计令牌体系）
 
-本文是全 App**视觉层唯一标准**：颜色从哪来、字号有哪几档、字体怎么分工、标题栏怎么排。
-新增页面或组件先读本文；间距仍遵循 [`design-spacing.md`](./design-spacing.md)，设置页结构见 [`settings-ui-standard.md`](./settings-ui-standard.md)。
+本文是全 App **视觉层唯一标准**：颜色从哪来、字号有哪几档、字体怎么分工、标题栏和按钮怎么排。
+新增页面或组件先读本文；间距见 [`design-spacing.md`](./design-spacing.md)，设置页结构与 IA 见 [`settings-ui-standard.md`](./settings-ui-standard.md)。
 
-2026-12 完成了一次全量治理，起因是四个真实症状：
+2026-12 的界面统一改版把「多套风格方案 + 自定义配色」收敛成一套外观：
 
-| 症状 | 根因 |
-|---|---|
-| 速闻页文章区、顶栏、状态栏颜色不一致 | 顶栏被刷成 raised（`--ui-surface`），文章列表是 ink，差一档明度 |
-| 「我的」状态栏与整体背景不一致 | 状态条用 `--tone-ink`，而设置域把底色写死成另一档纸色 |
-| 最近阅读与其它设置页背景不一致 | 历史页用更高优先级把 `--paper-*` 抢回旧值 |
-| 各页面文字字体与字号不统一 | 全 App 共 40 种 px 字号；`font-mono` 大量包中文；`font-display` 在不同页面是不同字体族 |
+- 画布、卡片、分隔线、文字颜色全局固定，不再随方案变化。
+- 个性化只保留 **强调色**（5 色，默认绿），且不改变背景、卡片和正文文字。
+- 按钮从多种长相收敛为 4 种；卡片统一 12px 圆角、无描边、无阴影。
+- 字号从六档收敛为四档，字重只用 400 / 600。
 
 ---
 
-## 1. 颜色：一块画布 + 三级表面 + 三级文字 + 一个强调色
+## 1. 颜色：固定中性色 + 可选强调色 + 固定危险色
 
-所有页面底色、卡片、分隔线、文字、强调色都只从下表的语义令牌取。令牌在 [`src/styles/theme.css`](../src/styles/theme.css) 的「语义层」声明，色值仍由各主题方案的 `--tone-*` 提供，因此换方案、切明暗、自定义配色都不用改页面。
+令牌定义在 [`src/styles/theme.css`](../src/styles/theme.css)。页面只引用语义层，不写 hex，不写调色板类（`rose-*` / `emerald-*` / `red-*` 等）。
 
-| 层 | 令牌 | 派生自 | 唯一用途 |
+| 语义令牌 | 浅色 | 深色 | 用途 |
 |---|---|---|---|
-| L0 画布 | `--surface-canvas` | `--tone-ink` | **所有页面底**：速闻、我的、全部设置页、历史/收藏、关注动态、站点、浏览器、阅读页；**状态栏恒等于它** |
-| L1 浮起 | `--surface-raised` | `--tone-ink-raised` | 卡片、设置分组、列表卡、播放器面板 |
-| L2 凹陷 | `--surface-sunken` | `--tone-ink-deep` | 输入框、分段槽、按下态、引用块 |
-| L3 弹层 | `--surface-overlay` | `--tone-ink-raised` | 对话框、抽屉、气泡菜单 |
-| 遮罩 | `--scrim` | ink 60% | 模态背景；Tailwind 写法用 `bg-canvas/<alpha>` |
-| 线 | `--rule` / `--rule-strong` | paper 8% / 18% | 只有这两档 |
-| 文字 | `--text-primary` / `--text-secondary` / `--text-tertiary` | `--tone-paper` / `-muted` / `-faint` | 三档，**不再叠透明度** |
-| 强调 | `--accent` / `--accent-2` / `--accent-border` / `--accent-wash` / `--accent-on` | `--tone-cinnabar` | 强调色只有这四种表达 |
-| 交互 | `--hover-surface` / `--pressed-surface` | paper 6% / 10% | 悬停与按下 |
-| 媒体 | `--media-letterbox` | 固定 `#0c0d10` | 视频/图片信箱黑 |
-| 状态 | `--status-positive` | 固定 `#4ade80` | 仅播放器「充电中」，**不是通用成功色** |
+| `--surface-canvas` | `#F2F1F6` | `#000000` | 页面底色（灰底） |
+| `--surface-raised` | `#FFFFFF` | `#1C1C1E` | 卡片、标题栏、状态栏、底栏、弹窗 |
+| `--surface-sunken` | `#F2F1F6` | `#2C2C2E` | 输入框、次按钮、分段槽 |
+| `--text-primary` | `#1A1A1A` | `#F2F2F2` | 标题、行名称、输入内容、次按钮 |
+| `--text-secondary` | `#6E6E73` | `#A1A1A6` | 说明、右侧值、已读标题、占位文字 |
+| `--rule` | `#EFEFF2` | `#2F2F32` | 分隔线 |
+| `--accent` | 随所选，默认 `#0B9E58` | 随所选，默认 `#2DBE75` | 开关开启、选中勾、图形强调 |
+| `--accent-strong` | 随所选，默认 `#08804A` | 随所选，默认 `#2DBE75` | 主按钮底色、文章详情页链接 |
+| `--accent-on` | `#FFFFFF` | `#000000` | 实底强调色上的文字 |
+| `--accent-wash` | 强调色 10% | 强调色 10% | 选中筛选项、划词、朗读当前句 |
+| `--accent-border` | 强调色 30% | 强调色 30% | 强调色描边 |
+| `--danger` | `#C6281C` | `#FF6B60` | 删除、清除、覆盖、错误提示 |
+
+其余交互令牌：`--pressed-surface`（按下态）、`--scrim`（弹窗遮罩）、`--media-letterbox`（视频/看图器信箱黑，保持深色沉浸）、`--status-positive`（仅播放器充电指示）。
+
+### 强调色（全局唯一设置）
+
+入口只有一个：**我的 › 阅读与外观 › 外观**。切换后设置页、阅读页与所有图形同步生效，背景和卡片不变。
+
+| `data-accent` | 名称 | 浅色 `--accent` / `--accent-strong` | 深色 `--accent` / `--accent-strong` |
+|---|---|---|---|
+| `green`（默认） | 绿 | `#0B9E58` / `#08804A` | `#2DBE75` / `#2DBE75` |
+| `blue` | 蓝 | `#1856F3` / `#1856F3` | `#4C8DFF` / `#4C8DFF` |
+| `vermilion` | 朱红 | `#8D314D` / `#8D314D` | `#D9899C` / `#D9899C` |
+| `purple` | 紫 | `#7E3BA8` / `#7E3BA8` | `#B97AE6` / `#B97AE6` |
+| `orange` | 橙 | `#9D5815` / `#9D5815` | `#E7A66E` / `#E7A66E` |
+
+浅色下 `--accent` 用于图形与开关，`--accent-strong` 用于实底与正文链接；绿色两档不同，其余四色在每一档内两值相同（需求文档只给每档一个值）。
+`theme.css` 为每个 `[data-accent]` 块同时给出 `--accent-rgb` / `--accent-strong-rgb` 三元组，构建期会把 `bg-accent/20` 这类透明度语法降级成 `rgb(var(--accent-rgb) / .2)`。
+
+### 强调色使用清单
+
+只有以下位置可以用强调色：
+
+| 归类 | 位置 | 用法 |
+|---|---|---|
+| 操作 | 主按钮 | `accent-strong` 实底 |
+| 操作 | 文章详情页正文链接（其他页面的文字动作仍用主文字色 600） | `accent-strong` |
+| 选中与开关 | 开关开启、单选勾、滑块、分类下划线 | `accent` |
+| 选中与开关 | 底栏当前项图标、分段条选中指示条 | `accent`（文字用主文字色） |
+| 选中与开关 | 筛选项选中 | `accent-wash` 底（文字用主文字色） |
+| 选中与开关 | 已收藏、已稍后读图标 | `accent` 填充 |
+| 进度与提示 | 进度条、加载圈、下拉刷新、滚动指示、播放进度 | `accent` |
+| 进度与提示 | 未读点、NEW 角标、输入框聚焦框 | `accent` |
+| 阅读内容 | 正文链接、引用竖线 | `accent-strong` / `accent` |
+| 阅读内容 | 划词选中、朗读当前句 | `accent-wash` 底 |
+| 品牌 | 标志、插画、分享图、图标 | 见需求文档 B-1 至 B-6 |
+
+**不用强调色**：页面与卡片背景、标题栏、正文和标题文字、设置行图标、分隔线、删除与错误（走 `--danger`）。
 
 ### 硬规则
 
-1. **一屏只能有一块 L0。** 顶栏、底栏、状态栏与画布同色，靠 `--rule` 分隔；不允许「更深/更浅的顶栏」制造层次。
-2. **状态栏底色由 `AppShell` 统一给出**（`--surface-canvas`），页面与 Tab 不得自选。旧的 `statusBarSurface="toolbar"` 已删除。
-3. **页面不得自建色板。** 历史页、关注动态页各自维护过 `--history-*` / `--sw-*`，现在只做语义层的别名，不写色值。
-4. **语义色不新增调色板。** 危险态、成功态、暂停态一律走 `--accent*` 与 `--text-*`；`rose-*`／`emerald-*`／`amber-*`／`red-*` 已全部清除。
-5. **组件不写 hex。** 只有三个地方允许真实色值，且都是「数据」而非样式：品牌 SVG（`BrandLogo`、`browserBrandIcons`）、封面生成调色板（`lib/editorialCover.ts`、`EditorialCoverPlaceholder`）、主题注册表与自定义配色候选项（`lib/theme.ts`、`customScheme*`、`CustomSchemeScreen`）。
-6. **带透明度的语义色必须同时提供 RGB 三元组。** 构建期会把 `bg-canvas/60` 降级成 `rgb(var(--tone-canvas-rgb) / .6)`；缺 `--tone-canvas-rgb` 这类变量时整条声明会静默失效。
+1. **一屏只有一块画布。** 页面底色是 `--surface-canvas`；卡片、标题栏、状态栏、底栏是 `--surface-raised`。标题栏与状态栏同色。
+2. **卡片不描边、不加阴影。** 圆角 12px，左右外边距 8px，卡片间距 12px。
+3. **状态栏底色由 `AppShell` 统一给出**（`--surface-raised`），页面与 Tab 不得自选。
+4. **语义色不新增调色板。** 成功与警告不新增颜色，用图标 + 文字表达；危险态只走 `--danger`。
+5. **组件不写 hex。** 只有数据性文件可以写真实色值：品牌 SVG、封面生成调色板、主题注册表（`lib/theme.ts`）。
+6. **带透明度的语义色必须提供 RGB 三元组**，否则整条声明会静默失效；构建期兼容见 `vite.config.ts` 的 `colorMixToRgb`。
+7. **旧 WebView（Chrome 69）约束**：源码可以使用 `color-mix()`，但构建期必须降级为 `rgb(var(--<token>-rgb) / α)`，**产物中禁止残留 color-mix**；同样避免 `:where()`、`light-dark()`；透明度也可直接用 Tailwind `/alpha` 语法。
 
 ---
 
-## 2. 字体：三族 + 阅读器独立体系
+## 2. 字体与字重
 
-| 族 | 令牌 | 允许用途 | 禁止 |
-|---|---|---|---|
-| 标题族 | `--font-display` | 页面标题、条目/卡片标题、日期分隔、板块大标题（字族随风格方案变化） | 控件、按钮、输入框、正文 |
-| 界面 | `--font-body` | 其余全部 UI，**含所有中文标签** | — |
-| 等宽 | `--font-mono` | **仅拉丁与数字**：版本号、时间戳、计数、快捷键 | **不得包中文** |
-| 阅读 | `--reader-font-family` | 仅 `.reader-prose`、`.reader-title`、`.row-title` | 不外溢到标题与控件 |
-
-- `font-display` 的**角色**全 App 唯一：只用于标题类元素。但**字族可以随风格方案变**——墨问是 Instrument Serif 衬线，群青/不二/珍珠把同一令牌换成无衬线，这是各方案的整体气质设定，属于刻意保留，不属于不一致。
-- 治理前的真问题是「同一方案、同一角色，在不同页面换族」：设置域曾用 `.paper-settings-shell-scroll .font-display { font-family: var(--font-body) }` 把标题族强行降级成正文，于是设置页标题与速闻标题在**同一个方案里**都不是一套。该规则已删除，设置页标题现在与速闻、历史同族同角色。
-- `font-mono` 里的中文一律改 `font-body`：JetBrains Mono 没有中文字形，中文会回退到系统无衬线，同一行出现两种字形（治理前有 117 处混合）。
-- `--reader-font-family` 由用户在「阅读字体」里选择，同时作用于列表标题（`.row-title`）。这是刻意保留的能力，不属于界面字体统一的范围。
-
----
-
-## 3. 字号：只有六档，全部整数 px
-
-令牌定义在 `theme.css` 的第二个 `@theme` 块，Tailwind 会自动生成 `text-title` 等工具类。
-
-| 工具类 | 字号 | 唯一用途 |
+| 用途 | 字体 | 说明 |
 |---|---|---|
-| `text-title` | **22px** | 页面标题：我的「设置」、二级设置页标题、历史、收藏、关注动态 |
-| `text-heading` | **16px** | 内容标题：列表条目、卡片标题、日期分隔、板块标题 |
-| `text-body` | **15px** | 长文案与说明（阅读正文除外） |
-| `text-ui` | **14px** | 控件与条目名：设置行、按钮、筛选、输入 |
-| `text-meta` | **12px** | 副标题、时间、来源、提示、计数 |
-| `text-label` | **10.5px** | 微型标签：徽标、角标、分类计数 |
+| 界面全部文字（含标题） | `--font-body`：Noto Sans SC / PingFang SC / system-ui | 只有一种无衬线；`--font-display` 保留为同一字族的别名 |
+| 代码块 | `--font-mono`：JetBrains Mono / ui-monospace | **只用于拉丁与数字代码**，不得包中文 |
+| 阅读正文 | `--reader-font-family` | 用户在阅读设置里选择，只作用于阅读页与列表标题 |
 
-- **只固定字号，不固定行高与字重**：`leading-*`、`font-*` 仍由组件按场景写，否则会覆盖阅读器的精细排版。
-- 页面不得再写 `text-[13px]` 这类任意值，CSS 里也不得出现这六档之外的 `font-size`；`scripts/design-token-audit.test.ts` 会拦截。
-- **阅读正文是独立体系**：`--reader-font-size`（默认 15.5px，用户可缩放）与 `calc(var(--reader-font-size) * 1.3)` 这类相对值继续留在 `styles/reader/`，不并入六档。
+字重只有 **400 / 600** 两档。不再使用 500、650、700 等中间值；删除衬线标题。
 
-### 迁移对照（治理前的取值 → 现在的档）
+---
 
-| 治理前的字号 | 归入 |
-|---|---|
-| 8 / 8.5 / 9 / 9.5 / 10 / 10.5 | `text-label` |
-| 11 / 11.5 / 12 / 12.5 / 12.7 / 13.25 / 13.5 | `text-meta` |
-| 13 / 14 / 14.5 | `text-ui` |
-| 15 / 15.5 | `text-body` |
-| 16 / 16.5 / 17 / 17.5 / 18 / 19 | `text-heading` |
-| 19.5 / 20 / 21 / 22 / 23 / 24 / 25 / 28 / 35 / 38 | `text-title` |
+## 3. 字号：只有四档
+
+令牌定义在 `theme.css` 的 `@theme` 块：
+
+| 工具类 | 字号 / 行高 | 用途 |
+|---|---|---|
+| `text-title` | **20 / 28px** | 页面标题栏、速闻分类标签 |
+| `text-heading` | **16 / 24px** | 设置行名称、文章列表标题、按钮、输入框、弹窗正文 |
+| `text-ui` | **13 / 20px** | 说明、行右侧值、摘要、分组标题、分段条、筛选 |
+| `text-label` | **11 / 16px** | 来源与时间、角标、底栏文字 |
+
+- `text-body` / `text-meta` 保留为兼容别名，分别等同 `text-heading` / `text-ui`。
+- 页面不得写 `text-[13px]` 这类任意值；CSS 里也不得出现四档之外的 `font-size`（阅读页的 `--reader-font-size` 相对值除外）。`scripts/design-token-audit.test.ts` 会拦截。
+- 阅读页正文由用户 5 档调节（默认 16px）；文章标题、小标题、引用等按正文字号的倍数缩放，排版细节见阅读页源码与 [`docs/architecture.md`](./architecture.md)。
 
 ---
 
 ## 4. 标题栏：全 App 只有一个结构
 
-实现只有一份：`src/components/TitleBar.tsx` + `src/styles/editorial-system.css` 的 `.titlebar*`。
-设置域的 `SettingsShell` 已经在内部改用 `TitleBar`，因此二级设置页、历史、收藏与其它页面共用同一行几何、同一套字号与同一列宽。
+实现只有一份：[`src/components/TitleBar.tsx`](../src/components/TitleBar.tsx) + [`src/styles/editorial-system.css`](../src/styles/editorial-system.css) 的 `.titlebar*`。设置域的 `SettingsShell` 内部也改用它。
 
 | 位置 | 内容 | 规格 |
 |---|---|---|
-| 最左 | 返回按钮（有下级才出现） | 44×44 命中区，图标 19–20px、1.6 描边 |
-| 中左 | **大字标题** | `text-title` 22px、`font-display`、字重 650、字距 `-0.024em`、单行省略 |
-| 紧接标题 | **同行小字**（可选） | `text-meta` 12px、`--text-tertiary`、`align-items: baseline`，**不得换到第二行** |
-| 最右 | **至多一个动作元素** | 提交类按钮（保存／创建），或三点菜单「⋯」，或空。**唯一例外**是阅读页：两个状态开关（「收藏」「稍后读」）+「⋯」并排，见下 |
+| 高度 | 第一行 | **52px**（不含状态栏安全区）；底部 1px `--rule` |
+| 背景 | 浅色白、深色深灰 | `--surface-raised`，与状态栏一致 |
+| 最左 | 返回（有下级才出现） | 44×44 命中区，图标 20px |
+| 中左 | 大字标题 | `20px / 600`、左对齐、无衬线、单行省略 |
+| 标题起点 | 无返回 | 距左 16px |
+| 标题起点 | 有返回 | 距左 52px（44 命中区 + 4px 边距 + 4px gap） |
+| 最右 | 至多 1 个元素 | 文字动作（保存、添加）或图标（搜索、更多）；阅读页例外为 3 个图标 |
 
-列宽与内边距唯一：`max-width: 800px` + 黄金比例 `page-x`（`--gr-3` / `--gr-4` / `--gr-5`）。页面不得再写自己的标题栏高度（如 `68px`）、私有 gap 或第二套字号。
+**不再允许**：品牌行、标语、标题旁的「N 篇」版本号小字、标题下方另起一行的解释性副标题。
+状态信息（篇数、当前值）显示在对应列表行的右侧，而不是标题栏。
 
-字号也只有一个来源：设置页（`SettingsShell`）、收藏/历史、关注动态、阅读页的标题都用 `.titlebar-title` 这一档（`text-title` 22px、650、`-0.024em`、行高 1.3），任何页面私有选择器（例如 `.paper-settings-shell-title`、`.paper-settings-header h1`）都不得再声明字号、字重、字距或行高。`npm run test:title-bar` 会把 CSS 拆成规则逐条检查这条约束。
+阅读页滚动隐藏顶栏的行为保留；内置浏览器与桌面宽屏页头遵循同一规格。
 
-速闻分类轨的 tab 标签同样取 `text-title` 22px 这一档，但它作为**标签**而非页面标题，字重（500/400）与字距（`0.012em`）有意不同 —— 统一的是字号档位，不是整套排版参数。
-
-阅读页是「最右」唯一允许并排的页面：右侧是「收藏」「稍后读」两个**状态开关**（`aria-pressed`，表达文章当前状态）加「⋯」菜单，共三个；它们不是动作按钮，不再增加第四个。工具条其余部分复用同一套 `.titlebar*` 几何与同一档字号。
-
-### 高度：全 App 约 57px，只有一处定义
-
-- `.titlebar` 的 `padding: 8px 0 9px` + `.titlebar-row` 的 `min-height: 40px` = **57px**，写在 `src/styles/editorial-system.css` 一处。
-- 阅读页、关注动态、设置各页都**不得**再写私有的 `padding-top/padding-bottom`（阅读页原先各写 7px 会把高度压成 54px，已删除）。「我的」一级页不走 `TitleBar` 组件（列表自带网格列宽），但用的是同一组数字（`pt-2 pb-[9px]` + 行 `min-h-10`）。
-- 返回按钮 `.titlebar-back-button` 与「⋯」`.titlebar-more-trigger` 的命中区**仍是 44×44**；4px 的高度差用 `margin-block: -2px` 做视觉压缩，**不得缩小触控区**。
-
-### 速闻页：一行频道轨，没有独立的标题行
-
-速闻（「速闻」Tab 的主信息流）是全 App 唯一的例外形态——它的顶栏**只有一行**：既没有第二行大字标题，也没有独立的信源筛选条：
-
-| 位置 | 内容 |
-|---|---|
-| 行内滚动区 | 频道轨：历史 / 全部 /（收藏）/ 各分组 / 未归入任何分组的订阅源；标签取 `text-title` 22px（与标题栏同一档），未读数（0 时不渲染）作小字缀在标签后 |
-| 行最右 | 固定「≡」（三条横向细线）：展开内嵌「我的频道」面板 |
-| 面板内 | 「我的频道」+ 同行小字「点击进入频道」/ 编辑态「长按调整顺序」+ 搜索入口 + 「编辑 / 完成」+ 收起箭头；频道按 2 / 4 列网格平铺 |
-| 之下 | 列表 / 下拉刷新进度；`.editorial-feed-header` 只用 1px `--rule` 与列表分隔 |
-
-要点：
-
-- 频道身份由选中的 tab 表达，**不再有第二处大字标题**，也没有「N 篇」这种第二处计数。
-- 左右横滑沿这一行的**整串频道**逐个切换（分组与订阅源都在其中，隐藏项不参与），指示器与标签透明度跟手联动，两端是橡皮筋阻尼；不存在「某些频道只能点不能滑」的情况。
-- 分组代表其成员信源：组内信源不再单独占位，只有未归入任何分组的源才是独立频道。
-- 「≡」复用 `.titlebar-more-trigger` 的 44×44 命中区几何，但打开的是**内嵌面板**（`ChannelPanel`），不是 `.titlebar-more-menu` 那种右上角锚定二级菜单。
-- 面板编辑态：非固定频道显示 `×`（隐藏）/ `＋`（已隐藏，点击恢复），长按在「分组段」「订阅源段」内部换位；历史 / 全部 / 收藏是固定频道，置灰只读。隐藏只作用于轨道显示，不改订阅归属。
-- 本地离线搜索的入口在这个面板里（放大镜），不再占用轨道右侧的第二个按钮位。
-- 频道轨这一行的实际高度不超过 57px（`.editorial-channel-rail` 上下各 4px + 标签行高）。
-
-桌面（`lg+`）分类交给左侧栏，这一行改由共享标题栏承担「分组名 + 篇数 + 搜索」并保留独立的信源筛选条；单源聚焦页（无频道轨）用共享标题栏给出返回与信源名。这两处都不是「速闻页的第二行」。
-
-### 允许
-
-- 标题 + 一行小字（篇数、当前预设、版本号、已选数量这类**状态**）。
-- 右侧一个提交动作：保存、创建、完成。
-- 右侧一个三点菜单；菜单内容由调用方传入 `more`，开合、点击外部关闭、Esc 与 Android 返回键都由 `TitleBar` 处理。菜单是**右上角锚定的二级菜单**（`border-radius: 13px`、`border: 1px solid var(--rule-strong)`、`background: var(--surface-overlay)`、`box-shadow: var(--shadow-lift)`），任何页面都不得改成居中对话框或从下方升起的 sheet。
-  - 宽度：标签栏/设置页这类短菜单是内容宽度（基础 `min-width: 180px`）；阅读页菜单动作多，固定 `280px`，并在窄屏收窄到 `100vw - 24px`，硬上限 `300px`。
-  - 定位取舍：纵向复用 `resolveContextMenuPosition` 做上下判定（空间不足时内部滚动而不翻到标题栏上方）；横向按「右边缘与触发按钮右边缘对齐」直接计算并夹在视口内，**不做左右翻转**——这是有意为之，因为三个入口（速闻分类轨、设置页、阅读页）的三点按钮都在右上角，翻转永远用不上。
-
-### 禁止
-
-- 品牌行、品牌圆点、标语（「更大的世界，更好的判断」这类）。
-- 独立成行的解释性副标题（旧 `.paper-settings-shell-caption` 的下行副文案；该类名现在是同行小字的别名）。
-- 两个及以上并排的功能按钮（搜索 + 切换 + 更多这类）；只留一个，其余进内容分组或三点菜单。
-- 页面私有的标题栏高度、间距、字号、字距覆盖。
-
-### 字号档位
-
-标题只用 `text-title`（22px），同行小字只用 `text-meta`（12px）。这两档之外的取值都会被 `npm run test:design-token` 拦下。
-
-速闻的分类轨标签也属于 `text-title` 档：它与标题栏是同一屏上的主标题级文字，因此不另开一套 15px 私有字号（该覆盖已删除，字号只来自共享令牌）。
-
-### 复用
-
-```tsx
-<TitleBar
-  back={<button type="button" aria-label="返回" className="titlebar-back-button">…</button>}
-  title="阅读历史"
-  meta="共 12 篇"
-  action={<SettingsButton variant="primary">保存</SettingsButton>}
-/>
-```
-
-`SettingsShell` 的便捷写法：`caption`（旧名，现在同行）、`meta`、`count` 三者等价，`meta` 优先；`action` 与 `more` 二选一，同时给出时以 `action` 为准。
+速闻页保留分类轨，但分类轨与标题栏同高、白底：标签 20px，选中 600 + 主文字色 + 强调色下划线，未选 400 + 次级色。
 
 ---
 
-## 5. 校验
+## 5. 页面与组件
+
+公共组件清单，页面不得再自定义圆角、高度和颜色（页面滚动仍由 `AppShell` / `SettingsShell` 各自负责；`Page` 组件保留但当前未接线，不列为必用组件）：
+
+| 组件 | 文件 | 规格 |
+|---|---|---|
+| `Card` | `src/components/Card.tsx` | 12px 圆角、无描边、无阴影、白色/深灰面，左右外边距 8px、卡片间距 12px |
+| `ListRow` | `src/components/ListRow.tsx` | 单行 52px、左右内边距 16px、名称 16px、图标 20px；带说明时最小 68px、说明 13px 最多 2 行 |
+| `Button` | `src/components/Button.tsx` | 4 种变体，唯一 44px 胶囊 |
+| `TitleBar` | `src/components/TitleBar.tsx` | 见上 |
+| `SegmentedControl` | 同名组件 | 2–5 个短选项互斥选择 |
+| `ToggleSwitch` | 同名组件 | 40×24，点击区域至少 44×44 |
+| `OptionPickerDialog` | 同名组件 | 长列表或带说明的单选 |
+| `FilterChip` | `src/components/FilterChip.tsx` | 只用于列表筛选 |
+| `ConfirmDialog` / `PromptDialog` / 抽屉 | 同名组件 | 16px 圆角，按钮取消在左、确认在右 |
+
+分隔线从名称左缘开始、右侧缩进 16px；卡片末行不画分隔线。
+
+### 按钮：4 种，只有一个尺寸
+
+| 变体 | 样式 | 何时用 | 限制 |
+|---|---|---|---|
+| `primary` | 强调色实底（浅色白字，深色黑字 `--accent-on`） | 立即同步、选择关注信源、弹窗确认 | 每屏最多 1 个 |
+| `secondary` | `--surface-sunken` 底 + 主文字色 | 取消、测试连接 | 不与主按钮抢位置 |
+| `danger` | `--surface-sunken` 底 + `--danger` 文字 | 删除、清除凭据、覆盖数据 | 必须二次确认 |
+| `icon` | 44×44，无底无框 | 返回、更多、显示密码、播放控制 | 必须有 `aria-label` |
+
+统一：高 44px、胶囊圆角 `999px`、16px 字、无描边。原 `SettingsButton` 已在 t6 删除；页面与组件只使用 `Button`。
+
+---
+
+## 6. 校验
 
 ```bash
-npm run test:design-token   # 字号越档、调色板残留、mono 包中文、第二块画布
-npm run test:theme          # 主题注册表 + 状态栏唯画布
-npm run test:settings-paper # 设置域必须复用语义层
-npm run test:webview-css-compat
-npm run build
+npm run test:design-token     # 四档字号、语义色、字体分工、单一画布、禁用残留
+npm run test:title-bar        # 标题栏结构与 52px/20px 唯一来源
+npm run test:settings-buttons # 4 种按钮变体
+npm run test:settings-pages   # 设置页外壳与统一控件
+npm run test:theme            # 5 色注册表与明暗对比度 ≥ 4.5
+npm run test:settings-paper   # 设置域复用语义层
+npm run test:initial-css-budget
+npm run lint && npm run build
 ```
 
-`test:design-token` 是这次治理的防回潮闸门，四类断言分别对应上面四条根因。新增页面如果触发它，说明绕开了本文，应该改页面而不是改测试。
+新增页面如果触发这些门禁，说明绕开了本文，应改页面而不是改测试。
 
-旧 WebView（Chrome 69）约束仍然有效：不使用 `color-mix()`、`:where()`、`light-dark()`；透明度只用 Tailwind 的 `/alpha` 语法，由构建期降级。
+> 变更记录：`scripts/scheme-onboarding.test.ts` 随开屏「选择阅读风格」弹层（需求 G-4）一并删除；
+> 旧方案 → 强调色的迁移契约由 `scripts/theme-schemes.test.ts` 接管，不再保留引导层测试。
