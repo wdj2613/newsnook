@@ -1,14 +1,15 @@
 import { App as CapacitorApp } from '@capacitor/app'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 
+import { APP_COMMIT, localVersionLabel } from './channel'
 import { shouldShowUpdateBadge } from './gate'
 import {
   getUpdateTrackPrefs,
   loadAppUpdatePrefsNormalized,
   saveSkippedVersion,
   saveSnooze,
+  saveUpdateTrack,
 } from './prefs'
-import { isNewerVersion } from './semver'
 import {
   beginUpdate,
   checkForAutoUpdate,
@@ -17,11 +18,12 @@ import {
   getActiveDownloadId,
   getAppUpdateUiState,
   isAppUpdateSupported,
+  isOfferedVersionRelevant,
   openInstallSettings,
   setManualMessage,
   subscribeAppUpdateUi,
 } from './service'
-import type { LatestReleaseInfo } from './types'
+import type { LatestReleaseInfo, UpdateTrack } from './types'
 
 export type ManualUpdateStatus = 'idle' | 'checking' | 'downloading' | 'latest' | 'error'
 
@@ -32,9 +34,6 @@ type Options = {
 const AUTO_CHECK_DELAY_MS = 800
 const RETRY_DELAYS_MS = [4000, 12000]
 const SUPPRESS_AUTO_CHECK_MS = 2500
-
-/** 本项目只发布单一稳定流：不提供更新通道，也不提供安装包类型切换。 */
-const RELEASE_TRACK = 'stable' as const
 
 export function useAppUpdate({ settingsOpen }: Options) {
   const supported = isAppUpdateSupported()
@@ -47,14 +46,17 @@ export function useAppUpdate({ settingsOpen }: Options) {
   const [manualStatus, setManualStatus] = useState<ManualUpdateStatus>('idle')
   const [manualHint, setManualHint] = useState<string | undefined>()
   const [downloading, setDownloading] = useState(() => getAppUpdateUiState().downloading)
+  const [track, setTrack] = useState<UpdateTrack>(() => loadAppUpdatePrefsNormalized().track)
 
   const [availableVersion, setAvailableVersion] = useState<string | undefined>(() => {
     const prefs = loadAppUpdatePrefsNormalized()
-    const trackPrefs = getUpdateTrackPrefs(prefs, RELEASE_TRACK)
+    const trackPrefs = getUpdateTrackPrefs(prefs, prefs.track)
     if (
-      trackPrefs.availableVersion &&
-      isNewerVersion(trackPrefs.availableVersion, __APP_VERSION__) &&
-      shouldShowUpdateBadge({ remoteVersion: trackPrefs.availableVersion, prefs: trackPrefs })
+      isOfferedVersionRelevant(trackPrefs.availableVersion) &&
+      shouldShowUpdateBadge({
+        remoteVersion: trackPrefs.availableVersion!,
+        prefs: trackPrefs,
+      })
     ) {
       return trackPrefs.availableVersion
     }
@@ -78,9 +80,9 @@ export function useAppUpdate({ settingsOpen }: Options) {
 
   const hasUpdate = useMemo(() => {
     if (!supported || !availableVersion) return false
-    if (!isNewerVersion(availableVersion, __APP_VERSION__)) return false
+    if (!isOfferedVersionRelevant(availableVersion)) return false
     const prefs = loadAppUpdatePrefsNormalized()
-    const trackPrefs = getUpdateTrackPrefs(prefs, RELEASE_TRACK)
+    const trackPrefs = getUpdateTrackPrefs(prefs, prefs.track)
     return shouldShowUpdateBadge({ remoteVersion: availableVersion, prefs: trackPrefs })
   }, [supported, availableVersion])
 
@@ -134,7 +136,7 @@ export function useAppUpdate({ settingsOpen }: Options) {
 
         if (result.status === 'available') {
           const prefs = loadAppUpdatePrefsNormalized()
-          const trackPrefs = getUpdateTrackPrefs(prefs, RELEASE_TRACK)
+          const trackPrefs = getUpdateTrackPrefs(prefs, prefs.track)
           if (shouldShowUpdateBadge({ remoteVersion: result.release.version, prefs: trackPrefs })) {
             setAvailableVersion(result.release.version)
           } else {
@@ -295,7 +297,7 @@ export function useAppUpdate({ settingsOpen }: Options) {
     setManualStatus('checking')
     setManualHint(undefined)
     setManualMessage(undefined)
-    const result = await checkForUpdate(RELEASE_TRACK)
+    const result = await checkForUpdate(track)
     if (generation !== checkGenerationRef.current) return
 
     if (result.status === 'available') {
@@ -336,8 +338,53 @@ export function useAppUpdate({ settingsOpen }: Options) {
     if (manualStatus === 'latest') return '已是最新版本'
     if (manualStatus === 'error') return manualHint || '检查失败，点按重试'
     if (hasUpdate && availableVersion) return `发现新版本 v${availableVersion} · 点按更新`
-    return `当前 v${__APP_VERSION__}`
-  }, [manualStatus, manualHint, downloading, hasUpdate, availableVersion])
+    return `当前 v${localVersionLabel()}`
+  }, [manualStatus, manualHint, downloading, hasUpdate, availableVersion, track])
+
+  /**
+   * 切换更新渠道：立即按新渠道检查一次。
+   * 不弹窗打扰，只更新徽标与「当前版本」文案；用户仍可点「检查更新」主动升级。
+   */
+  const selectTrack = useCallback(
+    (next: UpdateTrack) => {
+      const prefs = loadAppUpdatePrefsNormalized()
+      if (prefs.track === next) return
+      saveUpdateTrack(next)
+      setTrack(next)
+      setAvailableVersion(undefined)
+      setManualStatus('checking')
+      setManualHint(undefined)
+      const generation = ++checkGenerationRef.current
+      void checkForUpdate(next)
+        .then((result) => {
+          if (generation !== checkGenerationRef.current) return
+          if (result.status === 'available') {
+            setManualStatus('idle')
+            setAvailableVersion(result.release.version)
+            return
+          }
+          if (result.status === 'up-to-date') {
+            setManualStatus('latest')
+            if (latestPromptRef.current) window.clearTimeout(latestPromptRef.current)
+            latestPromptRef.current = window.setTimeout(() => setManualStatus('idle'), 2500)
+            return
+          }
+          if (result.status === 'no-asset') {
+            setManualStatus('error')
+            setManualHint('该渠道暂无可安装的更新文件')
+            return
+          }
+          setManualStatus('error')
+          setManualHint(result.message || '检查失败，点按重试')
+        })
+        .catch(() => {
+          if (generation !== checkGenerationRef.current) return
+          setManualStatus('error')
+          setManualHint('检查失败，点按重试')
+        })
+    },
+    [],
+  )
 
   return {
     supported,
@@ -345,6 +392,10 @@ export function useAppUpdate({ settingsOpen }: Options) {
     dialogOpen: dialogRelease != null,
     dialogOrigin,
     localVersion: __APP_VERSION__,
+    localVersionLabel: localVersionLabel(),
+    localCommit: APP_COMMIT,
+    track,
+    onSelectTrack: selectTrack,
     hasUpdate,
     availableVersion,
     onUpdate,

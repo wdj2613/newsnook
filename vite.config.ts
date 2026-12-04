@@ -1,3 +1,4 @@
+import { execFileSync } from 'node:child_process'
 import { readFileSync } from 'node:fs'
 import https from 'node:https'
 import http from 'node:http'
@@ -26,6 +27,29 @@ function buildStamp(): string {
   const now = new Date()
   return `${now.getFullYear()}.${String(now.getMonth() + 1).padStart(2, '0')}`
 }
+
+/**
+ * 调试版要在「关于」页显示 5 位提交 hash，用于在同版本号的多次构建之间分辨。
+ * 优先读 NEWSNOOK_COMMIT（CI 显式传入），否则退回本地 git；都拿不到就用空串。
+ */
+function buildCommit(): string {
+  const fromEnv = process.env.NEWSNOOK_COMMIT?.trim()
+  if (fromEnv) return fromEnv.slice(0, 5).toLowerCase()
+  try {
+    return execFileSync('git', ['rev-parse', '--short=5', 'HEAD'], {
+      encoding: 'utf8',
+      stdio: ['ignore', 'pipe', 'ignore'],
+    })
+      .trim()
+      .slice(0, 5)
+      .toLowerCase()
+  } catch {
+    return ''
+  }
+}
+
+/** 渠道只由构建环境决定：默认正式版，`NEWSNOOK_CHANNEL=debug` 打调试版。 */
+const appChannel = process.env.NEWSNOOK_CHANNEL === 'debug' ? 'debug' : 'stable'
 
 const BROWSER_UA =
   'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36'
@@ -743,6 +767,8 @@ export default defineConfig({
   define: {
     __APP_VERSION__: JSON.stringify(appVersion),
     __APP_BUILD__: JSON.stringify(buildStamp()),
+    __APP_CHANNEL__: JSON.stringify(appChannel),
+    __APP_COMMIT__: JSON.stringify(buildCommit()),
   },
   server: {
     watch: {

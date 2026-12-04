@@ -44,11 +44,12 @@
 
 发版是一条固定流水线，任何一步不满足都会让 `Android Release` 工作流失败或产出错误元数据。
 
-- 版本号唯一源是 `package.json` 的 `version`。改版本必须三处同时一致：`package.json` 的 `version`、`package-lock.json` 顶层 `version`、`package-lock.json` 的 `packages[""].version`。工作流 `Resolve and validate release contract` 会校验三处，不一致直接失败。
+- 版本号唯一源是 `package.json` 的 `version`。**调试版不递增版本号**：它对齐当前最新正式版本号，另带 5 位提交（tag `vX.Y.Z-debug.<5位提交>`、`prerelease=true`、产物 `newsnook-<version>-debug-<提交>.apk`、Gradle 构建类型 `debugChannel`），详见 [`docs/release-channels.md`](./docs/release-channels.md)。调试包必须与正式版同包名、同签名、同 versionCode 才能互覆盖，禁止改成 `.debug` 包名或 debug 自签名。`v*-debug.*` tag 由 `android-debug-release.yml` 处理，`android-release.yml` 已排除并显式拒绝。
+- 改版本必须三处同时一致：`package.json` 的 `version`、`package-lock.json` 顶层 `version`、`package-lock.json` 的 `packages[""].version`。工作流 `Resolve and validate release contract` 会校验三处，不一致直接失败。
 - 递增规则：小版本递增第三位（`0.1.7` → `0.1.8`），大版本递增第二位（`0.2.0`）。只发单一稳定流，不造 `-beta.N`、不做预发布。
 - 不要手改 `android/` 里的 `versionName` / `versionCode`：它们由 `package.json` 派生（规则见 `scripts/release-contract.mjs`）。
 - 发版前必须全绿（与 `.github/workflows/android-release.yml` 的校验步骤一一对应，本地先跑一遍，别把失败留给 CI）：
-  `npm run lint`、`npm run build`、`npm run test:app-update`、`npm run test:webview-runtime-compat`、`npm run test:react-innerhtml-stability`、`npm run test:hardware-back`、`npm run test:control-text-selection`；再加上本次改动相关的 `test:*` 与 `git diff --check`。
+  `npm run lint`、`npm run build`、`npm run test:app-update`、`npm run test:debug-channel`、`npm run test:webview-runtime-compat`、`npm run test:react-innerhtml-stability`、`npm run test:hardware-back`、`npm run test:control-text-selection`；再加上本次改动相关的 `test:*` 与 `git diff --check`。
 - 顺序固定，不许调换：① 更新 `CHANGELOG.md`（见 **F**）与三处版本号 → ② 提交 `chore(release): 发布 X.Y.Z`（CHANGELOG 进同一个提交）→ ③ `git push origin main` → ④ `git tag -a vX.Y.Z -m "有所闻X X.Y.Z"` → ⑤ `git push origin vX.Y.Z` 触发发布。
 - tag 必须是 **annotated tag**（`-a`），且指向 `main` 上已推送的版本提交；工作流会校验 tag 版本等于 `package.json`，且该提交属于 `main`。
 - `push` / `tag` 属于 **A** 列出的动作，没有用户明确批准不得执行；**D** 只授权 `commit`。
@@ -94,7 +95,7 @@
 
 **关注动态（保留，默认关闭）**：功能保留，但底栏入口**默认关闭**——由偏好 `showWatchTab` 控制，默认 `false`，旧偏好与旧备份缺该键时同样按 `false` 处理，不做数据迁移。关闭时底栏仍是「速闻 / 我的」两个 Tab，从「我的 → 关注动态」进入；开关在关注动态页的「提醒设置 → 检测计划」分区（「在底栏显示入口」），打开后底栏为「速闻 / 动态 / 我的」三个 Tab。关闭入口不影响本机已存的关注规则与收件箱，只是不再显示底栏入口。
 
-**自有化方向**：本分支独立演进、不与上游合入；应用更新与仓库链接只指向本仓库、单一稳定流；项目与文档不放推广公众号与原仓库地址（致谢除外）；界面间距遵循黄金比例。细节见 `docs/` 下对应模块文档。
+**自有化方向**：本分支独立演进、不与上游合入；应用更新与仓库链接只指向本仓库，正式版与调试渠道共用一套版本号；项目与文档不放推广公众号与原仓库地址（致谢除外）；界面间距遵循黄金比例。细节见 `docs/` 下对应模块文档。
 
 ## 3. 仓库地图
 
@@ -159,7 +160,7 @@ newsnook/
 | 跟贴 | `features/comments/` |
 | 分享短链 / App 唤起深链 | `lib/shareToken.ts`（token 编解码） · `lib/shareLink.ts` · `lib/appDeepLink.ts` · `functions/lib/shareCard.ts`（爬虫 OG 卡片） · `wrangler.jsonc`（`run_worker_first`） |
 | 主题 / 排版 | `lib/theme.ts`（明暗 + 风格方案注册表） · `lib/customScheme.ts`（自定义配色推导） · `sources/preferences.ts` · `styles/theme.css`（语义令牌 + `data-scheme` 方案块） · `styles/reader/`（阅读排版）；`index.css` 仅维护导入顺序。**颜色与字号只走 [`docs/design-system.md`](./docs/design-system.md)**，校验 `npm run test:design-token` |
-| 应用更新 | `features/appUpdate/` |
+| 应用更新 | `features/appUpdate/`（渠道语义 `types.ts` / `semver.ts` / `channel.ts` / `identity.ts`；渠道切换在 `screens/settings/AboutScreen.tsx`；调试渠道构建 `scripts/android-debug-channel.mjs`，发布 `.github/workflows/android-debug-release.yml`） |
 | 日志 / 调试输出 | `lib/logger.ts`（`log.*` 命名空间；禁止 `src/` 直接 `console.*`） |
 | Android 构建 / 签名 | `docs/android-build.md` · `scripts/android-*.mjs` |
 | 产品设计背景 | [`docs/architecture.md`](./docs/architecture.md) · [`docs/fork-customization.md`](./docs/fork-customization.md) |
@@ -281,6 +282,7 @@ git diff --check
 node scripts/release-contract.mjs 0.1.8
 
 npm run android:run         # 构建并安装到已连接的 Android 设备
+npm run android:apk:debug-channel   # 调试渠道 APK（与正式版同包名同签名，可互覆盖）
 ```
 
 发版流水线的完整顺序与禁区见 **0.E**，CHANGELOG 写法见 **0.F**。
@@ -306,7 +308,7 @@ WebDAV 同步说明：[`docs/sync-webdav.md`](./docs/sync-webdav.md)。
 | [`docs/fork-customization.md`](./docs/fork-customization.md) | 本分支自有化定位、上游致谢与精简范围 |
 | [`docs/design-system.md`](./docs/design-system.md) | 色彩与字体统一规范：语义色令牌、六档字号、字体分工与校验 |
 | [`docs/design-spacing.md`](./docs/design-spacing.md) | 黄金比例间距体系与用法 |
-| [`docs/release-channels.md`](./docs/release-channels.md) | 单一稳定流的发布与更新规范 |
+| [`docs/release-channels.md`](./docs/release-channels.md) | 正式版与调试渠道的发布、产物命名与更新规范 |
 | [`docs/build-environment.md`](./docs/build-environment.md) | 本地编译环境、工具链版本与构建前设置 |
 | [`CONTRIBUTING.md`](./CONTRIBUTING.md) | 人类贡献与 PR 约定 |
 | [`docs/architecture.md`](./docs/architecture.md) | 分层、数据流、持久化、风险 |

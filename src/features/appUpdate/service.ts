@@ -1,8 +1,15 @@
 import { Capacitor } from '@capacitor/core'
 
+import { localBuildIdentity } from './channel'
 import { shouldAutoPrompt, shouldFetchForAutoCheck } from './gate'
 import { fetchLatestRelease } from './github'
-import { androidVersionCode, compareSemver, isNewerVersion } from './semver'
+import { isDifferentBuild, type BuildIdentity } from './identity'
+import {
+  androidVersionCode,
+  compareSemver,
+  releaseTrackForVersion,
+  versionCommit,
+} from './semver'
 import { AppUpdateNative } from './native'
 import {
   getUpdateTrackPrefs,
@@ -65,9 +72,12 @@ export function resolvePackageFlavor(): PackageFlavor {
   return 'cloud'
 }
 
-/** 本项目只发布单一稳定流，不再提供正式/内测通道切换。 */
+/**
+ * 更新渠道由用户在「设置 → 关于 → 更新渠道」里选择，
+ * 本机安装的是正式版还是调试版不影响订阅的渠道。
+ */
 export function resolveUpdateTrack(): UpdateTrack {
-  return 'stable'
+  return loadAppUpdatePrefsNormalized().track
 }
 
 export function getActiveDownloadId(): number | null {
@@ -96,7 +106,7 @@ async function ensureNativeListeners(): Promise<void> {
 }
 
 /**
- * 更新通道严格隔离：Stable 只消费 Stable，Beta 只消费 Beta。
+ * 更新通道严格隔离：正式版只消费正式版，调试版只消费调试版。
  * 即使调用方误传了另一通道的结果，也必须在这里丢弃，避免跨通道更新。
  */
 export function selectEligibleUpdateResult(
@@ -124,10 +134,13 @@ export function selectEligibleUpdateResult(
     }
   }
 
+  // 同版本换渠道/换提交也可能缺包：用 >= 而不是 >，降级仍然排除。
   const noAsset = eligibleResults
-    .filter((result): result is Extract<UpdateCheckResult, { status: 'no-asset' }> =>
-      result.status === 'no-asset' && isNewerVersion(result.remoteVersion, localVersion),
-    )
+    .filter((result): result is Extract<UpdateCheckResult, { status: 'no-asset' }> => {
+      if (result.status !== 'no-asset') return false
+      const cmp = compareSemver(result.remoteVersion, localVersion)
+      return Number.isFinite(cmp) && cmp >= 0
+    })
     .sort((a, b) => compareSemver(b.remoteVersion, a.remoteVersion))
   if (noAsset.length > 0) return noAsset[0]!
 
@@ -149,6 +162,21 @@ export function selectEligibleUpdateResult(
   }
 }
 
+/**
+ * 判断持久化的「可更新版本」是否仍然值得提示。
+ * 调试版与正式版同 core 时版本号不递增，必须比较渠道与提交。
+ */
+export function isOfferedVersionRelevant(offeredVersion: string | undefined): boolean {
+  if (!offeredVersion) return false
+  const track = releaseTrackForVersion(offeredVersion)
+  if (!track) return false
+  return isDifferentBuild(localBuildIdentity(), {
+    version: offeredVersion,
+    track,
+    ...(versionCommit(offeredVersion) ? { commit: versionCommit(offeredVersion) } : {}),
+  })
+}
+
 /** 单一版本无需按 ABI 选包。 */
 export async function resolveSupportedAbis(
   _flavor: PackageFlavor,
@@ -157,13 +185,13 @@ export async function resolveSupportedAbis(
 }
 
 async function fetchEligibleUpdate(
-  localVersion: string,
+  local: BuildIdentity,
   flavor: PackageFlavor,
   subscriptionTrack: UpdateTrack,
 ): Promise<UpdateCheckResult> {
   const supportedAbis = await resolveSupportedAbis(flavor)
-  const result = await fetchLatestRelease(localVersion, flavor, subscriptionTrack, supportedAbis)
-  return selectEligibleUpdateResult(localVersion, subscriptionTrack, [result])
+  const result = await fetchLatestRelease(local, flavor, subscriptionTrack, supportedAbis)
+  return selectEligibleUpdateResult(local.version, subscriptionTrack, [result])
 }
 
 export async function checkForUpdate(
@@ -173,7 +201,7 @@ export async function checkForUpdate(
     return { status: 'error', message: '当前平台不支持应用内更新' }
   }
   await ensureNativeListeners()
-  const result = await fetchEligibleUpdate(__APP_VERSION__, resolvePackageFlavor(), track)
+  const result = await fetchEligibleUpdate(localBuildIdentity(), resolvePackageFlavor(), track)
   if (result.status !== 'error') {
     touchLastCheck(Date.now(), track)
     if (result.status === 'available') {

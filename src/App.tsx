@@ -1649,6 +1649,9 @@ export default function App() {
           onOpenChangelog={() => setSettingsRoute({ name: 'changelog' })}
           onOpenLicenses={() => setSettingsRoute({ name: 'licenses' })}
           onReplayTour={replayProductTour}
+          channel={appUpdate.track}
+          localCommit={appUpdate.localCommit}
+          onSelectChannel={appUpdate.onSelectTrack}
         />
       )
     }

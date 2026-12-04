@@ -1,11 +1,15 @@
 import { CapacitorHttp } from '@capacitor/core'
 
 import { ANDROID_ABIS, selectPreferredAbi } from './abi'
+import type { BuildIdentity } from './identity'
+import { isDifferentBuild } from './identity'
 import {
-  isNewerVersion,
-  isValidVersion,
+  compareSemver,
+  coreVersion,
   normalizeTagVersion,
+  parseVersion,
   releaseTrackForVersion,
+  versionCommit,
 } from './semver'
 import type {
   AndroidAbi,
@@ -17,7 +21,7 @@ import type {
 } from './types'
 
 /**
- * 当前发布契约：`newsnook-<version>-release.apk`（不区分变体与 ABI）。
+ * 正式版产物契约：`newsnook-<version>-release.apk`（不区分变体与 ABI）。
  * 构建脚本与 Release 工作流以此名为准，见 scripts/android-build.mjs。
  */
 export function buildApkFileName(
@@ -26,6 +30,15 @@ export function buildApkFileName(
   abi?: AndroidAbi,
 ): string {
   return `newsnook-${version}${abi ? `-${abi}` : ''}-release.apk`
+}
+
+/** 调试版产物：`newsnook-<core>-debug-<5位提交>.apk`，与最新正式版同 core 版本。 */
+export function buildDebugApkFileName(version: string, commit?: string): string {
+  const parsed = parseVersion(version)
+  const core = parsed ? `${parsed.major}.${parsed.minor}.${parsed.patch}` : coreVersion(version)
+  const short = commit?.trim().toLowerCase() || parsed?.debug
+  if (!short) throw new Error(`debug 版本号缺少提交 hash: ${version}`)
+  return `newsnook-${core}-debug-${short}.apk`
 }
 
 /**
@@ -49,26 +62,42 @@ export function apkFileNameCandidates(
   ]
 }
 
+/** 调试版候选名：只有一种合法形态，命名漂移由宽松匹配兜底。 */
+export function debugApkFileNameCandidates(version: string, commit?: string): string[] {
+  return [buildDebugApkFileName(version, commit)]
+}
+
 /**
- * 兜底匹配：命名无法预测时，只要 asset 是本版本的 APK 就接受。
+ * 兜底匹配：命名无法预测时，只要 asset 是本版本本渠道的 APK 就接受。
  * 排除 `.aab`（不能直接安装）、未把版本号作为完整段出现的 asset、
- * 预发布标记不匹配的包、其他变体的包，以及标注了其他 ABI 的包。
+ * 渠道标记不匹配的包，以及标注了其他 ABI 的包。
  */
 function matchesLooseApkName(
   name: string,
   version: string,
   flavor: PackageFlavor,
+  track: UpdateTrack,
   abi?: AndroidAbi,
 ): boolean {
   if (!name.endsWith('.apk')) return false
+  const stem = name.slice(0, -'.apk'.length)
+  const segments = stem.split(/[^0-9A-Za-z.]+/)
   // 版本号必须是独立段，避免 1.8.7 命中 1.8.70 之类；也覆盖名为 1.8.7.apk 的写法。
-  const segments = name.slice(0, -'.apk'.length).split(/[^0-9A-Za-z.]+/)
+  const target = track === 'debug' ? coreVersion(version) : version
   const hitVersion = segments.some(
-    (segment) => segment === version || segment.startsWith(`${version}.`),
+    (segment) => segment === target || segment.startsWith(`${target}.`),
   )
   if (!hitVersion) return false
-  // 正式版不能拿预发布包顶上。
-  if (!version.includes('-beta.') && /-(beta|rc|alpha)\./.test(name)) return false
+  if (track === 'debug') {
+    // 调试版必须显式带 debug 段与 5 位提交，避免把正式包当成调试包。
+    const commit = versionCommit(version)
+    if (!segments.includes('debug')) return false
+    if (commit && !segments.includes(commit)) return false
+  } else {
+    // 正式版绝不能拿调试包或预发布包顶上。
+    if (segments.includes('debug')) return false
+    if (!version.includes('-debug.') && /-(beta|rc|alpha)\./.test(stem)) return false
+  }
   // 包名里明确写了别的变体时不能拿来安装。
   const other = flavor === 'cloud' ? 'local' : 'cloud'
   if (segments.includes(other)) return false
@@ -91,6 +120,7 @@ type GitHubRelease = {
   body?: unknown
   prerelease?: unknown
   draft?: unknown
+  published_at?: unknown
   assets?: GitHubAsset[]
 }
 
@@ -138,14 +168,19 @@ export function pickReleaseAsset(
   abi?: AndroidAbi,
 ): PickedReleaseAsset | null {
   const usable = assets.filter((asset) => asset.name && asset.browser_download_url)
+  const track = releaseTrackForVersion(version) ?? 'stable'
 
   let hit: GitHubAsset | undefined
-  for (const candidate of apkFileNameCandidates(version, flavor, abi)) {
+  const candidates =
+    track === 'debug'
+      ? debugApkFileNameCandidates(version)
+      : apkFileNameCandidates(version, flavor, abi)
+  for (const candidate of candidates) {
     hit = usable.find((asset) => asset.name === candidate)
     if (hit) break
   }
-  // 精确名全部落空时按「本版本 APK」宽松匹配，避免发布侧改名直接退化成 no-asset。
-  hit ??= usable.find((asset) => matchesLooseApkName(asset.name, version, flavor, abi))
+  // 精确名全部落空时按「本版本本渠道 APK」宽松匹配，避免发布侧改名直接退化成 no-asset。
+  hit ??= usable.find((asset) => matchesLooseApkName(asset.name, version, flavor, track, abi))
   if (!hit) return null
 
   const picked: PickedReleaseAsset = { url: hit.browser_download_url, fileName: hit.name }
@@ -204,9 +239,12 @@ async function fetchReleaseNotesFromGitHub(version: string): Promise<ReleaseNote
   }
 }
 
-/** 更新日志只读取自有仓库 GitHub Release 的发布说明。 */
+/**
+ * 更新日志读本安装版本对应的 GitHub Release。
+ * 调试版与正式版共用 core 版本，说明也落在正式版 tag 上。
+ */
 export async function fetchReleaseNotes(version: string): Promise<ReleaseNotesResult> {
-  const normalized = normalizeTagVersion(version)
+  const normalized = normalizeTagVersion(coreVersion(version))
   if (!releaseTrackForVersion(normalized)) return { status: 'error', message: '版本号无效' }
   return fetchReleaseNotesFromGitHub(normalized)
 }
@@ -218,6 +256,8 @@ function normalizeRelease(data: GitHubRelease): {
   assets: GitHubAsset[]
   body: string
   tagName: string
+  commit?: string
+  publishedAt?: string
 } | null {
   if (data.draft === true) return null
   const version = normalizeTagVersion(String(data.tag_name ?? ''))
@@ -225,7 +265,11 @@ function normalizeRelease(data: GitHubRelease): {
   if (!track) return null
 
   const prerelease = data.prerelease === true
-  if ((track === 'beta') !== prerelease) return null
+  // 渠道与 GitHub 预发布标记必须一一对应，避免正式 tag 被当成调试 Release。
+  if ((track === 'debug') !== prerelease) return null
+
+  const commit = versionCommit(version)
+  const publishedAt = typeof data.published_at === 'string' ? data.published_at : undefined
 
   return {
     version,
@@ -234,11 +278,26 @@ function normalizeRelease(data: GitHubRelease): {
     assets: Array.isArray(data.assets) ? data.assets : [],
     body: typeof data.body === 'string' ? data.body : '',
     tagName: String(data.tag_name ?? `v${version}`),
+    ...(commit ? { commit } : {}),
+    ...(publishedAt ? { publishedAt } : {}),
   }
 }
 
+type NormalizedRelease = NonNullable<ReturnType<typeof normalizeRelease>>
+
+/** 调试版按发布时间取最新；时间缺失时用 core 版本 + commit 兜底排序。 */
+function isNewerRelease(candidate: NormalizedRelease, current: NormalizedRelease): boolean {
+  if (candidate.publishedAt && current.publishedAt) {
+    const delta = Date.parse(candidate.publishedAt) - Date.parse(current.publishedAt)
+    if (Number.isFinite(delta) && delta !== 0) return delta > 0
+  }
+  const cmp = compareSemver(candidate.version, current.version)
+  if (Number.isFinite(cmp) && cmp !== 0) return cmp > 0
+  return (candidate.commit ?? '') > (current.commit ?? '')
+}
+
 async function fetchLatestReleaseFromGitHub(
-  localVersion: string,
+  local: BuildIdentity,
   flavor: PackageFlavor,
   track: UpdateTrack,
   supportedAbis: readonly AndroidAbi[] = [],
@@ -253,23 +312,26 @@ async function fetchLatestReleaseFromGitHub(
     const payload = typeof response.data === 'string' ? JSON.parse(response.data) : response.data
     const candidates = (track === 'stable' ? [payload] : Array.isArray(payload) ? payload : [])
       .map((item) => normalizeRelease(item ?? {}))
-      .filter((item): item is NonNullable<ReturnType<typeof normalizeRelease>> => item != null)
+      .filter((item): item is NormalizedRelease => item != null)
       .filter((item) => item.track === track)
-      .sort((a, b) => {
-        if (isNewerVersion(a.version, b.version)) return -1
-        if (isNewerVersion(b.version, a.version)) return 1
-        return 0
-      })
+      .sort((a, b) => (isNewerRelease(a, b) ? -1 : isNewerRelease(b, a) ? 1 : 0))
 
     const release = candidates[0]
     if (!release) return { status: 'error', message: 'GitHub 未找到有效发布版本' }
 
-    if (!isNewerVersion(release.version, localVersion)) {
+    if (
+      !isDifferentBuild(local, {
+        version: release.version,
+        track,
+        ...(release.commit ? { commit: release.commit } : {}),
+      })
+    ) {
       return {
         status: 'up-to-date',
-        localVersion,
+        localVersion: local.version,
         remoteVersion: release.version,
         track,
+        ...(release.commit ? { remoteCommit: release.commit } : {}),
       }
     }
 
@@ -282,7 +344,7 @@ async function fetchLatestReleaseFromGitHub(
     if (!picked) {
       return {
         status: 'no-asset',
-        localVersion,
+        localVersion: local.version,
         remoteVersion: release.version,
         flavor,
         track,
@@ -291,7 +353,7 @@ async function fetchLatestReleaseFromGitHub(
 
     return {
       status: 'available',
-      localVersion,
+      localVersion: local.version,
       release: {
         version: release.version,
         tagName: release.tagName,
@@ -304,6 +366,8 @@ async function fetchLatestReleaseFromGitHub(
         ...(pickedAbi ? { abi: pickedAbi } : {}),
         track,
         subscriptionTrack: track,
+        ...(release.commit ? { commit: release.commit } : {}),
+        ...(release.publishedAt ? { publishedAt: release.publishedAt } : {}),
       },
     }
   } catch (error) {
@@ -314,14 +378,17 @@ async function fetchLatestReleaseFromGitHub(
   }
 }
 
-/** 检查更新只查询自有仓库 GitHub Releases。 */
+/**
+ * 检查更新只查询自有仓库 GitHub Releases。
+ * `local` 提供版本、渠道与提交，用于判断「同版本不同渠道/不同提交」也算可更新。
+ */
 export async function fetchLatestRelease(
-  localVersion: string,
+  local: BuildIdentity,
   flavor: PackageFlavor,
   track: UpdateTrack,
   supportedAbis: readonly AndroidAbi[] = [],
 ): Promise<UpdateCheckResult> {
-  return fetchLatestReleaseFromGitHub(localVersion, flavor, track, supportedAbis)
+  return fetchLatestReleaseFromGitHub(local, flavor, track, supportedAbis)
 }
 
 /** 从 tag Release JSON 解析指定安装包（不发起网络请求）。 */
@@ -333,7 +400,7 @@ export function releaseApkFromTagPayload(
 ): FetchReleaseApkResult {
   const normalized = normalizeTagVersion(version)
   const track = releaseTrackForVersion(normalized)
-  if (!track || !isValidVersion(normalized)) {
+  if (!track || !parseVersion(normalized)) {
     return { status: 'error', message: '版本号无效' }
   }
 
@@ -368,6 +435,8 @@ export function releaseApkFromTagPayload(
       ...(pickedAbi ? { abi: pickedAbi } : {}),
       track,
       subscriptionTrack: track,
+      ...(release.commit ? { commit: release.commit } : {}),
+      ...(release.publishedAt ? { publishedAt: release.publishedAt } : {}),
     },
   }
 }

@@ -21,6 +21,7 @@ import {
   BookOpen,
 } from 'lucide-react'
 
+import { formatVersionString } from '../features/appUpdate/channel'
 import { useReducedMotion } from '../hooks/useReducedMotion'
 import { revealItems } from '../lib/motion'
 import type { Article } from '../lib/types'
@@ -177,7 +178,7 @@ export function MeScreen({
           <Entry icon={Globe} title="网络与代理" subtitle={proxySummary} onClick={onOpenProxySettings}/>
           <Entry icon={Database} title="离线存储与备份" subtitle={storageSummary} onClick={onOpenStorageSettings}/>
           <Entry icon={CloudUpload} title="WebDAV 同步" subtitle={accountSummary} onClick={onOpenAccountSync} />
-          <Entry icon={Info} title="关于有所闻X" subtitle={hasUpdate && availableVersion ? `发现新版本 v${availableVersion}` : `v${__APP_VERSION__}`} badge={hasUpdate ? 'NEW' : null} onClick={onOpenAbout} dataTour="me-about"/>
+          <Entry icon={Info} title="关于有所闻X" subtitle={hasUpdate && availableVersion ? `发现新版本 v${formatVersionString(availableVersion)}` : `v${formatVersionString(__APP_VERSION__)}`} badge={hasUpdate ? 'NEW' : null} onClick={onOpenAbout} dataTour="me-about"/>
         </Group>
         <footer className="paper-settings-footer">
           <p>有所闻X · NewsNook</p>

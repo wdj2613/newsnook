@@ -12,8 +12,9 @@ function asNonEmptyString(value: unknown): string | undefined {
   return typeof value === 'string' && value.trim() ? value.trim() : undefined
 }
 
+/** 历史数据里的 `beta` 已废弃：调试版走 `debug`，其余一律回落正式版。 */
 function asTrack(value: unknown): UpdateTrack {
-  return value === 'beta' ? 'beta' : 'stable'
+  return value === 'debug' ? 'debug' : 'stable'
 }
 
 function versionForTrack(value: unknown, track: UpdateTrack): string | undefined {
@@ -47,7 +48,7 @@ function parseLegacyStablePrefs(record: Record<string, unknown>): UpdateTrackPre
 
 export function normalizeAppUpdatePrefs(raw: unknown): AppUpdatePrefs {
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) {
-    return { track: 'stable', tracks: { stable: {}, beta: {} } }
+    return { track: 'stable', tracks: { stable: {}, debug: {} } }
   }
 
   const record = raw as Record<string, unknown>
@@ -57,13 +58,13 @@ export function normalizeAppUpdatePrefs(raw: unknown): AppUpdatePrefs {
       ? (record.tracks as Record<string, unknown>)
       : null
 
-  // 兼容 1.8.6 及更早版本的扁平 appUpdate 数据：旧数据天然属于 stable。
+  // 兼容更早版本的扁平 appUpdate 数据：旧数据天然属于 stable。
   const stable = tracksRecord
     ? parseTrackPrefs(tracksRecord.stable, 'stable')
     : parseLegacyStablePrefs(record)
-  const beta = tracksRecord ? parseTrackPrefs(tracksRecord.beta, 'beta') : {}
+  const debug = tracksRecord ? parseTrackPrefs(tracksRecord.debug, 'debug') : {}
 
-  return { track, tracks: { stable, beta } }
+  return { track, tracks: { stable, debug } }
 }
 
 export function loadAppUpdatePrefsNormalized(): AppUpdatePrefs {

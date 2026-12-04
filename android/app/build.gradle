@@ -14,35 +14,47 @@ def isReleaseBuild = gradle.startParameter.taskNames.any { taskPath ->
     name ==~ /(?i)(?:assemble|bundle|publish|package)release(?:.*)?/
 }
 
+// 调试渠道 APK（assembleDebugChannel）与正式版同包名，必须用正式签名，
+// 否则装不上正式版、也覆盖不了它。缺签名材料时直接失败，绝不退回 debug 自签名。
+def isDebugChannelBuild = gradle.startParameter.taskNames.any { taskPath ->
+    taskPath.toLowerCase().contains("debugchannel")
+}
+
 if (isReleaseBuild && !hasReleaseSigning) {
     throw new GradleException(
         "Release signing is not configured. Run `npm run android:keystore:init` or provide YOUWEN_KEYSTORE_* environment variables."
     )
 }
 
-// 唯一版本源：package.json。支持正式版 X.Y.Z 与内测版 X.Y.Z-beta.N。
+if (isDebugChannelBuild && !hasReleaseSigning) {
+    throw new GradleException(
+        "Debug-channel builds must be signed with the release key so they can overwrite the stable build. " +
+        "Run `npm run android:keystore:init` or provide YOUWEN_KEYSTORE_* environment variables."
+    )
+}
+
+// 唯一版本源：package.json，正式版与调试渠道共用 X.Y.Z。
 // versionCode 规则必须与 src/features/appUpdate/semver.ts 保持一致：
-//   beta.N = core*1000 + N；stable = core*1000 + 999。
-// 因此 beta.1 -> beta.N -> stable -> 下一 core beta 始终是 Android 可覆盖安装的升级。
+//   stable = debug = core*1000 + 999。
+// 调试版刻意不递增版本号，所以两个渠道可以相互覆盖安装。
 def packageJsonFile = file("../../package.json")
 if (!packageJsonFile.exists()) {
     throw new GradleException("package.json not found at ${packageJsonFile.canonicalPath}")
 }
 def packageJson = new groovy.json.JsonSlurper().parseText(packageJsonFile.getText('UTF-8'))
 def packageVersion = (packageJson.version ?: '').toString().trim()
-def versionMatch = packageVersion =~ /^(\d+)\.(\d+)\.(\d+)(?:-beta\.(\d+))?$/
+def versionMatch = packageVersion =~ /^(\d+)\.(\d+)\.(\d+)$/
 if (!versionMatch.matches()) {
-    throw new GradleException("package.json version must be X.Y.Z or X.Y.Z-beta.N, got: ${packageVersion}")
+    throw new GradleException("package.json version must be X.Y.Z, got: ${packageVersion}")
 }
 def major = versionMatch[0][1] as int
 def minor = versionMatch[0][2] as int
 def patch = versionMatch[0][3] as int
-def betaNumber = versionMatch[0][4] ? (versionMatch[0][4] as int) : null
-if (minor > 99 || patch > 99 || (betaNumber != null && (betaNumber < 1 || betaNumber > 998))) {
+if (minor > 99 || patch > 99) {
     throw new GradleException("Version components out of supported range: ${packageVersion}")
 }
 def versionCore = major * 10000 + minor * 100 + patch
-def derivedVersionCode = versionCore * 1000 + (betaNumber != null ? betaNumber : 999)
+def derivedVersionCode = versionCore * 1000 + 999
 if (derivedVersionCode <= 0 || derivedVersionCode > 2100000000) {
     throw new GradleException("Derived Android versionCode out of range: ${derivedVersionCode}")
 }
@@ -79,9 +91,25 @@ android {
             }
         }
     }
+    sourceSets {
+        // 调试渠道复用本地 debug 的「有所闻X（调试）」名称，但包名与签名跟正式版一致。
+        debugChannel {
+            res.srcDirs += ['src/debug/res']
+        }
+    }
     buildTypes {
         debug {
             applicationIdSuffix ".debug"
+        }
+        // 调试渠道：可调试构建 + 正式签名 + 与正式版相同包名。
+        // 与 release 共用 versionCode，因此可双向覆盖安装；改签名或包名都会破坏这个契约。
+        debugChannel {
+            initWith debug
+            applicationIdSuffix ""
+            matchingFallbacks = ['debug']
+            if (hasReleaseSigning) {
+                signingConfig signingConfigs.release
+            }
         }
         release {
             if (hasReleaseSigning) {

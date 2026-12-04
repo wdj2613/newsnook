@@ -11,11 +11,15 @@ import {
   Scale,
   ScrollText,
   ShieldCheck,
+  SlidersHorizontal,
 } from 'lucide-react'
 import { openContentLink } from '../../features/browser/browserOpen'
 
+import { OptionPickerDialog, type OptionPickerItem } from '../../components/ConfirmDialog'
 import { SettingsSection, SettingsShell } from '../../components/SettingsShell'
 import { BrandLogo } from '../../components/BrandLogo'
+import { channelName, formatBuildLabel } from '../../features/appUpdate/channel'
+import type { UpdateTrack } from '../../features/appUpdate/types'
 import type { ResolvedTheme } from '../../lib/theme'
 
 interface Props {
@@ -30,7 +34,17 @@ interface Props {
   onOpenLicenses?: () => void
   /** 重新播放功能引导（回到「速闻」页开播，不清「看过」标记） */
   onReplayTour?: () => void
+  /** 当前订阅的更新渠道 */
+  channel?: UpdateTrack
+  /** 调试版的 5 位提交 hash；正式版为空 */
+  localCommit?: string
+  onSelectChannel?: (track: UpdateTrack) => void
 }
+
+const CHANNEL_OPTIONS: OptionPickerItem<UpdateTrack>[] = [
+  { id: 'stable', label: '正式版', description: '跟随最新正式发布' },
+  { id: 'debug', label: '调试版', description: '与正式版同版本号，附带 5 位提交标识' },
+]
 
 const ABOUT_CONFIG = {
   appName: '有所闻X',
@@ -72,8 +86,14 @@ export function AboutScreen({
   onOpenChangelog,
   onOpenLicenses,
   onReplayTour,
+  channel = 'stable',
+  localCommit,
+  onSelectChannel,
 }: Props) {
   const [copiedRepo, setCopiedRepo] = useState(false)
+  const [channelPickerOpen, setChannelPickerOpen] = useState(false)
+  const debug = channel === 'debug'
+  const versionLabel = formatBuildLabel(ABOUT_CONFIG.version, localCommit)
 
   const copyRepo = async (e: React.MouseEvent) => {
     e.stopPropagation()
@@ -89,7 +109,7 @@ export function AboutScreen({
   return (
     <SettingsShell
       title="关于"
-      meta={`v${ABOUT_CONFIG.version}`}
+      meta={`v${versionLabel}`}
       onBack={onBack}
     >
       {/* 顶部概览卡片：内边距、标题与说明间距均按 φ 递进 */}
@@ -117,12 +137,35 @@ export function AboutScreen({
 
           <p className="gr-mt-2 font-mono text-label text-paper-faint">
             构建 {ABOUT_CONFIG.build}
+            {debug ? ' · 调试版' : ''}
           </p>
         </div>
       </div>
 
       <SettingsSection variant="plain" title="更新">
         <ul className="divide-y divide-haze border-y border-haze bg-ink">
+          <li className="transition-colors hover:bg-ink-raised/30 active:bg-ink-raised/50">
+            <button
+              type="button"
+              onClick={() => setChannelPickerOpen(true)}
+              className="page-x flex w-full items-center gr-gap-3 gr-py-3 text-left"
+              data-tour="about-update-channel"
+            >
+              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-ink-raised/60 text-paper">
+                <SlidersHorizontal size={18} strokeWidth={1.75} />
+              </div>
+              <div className="min-w-0 flex-1">
+                <span className="text-ui font-medium text-paper">更新渠道</span>
+                <p className="gr-mt-2 truncate font-mono text-meta text-paper-faint">
+                  {channelName(channel)}
+                  {debug ? ` · ${versionLabel}` : ''}
+                </p>
+              </div>
+              <span className="shrink-0 font-mono text-meta text-paper-muted">
+                {channelName(channel)}
+              </span>
+            </button>
+          </li>
           {updateSupported ? (
             <li className="transition-colors hover:bg-ink-raised/30 active:bg-ink-raised/50">
               <button
@@ -146,7 +189,7 @@ export function AboutScreen({
                     )}
                   </div>
                   <p className="gr-mt-2 truncate font-mono text-meta text-paper-faint">
-                    {updateCaption ?? `当前 v${ABOUT_CONFIG.version}`}
+                    {updateCaption ?? `当前 v${versionLabel}`}
                   </p>
                 </div>
               </button>
@@ -312,6 +355,18 @@ export function AboutScreen({
           </div>
         </div>
       </SettingsSection>
+
+      <OptionPickerDialog
+        open={channelPickerOpen}
+        title="更新渠道"
+        value={channel}
+        options={CHANNEL_OPTIONS}
+        onCancel={() => setChannelPickerOpen(false)}
+        onChange={(value) => {
+          setChannelPickerOpen(false)
+          onSelectChannel?.(value)
+        }}
+      />
 
       {/* 底部版权信息 */}
       <footer className="page-x gr-pt-5 gr-pb-3 text-center">

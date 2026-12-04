@@ -4,14 +4,18 @@ import { readFileSync } from 'node:fs'
 import {
   androidVersionCode,
   compareSemver,
+  coreVersion,
   isNewerVersion,
   normalizeTagVersion,
   parseVersion,
   releaseTrackForVersion,
+  versionCommit,
 } from '../src/features/appUpdate/semver'
 import {
   apkFileNameCandidates,
   buildApkFileName,
+  buildDebugApkFileName,
+  debugApkFileNameCandidates,
   pickReleaseAsset,
   releaseApkFromTagPayload,
   releaseTagUrl,
@@ -37,56 +41,70 @@ import {
 console.log('--- app-update semver / release contract ---')
 
 assert.deepEqual(parseVersion('1.8.7'), { major: 1, minor: 8, patch: 7 })
-assert.deepEqual(parseVersion('v1.8.7-beta.3'), { major: 1, minor: 8, patch: 7, beta: 3 })
-assert.equal(parseVersion('1.8'), null)
-assert.equal(parseVersion('1.8.7-beta.0'), null)
-assert.equal(parseVersion('1.8.7-beta.999'), null)
-assert.equal(normalizeTagVersion('V2.0.0-beta.2'), '2.0.0-beta.2')
-assert.equal(releaseTrackForVersion('1.8.7'), 'stable')
-assert.equal(releaseTrackForVersion('1.8.7-beta.1'), 'beta')
-assert.equal(releaseTrackForVersion('1.8.7-rc.1'), null)
-
-assert.ok(compareSemver('1.8.7-beta.2', '1.8.7-beta.1') > 0)
-assert.ok(compareSemver('1.8.7', '1.8.7-beta.998') > 0)
-assert.ok(compareSemver('1.8.8-beta.1', '1.8.7') > 0)
-assert.equal(isNewerVersion('1.8.7-beta.2', '1.8.7-beta.1'), true)
-assert.equal(isNewerVersion('1.8.7-beta.3', '1.8.7'), false)
-assert.equal(isNewerVersion('1.8.8-beta.1', '1.8.7'), true)
-assert.equal(isNewerVersion('1.8.8', '1.8.8-beta.998'), true)
-
-// Android 安装顺序必须严格单调：beta.N < stable < 下一 core beta.1。
-const beta1 = androidVersionCode('1.8.7-beta.1')!
-const beta2 = androidVersionCode('1.8.7-beta.2')!
-const stable = androidVersionCode('1.8.7')!
-const nextBeta = androidVersionCode('1.8.8-beta.1')!
-assert.ok(beta1 < beta2)
-assert.ok(beta2 < stable)
-assert.ok(stable < nextBeta)
-assert.equal(beta1, androidVersionCodeForRelease('1.8.7-beta.1'))
-assert.equal(stable, androidVersionCodeForRelease('1.8.7'))
-
-assert.deepEqual(parseReleaseVersion('v1.8.7-beta.3'), {
-  version: '1.8.7-beta.3',
+assert.deepEqual(parseVersion('v1.8.7-debug.a1b2c'), {
   major: 1,
   minor: 8,
   patch: 7,
-  beta: 3,
-  track: 'beta',
-  branch: 'beta',
+  debug: 'a1b2c',
+})
+assert.equal(parseVersion('1.8'), null)
+assert.equal(parseVersion('1.8.7-debug.abc'), null)
+assert.equal(parseVersion('1.8.7-debug.ggggg'), null)
+assert.equal(normalizeTagVersion('V2.0.0-debug.0f1e2'), '2.0.0-debug.0f1e2')
+assert.equal(releaseTrackForVersion('1.8.7'), 'stable')
+assert.equal(releaseTrackForVersion('1.8.7-debug.a1b2c'), 'debug')
+assert.equal(releaseTrackForVersion('1.8.7-rc.1'), null)
+assert.equal(coreVersion('1.8.7-debug.a1b2c'), '1.8.7')
+assert.equal(versionCommit('1.8.7-debug.a1b2c'), 'a1b2c')
+assert.equal(versionCommit('1.8.7'), undefined)
+
+// 同 core 的正式版与调试版在安装顺序上等价，跨 core 仍然严格单调。
+assert.equal(compareSemver('1.8.7', '1.8.7-debug.a1b2c'), 0)
+assert.equal(compareSemver('1.8.7-debug.a1b2c', '1.8.7'), 0)
+assert.ok(compareSemver('1.8.8-debug.aaaaa', '1.8.7') > 0)
+assert.ok(compareSemver('1.8.7', '1.8.8-debug.aaaaa') < 0)
+assert.equal(isNewerVersion('1.8.7-debug.a1b2c', '1.8.7'), false)
+assert.equal(isNewerVersion('1.8.8-debug.aaaaa', '1.8.7'), true)
+
+// 同版本号的两个渠道必须得到相同的 versionCode，否则无法相互覆盖安装。
+const stable = androidVersionCode('1.8.7')!
+const stableNext = androidVersionCode('1.8.8')!
+const debug = androidVersionCode('1.8.7-debug.a1b2c')!
+assert.equal(stable, debug)
+assert.ok(stable < stableNext)
+assert.equal(stable, androidVersionCodeForRelease('1.8.7'))
+assert.equal(debug, androidVersionCodeForRelease('1.8.7-debug.a1b2c'))
+
+assert.deepEqual(parseReleaseVersion('v1.8.7-debug.a1b2c'), {
+  version: '1.8.7-debug.a1b2c',
+  major: 1,
+  minor: 8,
+  patch: 7,
+  debug: 'a1b2c',
+  track: 'debug',
+  branch: 'main',
 })
 assert.equal(releaseContract('1.8.7')?.branch, 'main')
 assert.equal(releaseContract('1.8.7')?.track, 'stable')
-assert.equal(releaseContract('1.8.7-beta.1')?.branch, 'beta')
-assert.ok(compareReleaseVersions('1.8.7', '1.8.7-beta.998') > 0)
-assert.ok(compareReleaseVersions('1.8.8-beta.1', '1.8.7') > 0)
+assert.equal(releaseContract('1.8.7-debug.a1b2c')?.track, 'debug')
+assert.equal(releaseContract('1.8.7-debug.a1b2c')?.versionCode, stable)
+assert.equal(releaseContract('1.8.7-debug.zzzzz'), null, '提交 hash 必须是 5 位十六进制')
+// 已废弃的 -beta.N 不再被接受。
+assert.equal(releaseContract('1.8.7-beta.1'), null)
+assert.ok(compareReleaseVersions('1.8.8', '1.8.7') > 0)
+assert.equal(compareReleaseVersions('1.8.7', '1.8.7-debug.a1b2c'), 0)
 
 console.log('✓ semver / release contract ok')
 
 console.log('--- app-update asset / gate ---')
 
 // 发布产物命名契约：不带变体段（见 scripts/android-build.mjs）。
-assert.equal(buildApkFileName('1.8.7-beta.2', 'cloud'), 'newsnook-1.8.7-beta.2-release.apk')
+assert.equal(buildApkFileName('1.8.7', 'cloud'), 'newsnook-1.8.7-release.apk')
 assert.equal(buildApkFileName('1.8.7', 'local'), 'newsnook-1.8.7-release.apk')
+assert.equal(buildDebugApkFileName('1.8.7-debug.a1b2c'), 'newsnook-1.8.7-debug-a1b2c.apk')
+assert.deepEqual(debugApkFileNameCandidates('1.8.7-debug.a1b2c'), [
+  'newsnook-1.8.7-debug-a1b2c.apk',
+])
 assert.equal(
   buildApkFileName('1.8.7', 'local', 'arm64-v8a'),
   'newsnook-1.8.7-arm64-v8a-release.apk',
@@ -165,16 +183,45 @@ assert.equal(selectPreferredAbi(['armeabi-v7a'], ['arm64-v8a']), undefined)
 
 const assets = [
   {
-    name: 'newsnook-1.8.7-beta.2-cloud-release.apk',
+    name: 'newsnook-1.8.7-debug-a1b2c.apk',
     browser_download_url: 'https://github.com/x/cloud.apk',
   },
   {
-    name: 'newsnook-1.8.7-beta.2-local-release.apk',
+    name: 'newsnook-1.8.7-debug-b2c3d.apk',
     browser_download_url: 'https://github.com/x/local.apk',
   },
 ]
-assert.equal(pickReleaseAsset(assets, '1.8.7-beta.2', 'local')?.fileName, assets[1]!.name)
-assert.equal(pickReleaseAsset([], '1.8.7-beta.2', 'cloud'), null)
+assert.equal(pickReleaseAsset(assets, '1.8.7-debug.a1b2c', 'cloud')?.fileName, assets[0]!.name)
+assert.equal(pickReleaseAsset(assets, '1.8.7-debug.b2c3d', 'cloud')?.fileName, assets[1]!.name)
+assert.equal(pickReleaseAsset([], '1.8.7-debug.a1b2c', 'cloud'), null)
+// 渠道不能串：正式版不能拿调试包，调试版也不能拿正式包。
+assert.equal(
+  pickReleaseAsset(
+    [{ name: 'newsnook-1.8.7-debug-a1b2c.apk', browser_download_url: 'https://github.com/x/a.apk' }],
+    '1.8.7',
+    'cloud',
+  ),
+  null,
+  '正式版不能拿调试包',
+)
+assert.equal(
+  pickReleaseAsset(
+    [{ name: 'newsnook-1.8.7-release.apk', browser_download_url: 'https://github.com/x/b.apk' }],
+    '1.8.7-debug.a1b2c',
+    'cloud',
+  ),
+  null,
+  '调试版不能拿正式包',
+)
+// 提交不一致的同版本调试包也不能拿。
+assert.equal(
+  pickReleaseAsset(
+    [{ name: 'newsnook-1.8.7-debug-fffff.apk', browser_download_url: 'https://github.com/x/c.apk' }],
+    '1.8.7-debug.a1b2c',
+    'cloud',
+  ),
+  null,
+)
 
 const githubHash = 'a'.repeat(64)
 assert.deepEqual(
@@ -198,7 +245,10 @@ assert.deepEqual(
   },
 )
 
-assert.equal(releaseTagUrl('1.8.7-beta.2'), 'https://github.com/wdj2613/newsnook/releases/tag/v1.8.7-beta.2')
+assert.equal(
+  releaseTagUrl('1.8.7-debug.a1b2c'),
+  'https://github.com/wdj2613/newsnook/releases/tag/v1.8.7-debug.a1b2c',
+)
 const notes = truncateReleaseNotes('a\nb\nc\nd\ne\nf\ng\nh\ni\nj')
 assert.equal(notes.split('\n').length, 9)
 assert.ok(notes.endsWith('…'))
@@ -238,13 +288,13 @@ assert.equal(
 assert.equal(shouldFetchForAutoCheck({ prefs: {}, now, downloading: true }), false)
 
 assert.equal(
-  shouldAutoPrompt({ remoteVersion: '1.8.7-beta.2', prefs: {}, now, downloading: false }),
+  shouldAutoPrompt({ remoteVersion: '1.8.7-debug.a1b2c', prefs: {}, now, downloading: false }),
   true,
 )
 assert.equal(
   shouldAutoPrompt({
-    remoteVersion: '1.8.7-beta.2',
-    prefs: { skippedVersion: '1.8.7-beta.2' },
+    remoteVersion: '1.8.7-debug.a1b2c',
+    prefs: { skippedVersion: '1.8.7-debug.a1b2c' },
     now,
     downloading: false,
   }),
@@ -265,10 +315,25 @@ assert.match(updateDialogSource, /不再提醒此版本/)
 assert.match(updateHookSource, /dialogOrigin !== 'manual'/)
 assert.match(updateHookSource, /origin: 'auto'/)
 assert.match(updateHookSource, /origin: 'manual'/)
-// 本分支只发布单一稳定流：不再提供更新通道与安装包类型切换。
-assert.match(updateHookSource, /RELEASE_TRACK = 'stable'/)
+// 更新渠道由用户在设置里选择并持久化，不再硬编码单一稳定流。
+assert.match(updateHookSource, /onSelectTrack/)
+assert.match(updateHookSource, /saveUpdateTrack\(next\)/)
+assert.doesNotMatch(updateHookSource, /RELEASE_TRACK = 'stable'/)
 assert.doesNotMatch(updateHookSource, /resolveSupportedAbis\(target\)/)
 assert.doesNotMatch(updateHookSource, /fetchReleaseApkForFlavor\(/)
+const aboutScreenSource = readFileSync(
+  new URL('../src/screens/settings/AboutScreen.tsx', import.meta.url),
+  'utf8',
+)
+assert.match(aboutScreenSource, /更新渠道/)
+assert.match(aboutScreenSource, /onSelectChannel/)
+assert.match(aboutScreenSource, /formatBuildLabel/)
+
+// 调试包的构建契约：与正式版同包名、同签名、同 versionCode。
+const gradleSource = readFileSync(new URL('../android/app/build.gradle', import.meta.url), 'utf8')
+assert.match(gradleSource, /debugChannel \{/)
+assert.match(gradleSource, /applicationIdSuffix ""/)
+assert.match(gradleSource, /isDebugChannelBuild && !hasReleaseSigning/)
 console.log('✓ asset / gate ok')
 
 console.log('--- app-update flavor switch / GitHub release semantics ---')
@@ -346,34 +411,40 @@ if (cloud.status === 'ok') {
   assert.equal(cloud.release.subscriptionTrack, 'stable')
 }
 
-const betaPayload = {
-  tag_name: 'v1.8.8-beta.1',
-  body: 'beta',
+const debugPayload = {
+  tag_name: 'v1.8.7-debug.a1b2c',
+  body: 'debug',
   prerelease: true,
+  published_at: '2026-12-04T00:00:00Z',
   draft: false,
   assets: [
     {
-      name: 'newsnook-1.8.8-beta.1-cloud-release.apk',
-      browser_download_url: 'https://example.com/beta.apk',
+      name: 'newsnook-1.8.7-debug-a1b2c.apk',
+      browser_download_url: 'https://example.com/debug.apk',
     },
   ],
 }
-const beta = releaseApkFromTagPayload(betaPayload, '1.8.8-beta.1', 'cloud')
-assert.equal(beta.status, 'ok')
-if (beta.status === 'ok') {
-  assert.equal(beta.release.track, 'beta')
-  assert.equal(beta.release.subscriptionTrack, 'beta')
+const debugRelease = releaseApkFromTagPayload(debugPayload, '1.8.7-debug.a1b2c', 'cloud')
+assert.equal(debugRelease.status, 'ok')
+if (debugRelease.status === 'ok') {
+  assert.equal(debugRelease.release.track, 'debug')
+  assert.equal(debugRelease.release.subscriptionTrack, 'debug')
+  assert.equal(debugRelease.release.commit, 'a1b2c')
+  assert.equal(debugRelease.release.apkFileName, 'newsnook-1.8.7-debug-a1b2c.apk')
 }
 
-// beta tag 不能伪装成正式 Release，stable tag 也不能标成 prerelease。
+// 调试 tag 必须是 GitHub 预发布；正式 tag 反过来不能标成 prerelease。
 assert.equal(
-  releaseApkFromTagPayload({ ...betaPayload, prerelease: false }, '1.8.8-beta.1', 'cloud').status,
+  releaseApkFromTagPayload({ ...debugPayload, prerelease: false }, '1.8.7-debug.a1b2c', 'cloud')
+    .status,
   'error',
 )
 assert.equal(
   releaseApkFromTagPayload({ ...stablePayload, prerelease: true }, '1.8.7', 'cloud').status,
   'error',
 )
+// 调试 tag 的 core 版本与正式版一致，但 tag 名不同，不能互相顶替。
+assert.equal(releaseApkFromTagPayload(debugPayload, '1.8.7', 'cloud').status, 'error')
 
 console.log('✓ flavor / GitHub release semantics ok')
 
@@ -381,137 +452,127 @@ console.log('--- update subscription eligibility / prefs migration ---')
 
 const stableAvailable = {
   status: 'available' as const,
-  localVersion: '1.8.7-beta.3',
+  localVersion: '1.8.7-debug.a1b2c',
   release: {
     version: '1.8.7',
     tagName: 'v1.8.7',
     notes: '',
     apkUrl: 'https://example.com/stable.apk',
-    apkFileName: 'newsnook-1.8.7-cloud-release.apk',
+    apkFileName: 'newsnook-1.8.7-release.apk',
     flavor: 'cloud' as const,
     track: 'stable' as const,
     subscriptionTrack: 'stable' as const,
   },
 }
-const newerBetaAvailable = {
+const newerDebugAvailable = {
   status: 'available' as const,
-  localVersion: '1.8.7',
+  localVersion: '1.8.6',
   release: {
-    version: '1.8.8-beta.1',
-    tagName: 'v1.8.8-beta.1',
+    version: '1.8.7-debug.a1b2c',
+    tagName: 'v1.8.7-debug.a1b2c',
     notes: '',
-    apkUrl: 'https://example.com/beta.apk',
-    apkFileName: 'newsnook-1.8.8-beta.1-cloud-release.apk',
+    apkUrl: 'https://example.com/debug.apk',
+    apkFileName: 'newsnook-1.8.7-debug-a1b2c.apk',
     flavor: 'cloud' as const,
-    track: 'beta' as const,
-    subscriptionTrack: 'beta' as const,
+    track: 'debug' as const,
+    subscriptionTrack: 'debug' as const,
+    commit: 'a1b2c',
   },
 }
 
-const betaIgnoresStableFinal = selectEligibleUpdateResult('1.8.7-beta.3', 'beta', [
+// 调试渠道只消费调试 Release，同版本正式版不算更新。
+const debugIgnoresStable = selectEligibleUpdateResult('1.8.7-debug.a1b2c', 'debug', [
   stableAvailable,
   {
     status: 'up-to-date',
-    localVersion: '1.8.7-beta.3',
-    remoteVersion: '1.8.7-beta.3',
-    track: 'beta',
+    localVersion: '1.8.7-debug.a1b2c',
+    remoteVersion: '1.8.7-debug.a1b2c',
+    track: 'debug',
   },
 ])
-assert.equal(betaIgnoresStableFinal.status, 'up-to-date')
-if (betaIgnoresStableFinal.status === 'up-to-date') {
-  assert.equal(betaIgnoresStableFinal.remoteVersion, '1.8.7-beta.3')
-  assert.equal(betaIgnoresStableFinal.track, 'beta')
+assert.equal(debugIgnoresStable.status, 'up-to-date')
+if (debugIgnoresStable.status === 'up-to-date') {
+  assert.equal(debugIgnoresStable.remoteVersion, '1.8.7-debug.a1b2c')
+  assert.equal(debugIgnoresStable.track, 'debug')
 }
 
-const stableNeverGetsBeta = selectEligibleUpdateResult('1.8.7', 'stable', [
+// 正式渠道也不会拿到调试 Release。
+const stableNeverGetsDebug = selectEligibleUpdateResult('1.8.7', 'stable', [
   {
     status: 'up-to-date',
     localVersion: '1.8.7',
     remoteVersion: '1.8.7',
     track: 'stable',
   },
-  newerBetaAvailable,
+  newerDebugAvailable,
 ])
-assert.equal(stableNeverGetsBeta.status, 'up-to-date')
-if (stableNeverGetsBeta.status === 'up-to-date') {
-  assert.equal(stableNeverGetsBeta.remoteVersion, '1.8.7')
-  assert.equal(stableNeverGetsBeta.track, 'stable')
+assert.equal(stableNeverGetsDebug.status, 'up-to-date')
+if (stableNeverGetsDebug.status === 'up-to-date') {
+  assert.equal(stableNeverGetsDebug.remoteVersion, '1.8.7')
+  assert.equal(stableNeverGetsDebug.track, 'stable')
 }
 
-const betaGetsNewerBeta = selectEligibleUpdateResult('1.8.7', 'beta', [
+// 调试渠道可以拿到更新的调试 Release。
+const debugGetsNewerDebug = selectEligibleUpdateResult('1.8.6', 'debug', [
   {
     status: 'up-to-date',
-    localVersion: '1.8.7',
-    remoteVersion: '1.8.7',
+    localVersion: '1.8.6',
+    remoteVersion: '1.8.6',
     track: 'stable',
   },
-  newerBetaAvailable,
+  newerDebugAvailable,
 ])
-assert.equal(betaGetsNewerBeta.status, 'available')
-if (betaGetsNewerBeta.status === 'available') {
-  assert.equal(betaGetsNewerBeta.release.version, '1.8.8-beta.1')
-  assert.equal(betaGetsNewerBeta.release.track, 'beta')
-  assert.equal(betaGetsNewerBeta.release.subscriptionTrack, 'beta')
+assert.equal(debugGetsNewerDebug.status, 'available')
+if (debugGetsNewerDebug.status === 'available') {
+  assert.equal(debugGetsNewerDebug.release.version, '1.8.7-debug.a1b2c')
+  assert.equal(debugGetsNewerDebug.release.track, 'debug')
+  assert.equal(debugGetsNewerDebug.release.subscriptionTrack, 'debug')
 }
 
-const beta14SeesBeta15InsteadOfStable188 = selectEligibleUpdateResult('1.8.8-beta.14', 'beta', [
+// 调试渠道检查失败时不能回退到正式渠道。
+assert.equal(
+  selectEligibleUpdateResult('1.8.6', 'debug', [
+    { ...stableAvailable, localVersion: '1.8.6' },
+    { status: 'error', message: 'debug check temporary failure' },
+  ]).status,
+  'error',
+)
+
+// 同版本换渠道时缺包也要如实提示（版本号没变，但确实是另一个构建）。
+const switchNoAsset = selectEligibleUpdateResult('1.8.7', 'debug', [
   {
-    ...stableAvailable,
-    localVersion: '1.8.8-beta.14',
-    release: {
-      ...stableAvailable.release,
-      version: '1.8.8',
-      tagName: 'v1.8.8',
-    },
-  },
-  {
-    ...newerBetaAvailable,
-    localVersion: '1.8.8-beta.14',
-    release: {
-      ...newerBetaAvailable.release,
-      version: '1.8.8-beta.15',
-      tagName: 'v1.8.8-beta.15',
-    },
+    status: 'no-asset',
+    localVersion: '1.8.7',
+    remoteVersion: '1.8.7-debug.a1b2c',
+    flavor: 'cloud',
+    track: 'debug',
   },
 ])
-assert.equal(beta14SeesBeta15InsteadOfStable188.status, 'available')
-if (beta14SeesBeta15InsteadOfStable188.status === 'available') {
-  assert.equal(beta14SeesBeta15InsteadOfStable188.release.version, '1.8.8-beta.15')
-  assert.equal(beta14SeesBeta15InsteadOfStable188.release.track, 'beta')
+assert.equal(switchNoAsset.status, 'no-asset')
+if (switchNoAsset.status === 'no-asset') {
+  assert.equal(switchNoAsset.remoteVersion, '1.8.7-debug.a1b2c')
+  assert.equal(switchNoAsset.track, 'debug')
 }
 
-const betaDoesNotFallbackWhenBetaCheckFails = selectEligibleUpdateResult('1.8.6', 'beta', [
-  {
-    ...stableAvailable,
-    localVersion: '1.8.6',
-  },
-  { status: 'error', message: 'beta CDN temporary failure' },
-])
-assert.equal(betaDoesNotFallbackWhenBetaCheckFails.status, 'error')
-
-const betaDoesNotFallbackWhenBetaAssetMissing = selectEligibleUpdateResult('1.8.6', 'beta', [
-  {
-    ...stableAvailable,
-    localVersion: '1.8.6',
-    release: { ...stableAvailable.release, version: '1.8.7' },
-  },
+// 调试渠道缺包时如实报告 no-asset，不拿正式包顶替。
+const debugMissingAsset = selectEligibleUpdateResult('1.8.6', 'debug', [
   {
     status: 'no-asset',
     localVersion: '1.8.6',
-    remoteVersion: '1.8.8-beta.1',
+    remoteVersion: '1.8.7-debug.a1b2c',
     flavor: 'cloud',
-    track: 'beta',
+    track: 'debug',
   },
 ])
-assert.equal(betaDoesNotFallbackWhenBetaAssetMissing.status, 'no-asset')
-if (betaDoesNotFallbackWhenBetaAssetMissing.status === 'no-asset') {
-  assert.equal(betaDoesNotFallbackWhenBetaAssetMissing.remoteVersion, '1.8.8-beta.1')
-  assert.equal(betaDoesNotFallbackWhenBetaAssetMissing.track, 'beta')
+assert.equal(debugMissingAsset.status, 'no-asset')
+if (debugMissingAsset.status === 'no-asset') {
+  assert.equal(debugMissingAsset.remoteVersion, '1.8.7-debug.a1b2c')
+  assert.equal(debugMissingAsset.track, 'debug')
 }
 
 assert.deepEqual(normalizeAppUpdatePrefs(null), {
   track: 'stable',
-  tracks: { stable: {}, beta: {} },
+  tracks: { stable: {}, debug: {} },
 })
 assert.deepEqual(
   normalizeAppUpdatePrefs({
@@ -529,46 +590,48 @@ assert.deepEqual(
         lastCheckAt: 456,
         availableVersion: '1.8.6',
       },
-      beta: {},
+      debug: {},
     },
   },
-  '旧版扁平偏好必须迁移到 stable，不得让老用户自动加入 beta',
+  '旧版扁平偏好必须迁移到 stable，不得让老用户自动加入调试渠道',
 )
+// 废弃的 beta 渠道回落正式版，不丢已有数据。
 assert.deepEqual(
   normalizeAppUpdatePrefs({
     track: 'beta',
     tracks: {
       stable: { availableVersion: '1.8.7' },
-      beta: { availableVersion: '1.8.8-beta.2' },
+      debug: { availableVersion: '1.8.7-debug.a1b2c' },
     },
   }),
   {
-    track: 'beta',
+    track: 'stable',
     tracks: {
       stable: { availableVersion: '1.8.7' },
-      beta: { availableVersion: '1.8.8-beta.2' },
+      debug: { availableVersion: '1.8.7-debug.a1b2c' },
     },
   },
 )
+// 缓存的版本号必须属于对应渠道，避免跨渠道提示。
 assert.deepEqual(
   normalizeAppUpdatePrefs({
-    track: 'beta',
+    track: 'debug',
     tracks: {
       stable: {
-        skippedVersion: '1.8.9-beta.1',
-        availableVersion: '1.8.9-beta.1',
+        skippedVersion: '1.8.9-debug.aaaaa',
+        availableVersion: '1.8.9-debug.aaaaa',
       },
-      beta: {
+      debug: {
         skippedVersion: '1.8.8',
         availableVersion: '1.8.8',
       },
     },
   }),
   {
-    track: 'beta',
+    track: 'debug',
     tracks: {
       stable: {},
-      beta: {},
+      debug: {},
     },
   },
   '缓存的版本号必须属于对应更新通道，避免升级后继续显示旧的跨通道提示',

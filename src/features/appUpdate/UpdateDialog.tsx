@@ -1,6 +1,8 @@
 import { MarkdownBody } from '../../components/MarkdownBody'
 import { useHardwareBackLayer } from '../../hooks/useHardwareBackLayer'
 
+import { channelName, formatVersionString, releaseLabel } from './channel'
+import { isChannelSwitch } from './identity'
 import type { LatestReleaseInfo } from './types'
 
 const DIALOG_CANCEL_CLASS =
@@ -19,13 +21,16 @@ type Props = {
   allowPermanentSkip?: boolean
 }
 
-/** 发现新版本弹框：立即更新 / 稍后 / 跳过此版本 */
+/** 发现新版本弹框：立即更新 / 稍后 / 跳过此版本；同版本换渠道时改为「切换渠道」 */
 export function UpdateDialog({ open, release, localVersion, onUpdate, onLater, onSkip, allowPermanentSkip = false }: Props) {
   useHardwareBackLayer(open && Boolean(release), () => {
     onLater()
     return true
   })
   if (!open || !release) return null
+
+  const switching = isChannelSwitch(localVersion, release.version)
+  const targetChannel = channelName(release.track)
 
   return (
     <div
@@ -41,11 +46,11 @@ export function UpdateDialog({ open, release, localVersion, onUpdate, onLater, o
         onClick={(event) => event.stopPropagation()}
       >
         <h3 id="app-update-title" className="font-display text-heading font-medium text-paper">
-          发现新版本 v{release.version}
+          {switching ? `切换到${targetChannel}` : `发现新版本 v${releaseLabel(release)}`}
         </h3>
         <div className="mt-2 text-meta leading-relaxed text-paper-muted">
           <p>
-            当前 v{localVersion} → 新版 v{release.version}
+            当前 v{formatVersionString(localVersion)} → {targetChannel} v{releaseLabel(release)}
           </p>
           {release.notes ? (
             <MarkdownBody markdown={release.notes} className="mt-2 max-h-40 overflow-y-auto text-meta" />
@@ -56,7 +61,7 @@ export function UpdateDialog({ open, release, localVersion, onUpdate, onLater, o
             稍后提醒
           </button>
           <button type="button" onClick={onUpdate} className={DIALOG_CONFIRM_CLASS}>
-            立即更新
+            {switching ? '开始切换' : '立即更新'}
           </button>
         </div>
         {allowPermanentSkip ? (

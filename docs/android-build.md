@@ -104,7 +104,9 @@ npm run android:sync
 npm run android:run
 ```
 
-Debug 版使用独立包名 `com.yousuo.newsnook.debug`，可与正式版 `com.yousuo.newsnook` 同时安装，本地设置与缓存各自独立。Debug 版不能通过应用内更新安装正式发布的 APK（包名与签名不匹配）。
+本地日常调试用的 Debug 变体使用独立包名 `com.yousuo.newsnook.debug`，可与正式版 `com.yousuo.newsnook` 同时安装，本地设置与缓存各自独立。它不能通过应用内更新安装正式发布的 APK（包名与签名不匹配）。
+
+需要与正式版**相互覆盖安装**的调试包走「调试渠道」变体（见下）。
 
 涉及 WebView 真实布局的 CSS 回归需要先在调试版打开对应页面。运行 `adb shell cat /proc/net/unix` 查找当前应用的 `webview_devtools_remote_<pid>`，用 `adb forward tcp:9223 localabstract:webview_devtools_remote_<pid>` 转发，再执行对应布局测试。自定义调试地址可通过 `NEWSNOOK_WEBVIEW_CDP_URL` 指定。
 
@@ -115,6 +117,20 @@ npm run android:apk:debug
 ```
 
 该命令自动构建 Web、同步 Capacitor、构建 Debug APK 并校验包名、签名和 16KB 对齐；不要求正式签名材料，不连接或安装到设备。产物归档为 `artifacts/android/newsnook-<version>-debug.apk`。
+
+## 调试渠道 APK（可覆盖正式版）
+
+```bash
+npm run android:apk:debug-channel
+```
+
+- 构建类型是 Gradle 的 `debugChannel`：**可调试但用正式签名**，包名仍是 `com.yousuo.newsnook`，`versionCode` 与同版本正式版相同（`core*1000+999`），因此两个渠道可以双向覆盖安装。
+- 前端以 `NEWSNOOK_CHANNEL=debug` 打包，「设置 → 关于」会显示 `v<版本>+<5 位提交>` 与「调试版」，并出现「更新渠道」切换项。
+- 产物名 `artifacts/android/newsnook-<version>-debug-<5位提交>.apk`；提交 hash 取 `NEWSNOOK_COMMIT`，未设置时用 `git rev-parse --short=5 HEAD`。
+- 缺正式签名材料时构建直接失败，不会退回 debug 自签名——否则装不上正式版。
+- CI 由 `.github/workflows/android-debug-release.yml` 发布为 GitHub 预发布，tag 形如 `v<当前正式版本>-debug.<5位提交>`；正式发布工作流已排除这类 tag。
+
+设计细节与应用内渠道切换见 [`release-channels.md`](./release-channels.md)。
 
 在 Android Studio 中打开原生工程：
 
@@ -128,6 +144,7 @@ npm run android:open
 2. 更新版本：修改 `package.json` 并同步 `package-lock.json`，tag 与包内 `versionName` 保持一致。
 3. 执行 `npx tsc -b`、`npm run lint`、`npm run test:app-update`、`npm run build`。
 4. 验证安装包时执行 `npm run android:apk` / `npm run android:aab`，并在至少一台真实 Android 设备上验证覆盖安装、启动、新闻加载、正文阅读、外链打开、返回键和持久化设置。
+5. 发调试渠道包时执行 `npm run android:apk:debug-channel`，并确认它能覆盖安装已安装的正式版、正式版也能反向覆盖它，且安装后订阅与收藏仍在。
 5. 仅在对应版本创建匹配 tag；CI 会拒绝错误的版本与 APK 元数据不一致。
 6. 确认 GitHub 正式 Release 已上传更新后的安装包（应用内更新指向本仓库 Releases）。
 7. 需要上架 Google Play 时上传 Release AAB，并遵循 Play App Signing。

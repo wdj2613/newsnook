@@ -1,0 +1,237 @@
+name: Android Debug Channel
+run-name: Android Debug Channel · ${{ inputs.tag || github.ref_name }}
+
+on:
+  push:
+    tags:
+      # 只处理调试渠道 tag：v0.1.12-debug.a1b2c
+      - 'v*-debug.*'
+  # 手动补发：push 事件不可用时按 tag 名重跑同一套调试发布流程。
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: '要发布的调试 tag（如 v0.1.12-debug.a1b2c），core 版本须等于最新正式版'
+        required: true
+        type: string
+
+concurrency:
+  group: android-release-debug
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  debug-release:
+    name: Publish debug · ${{ inputs.tag || github.ref_name }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+
+    env:
+      YOUWEN_KEYSTORE_PASSWORD: ${{ secrets.YOUWEN_KEYSTORE_PASSWORD }}
+      YOUWEN_KEY_ALIAS: ${{ secrets.YOUWEN_KEY_ALIAS }}
+      YOUWEN_KEY_PASSWORD: ${{ secrets.YOUWEN_KEY_PASSWORD }}
+
+    steps:
+      - name: Checkout tagged commit
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          ref: ${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref }}
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+
+      - name: Resolve and validate debug release contract
+        id: debug_contract
+        run: |
+          set -euo pipefail
+          if [ "${GITHUB_EVENT_NAME}" = "workflow_dispatch" ]; then
+            RELEASE_TAG="${{ inputs.tag }}"
+          else
+            RELEASE_TAG="${GITHUB_REF_NAME}"
+          fi
+          TAG_VERSION="${RELEASE_TAG#v}"
+          case "$TAG_VERSION" in
+            *-debug.*) ;;
+            *)
+              echo "::error::${RELEASE_TAG} is not a debug-channel tag (expect vX.Y.Z-debug.<5 hex>)."
+              exit 1
+              ;;
+          esac
+          CORE_VERSION="${TAG_VERSION%%-debug.*}"
+          COMMIT_SHORT="${TAG_VERSION##*-debug.}"
+          if ! [[ "$COMMIT_SHORT" =~ ^[0-9a-f]{5}$ ]]; then
+            echo "::error::Debug tag must carry a 5-hex commit, got '${COMMIT_SHORT}'."
+            exit 1
+          fi
+
+          PKG_VERSION="$(node -p "require('./package.json').version")"
+          LOCK_VERSION="$(node -p "require('./package-lock.json').version")"
+          LOCK_ROOT_VERSION="$(node -p "require('./package-lock.json').packages[''].version")"
+
+          node scripts/release-contract.mjs "$TAG_VERSION" > "$RUNNER_TEMP/debug-contract.json"
+          RELEASE_TRACK="$(jq -r '.track' "$RUNNER_TEMP/debug-contract.json")"
+          VERSION_CODE="$(jq -r '.versionCode' "$RUNNER_TEMP/debug-contract.json")"
+          if [ "$RELEASE_TRACK" != "debug" ]; then
+            echo "::error::Expected debug track, got ${RELEASE_TRACK}."
+            exit 1
+          fi
+
+          if [ "$PKG_VERSION" != "$CORE_VERSION" ]; then
+            echo "::error::Debug build must reuse the current stable version ${PKG_VERSION}, got ${CORE_VERSION}."
+            echo "::error::Bump package.json first, then tag v${PKG_VERSION}-debug.<commit>."
+            exit 1
+          fi
+          if [ "$LOCK_VERSION" != "$PKG_VERSION" ] || [ "$LOCK_ROOT_VERSION" != "$PKG_VERSION" ]; then
+            echo "::error::package.json/package-lock.json versions must match before release."
+            exit 1
+          fi
+
+          # 调试渠道永远对齐「最新正式版」：正式版还没发就发调试版会让版本号倒退。
+          LATEST_STABLE="$(git tag --list 'v[0-9]*' --sort=-v:refname | grep -v -- '-debug\.' | head -n 1)"
+          LATEST_STABLE="${LATEST_STABLE#v}"
+          if [ -z "$LATEST_STABLE" ]; then
+            echo "::error::No stable release tag found; publish a stable release first."
+            exit 1
+          fi
+          if [ "$LATEST_STABLE" != "$PKG_VERSION" ]; then
+            echo "::error::Debug build must match the latest stable tag v${LATEST_STABLE}, got package.json ${PKG_VERSION}."
+            exit 1
+          fi
+
+          ACTUAL_COMMIT="$(git rev-parse --short=5 HEAD)"
+          case "$ACTUAL_COMMIT" in
+            "$COMMIT_SHORT"*) ;;
+            *)
+              echo "::error::Tag ${RELEASE_TAG} points at commit ${ACTUAL_COMMIT}, not ${COMMIT_SHORT}."
+              exit 1
+              ;;
+          esac
+
+          git fetch --no-tags origin main:refs/remotes/origin/main
+          if ! git merge-base --is-ancestor "$GITHUB_SHA" refs/remotes/origin/main; then
+            echo "::error::${RELEASE_TAG} must be cut from main."
+            exit 1
+          fi
+
+          echo "VERSION=$CORE_VERSION" >> "$GITHUB_ENV"
+          echo "COMMIT_SHORT=$COMMIT_SHORT" >> "$GITHUB_ENV"
+          echo "RELEASE_TAG=$RELEASE_TAG" >> "$GITHUB_ENV"
+          echo "VERSION_CODE=$VERSION_CODE" >> "$GITHUB_ENV"
+
+          echo "version=${CORE_VERSION}" >> "$GITHUB_OUTPUT"
+          echo "commit=${COMMIT_SHORT}" >> "$GITHUB_OUTPUT"
+          echo "version_code=${VERSION_CODE}" >> "$GITHUB_OUTPUT"
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: gradle
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v4
+        with:
+          packages: 'platform-tools platforms;android-36 build-tools;36.0.0 cmake;3.22.1'
+
+      - name: Restore release keystore
+        env:
+          YOUWEN_KEYSTORE_BASE64: ${{ secrets.YOUWEN_KEYSTORE_BASE64 }}
+        run: |
+          set -euo pipefail
+          if [ -z "$YOUWEN_KEYSTORE_BASE64" ]; then
+            echo "::error::Secret YOUWEN_KEYSTORE_BASE64 is missing."
+            exit 1
+          fi
+          for name in YOUWEN_KEYSTORE_PASSWORD YOUWEN_KEY_ALIAS YOUWEN_KEY_PASSWORD; do
+            if [ -z "${!name}" ]; then
+              echo "::error::Secret ${name} is missing."
+              exit 1
+            fi
+          done
+          KEYSTORE_PATH="${RUNNER_TEMP}/youwen-release.jks"
+          printf '%s' "$YOUWEN_KEYSTORE_BASE64" | base64 -d > "$KEYSTORE_PATH"
+          echo "YOUWEN_KEYSTORE_FILE=${KEYSTORE_PATH}" >> "$GITHUB_ENV"
+
+      - name: Install npm dependencies
+        run: npm ci
+
+      - name: Verify release/update contract
+        run: npm run test:app-update
+
+      - name: Verify Chrome 69 runtime compatibility
+        run: npm run test:webview-runtime-compat
+
+      - name: Verify content DOM contract
+        run: npm run test:react-innerhtml-stability
+
+      - name: Verify Android hardware back contract
+        run: npm run test:hardware-back
+
+      - name: Verify UI control text-selection contract
+        run: npm run test:control-text-selection
+
+      - name: Build signed debug-channel APK
+        env:
+          NEWSNOOK_CHANNEL: debug
+          NEWSNOOK_COMMIT: ${{ env.COMMIT_SHORT }}
+        run: npm run android:apk:debug-channel
+
+      - name: Verify debug APK identity and signing
+        run: |
+          set -euo pipefail
+          APK="artifacts/android/newsnook-${VERSION}-debug-${COMMIT_SHORT}.apk"
+          if [ ! -f "$APK" ]; then
+            echo "::error::Expected debug APK missing: $APK"
+            ls -lh artifacts/android/
+            exit 1
+          fi
+          AAPT2="${ANDROID_HOME}/build-tools/36.0.0/aapt2"
+          BADGING="$("$AAPT2" dump badging "$APK" | head -n 1)"
+          PACKAGE_NAME="$(printf '%s\n' "$BADGING" | sed -n "s/.*name='\\([^']*\\)'.*/\\1/p" | head -n 1)"
+          APK_VERSION_NAME="$(printf '%s\n' "$BADGING" | sed -n "s/.*versionName='\\([^']*\\)'.*/\\1/p")"
+          APK_VERSION_CODE="$(printf '%s\n' "$BADGING" | sed -n "s/.*versionCode='\\([^']*\\)'.*/\\1/p")"
+          if [ "$PACKAGE_NAME" != "com.yousuo.newsnook" ]; then
+            echo "::error::$APK package ${PACKAGE_NAME} must equal the stable package so the two channels can replace each other."
+            exit 1
+          fi
+          if [ "$APK_VERSION_NAME" != "$VERSION" ]; then
+            echo "::error::$APK versionName ${APK_VERSION_NAME} does not match ${VERSION}."
+            exit 1
+          fi
+          if [ "$APK_VERSION_CODE" != "$VERSION_CODE" ]; then
+            echo "::error::$APK versionCode ${APK_VERSION_CODE} does not match ${VERSION_CODE}."
+            exit 1
+          fi
+          KEYTOOL_SHA="$(keytool -list -v -keystore "$YOUWEN_KEYSTORE_FILE" -alias "$YOUWEN_KEY_ALIAS" -storepass "$YOUWEN_KEYSTORE_PASSWORD" | sed -n 's/.*SHA256: //p' | tr -d ':' | tr 'A-Z' 'a-z' | head -n 1)"
+          APK_SHA="$(apksigner verify --print-certs "$APK" | sed -n 's/.*certificate SHA-256 digest: //p' | tr 'A-Z' 'a-z' | head -n 1)"
+          if [ -z "$KEYTOOL_SHA" ] || [ "$KEYTOOL_SHA" != "$APK_SHA" ]; then
+            echo "::error::Debug APK is not signed with the release key; it could not replace the stable app."
+            exit 1
+          fi
+          echo "Debug APK identity ok: ${PACKAGE_NAME} ${APK_VERSION_NAME} (${APK_VERSION_CODE})"
+
+      - name: List artifacts
+        run: ls -lh artifacts/android/
+
+      - name: Create GitHub pre-release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ env.RELEASE_TAG }}
+          name: ${{ env.RELEASE_TAG }}
+          draft: false
+          prerelease: true
+          fail_on_unmatched_files: true
+          body: |
+            **调试渠道构建** · 版本 ${{ env.VERSION }} · 提交 `${{ env.COMMIT_SHORT }}`
+
+            - 与最新正式版同包名 `com.yousuo.newsnook`、同签名、同 versionCode，可与正式版相互覆盖安装。
+            - 可在「设置 → 关于 → 更新渠道」切换正式版 / 调试版。
+            - 这是预发布构建，不进入正式版的「检查更新」。
+          files: |
+            artifacts/android/newsnook-${{ env.VERSION }}-debug-${{ env.COMMIT_SHORT }}.apk
