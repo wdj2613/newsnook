@@ -15,6 +15,8 @@
  */
 
 import { normalizePreferences, type Preferences } from '../../sources/preferences'
+import { isAccentId } from '../../lib/theme'
+import { migrateLegacyAccent } from '../../sources/preferences/legacyAppearance'
 
 export type SyncScope =
   | 'subscriptions'
@@ -78,8 +80,7 @@ export const SUBSCRIPTION_PREF_KEYS = [
 export const SETTINGS_PREF_KEYS = [
   'typography',
   'theme',
-  'scheme',
-  'customScheme',
+  'accent',
   'homeFeedLayout',
   'translation',
   'readAloud',
@@ -132,6 +133,11 @@ export function mergePreferencesByScopes(
   current: Preferences,
   incoming: unknown,
   scopes: SyncScope[],
+  /**
+   * 本机此前是否已经保存过 accent。默认 true：已选过强调色的设备不接受
+   * 「只有旧 scheme」的远端文档改写；只有本机从未有 accent 的首次迁移才允许映射。
+   */
+  localHadAccent = true,
 ): Preferences {
   const raw = isPlainRecord(incoming) ? incoming : {}
   const merged = { ...current } as unknown as Record<string, unknown>
@@ -140,6 +146,11 @@ export function mergePreferencesByScopes(
       (scopes.includes('subscriptions') && SUBSCRIPTION_KEY_SET.has(key)) ||
       (scopes.includes('settings') && SETTINGS_KEY_SET.has(key))
     if (allowed) merged[key] = value
+  }
+  // 远端显式 accent 才覆盖本机；只有旧 scheme 时，本机已选 accent 保持不变。
+  if (scopes.includes('settings') && !isAccentId(raw.accent) && !localHadAccent) {
+    const legacyAccent = migrateLegacyAccent(raw)
+    if (legacyAccent) merged.accent = legacyAccent
   }
   return normalizePreferences(merged)
 }

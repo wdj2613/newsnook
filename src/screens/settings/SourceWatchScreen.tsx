@@ -6,6 +6,9 @@ import {
   LoaderCircle, PanelBottom, Plus, Radio, Search, Send, ShieldCheck, Wifi, X, Eye,
 } from 'lucide-react'
 
+import { Button } from '../../components/Button'
+import { EmptyState } from '../../components/EmptyState'
+import { FilterChip } from '../../components/FilterChip'
 import { SettingsShell } from '../../components/SettingsShell'
 import { ToggleSwitch } from '../../components/ToggleSwitch'
 import { OptionPickerDialog } from '../../components/ConfirmDialog'
@@ -460,32 +463,35 @@ export function SourceWatchScreen({
               {!count ? (
                 <div className="sw-quiet-state">
                   <QuietIllustration />
-                  <h3>让重要消息自己抵达</h3>
-                  <p>从所有预设里挑选几个关心的来源。它们有更新时，文章就会出现在这里。</p>
-                  <button type="button" className="sw-primary" onClick={() => chooseTab('sources')}><Plus size={18} strokeWidth={2} aria-hidden="true" />选择关注信源</button>
-                  <div className="sw-quiet-note"><ShieldCheck size={16} strokeWidth={1.7} aria-hidden="true" />默认不监控任何信源</div>
+                  <h3>让重要消息自己抵达，先从选择关注信源开始。</h3>
+                  <Button variant="primary" icon={<Plus size={18} strokeWidth={2} aria-hidden="true" />} onClick={() => chooseTab('sources')}>
+                    选择关注信源
+                  </Button>
                 </div>
               ) : state.events.length === 0 ? (
                 <div className="sw-no-news">
                   <div className="sw-no-news-icon"><Check size={30} strokeWidth={1.4} aria-hidden="true" /></div>
-                  <h3>暂时没有新动态</h3>
-                  <p>第一次检查只记录当前文章；之后有新内容时才会提醒。</p>
-                  <button type="button" disabled={checking} className="sw-secondary" onClick={() => void refresh()}>
-                    <Radio size={16} aria-hidden="true" />{checking ? '正在检查…' : '立即检查'}
-                  </button>
+                  <h3>暂时没有新动态，第一次检查只记录当前文章。</h3>
+                  <Button variant="secondary" disabled={checking} icon={<Radio size={16} aria-hidden="true" />} onClick={() => void refresh()}>
+                    {checking ? '正在检查…' : '立即检查'}
+                  </Button>
                   {checkResult && <p className="sw-check-note" role="status">{checkResult}</p>}
                 </div>
               ) : (
                 <>
                   <div className="sw-inbox-tools">
-                    <div className="sw-filter-pair" role="group" aria-label="动态筛选">
-                      <button type="button" aria-pressed={!showUnread} className={!showUnread ? 'sw-filter-selected' : ''} onClick={() => { setShowUnread(false); setInboxLimit(40) }}>全部动态</button>
-                      <button type="button" aria-pressed={showUnread} className={showUnread ? 'sw-filter-selected' : ''} onClick={() => { setShowUnread(true); setInboxLimit(40) }}>仅未读</button>
+                    <div className="flex items-center gap-2" role="group" aria-label="动态筛选">
+                      <FilterChip active={!showUnread} onClick={() => { setShowUnread(false); setInboxLimit(40) }}>全部动态</FilterChip>
+                      <FilterChip active={showUnread} onClick={() => { setShowUnread(true); setInboxLimit(40) }}>仅未读</FilterChip>
                     </div>
-                    {unread > 0 && <button type="button" className="sw-mark-all" onClick={() => { commit({ ...state, events: state.events.map(event => ({ ...event, read: true })) }); void haptics.tick() }}><CheckCheck size={16} aria-hidden="true" />全部已读</button>}
+                    {unread > 0 && <Button variant="secondary" icon={<CheckCheck size={16} aria-hidden="true" />} onClick={() => { commit({ ...state, events: state.events.map(event => ({ ...event, read: true })) }); void haptics.tick() }}>全部已读</Button>}
                   </div>
                   {displayedEvents.length === 0 ? (
-                    <div className="sw-filter-empty">所有新动态都已读完。<button type="button" onClick={() => { setShowUnread(false); setInboxLimit(40) }}>查看全部</button></div>
+                    <EmptyState
+                      icon={CheckCheck}
+                      title="所有新动态都已读完。"
+                      action={<Button variant="secondary" onClick={() => { setShowUnread(false); setInboxLimit(40) }}>查看全部</Button>}
+                    />
                   ) : (
                     <div className="sw-feed-bleed">
                       <WatchArticleFeed
@@ -525,11 +531,11 @@ export function SourceWatchScreen({
                   onChange={event => { setQuery(event.target.value); setVisibleLimit(40) }} />
                 {query && <button type="button" aria-label="清除搜索" onClick={() => { setQuery(''); setVisibleLimit(40) }}><X size={18} /></button>}
               </label>
-              <div className="sw-groups" role="group" aria-label="筛选信源分类">
+              <div className="flex gap-2 overflow-x-auto pb-1 scrollbar-none" role="group" aria-label="筛选信源分类">
                 {GROUPS.map(item => (
-                  <button type="button" key={item.id} aria-pressed={group === item.id}
-                    className={group === item.id ? 'sw-group-active' : ''}
-                    onClick={() => { setGroup(item.id); setVisibleLimit(40) }}>{item.label}</button>
+                  <FilterChip key={item.id} active={group === item.id} onClick={() => { setGroup(item.id); setVisibleLimit(40) }}>
+                    {item.label}
+                  </FilterChip>
                 ))}
               </div>
               {matchedFollowed.length > 0 && (
@@ -553,7 +559,13 @@ export function SourceWatchScreen({
                   {unmatched.length > shownAvailable.length && <button type="button" className="sw-more" onClick={() => setVisibleLimit(limit => limit + 40)}>显示更多来源 · 剩余 {unmatched.length - shownAvailable.length} 个 <ChevronRight size={15} aria-hidden="true" /></button>}
                 </div>
               )}
-              {filteredSources.length === 0 && <div className="sw-list-empty"><Search size={26} strokeWidth={1.4} /><p>没有找到匹配的信源</p><button type="button" onClick={() => { setQuery(''); setGroup('all') }}>清除筛选</button></div>}
+              {filteredSources.length === 0 && (
+                <EmptyState
+                  icon={Search}
+                  title="没有找到匹配的信源。"
+                  action={<Button variant="secondary" onClick={() => { setQuery(''); setGroup('all') }}>清除筛选</Button>}
+                />
+              )}
               <p className="sw-catalog-note">多个预设中的同一个信源只会监控一次。直接 RSS 支持 Android 后台检测，特殊网页在打开应用时检查。</p>
             </section>
           )}

@@ -11,9 +11,9 @@ export function SettingsEntranceShell() {
     <div
       role="status"
       aria-label="正在打开设置"
-      className="absolute inset-0 z-30 flex items-center justify-center bg-ink"
+      className="absolute inset-0 z-30 flex items-center justify-center bg-canvas"
     >
-      <span className="font-body text-meta tracking-[0.14em] text-paper-faint">正在打开设置…</span>
+      <span className="font-body text-meta tracking-[0.14em] text-secondary">正在打开设置…</span>
     </div>
   )
 }

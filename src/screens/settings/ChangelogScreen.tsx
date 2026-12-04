@@ -3,8 +3,10 @@ import { ExternalLink } from 'lucide-react'
 import { openContentLink } from '../../features/browser/browserOpen'
 
 import { MarkdownBody } from '../../components/MarkdownBody'
-import { SettingsButton } from '../../components/SettingsButton'
-import { SettingsHint, SettingsShell } from '../../components/SettingsShell'
+import { Button } from '../../components/Button'
+import { Card } from '../../components/Card'
+import { ListRow } from '../../components/ListRow'
+import { SettingsHint, SettingsSection, SettingsShell } from '../../components/SettingsShell'
 import { fetchReleaseNotes, releaseTagUrl } from '../../features/appUpdate/github'
 
 interface Props {
@@ -44,23 +46,27 @@ export function ChangelogScreen({ onBack }: Props) {
   const releaseUrl = releaseTagUrl(version)
 
   return (
-    <SettingsShell title="更新日志" meta={`v${version}`} onBack={onBack}>
-      <div className="page-x pt-4 pb-2">
+    <SettingsShell title="更新日志" onBack={onBack}>
+      <SettingsSection variant="plain">
+        <Card>
+          <ListRow title="当前版本" value={`v${version}`} />
+        </Card>
+      </SettingsSection>
+      <div className="page-x pt-2 pb-2">
         {state.status === 'loading' ? (
-          <p className="font-body text-meta text-paper-faint">正在加载…</p>
+          <p className="font-body text-meta text-secondary">正在加载…</p>
         ) : null}
 
         {state.status === 'ok' ? <MarkdownBody markdown={state.body} /> : null}
 
         {state.status === 'empty' ? (
-          <p className="text-ui leading-relaxed text-paper-muted">该版本暂无发布说明。</p>
+          <p className="text-ui leading-relaxed text-secondary">该版本暂无发布说明。</p>
         ) : null}
 
         {state.status === 'error' ? (
           <div className="space-y-3">
-            <p className="text-ui leading-relaxed text-paper-muted">{state.message}</p>
-            <SettingsButton
-              size="sm"
+            <p className="text-ui leading-relaxed text-secondary">{state.message}</p>
+            <Button
               onClick={() => {
                 setState({ status: 'loading' })
                 void fetchReleaseNotes(version).then((result) => {
@@ -77,7 +83,7 @@ export function ChangelogScreen({ onBack }: Props) {
               }}
             >
               重试
-            </SettingsButton>
+            </Button>
           </div>
         ) : null}
       </div>
@@ -86,7 +92,7 @@ export function ChangelogScreen({ onBack }: Props) {
         <button
           type="button"
           onClick={() => openContentLink(releaseUrl)}
-          className="inline-flex items-center gap-1.5 text-left text-paper-faint transition-colors hover:text-paper-muted"
+          className="inline-flex items-center gap-1.5 text-left text-secondary transition-colors hover:text-secondary"
         >
           <ExternalLink size={12} strokeWidth={1.6} />
           <span>在 GitHub 查看完整 Release</span>

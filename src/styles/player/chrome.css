@@ -4,11 +4,11 @@
  * dim layer for seek/volume interaction. Use physical transform for WebView 69+.
  */
 [data-video-gestures] {
-  --ink-player-accent: var(--tone-paper);
-  --ink-player-white: var(--tone-paper);
-  --ink-player-muted: var(--tone-paper-muted);
-  --ink-player-glass: var(--tone-ink-raised);
-  --ink-player-outline: var(--tone-haze);
+  --ink-player-accent: var(--text-primary);
+  --ink-player-white: var(--text-primary);
+  --ink-player-muted: var(--text-secondary);
+  --ink-player-glass: var(--surface-raised);
+  --ink-player-outline: var(--rule);
 }
 .ink-video-abs-center { position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); }
 .ink-video-abs-center:active { transform:translate(-50%,-50%) scale(.95); }
@@ -25,7 +25,7 @@
 }
 .ink-video-title {
   flex: 1 1 0%; min-width:0; overflow:hidden; white-space:nowrap;
-  font-size: 14.0px; font-weight:540; letter-spacing:.007em;
+  font-size: 13.0px; font-weight: 400; letter-spacing:.007em;
   color:var(--ink-player-white); text-overflow:ellipsis;
   touch-action:pan-x;
 }
@@ -54,7 +54,7 @@
 .ink-player-actions-main, .ink-player-actions-extra { min-width:0; }
 .ink-player-actions-main { gap:3px; }
 .ink-player-actions-extra { gap:3px; padding-right:0; }
-.ink-player-rate-button { min-width:49px; font-size: 14.0px; font-weight:600; letter-spacing:0; color:var(--ink-player-accent) !important; }
+.ink-player-rate-button { min-width:49px; font-size: 13.0px; font-weight: 600; letter-spacing:0; color:var(--ink-player-accent) !important; }
 .ink-player-rate-menu {
   z-index:12; min-width:84px; padding:5px; border-radius:15px;
   background:rgba(19,21,25,.96); border:1px solid var(--ink-player-outline);
@@ -68,10 +68,10 @@
   background:rgba(19,21,25,.96); border-radius:16px;
   box-shadow:0 14px 38px rgba(0,0,0,.30); color:var(--ink-player-white);
 }
-.ink-player-menu-label { display:flex; align-items:center; gap:6px; padding:10px 10px 8px; color:var(--ink-player-muted); font-size: 12.0px; }
+.ink-player-menu-label { display:flex; align-items:center; gap:6px; padding:10px 10px 8px; color:var(--ink-player-muted); font-size: 13.0px; }
 .ink-player-rotation-menu button {
   display:flex; width:100%; min-height:40px; align-items:center; justify-content:space-between;
-  padding:0 10px; border-radius:10px; font-size: 12.0px; text-align:left;
+  padding:0 10px; border-radius:10px; font-size: 13.0px; text-align:left;
 }
 .ink-player-rotation-menu button[aria-checked='true'] { background:rgba(232,206,177,.13); color:var(--ink-player-accent); }
 .ink-video-status-notice { background:none; }
@@ -98,7 +98,7 @@
 .ink-player-stage-panel {
   position:relative; z-index:1; display:flex; flex-direction:column;
   width:min(335px,calc(100% - 36px)); max-height:100%; pointer-events:auto;
-  background:var(--tone-ink-raised); border-left:1px solid var(--ink-player-outline); color:var(--ink-player-white);
+  background:var(--surface-raised); border-left:1px solid var(--ink-player-outline); color:var(--ink-player-white);
   box-shadow:-8px 0 24px rgba(0,0,0,.20);
   padding-bottom:var(--video-sab,0px);
 }
@@ -108,8 +108,8 @@
 }
 .ink-player-panel-mark { display:flex; align-items:center; justify-content:center; width:39px; height:39px; flex-shrink:0; border-radius:12px; background:rgba(232,206,177,.12); color:var(--ink-player-accent); }
 .ink-player-panel-heading-copy { flex:1; min-width:0; display:flex; flex-direction:column; gap:4px; }
-.ink-player-panel-heading-copy strong { font-size: 14.0px; font-weight:600; }
-.ink-player-panel-heading-copy span { font-size: 12.0px; color:var(--ink-player-muted); }
+.ink-player-panel-heading-copy strong { font-size: 13.0px; font-weight: 600; }
+.ink-player-panel-heading-copy span { font-size: 13.0px; color:var(--ink-player-muted); }
 .ink-player-sheet-close { display:flex; align-items:center; justify-content:center; width:38px; height:38px; border-radius:11px; }
 .ink-player-panel-items { min-height:0; overflow-y:auto; overscroll-behavior:contain; padding:6px; }
 .ink-player-source-row {
@@ -118,10 +118,10 @@
 }
 .ink-player-source-row:active { background:rgba(255,255,255,.11); }
 .ink-player-source-row[data-active='true'] { background:rgba(232,206,177,.10); }
-.ink-player-source-icon { display:flex; justify-content:center; align-items:center; min-width:43px; height:33px; padding:0 5px; flex-shrink:0; border:1px solid var(--ink-player-outline); background:rgba(255,255,255,.06); border-radius:9px; color:var(--ink-player-accent); font-size: 10.5px; font-weight:700; }
+.ink-player-source-icon { display:flex; justify-content:center; align-items:center; min-width:43px; height:33px; padding:0 5px; flex-shrink:0; border:1px solid var(--ink-player-outline); background:rgba(255,255,255,.06); border-radius:9px; color:var(--ink-player-accent); font-size: 11.0px; font-weight: 600; }
 .ink-player-source-copy { display:flex; min-width:0; flex:1; flex-direction:column; gap:5px; }
-.ink-player-source-copy strong { font-size: 14.0px; font-weight:550; }
-.ink-player-source-copy small { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size: 10.5px; color:var(--ink-player-muted); }
+.ink-player-source-copy strong { font-size: 13.0px; font-weight: 400; }
+.ink-player-source-copy small { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size: 11.0px; color:var(--ink-player-muted); }
 .ink-player-source-copy .ink-player-source-track-details { overflow:visible; white-space:normal; overflow-wrap:anywhere; line-height:1.5; color:rgba(246,244,240,.76); }
 .ink-player-source-selected { flex-shrink:0; color:var(--ink-player-accent); }
 /* HUD — audio/brightness feedback hugs the edges rather than covering the video. */
@@ -134,9 +134,9 @@
   display:inline-flex; align-items:center; gap:7px; max-width:calc(100% - 28px);
   min-height:35px; padding:8px 13px; border-radius:13px;
   border:1px solid var(--ink-player-outline); background:rgba(17,20,25,.55);
-  box-shadow:0 4px 14px rgba(0,0,0,.14); font-size: 12.0px; line-height:1.2;
+  box-shadow:0 4px 14px rgba(0,0,0,.14); font-size: 13.0px; line-height:1.2;
 }
-.ink-gesture-time { font-size: 16.0px; font-weight:600; font-variant-numeric:tabular-nums; }
+.ink-gesture-time { font-size: 16.0px; font-weight: 600; font-variant-numeric:tabular-nums; }
 .ink-gesture-secondary { color:var(--ink-player-muted); font-variant-numeric:tabular-nums; }
 .ink-gesture-delta { color:var(--ink-player-accent); margin-left:3px; font-variant-numeric:tabular-nums; }
 .ink-gesture-level {
@@ -149,7 +149,7 @@
 .ink-gesture-level--volume { right:max(12px,calc(var(--video-sar,0px) + 8px)); }
 .ink-gesture-level-track { position:relative; height:clamp(54px,19vh,110px); width:3px; background:rgba(255,255,255,.24); border-radius:10px; overflow:hidden; }
 .ink-gesture-level-fill { position:absolute; bottom:0; left:0; width:100%; border-radius:inherit; background:var(--ink-player-accent); }
-.ink-gesture-level-value { font-size: 10.5px; font-weight:600; font-variant-numeric:tabular-nums; }
+.ink-gesture-level-value { font-size: 11.0px; font-weight: 600; font-variant-numeric:tabular-nums; }
 @media (max-height:380px) {
   .ink-gesture-level { width:38px; padding:8px 5px; gap:5px; }
   .ink-gesture-level-track { height:46px; }
@@ -162,14 +162,14 @@
 }
 /* App-wide resource and DLNA surfaces share the same typography as the player. */
 .ink-player-resource-panel, .ink-player-cast-panel {
-  background:var(--tone-ink-raised); border-color:rgba(246,244,240,.13);
+  background:var(--surface-raised); border-color:rgba(246,244,240,.13);
   /* These panels are portals under body, not children of the video stage. */
-  color:var(--tone-paper); box-shadow:0 20px 70px rgba(0,0,0,.36);
+  color:var(--text-primary); box-shadow:0 20px 70px rgba(0,0,0,.36);
 }
 .ink-player-source-list-row { min-height:65px; }
 .ink-player-source-list-row[aria-current='true'] { background:rgba(232,206,177,.09); }
 .ink-player-resource-fab { border-color:rgba(246,244,240,.17); box-shadow:0 8px 28px rgba(0,0,0,.24); }
-.ink-player-resource-fab > span:first-child { background:rgba(232,206,177,.14); color:var(--tone-paper); }
+.ink-player-resource-fab > span:first-child { background:rgba(232,206,177,.14); color:var(--text-primary); }
 .ink-player-cast-panel [aria-label='结束投屏']:active { background:rgba(246,244,240,.08); }
 /* Keep Chrome 69/WebView fallback values ahead of newer CSS functions. */
 .ink-player-stage-panel { width:335px; max-width:calc(100% - 36px); }

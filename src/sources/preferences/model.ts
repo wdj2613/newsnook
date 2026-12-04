@@ -4,12 +4,11 @@
  */
 
 import {
+  DEFAULT_ACCENT,
   DEFAULT_THEME_MODE,
-  DEFAULT_THEME_SCHEME,
+  type AccentId,
   type ThemeMode,
-  type ThemeScheme,
 } from '../../lib/theme'
-import type { CustomSchemePrefs } from '../../lib/customScheme'
 import { DEFAULT_TRANSLATION_PREFS } from '../../features/translation/config'
 import type { TranslationPrefs } from '../../features/translation/types'
 import { DEFAULT_READ_ALOUD_PREFS } from '../../features/readAloud/config'
@@ -105,10 +104,8 @@ export interface Preferences {
   sourceNames?: Record<string, string>
   typography: TypographyPrefs
   theme: ThemeMode
-  /** 风格方案：与明暗正交的配色主题，见 lib/theme.ts */
-  scheme: ThemeScheme
-  /** 自定义配色（scheme === 'custom' 时生效）：昼/夜各一组底色与强调色 */
-  customScheme?: CustomSchemePrefs
+  /** 强调色：只影响图形、实底与选中态，见 lib/theme.ts */
+  accent: AccentId
   /** 首页信息流版式。新安装默认 cards；历史偏好缺字段时迁移为 classic。 */
   homeFeedLayout: HomeFeedLayout
   translation: TranslationPrefs
@@ -153,7 +150,7 @@ export const DEFAULT_PREFERENCES: Preferences = {
   customSources: [],
   typography: DEFAULT_TYPOGRAPHY,
   theme: DEFAULT_THEME_MODE,
-  scheme: DEFAULT_THEME_SCHEME,
+  accent: DEFAULT_ACCENT,
   homeFeedLayout: 'cards',
   translation: DEFAULT_TRANSLATION_PREFS,
   readAloud: DEFAULT_READ_ALOUD_PREFS,

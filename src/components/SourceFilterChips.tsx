@@ -116,14 +116,14 @@ export function SourceFilterChips({
             onClick={() => onSelect(null)}
             className={`group flex h-[26px] shrink-0 cursor-pointer items-center gap-1.5 rounded-full px-2.5 font-mono text-meta transition-all duration-200 active:scale-95 ${
               selectedSourceId === null
-                ? 'bg-paper text-ink font-medium shadow-[0_1px_3px_rgba(0,0,0,0.08)] ring-1 ring-paper/20'
-                : 'border border-haze/60 bg-ink-raised/40 text-paper-muted/80 hover:border-paper-faint/40 hover:bg-ink-raised hover:text-paper'
+                ? 'bg-primary text-canvas font-normal shadow-[0_1px_3px_rgba(0,0,0,0.08)] ring-1 ring-primary/20'
+                : 'border border-rule/60 bg-raised/40 text-secondary/80 hover:border-secondary/40 hover:bg-raised hover:text-primary'
             }`}
           >
             <span>全部</span>
             {/* 未读为 0 时整块小字不渲染：没有待读就是没有，不写一个 0 占位。 */}
             {typeof unreadTotal === 'number' && unreadTotal > 0 && (
-              <span className={`font-mono text-label leading-none tabular-nums ${selectedSourceId === null ? 'text-ink/70 font-semibold' : 'text-paper-faint/70 group-hover:text-paper-muted'}`}>
+              <span className={`font-mono text-label leading-none tabular-nums ${selectedSourceId === null ? 'text-canvas/70 font-semibold' : 'text-secondary/70 group-hover:text-secondary'}`}>
                 {unreadTotal}
               </span>
             )}
@@ -160,16 +160,16 @@ export function SourceFilterChips({
               aria-label={`${source.name}${favorite ? '，已收藏' : ''}${hasUnread ? `，${count} 篇未读` : ''}，长按管理`}
               className={`custom-long-press-target group flex h-[26px] shrink-0 cursor-pointer items-center gap-1.5 rounded-full px-2.5 text-meta transition-all duration-200 active:scale-95 ${
                 isSelected
-                  ? 'bg-paper text-ink font-medium shadow-[0_1px_3px_rgba(0,0,0,0.08)] ring-1 ring-paper/20'
-                  : 'border border-haze/60 bg-ink-raised/40 text-paper-muted/80 hover:border-paper-faint/40 hover:bg-ink-raised hover:text-paper'
+                  ? 'bg-primary text-canvas font-normal shadow-[0_1px_3px_rgba(0,0,0,0.08)] ring-1 ring-primary/20'
+                  : 'border border-rule/60 bg-raised/40 text-secondary/80 hover:border-secondary/40 hover:bg-raised hover:text-primary'
               }`}
               style={{ WebkitTouchCallout: 'none', touchAction: 'pan-x' }}
             >
               <span className="truncate max-w-[140px]">{source.name}</span>
-              {favorite && <BookmarkCheck size={10} strokeWidth={1.8} className={isSelected ? 'text-ink/75' : 'text-cinnabar-soft'} />}
+              {favorite && <BookmarkCheck size={10} strokeWidth={1.8} className={isSelected ? 'text-canvas/75' : 'text-accent-strong'} />}
               {/* 未读数为 0 时不渲染小字：把「没有待读」留给留白，不放一个 0。 */}
               {hasUnread && (
-                <span className={`font-mono text-label leading-none tabular-nums ${isSelected ? 'text-ink/70 font-semibold' : 'text-paper-faint/70 group-hover:text-paper-muted'}`}>
+                <span className={`font-mono text-label leading-none tabular-nums ${isSelected ? 'text-canvas/70 font-semibold' : 'text-secondary/70 group-hover:text-secondary'}`}>
                   {count}
                 </span>
               )}

@@ -8,6 +8,8 @@ import {
   Trash2,
   X,
 } from 'lucide-react'
+import { Button } from '../../components/Button'
+import { EmptyState } from '../../components/EmptyState'
 import { SettingsShell } from '../../components/SettingsShell'
 import { ConfirmDialog } from '../../components/ConfirmDialog'
 import { relativeTime } from '../../lib/time'
@@ -132,20 +134,18 @@ export function FavoritesScreen({
     >
       <div className="history-archive-content">
         {favorites.length === 0 ? (
-          <div className="history-archive-empty">
-            <div className="history-archive-empty-icon"><BookmarkCheck size={34} strokeWidth={1.3} aria-hidden /></div>
-            <h2>暂无收藏</h2>
-            <p>阅读页顶栏点「收藏」，文章会永久留在这里，不受缓存清理影响。</p>
-          </div>
+          <EmptyState
+            className="history-archive-empty"
+            icon={BookmarkCheck}
+            title="暂无收藏，阅读页点「收藏」的文章会留在这里。"
+          />
         ) : current.length === 0 ? (
-          <div className="history-archive-empty">
-            <div className="history-archive-empty-icon"><Search size={30} strokeWidth={1.3} aria-hidden /></div>
-            <h2>没有找到相关收藏</h2>
-            <p>试试其他关键词。</p>
-            <button type="button" onClick={() => setQuery('')}>
-              清除搜索
-            </button>
-          </div>
+          <EmptyState
+            className="history-archive-empty"
+            icon={Search}
+            title="没有找到相关收藏。"
+            action={<Button variant="primary" onClick={() => setQuery('')}>清除搜索</Button>}
+          />
         ) : (
           <div className="history-archive-list" role="list">
             {current.map((entry) => {

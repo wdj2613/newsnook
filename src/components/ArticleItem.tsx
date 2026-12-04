@@ -38,6 +38,13 @@ interface RowProps {
   archivedAt?: number
 }
 
+/**
+ * 文章条目：速闻、搜索、关注收件箱与本地搜索共用的唯一文章卡。
+ *
+ * 外观按 docs/design-system.md「卡片」执行：`--surface-raised` 底、12px 圆角、
+ * 无描边、无阴影；左右外边距 8px 与卡片间距由父级列表给出（速闻为双栏列距 8、
+ * 卡距 12）。强调色只用于已收藏标记与未读圆点，标题与正文始终是主/次文字色。
+ */
 export const ArticleRow = memo(function ArticleRow({
   rootRef,
   article,
@@ -88,16 +95,107 @@ export const ArticleRow = memo(function ArticleRow({
           setShowOriginal((prev) => !prev)
         }}
         title={isTranslated ? '点击查看原文' : '点击查看译文'}
-        className={`inline-flex items-center px-1.5 py-0.5 rounded-full text-label font-mono font-medium transition-all cursor-pointer select-none active:scale-90 ${
+        className={`inline-flex items-center rounded-full px-1.5 text-label font-normal transition-colors cursor-pointer select-none active:scale-90 ${
           isTranslated
-            ? 'text-cinnabar border border-cinnabar/30 bg-cinnabar/10 shadow-xs'
-            : 'text-paper-muted border border-haze bg-paper/5 hover:bg-paper/10 hover:text-paper'
+            ? 'bg-accent-wash text-primary'
+            : 'bg-sunken text-secondary'
         }`}
       >
         {isTranslated ? '译' : '原'}
       </span>
     )
   }
+
+  /* 来源 · 时间：11px 次级色；已收藏 / 已预存只给一个强调色小图标。 */
+  const renderMeta = (extraClass = '') => (
+    <span
+      className={`editorial-article-meta flex min-w-0 items-center gap-1.5 text-label leading-none text-secondary ${extraClass}`}
+    >
+      <span
+        role={onSourceClick ? 'button' : undefined}
+        tabIndex={onSourceClick ? 0 : undefined}
+        onClick={
+          onSourceClick
+            ? (e) => {
+                e.stopPropagation()
+                onSourceClick(article.sourceId)
+              }
+            : undefined
+        }
+        className={`min-w-0 truncate ${onSourceClick ? 'transition-colors hover:text-primary' : ''}`}
+      >
+        {article.sourceLabel}
+      </span>
+      <span aria-hidden className="shrink-0 text-secondary/50">·</span>
+      <span className="shrink-0 tabular-nums">{timeLabel}</span>
+      {saved && <BookmarkCheck size={12} strokeWidth={1.8} className="shrink-0 text-accent" aria-label="已收藏" />}
+      {prestored && (
+        <Cloud
+          size={11}
+          strokeWidth={1.4}
+          className="shrink-0 text-secondary"
+          aria-label="已预存，可离线阅读"
+        />
+      )}
+      {renderTranslateBadge()}
+    </span>
+  )
+
+  /* 左图右文的封面槽：4:3、10px 圆角，失败后仍保留占位槽，避免整行塌陷。 */
+  const renderRowCover = () => (
+    <span className="editorial-article-cover relative h-[72px] w-[96px] shrink-0 overflow-hidden rounded-card bg-sunken">
+      <EditorialCoverPlaceholder
+        article={article}
+        read={read}
+        showVideoBadge={false}
+        className="absolute inset-0 h-full w-full"
+      />
+      {cover && (
+        <InkImage
+          src={cover}
+          onFailed={onFailed}
+          collapseOnError
+          className={`relative h-full w-full object-cover transition-opacity duration-300 ${
+            read ? 'opacity-[0.72]' : 'opacity-100'
+          }`}
+        />
+      )}
+      {article.contentType === 'video' && (
+        <span className="absolute bottom-1 right-1 z-10 rounded-full bg-canvas/70 px-1.5 py-0.5 text-label leading-none text-primary">
+          视频
+        </span>
+      )}
+    </span>
+  )
+
+  /* 大卡的 4:3 画幅：与卡片同宽，顶部两角随卡片圆角。 */
+  const renderCardMedia = () => (
+    <span
+      className={`relative block w-full overflow-hidden bg-sunken ${
+        article.contentType === 'video' ? 'aspect-video' : 'aspect-[4/3]'
+      }`}
+    >
+      {cover ? (
+        <InkImage
+          src={cover}
+          onFailed={onFailed}
+          collapseOnError
+          className={`h-full w-full object-cover transition-opacity duration-300 ${read ? 'opacity-[0.76]' : 'opacity-100'}`}
+        />
+      ) : (
+        <EditorialCoverPlaceholder
+          article={article}
+          read={read}
+          className="absolute inset-0 h-full w-full"
+        />
+      )}
+      {article.contentType === 'video' && (
+        <span className="absolute bottom-2 right-2 z-10 rounded-full bg-canvas/70 px-1.5 py-0.5 text-label leading-none text-primary">
+          视频
+        </span>
+      )}
+    </span>
+  )
 
   return (
     <li
@@ -106,345 +204,104 @@ export const ArticleRow = memo(function ArticleRow({
       data-reveal={revealed ? undefined : true}
       data-read={read ? 'true' : 'false'}
       data-variant={variant}
-      className={`editorial-article-item article-row-item relative transition-colors duration-300 ${
-        variant === 'card'
-          ? 'h-full bg-transparent'
-          : variant === 'compact-card'
-            ? 'bg-transparent'
-            : read
-              ? 'bg-ink/30'
-              : 'bg-ink-raised/60 md:bg-transparent'
-      }`}
+      className="editorial-article-item article-row-item relative"
     >
-      {/* 移动端横排布局 (Mobile: < md) */}
+      {/* 单列横排卡片：速闻经典列表、搜索、本地搜索与关注收件箱共用 */}
       {showRow && (
         <button
           type="button"
           onClick={() => onOpen(article)}
-          className={`editorial-article-row group pressable-card relative flex w-full items-center gap-4 px-4 py-3.5 text-left sm:px-5 sm:py-4 ${
+          className={`editorial-article-row group relative flex w-full items-start gap-3 rounded-card bg-raised px-4 py-3 text-left transition-colors active:bg-pressed ${
             variant === 'auto' ? 'md:hidden' : ''
-          } ${
-            read
-              ? 'bg-transparent hover:bg-ink/50'
-              : 'bg-gradient-to-b from-ink-raised/35 to-transparent hover:bg-ink-raised/80'
           }`}
         >
           <span className="min-w-0 flex-1">
-            {/* 顶部信源与时间元数据 */}
+            {renderMeta('mb-1.5')}
             <span
-              className={`editorial-article-meta flex items-center gap-1.5 font-mono text-meta tracking-[0.04em] ${
-                read ? 'text-paper-faint/75' : 'text-paper-faint'
-              }`}
-            >
-              <span
-                role={onSourceClick ? 'button' : undefined}
-                tabIndex={onSourceClick ? 0 : undefined}
-                onClick={
-                  onSourceClick
-                    ? (e) => {
-                        e.stopPropagation()
-                        onSourceClick(article.sourceId)
-                      }
-                    : undefined
-                }
-                className={`${
-                  read ? 'text-paper-faint' : 'text-paper-muted font-[450]'
-                } ${onSourceClick ? 'hover:text-cinnabar transition-colors cursor-pointer' : ''}`}
-              >
-                {article.sourceLabel}
-              </span>
-              <span aria-hidden className="text-paper-faint/45">·</span>
-              <span className="tabular-nums">{timeLabel}</span>
-              {saved && <BookmarkCheck size={11} strokeWidth={1.8} className="text-cinnabar ml-0.5" />}
-              {prestored && (
-                <Cloud
-                  size={11}
-                  strokeWidth={1.35}
-                  className="ml-0.5 text-paper-faint/70"
-                  aria-label="已预存，可离线阅读"
-                />
-              )}
-              {renderTranslateBadge()}
-            </span>
-
-            {/* 文章标题：450~500 挺拔字重，典雅深墨色，消除暴力加粗 */}
-            <span
-              className={`editorial-article-title row-title mt-1.5 line-clamp-2 text-heading leading-[1.5] tracking-[-0.012em] transition-colors ${
-                read
-                  ? 'font-normal text-paper-muted/70'
-                  : 'font-medium text-paper/93 group-hover:text-cinnabar'
+              className={`editorial-article-title row-title line-clamp-3 text-heading leading-[1.45] tracking-[-0.01em] ${
+                read ? 'font-normal text-secondary' : 'font-semibold text-primary'
               }`}
             >
               {activeTitle}
             </span>
-
-            {/* 双语对照模式下的外文原标题 */}
             {isTranslated && displayMode === 'compare' && (
-              <span className="mt-0.5 font-sans text-meta leading-snug text-paper-faint/85 line-clamp-1 italic">
+              <span className="mt-1 block line-clamp-1 text-ui leading-snug text-secondary">
                 {originalDisplayTitle}
               </span>
             )}
-
-            {/* 清洗后的正文摘要：灰度回填至 92%，消除黑度断层 */}
             {displaySummary && (
-              <span
-                className={`editorial-article-summary mt-2 line-clamp-2 text-ui leading-[1.62] ${
-                  read ? 'text-paper-faint/75' : 'text-paper-muted/92'
-                }`}
-              >
+              <span className="editorial-article-summary mt-1.5 line-clamp-2 block text-ui leading-[1.6] text-secondary">
                 {displaySummary}
               </span>
             )}
           </span>
-
-          {/* 缩略图容器：升级为 4:3 比例杂志画幅，配合微倒角与轻柔阴影；原图失败或显式占位时保留编辑艺术封面 */}
-          {showRowCover && (
-            <span className="editorial-article-cover relative h-16 w-[5.35rem] shrink-0 overflow-hidden rounded-[10px] border border-haze/60 bg-ink-deep/25 shadow-[0_2px_8px_rgba(0,0,0,0.04)] sm:h-[4.5rem] sm:w-[6rem]">
-              <EditorialCoverPlaceholder
-                article={article}
-                read={read}
-                showVideoBadge={false}
-                className="absolute inset-0 h-full w-full"
-              />
-              {cover && (
-                <InkImage
-                  src={cover}
-                  onFailed={onFailed}
-                  collapseOnError
-                  className={`relative h-full w-full object-cover transition-all duration-300 ${
-                    read
-                      ? 'opacity-[0.62] grayscale-[0.25] saturate-[0.8] group-active:opacity-85'
-                      : 'opacity-[0.98] group-active:opacity-100'
-                  }`}
-                />
-              )}
-              {article.contentType === 'video' && (
-                <span className="absolute z-10 bottom-1 right-1 rounded bg-canvas/60 px-1 py-0.5 font-body text-label leading-none text-white/90 backdrop-blur-sm">
-                  视频
-                </span>
-              )}
-            </span>
-          )}
+          {showRowCover && renderRowCover()}
         </button>
       )}
 
-      {/* 移动端双栏杂志卡片：首页主信息流使用；窄屏由外层网格退回单列 */}
+      {/* 移动端双栏卡片：速闻首页主信息流 */}
       {showCompactCard && (
         <button
           type="button"
           onClick={() => onOpen(article)}
-          className={`group pressable-card chamfer-surface relative flex w-full flex-col overflow-hidden rounded-[13px] border text-left transition-[transform,background-color,border-color,box-shadow] duration-150 ${
-            read
-              ? 'border-haze/65 bg-ink-raised/30 active:bg-ink-raised/55'
-              : 'border-haze/85 bg-ink-raised/65 active:border-cinnabar/25 active:bg-ink-raised/90'
-          }`}
+          className="editorial-article-card group flex w-full flex-col overflow-hidden rounded-card bg-raised text-left transition-colors active:bg-pressed"
         >
-          {cover ? (
-            <span className={`relative block w-full overflow-hidden border-b border-haze/55 bg-ink-deep/30 ${article.contentType === 'video' ? 'aspect-video' : 'aspect-[4/3]'}`}>
-              <InkImage
-                src={cover}
-                onFailed={onFailed}
-                collapseOnError
-                className={`h-full w-full object-cover transition-[transform,filter,opacity] duration-300 ${
-                  read
-                    ? 'opacity-[0.76] saturate-[0.72] contrast-[0.96]'
-                    : 'opacity-[0.98] group-active:opacity-90'
-                }`}
-              />
-              {article.contentType === 'video' && (
-                <span className="absolute bottom-2 right-2 rounded-full border border-white/12 bg-canvas/55 px-1.5 py-0.5 font-body text-label tracking-[0.08em] text-white/85 backdrop-blur-sm">
-                  视频
-                </span>
-              )}
-            </span>
-          ) : (
-            <EditorialCoverPlaceholder
-              article={article}
-              read={read}
-              className={`relative block w-full overflow-hidden border-b border-haze/55 ${article.contentType === 'video' ? 'aspect-video' : 'aspect-[4/3]'}`}
-            />
-          )}
-
-          <span className="flex min-w-0 flex-1 flex-col p-2.5 sm:p-3">
+          {renderCardMedia()}
+          <span className="flex min-w-0 flex-1 flex-col p-3">
             <span
-              className={`row-title line-clamp-3 text-body leading-[1.42] tracking-[0.005em] transition-colors min-[430px]:text-body ${
-                read ? 'font-normal text-paper-muted/78' : 'font-medium text-paper'
+              className={`row-title line-clamp-3 text-heading leading-[1.42] tracking-[-0.01em] ${
+                read ? 'font-normal text-secondary' : 'font-semibold text-primary'
               }`}
             >
               {activeTitle}
             </span>
-
             {isTranslated && displayMode === 'compare' && (
-              <span className="mt-1 line-clamp-1 font-sans text-label leading-snug text-paper-faint/80 italic">
+              <span className="mt-1 line-clamp-1 text-label leading-snug text-secondary">
                 {originalDisplayTitle}
               </span>
             )}
-
             {displaySummary && (
-              <span
-                className={`mt-1.5 line-clamp-2 text-meta leading-[1.55] min-[430px]:text-meta ${
-                  read ? 'text-paper-faint/75' : 'text-paper-muted/92'
-                }`}
-              >
+              <span className="mt-1.5 line-clamp-2 text-ui leading-[1.55] text-secondary">
                 {displaySummary}
               </span>
             )}
-
-            <span className="mt-2.5 flex min-w-0 items-center gap-1 border-t border-haze/45 pt-2 font-mono text-label leading-none tracking-[0.04em] text-paper-faint min-[430px]:text-label">
-              <span
-                role={onSourceClick ? 'button' : undefined}
-                tabIndex={onSourceClick ? 0 : undefined}
-                onClick={
-                  onSourceClick
-                    ? (e) => {
-                        e.stopPropagation()
-                        onSourceClick(article.sourceId)
-                      }
-                    : undefined
-                }
-                className={`min-w-0 truncate ${
-                  read ? 'text-paper-faint' : 'text-paper-muted'
-                } ${onSourceClick ? 'transition-colors hover:text-cinnabar' : ''}`}
-              >
-                {article.sourceLabel}
-              </span>
-              <span aria-hidden className="shrink-0 text-paper-faint/45">·</span>
-              <span className="shrink-0">{timeLabel}</span>
-              <span className="ml-auto flex shrink-0 items-center gap-1 text-paper-faint/75">
-                {saved && <BookmarkCheck size={11} strokeWidth={1.65} className="text-cinnabar/85" aria-label="已收藏" />}
-                {prestored && <Cloud size={10.5} strokeWidth={1.35} aria-label="已预存，可离线阅读" />}
-                {renderTranslateBadge()}
-              </span>
-            </span>
+            {renderMeta('mt-2 pt-2 border-t border-rule')}
           </span>
         </button>
       )}
 
-      {/* 桌面端/平板端杂志卡片布局 (Desktop & Tablet: >= md) */}
+      {/* 桌面 / 平板网格卡片 */}
       {showCard && (
         <button
           type="button"
           onClick={() => onOpen(article)}
-          className={`editorial-story-tile group pressable-card chamfer-surface relative h-full w-full flex-col justify-between rounded-xl border p-5 text-left transition-all duration-300 ${
+          className={`editorial-story-tile group h-full w-full flex-col overflow-hidden rounded-card bg-raised text-left transition-colors active:bg-pressed ${
             variant === 'auto' ? 'hidden md:flex' : 'flex'
-          } ${
-            read
-              ? 'border-haze/60 bg-ink/40 hover:border-haze hover:bg-ink-raised/40'
-              : 'border-haze bg-ink-raised/60 hover:-translate-y-0.5 hover:border-paper-faint/35 hover:bg-ink-raised hover:shadow-md'
           }`}
         >
-          <div className="w-full">
-            {/* 大图展示 (如果有图)，无图时展示形式化编辑封面以维持网格对齐 */}
-            {cover ? (
-              <div className="editorial-card-media relative mb-3.5 overflow-hidden rounded-lg bg-ink border border-haze/60">
-                <InkImage
-                  src={cover}
-                  onFailed={onFailed}
-                  collapseOnError
-                  className={`${article.contentType === 'video' ? 'aspect-video h-auto' : 'h-38'} w-full object-cover transition-all duration-500 group-hover:scale-105 ${
-                    read
-                      ? 'opacity-70 grayscale-[0.2] saturate-[0.8]'
-                      : 'opacity-95 group-hover:opacity-100'
-                  }`}
-                />
-                {article.contentType === 'video' && (
-                  <span className="absolute bottom-2 right-2 rounded-full border border-white/12 bg-canvas/55 px-1.5 py-0.5 font-body text-label tracking-[0.08em] text-white/85 backdrop-blur-sm">
-                    视频
-                  </span>
-                )}
-              </div>
-            ) : (
-              <div className="editorial-card-media relative mb-3.5 overflow-hidden rounded-lg border border-haze/60">
-                <EditorialCoverPlaceholder
-                  article={article}
-                  read={read}
-                  className={`${article.contentType === 'video' ? 'aspect-video h-auto' : 'h-38'} w-full`}
-                />
-              </div>
-            )}
-
-            {/* 信源与时间 */}
-            <div className="flex items-center justify-between gap-2 font-mono text-label tracking-[0.1em] text-paper-faint">
-              <div className="flex items-center gap-1.5 min-w-0">
-                {!read && (
-                  <span
-                    className="h-1.5 w-1.5 rounded-full bg-cinnabar/90 shrink-0"
-                    aria-hidden
-                  />
-                )}
-                <span
-                  role={onSourceClick ? 'button' : undefined}
-                  tabIndex={onSourceClick ? 0 : undefined}
-                  onClick={
-                    onSourceClick
-                      ? (e) => {
-                          e.stopPropagation()
-                          onSourceClick(article.sourceId)
-                        }
-                      : undefined
-                  }
-                  className={`truncate ${
-                    read ? 'text-paper-faint' : 'text-paper-muted font-medium'
-                  } ${onSourceClick ? 'hover:text-cinnabar transition-colors cursor-pointer' : ''}`}
-                >
-                  {article.sourceLabel}
-                </span>
-                {renderTranslateBadge()}
-              </div>
-              <div className="flex items-center gap-1.5 shrink-0">
-                <span>{timeLabel}</span>
-                {saved && <BookmarkCheck size={12} strokeWidth={1.8} className="text-cinnabar" />}
-                {prestored && (
-                  <Cloud
-                    size={11}
-                    strokeWidth={1.35}
-                    className="text-paper-faint/70"
-                    aria-label="已预存，可离线阅读"
-                  />
-                )}
-              </div>
-            </div>
-
-            {/* 文章标题 */}
-            <h2
-              className={`editorial-card-title row-title mt-2 line-clamp-3 text-heading xl:text-heading leading-[1.42] tracking-[0.005em] transition-colors duration-200 ${
-                read
-                  ? 'font-normal text-paper-muted/80'
-                  : 'font-medium text-paper group-hover:text-cinnabar'
+          {renderCardMedia()}
+          <span className="flex w-full flex-1 flex-col p-4">
+            {renderMeta()}
+            <span
+              className={`editorial-card-title row-title mt-2 line-clamp-3 text-heading leading-[1.42] tracking-[-0.01em] ${
+                read ? 'font-normal text-secondary' : 'font-semibold text-primary'
               }`}
             >
               {activeTitle}
-            </h2>
-
-            {/* 双语对照模式下的外文原标题 */}
-            {isTranslated && displayMode === 'compare' && (
-              <p className="mt-1 font-sans text-meta leading-snug text-paper-faint/85 line-clamp-1 italic">
-                {originalDisplayTitle}
-              </p>
-            )}
-
-            {/* 摘要导读 */}
-            {displaySummary && (
-              <p
-                className={`editorial-card-summary mt-2 line-clamp-3 text-meta leading-[1.65] ${
-                  read ? 'text-paper-faint/80' : 'text-paper-muted'
-                }`}
-              >
-                {displaySummary}
-              </p>
-            )}
-          </div>
-
-          {/* 卡片底栏提示 */}
-          <div className="editorial-card-footer mt-4 flex items-center justify-between pt-3 border-t border-haze/50 font-mono text-label text-paper-faint">
-            <span>{read ? '已读 · 点击重温' : '点击阅读全文'}</span>
-            <span className="text-paper-muted group-hover:text-cinnabar group-hover:translate-x-0.5 transition-all">
-              →
             </span>
-          </div>
+            {isTranslated && displayMode === 'compare' && (
+              <span className="mt-1 line-clamp-1 text-label leading-snug text-secondary">
+                {originalDisplayTitle}
+              </span>
+            )}
+            {displaySummary && (
+              <span className="editorial-card-summary mt-2 line-clamp-3 text-ui leading-[1.6] text-secondary">
+                {displaySummary}
+              </span>
+            )}
+          </span>
         </button>
       )}
     </li>
   )
 })
-

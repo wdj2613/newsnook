@@ -1,5 +1,6 @@
 import { loadAppUpdatePrefs, saveAppUpdatePrefs } from '../../lib/storage'
 
+import { APP_CHANNEL } from './channel'
 import { SNOOZE_MS } from './gate'
 import { releaseTrackForVersion } from './semver'
 import type { AppUpdatePrefs, UpdateTrack, UpdateTrackPrefs } from './types'
@@ -73,7 +74,8 @@ export function loadAppUpdatePrefsNormalized(): AppUpdatePrefs {
 
 export function getUpdateTrackPrefs(
   prefs: AppUpdatePrefs,
-  track: UpdateTrack = prefs.track,
+  // 运行时真相是安装包构建渠道；旧 prefs.track 仅保留读取容错。
+  track: UpdateTrack = APP_CHANNEL,
 ): UpdateTrackPrefs {
   return prefs.tracks[track]
 }
@@ -83,7 +85,7 @@ function persist(next: AppUpdatePrefs): AppUpdatePrefs {
   return next
 }
 
-function patchTrack(track: UpdateTrack, patch: Partial<UpdateTrackPrefs>): AppUpdatePrefs {
+function patchTrack(track: UpdateTrack = APP_CHANNEL, patch: Partial<UpdateTrackPrefs> = {}): AppUpdatePrefs {
   const current = loadAppUpdatePrefsNormalized()
   return persist({
     ...current,
@@ -94,35 +96,25 @@ function patchTrack(track: UpdateTrack, patch: Partial<UpdateTrackPrefs>): AppUp
   })
 }
 
-export function saveUpdateTrack(track: UpdateTrack): AppUpdatePrefs {
-  const current = loadAppUpdatePrefsNormalized()
-  if (current.track === track) return current
-  return persist({ ...current, track })
-}
-
 export function saveSkippedVersion(version: string, track?: UpdateTrack): AppUpdatePrefs {
-  const current = loadAppUpdatePrefsNormalized()
-  const targetTrack = track ?? current.track
+  const targetTrack = track ?? APP_CHANNEL
   const safeVersion = releaseTrackForVersion(version) === targetTrack ? version : undefined
   return patchTrack(targetTrack, { skippedVersion: safeVersion })
 }
 
 export function saveSnooze(now: number, track?: UpdateTrack): AppUpdatePrefs {
-  const current = loadAppUpdatePrefsNormalized()
-  return patchTrack(track ?? current.track, { snoozeUntil: now + SNOOZE_MS })
+  return patchTrack(track ?? APP_CHANNEL, { snoozeUntil: now + SNOOZE_MS })
 }
 
 export function touchLastCheck(now: number, track?: UpdateTrack): AppUpdatePrefs {
-  const current = loadAppUpdatePrefsNormalized()
-  return patchTrack(track ?? current.track, { lastCheckAt: now })
+  return patchTrack(track ?? APP_CHANNEL, { lastCheckAt: now })
 }
 
 export function saveAvailableVersion(
   version: string | undefined,
   track?: UpdateTrack,
 ): AppUpdatePrefs {
-  const current = loadAppUpdatePrefsNormalized()
-  const targetTrack = track ?? current.track
+  const targetTrack = track ?? APP_CHANNEL
   const safeVersion =
     version && releaseTrackForVersion(version) === targetTrack ? version : undefined
   return patchTrack(targetTrack, { availableVersion: safeVersion })

@@ -1,6 +1,7 @@
 import { toBlob } from 'html-to-image'
 
 import { ensureShareFonts, waitForShareFontsPaint } from './fonts'
+import { DEFAULT_ACCENT, isAccentId, type AccentId } from '../theme'
 import { warmupSpeedReadShareAssets } from './assets'
 import cardCss from './card.css?inline'
 import { buildCardHtml } from './buildCardHtml'
@@ -51,13 +52,20 @@ function createCaptureHost(html: string): HTMLDivElement {
   return host
 }
 
+/** 分享图取当前文档的强调色（与 BrandLogo / favicon 同一个 data-accent） */
+function currentAccent(): AccentId {
+  if (typeof document === 'undefined') return DEFAULT_ACCENT
+  const value = document.documentElement.dataset.accent
+  return isAccentId(value) ? value : DEFAULT_ACCENT
+}
+
 export async function renderSpeedReadImageBlob(
   input: SpeedReadImageInput,
   style: SpeedReadShareStyle = loadSpeedReadShareStyle(),
 ): Promise<Blob> {
   await warmupSpeedReadShareAssets()
 
-  const html = buildCardHtml(input, style)
+  const html = buildCardHtml(input, style, currentAccent())
   const host = createCaptureHost(html)
 
   try {

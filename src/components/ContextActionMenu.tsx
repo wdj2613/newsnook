@@ -118,7 +118,7 @@ export function ContextActionMenu({
         role="menu"
         aria-label={`${title}操作菜单`}
         onKeyDown={moveFocus}
-        className="context-action-menu fixed w-[220px] overflow-hidden rounded-xl border border-haze/90 bg-ink-raised/98 p-1.5 text-paper shadow-[0_18px_48px_-18px_rgba(0,0,0,0.72),0_2px_10px_rgba(0,0,0,0.28)]"
+        className="context-action-menu fixed w-[220px] overflow-hidden rounded-card border border-rule/90 bg-raised/98 p-1.5 text-primary shadow-[0_18px_48px_-18px_rgba(0,0,0,0.72),0_2px_10px_rgba(0,0,0,0.28)]"
         style={{
           left: position?.left ?? anchor.x,
           top: position?.top ?? anchor.y,
@@ -128,10 +128,10 @@ export function ContextActionMenu({
             : undefined,
         }}
       >
-        <div className="border-b border-haze/70 px-2.5 py-2">
-          <p className="truncate whitespace-nowrap text-meta font-medium text-paper">{title}</p>
+        <div className="border-b border-rule/70 px-2.5 py-2">
+          <p className="truncate whitespace-nowrap text-meta font-normal text-primary">{title}</p>
           {caption && (
-            <p className="mt-0.5 truncate whitespace-nowrap font-mono text-label tracking-wide text-paper-faint">
+            <p className="mt-0.5 truncate whitespace-nowrap font-mono text-label tracking-wide text-secondary">
               {caption}
             </p>
           )}
@@ -146,18 +146,18 @@ export function ContextActionMenu({
                 onSelect()
                 onClose()
               }}
-              className={`flex min-h-10 w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-left text-meta outline-none transition-colors focus-visible:bg-paper/10 ${
+              className={`flex min-h-10 w-full items-center gap-2.5 rounded-control px-2.5 py-2 text-left text-meta outline-none transition-colors focus-visible:bg-primary/10 ${
                 tone === 'danger'
-                  ? 'text-cinnabar-soft hover:bg-cinnabar/12 active:bg-cinnabar/18'
+                  ? 'text-danger hover:bg-primary/8 active:bg-primary/12'
                   : tone === 'accent'
-                    ? 'text-paper hover:bg-paper/8 active:bg-paper/12'
-                    : 'text-paper-muted hover:bg-paper/8 hover:text-paper active:bg-paper/12'
+                    ? 'text-primary hover:bg-primary/8 active:bg-primary/12'
+                    : 'text-secondary hover:bg-primary/8 hover:text-primary active:bg-primary/12'
               }`}
             >
               <Icon
                 size={15.5}
                 strokeWidth={1.7}
-                className={tone === 'accent' ? 'text-cinnabar-soft' : undefined}
+                className={tone === 'accent' ? 'text-accent-strong' : undefined}
               />
               <span className="min-w-0 flex-1 truncate whitespace-nowrap">{label}</span>
             </button>

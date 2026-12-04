@@ -74,7 +74,7 @@ try {
             cardOverflowY: cardStyle.overflowY,
             bodyOverflowY: getComputedStyle(body).overflowY,
             bodyScrolls: body.scrollHeight > body.clientHeight,
-            dangerClass: card.querySelector('.history-archive-sheet-danger') !== null,
+            dangerClass: card.querySelector('.ui-btn--danger') !== null,
             confirmBackground: getComputedStyle([...card.querySelectorAll('button')].at(-1)).backgroundColor,
           }
         })
@@ -120,7 +120,7 @@ try {
     assert.ok(sample.bodyScrolls, `${label}: 长文案必须在正文区产生内部滚动，而不是把卡片撑高`)
 
     // danger 由属性驱动：确认钮确实挂上强调色类，且取到的是主题强调色而非透明。
-    assert.equal(sample.dangerClass, true, `${label}: danger 必须驱动确认钮的强调色类名`)
+    assert.equal(sample.dangerClass, true, `${label}: danger 必须驱动危险按钮类名`)
     assert.notEqual(sample.confirmBackground, 'rgba(0, 0, 0, 0)', `${label}: 危险确认钮的背景不得是透明`)
   }
 

@@ -10,7 +10,7 @@ import { parseHTML } from 'linkedom'
 import type { Article } from '../src/lib/types'
 import type { FavoriteEntry } from '../src/features/favorites/store'
 
-const { window } = parseHTML('<html data-theme="light" data-scheme="ink"><body><div id="root"></div></body></html>')
+const { window } = parseHTML('<html data-theme="light" data-accent="green"><body><div id="root"></div></body></html>')
 Object.assign(globalThis, {
   window, document: window.document, Node: window.Node, Element: window.Element,
   HTMLElement: window.HTMLElement, MutationObserver: window.MutationObserver,
@@ -130,7 +130,7 @@ try {
   await click('.history-archive-open')
   assert.equal(opened, 'a', '点击条目应打开对应文章')
   await click('.history-entry-more')
-  const sheetButtons = [...window.document.querySelectorAll('.history-archive-sheet-danger')]
+  const sheetButtons = [...window.document.querySelectorAll('.ui-btn--danger')]
   assert.ok(sheetButtons.length > 0, '单条移除需要二次确认')
   await act(async () => sheetButtons[0].dispatchEvent(new window.Event('click', { bubbles: true })))
   assert.deepEqual(removed, ['a'], '确认后取消收藏对应条目')
@@ -143,7 +143,7 @@ try {
   assert.match(clearEntry[0].textContent!, /清空收藏/)
   await click('.titlebar-more-menu button')
   assert.equal(window.document.querySelector('.titlebar-more-menu'), null, '点中菜单项后菜单收起')
-  const clearButtons = [...window.document.querySelectorAll('.history-archive-sheet-danger')]
+  const clearButtons = [...window.document.querySelectorAll('.ui-btn--danger')]
   await act(async () => clearButtons[0].dispatchEvent(new window.Event('click', { bubbles: true })))
   assert.equal(cleared, 1, '清空收藏需要确认后才执行')
 

@@ -264,7 +264,7 @@ try {
     onPrivateClear: () => {privateClears++},
   }
   await act(async () => root.render(<BrowserPlacesPanel key="private-bookmarks" {...privateProps} />))
-  const secretTitle = () => window.document.querySelector('section[aria-label="书签"] h2 button') as HTMLButtonElement | null
+  const secretTitle = () => window.document.querySelector('section[aria-label="书签"] .titlebar-title button') as HTMLButtonElement | null
   assert.ok(secretTitle(), 'only private-mode bookmark headings accept the hidden tap gesture')
   assert.ok(window.document.body.textContent?.includes('构建可读的网页'), 'normal bookmarks remain visible in private mode')
   assert.ok(!window.document.body.textContent?.includes('私密收藏'), 'private item title is never visible before unlock')
@@ -311,7 +311,7 @@ try {
   assert.ok(window.document.body.textContent?.includes('暂无书签'))
 
   await act(async () => root.render(<BrowserTabsPanel tabs={tabs} {...tabProps} />))
-  assert.equal(window.document.querySelector('h2')?.textContent, '标签页')
+  assert.equal(window.document.querySelector('.titlebar-title')?.textContent, '标签页')
   assert.equal(window.document.querySelectorAll('button[aria-current="page"]').length, 1)
   assert.ok(window.document.body.textContent?.includes('developer.mozilla.org'))
   await click(button('打开标签页：设计记录'))

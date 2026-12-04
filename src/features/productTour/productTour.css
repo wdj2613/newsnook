@@ -1,13 +1,12 @@
 /*
- * driver.js 弹层主题化：颜色全部取自 --tone-* 语义 token，
- * 自动跟随 data-theme（明暗）与 data-scheme（墨问 / 天青 / 现代优雅 / 自定义）。
+ * driver.js 弹层主题化：颜色全部取自语义令牌，自动跟随 data-theme（明暗）与 data-accent（强调色）。
  * 结构类名来自 driver.js 官方样式（dist/driver.css），仅做覆盖不改结构。
  */
 
 .driver-popover.newsnook-tour {
-  background-color: var(--tone-ink-raised);
-  color: var(--tone-paper);
-  border: 1px solid var(--tone-haze);
+  background-color: var(--surface-raised);
+  color: var(--text-primary);
+  border: 1px solid var(--rule);
   border-radius: 16px;
   min-width: min(258px, calc(100vw - 28px));
   max-width: min(320px, calc(100vw - 28px));
@@ -19,17 +18,17 @@
 .newsnook-tour .driver-popover-title {
   font-family: var(--font-display, serif);
   font-size: 16.0px;
-  font-weight: 500;
+  font-weight: 400;
   line-height: 1.45;
-  color: var(--tone-paper);
+  color: var(--text-primary);
 }
 
 .newsnook-tour .driver-popover-description {
   max-height: max(60px, calc(100dvh - 200px));
   overflow-y: auto;
-  font-size: 14.0px;
+  font-size: 13.0px;
   line-height: 1.8;
-  color: var(--tone-paper-muted);
+  color: var(--text-secondary);
 }
 
 .newsnook-tour .driver-popover-title[style*='block'] + .driver-popover-description {
@@ -40,19 +39,19 @@
   width: 36px;
   height: 34px;
   font-size: 16.0px;
-  color: var(--tone-paper-faint);
+  color: var(--text-secondary);
 }
 
 .newsnook-tour .driver-popover-close-btn:hover,
 .newsnook-tour .driver-popover-close-btn:focus {
-  color: var(--tone-paper);
+  color: var(--text-primary);
 }
 
 .newsnook-tour .driver-popover-progress-text {
   font-family: var(--font-mono, monospace);
-  font-size: 10.5px;
+  font-size: 11.0px;
   letter-spacing: 0.16em;
-  color: var(--tone-paper-faint);
+  color: var(--text-secondary);
 }
 
 .newsnook-tour .driver-popover-footer {
@@ -66,12 +65,12 @@
 
 .newsnook-tour .driver-popover-footer-btn {
   border-radius: 9999px;
-  border: 1px solid var(--tone-haze);
+  border: 1px solid var(--rule);
   background-color: transparent;
-  color: var(--tone-paper-muted);
+  color: var(--text-secondary);
   padding: 6px 14px;
   font-family: var(--font-mono, monospace);
-  font-size: 12.0px;
+  font-size: 13.0px;
   line-height: 1.4;
   transition:
     color 0.2s,
@@ -81,23 +80,23 @@
 
 .newsnook-tour .driver-popover-footer-btn:hover,
 .newsnook-tour .driver-popover-footer-btn:focus {
-  background-color: rgb(var(--tone-paper-rgb) / 0.06);
-  color: var(--tone-paper);
+  background-color: rgb(var(--text-primary-rgb) / 0.06);
+  color: var(--text-primary);
 }
 
 /* 下一步 / 开始使用：朱砂点睛，与应用内主按钮语气一致 */
 .newsnook-tour .driver-popover-next-btn {
-  border-color: rgb(var(--tone-cinnabar-rgb) / 0.5);
-  background-color: rgb(var(--tone-cinnabar-rgb) / 0.12);
-  color: var(--tone-cinnabar-soft);
-  font-weight: 500;
+  border-color: rgb(var(--accent-rgb) / 0.5);
+  background-color: rgb(var(--accent-rgb) / 0.12);
+  color: var(--text-primary);
+  font-weight: 600;
 }
 
 .newsnook-tour .driver-popover-next-btn:hover,
 .newsnook-tour .driver-popover-next-btn:focus {
-  border-color: rgb(var(--tone-cinnabar-rgb) / 0.72);
-  background-color: rgb(var(--tone-cinnabar-rgb) / 0.18);
-  color: var(--tone-cinnabar);
+  border-color: rgb(var(--accent-rgb) / 0.72);
+  background-color: rgb(var(--accent-rgb) / 0.18);
+  color: var(--text-primary);
 }
 
 /*
@@ -105,19 +104,19 @@
  * 不能整体覆盖 border-color，否则会盖掉透明侧。
  */
 .newsnook-tour .driver-popover-arrow-side-left {
-  border-left-color: var(--tone-ink-raised);
+  border-left-color: var(--surface-raised);
 }
 
 .newsnook-tour .driver-popover-arrow-side-right {
-  border-right-color: var(--tone-ink-raised);
+  border-right-color: var(--surface-raised);
 }
 
 .newsnook-tour .driver-popover-arrow-side-top {
-  border-top-color: var(--tone-ink-raised);
+  border-top-color: var(--surface-raised);
 }
 
 .newsnook-tour .driver-popover-arrow-side-bottom {
-  border-bottom-color: var(--tone-ink-raised);
+  border-bottom-color: var(--surface-raised);
 }
 
 /* 系统减弱动效时，即使 driver 处于 fade 模式也不再播放透明度动画 */

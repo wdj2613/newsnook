@@ -199,12 +199,12 @@ export function ReaderScrollIndicator({ targetRef }: Props) {
     >
       <span
         aria-hidden
-        className="pointer-events-none absolute inset-y-0 left-1/2 w-px -translate-x-1/2 rounded-full bg-paper/10"
+        className="pointer-events-none absolute inset-y-0 left-1/2 w-px -translate-x-1/2 rounded-full bg-primary/10"
       />
       <span
         aria-hidden
         className={`pointer-events-none absolute left-1/2 w-[3px] -translate-x-1/2 rounded-full transition-[width,background-color] duration-150 ${
-          dragging ? 'bg-cinnabar-soft' : 'bg-paper-faint/70 group-hover:w-1 group-hover:bg-cinnabar-soft'
+          dragging ? 'bg-accent-strong' : 'bg-secondary/70 group-hover:w-1 group-hover:bg-accent-strong'
         }`}
         style={{
           height: `${metrics.thumbHeight}px`,

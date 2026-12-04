@@ -18,7 +18,8 @@ import {
   hydrateNativeStorage,
   loadPreferences,
 } from './lib/storage'
-import { applyTheme, applyThemeScheme, themeSurface } from './lib/theme'
+import { installAccentFavicon } from './lib/brandFavicon'
+import { applyAccent, applyTheme, themeSurface } from './lib/theme'
 import { normalizePreferences } from './sources/preferences'
 
 
@@ -40,7 +41,9 @@ async function bootstrap(): Promise<void> {
   bootMark('secrets-done')
 
   const prefs = normalizePreferences(loadPreferences())
-  applyThemeScheme(prefs.scheme, { custom: prefs.customScheme })
+  applyAccent(prefs.accent)
+  // B-4：首屏应用一次标签图标，之后由 MutationObserver 跟随 data-accent（幂等）
+  installAccentFavicon()
   applyTheme(prefs.theme)
   // The Android launch theme already owns white splash system bars. Calling
   // SystemBars here crosses the native bridge, forces dark icons in the wrong
@@ -66,11 +69,11 @@ function clearBootSplashShell(): void {
 async function endSplashBoot(): Promise<void> {
   delete document.documentElement.dataset.boot
   const prefs = normalizePreferences(loadPreferences())
-  applyThemeScheme(prefs.scheme, { custom: prefs.customScheme })
+  applyAccent(prefs.accent)
   const theme = applyTheme(prefs.theme)
   document
     .querySelector<HTMLMetaElement>('meta[name="theme-color"]')
-    ?.setAttribute('content', themeSurface(prefs.scheme, theme))
+    ?.setAttribute('content', themeSurface(theme))
   await applyNativeChrome(theme)
 }
 

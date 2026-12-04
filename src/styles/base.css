@@ -40,7 +40,7 @@
   --font-reader-serif: 'Noto Serif SC', 'Songti SC', 'SimSun', serif;
   --font-reader-system: system-ui, 'PingFang SC', 'Microsoft YaHei', sans-serif;
 
-  --reader-font-size: 15.0px;
+  --reader-font-size: 16.0px;
   --reader-line-height: 1.9;
   --reader-paragraph-gap: 1.1em;
   --reader-font-family: var(--font-reader-sans);
@@ -57,8 +57,8 @@
 
   body {
     margin: 0;
-    background: var(--color-ink-deep);
-    color: var(--color-paper);
+    background: var(--surface-sunken);
+    color: var(--text-primary);
     font-family: var(--font-body);
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
@@ -90,7 +90,7 @@
   }
 
   /*
-   * Instrument Serif 只有 400：标题用 font-medium 时禁止伪粗拉丁，
+   * Instrument Serif 只有 400：标题用 font-normal 时禁止伪粗拉丁，
    * 避免发糊；中文仍走 Noto Serif SC 的真实 500。
    */
   .font-display {
@@ -107,13 +107,13 @@
   }
 
   :focus-visible {
-    outline: 2px solid var(--color-cinnabar);
+    outline: 2px solid var(--color-accent);
     outline-offset: 2px;
   }
 
   ::selection {
-    background: color-mix(in oklab, var(--color-cinnabar) 26%, transparent);
-    color: var(--color-paper);
+    background: color-mix(in oklab, var(--color-accent) 26%, transparent);
+    color: var(--text-primary);
   }
 }
 

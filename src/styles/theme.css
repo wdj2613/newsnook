@@ -1,614 +1,321 @@
 /*
- * 语义色在这里声明一层间接引用：ink 系是承托面，paper 系是落在其上的字。
- * 真正的色值放在下方 --tone-* 里按主题切换，因此 bg-ink / text-paper 等类
- * 无需区分明暗，任何子树也能通过 data-theme 局部改写。
+ * 设计令牌：一套固定中性色 + 5 种可选强调色 + 固定危险色。
  *
- * 页面只允许使用语义层（--surface-* / --rule* / --text-* / --accent-*），
- * 实现细节与唯一取值见 docs/design-system.md。
+ * 页面只使用语义层（--surface-* / --rule / --text-* / --accent* / --danger），
+ * 色值唯一来源是本文件；规范见 docs/design-system.md。
  *
- * 注意：@theme 里的 --color-* 会在 :root 上被算成具体色并向下继承。
- * 子树若只改 --tone-*，text-paper 等仍会拿到祖先已解析的旧色（昼读下播放器控件变墨色）。
- * 因此每个 [data-theme] 必须同步重绑 --color-* → 当前 --tone-*。
+ * 说明：@theme 里的 --color-* 会在 :root 上被算成具体色并向下继承。子树若只改
+ * --surface-* / --accent，bg-canvas、text-primary 等工具类仍会拿到祖先已解析的旧色
+ * （昼读下播放器控件变墨色）。因此每个 [data-theme] / [data-accent] 块必须同步
+ * 重绑 --color-* → 当前语义令牌。
  */
 @theme {
-  --color-ink: var(--tone-ink);
-  --color-ink-raised: var(--tone-ink-raised);
-  --color-ink-deep: var(--tone-ink-deep);
-  --color-paper: var(--tone-paper);
-  --color-paper-muted: var(--tone-paper-muted);
-  --color-paper-faint: var(--tone-paper-faint);
-  --color-cinnabar: var(--tone-cinnabar);
-  --color-cinnabar-soft: var(--tone-cinnabar-soft);
-  --color-haze: var(--tone-haze);
+  /* 语义色：页面与组件只从这里取色 */
+  --color-canvas: var(--surface-canvas);
+  --color-raised: var(--surface-raised);
+  --color-sunken: var(--surface-sunken);
+  --color-rule: var(--rule);
+  --color-primary: var(--text-primary);
+  --color-secondary: var(--text-secondary);
+  --color-accent: var(--accent);
+  --color-accent-strong: var(--accent-strong);
+  --color-accent-on: var(--accent-on);
+  --color-accent-wash: var(--accent-wash);
+  --color-accent-border: var(--accent-border);
+  --color-danger: var(--danger);
+  --color-scrim: var(--scrim);
+  --color-pressed: var(--pressed-surface);
 
-  /* 语义面色：与 --tone-* 解耦的唯一入口，见 docs/design-system.md */
-  --color-canvas: var(--tone-ink);
-  --color-raised: var(--tone-ink-raised);
-  --color-sunken: var(--tone-ink-deep);
-  --color-rule: var(--tone-haze);
-
-  --font-display: 'Instrument Serif', 'Noto Serif SC', 'Songti SC', serif;
+  /* 界面只用一种系统无衬线；--font-display 保留为同一字族的别名 */
+  --font-display: 'Noto Sans SC', 'PingFang SC', system-ui, sans-serif;
   --font-body: 'Noto Sans SC', 'PingFang SC', system-ui, sans-serif;
   --font-mono: 'JetBrains Mono', 'SFMono-Regular', ui-monospace, monospace;
 
   --ease-ink: cubic-bezier(0.22, 1, 0.36, 1);
+
+  /* 字号四档：标题 / 主要 / 次要 / 微型 */
+  --text-title: 20px;
+  --text-heading: 16px;
+  --text-body: 16px;
+  --text-ui: 13px;
+  --text-meta: 13px;
+  --text-label: 11px;
+
+  /* 圆角三档：卡片 12 / 弹窗 16 / 控件与按钮 */
+  --radius-card: 12px;
+  --radius-dialog: 16px;
+  --radius-control: 12px;
+  --radius-control-sm: 6px;
+  --radius-pill: 999px;
 }
 
 /*
- * 字号只有六档，全部整数 px：text-title / text-heading / text-body / text-ui / text-meta / text-label。
- * 页面不得再写 text-[13px] 这类任意值（scripts/design-token-audit.test.ts 会拦）。
- *
- * 只固定字号，不强加 line-height / font-weight：行高与字重继续由组件按场景显式写
- * （leading-*、font-*），否则批量替换会覆盖掉阅读器的精细排版。
- * 阅读正文的 --reader-font-size 是独立体系，不属于这六档。
+ * 浅色（默认）：灰画布 + 白卡。根节点与 [data-theme='light'] 共用同一组值，
+ * 便于图片查看器等子树局部强制浅色。
  */
-@theme {
-  --text-title: 22px;
-  --text-heading: 16px;
-  --text-body: 15px;
-  --text-ui: 14px;
-  --text-meta: 12px;
-  --text-label: 10.5px;
-}
-
-/* 语义层：颜色只从这里被页面使用。--surface-* / --rule* / --text-* / --accent-* / --scrim */
 :root,
-[data-theme] {
-  --surface-canvas: var(--tone-ink);
-  --surface-raised: var(--tone-ink-raised);
-  --surface-sunken: var(--tone-ink-deep);
-  --surface-overlay: var(--tone-ink-raised);
+[data-theme='light'] {
+  color-scheme: light;
 
-  /* bg-canvas/60 这类透明度语法在构建期会被降级成 rgb(var(--tone-<name>-rgb) / α)，
-     所以语义色必须同时提供 RGB 三元组，否则整条声明失效。 */
-  --tone-canvas-rgb: var(--tone-ink-rgb);
-  --tone-raised-rgb: var(--tone-ink-raised-rgb);
-  --tone-sunken-rgb: var(--tone-ink-deep-rgb);
-  --tone-rule-rgb: var(--tone-paper-rgb);
+  --surface-canvas: #f2f1f6;
+  --surface-canvas-rgb: 242 241 246;
+  --surface-raised: #ffffff;
+  --surface-raised-rgb: 255 255 255;
+  --surface-sunken: #f2f1f6;
+  --surface-sunken-rgb: 242 241 246;
+  --surface-overlay: var(--surface-raised);
 
-  --rule: var(--tone-haze);
-  --rule-strong: rgb(var(--tone-paper-rgb) / 0.18);
+  --rule: #efeff2;
+  --rule-rgb: 239 239 242;
+  --rule-strong: #e2e2e8;
 
-  --text-primary: var(--tone-paper);
-  --text-secondary: var(--tone-paper-muted);
-  --text-tertiary: var(--tone-paper-faint);
+  --text-primary: #1a1a1a;
+  --text-primary-rgb: 26 26 26;
+  --text-secondary: #6e6e73;
+  --text-secondary-rgb: 110 110 115;
 
-  --accent: var(--tone-cinnabar);
-  --accent-2: var(--tone-cinnabar-soft);
-  --accent-border: rgb(var(--tone-cinnabar-rgb) / 0.3);
-  --accent-wash: rgb(var(--tone-cinnabar-rgb) / 0.12);
-  --accent-on: var(--tone-ink);
+  --accent: #0b9e58;
+  --accent-rgb: 11 158 88;
+  --accent-strong: #08804a;
+  --accent-strong-rgb: 8 128 74;
+  --accent-on: #ffffff;
+  --accent-wash: rgb(var(--accent-rgb) / 0.1);
+  --accent-border: rgb(var(--accent-rgb) / 0.3);
 
-  --scrim: rgb(var(--tone-ink-rgb) / 0.6);
+  --danger: #c6281c;
+  --danger-rgb: 198 40 28;
+
+  --hover-surface: rgb(0 0 0 / 0.04);
+  --pressed-surface: rgb(0 0 0 / 0.06);
+  --scrim: rgb(0 0 0 / 0.4);
   /* 视频/图片信箱黑：媒体区域不属于主题画布，全 App 只用这一个值 */
   --media-letterbox: #0c0d10;
   /* 状态色：唯一允许的非主题信号色（播放器充电中），不做通用成功色使用 */
   --status-positive: #4ade80;
-  --hover-surface: rgb(var(--tone-paper-rgb) / 0.06);
-  --pressed-surface: rgb(var(--tone-paper-rgb) / 0.1);
+
+  /* 头条图上的压底渐变与浮层阴影 */
+  --lead-veil: rgb(255 255 255 / 0.86);
+  --shadow-lift: 0 12px 32px -18px rgb(0 0 0 / 0.18);
+  /* 已隐藏项的弱化：深底压暗，浅底靠降对比 */
+  --dim-hidden: contrast(0.78) saturate(0.5);
+  --grain-opacity: 0;
+  --grain-blend: normal;
+
+  /* 兼容别名 */
+  --color-canvas: var(--surface-canvas);
+  --color-raised: var(--surface-raised);
+  --color-sunken: var(--surface-sunken);
+  --color-rule: var(--rule);
+  --color-primary: var(--text-primary);
+  --color-secondary: var(--text-secondary);
+  --color-accent: var(--accent);
+  --color-accent-strong: var(--accent-strong);
+  --color-accent-on: var(--accent-on);
+  --color-accent-wash: var(--accent-wash);
+  --color-accent-border: var(--accent-border);
+  --color-danger: var(--danger);
+  --color-pressed: var(--pressed-surface);
 }
 
-/* 夜读（默认）：冷墨底 + 暖纸字 */
-:root,
+/* 深色：黑画布 + 深灰卡（#000 / #1C1C1E / #2C2C2E） */
 [data-theme='dark'] {
   color-scheme: dark;
 
-  --tone-paper-rgb: 234 228 216;
-  --tone-ink-rgb: 14 15 18;
-  --tone-ink-raised-rgb: 22 24 29;
-  --tone-ink-deep-rgb: 8 9 11;
-  --tone-paper-muted-rgb: 168 161 148;
-  --tone-paper-faint-rgb: 134 128 117;
-  --tone-cinnabar-rgb: 207 133 151;
-  --tone-cinnabar-soft-rgb: 224 165 179;
+  --surface-canvas: #000000;
+  --surface-canvas-rgb: 0 0 0;
+  --surface-raised: #1c1c1e;
+  --surface-raised-rgb: 28 28 30;
+  --surface-sunken: #2c2c2e;
+  --surface-sunken-rgb: 44 44 46;
+  --surface-overlay: var(--surface-raised);
 
-  --tone-ink: #0e0f12;
-  --tone-ink-raised: #16181d;
-  --tone-ink-deep: #08090b;
-  --tone-paper: #eae4d8;
-  --tone-paper-muted: #a8a194;
-  --tone-paper-faint: #868075;
-  --tone-cinnabar: #cf8597;
-  --tone-cinnabar-soft: #e0a5b3;
-  --tone-haze: rgb(var(--tone-paper-rgb) / 0.08);
+  --rule: #2f2f32;
+  --rule-rgb: 47 47 50;
+  --rule-strong: #3a3a3d;
 
-  --tone-body-text: rgb(var(--tone-paper-rgb) / 0.86);
-  --tone-quote-text: rgb(var(--tone-paper-rgb) / 0.72);
-  /* 头条图上的压底渐变；浅底需要更厚才压得住图片细节 */
-  --lead-veil: rgb(var(--tone-ink-rgb) / 0.55);
-  --shadow-lift: 0 12px 40px -16px rgb(0 0 0 / 0.85);
-  /* 已隐藏项的弱化：深底压暗，浅底靠降对比 */
+  --text-primary: #f2f2f2;
+  --text-primary-rgb: 242 242 242;
+  --text-secondary: #a1a1a6;
+  --text-secondary-rgb: 161 161 166;
+
+  --accent: #2dbe75;
+  --accent-rgb: 45 190 117;
+  --accent-strong: #2dbe75;
+  --accent-strong-rgb: 45 190 117;
+  --accent-on: #000000;
+  --accent-wash: rgb(var(--accent-rgb) / 0.1);
+  --accent-border: rgb(var(--accent-rgb) / 0.3);
+
+  --danger: #ff6b60;
+  --danger-rgb: 255 107 96;
+
+  --hover-surface: rgb(255 255 255 / 0.06);
+  --pressed-surface: rgb(255 255 255 / 0.1);
+  --scrim: rgb(0 0 0 / 0.6);
+
+  --lead-veil: rgb(0 0 0 / 0.55);
+  --shadow-lift: 0 12px 36px -12px rgb(0 0 0 / 0.7);
   --dim-hidden: brightness(0.72);
-  --grain-opacity: 0.035;
+  --grain-opacity: 0;
   --grain-blend: normal;
 
-  --color-ink: var(--tone-ink);
-  --color-ink-raised: var(--tone-ink-raised);
-  --color-ink-deep: var(--tone-ink-deep);
-  --color-paper: var(--tone-paper);
-  --color-paper-muted: var(--tone-paper-muted);
-  --color-paper-faint: var(--tone-paper-faint);
-  --color-cinnabar: var(--tone-cinnabar);
-  --color-cinnabar-soft: var(--tone-cinnabar-soft);
-  --color-haze: var(--tone-haze);
+  /* 兼容别名 */
+  --color-canvas: var(--surface-canvas);
+  --color-raised: var(--surface-raised);
+  --color-sunken: var(--surface-sunken);
+  --color-rule: var(--rule);
+  --color-primary: var(--text-primary);
+  --color-secondary: var(--text-secondary);
+  --color-accent: var(--accent);
+  --color-accent-strong: var(--accent-strong);
+  --color-accent-on: var(--accent-on);
+  --color-accent-wash: var(--accent-wash);
+  --color-accent-border: var(--accent-border);
+  --color-danger: var(--danger);
+  --color-pressed: var(--pressed-surface);
 }
 
 /*
- * 昼读：宣纸而非白纸。底色带一点暖黄灰，字用饱满深邃的墨黑，
- * 增强未读字体的骨力与清晰度，拉大已读/未读明度差，建立高/中/低三级清晰对比。
+ * 强调色：白天的图形色 / 实底色分开（浅色强调色放白卡上看不清），
+ * 夜间统一取更亮的同色。--accent-rgb 三元组供带透明度语法使用。
+ * 选择器同时覆盖 <html> 与局部子树，便于预览与分享图着色。
  */
-[data-theme='light'] {
-  color-scheme: light;
-
-  --tone-paper-rgb: 26 24 21;
-  --tone-ink-rgb: 246 242 233;
-  --tone-ink-raised-rgb: 255 252 245;
-  --tone-ink-deep-rgb: 235 228 214;
-  --tone-paper-muted-rgb: 82 76 64;
-  --tone-paper-faint-rgb: 115 107 92;
-  --tone-cinnabar-rgb: 141 49 77;
-  --tone-cinnabar-soft-rgb: 135 48 71;
-
-  --tone-ink: #f6f2e9;
-  --tone-ink-raised: #fffcf5;
-  --tone-ink-deep: #ebe4d6;
-  --tone-paper: #1a1815;
-  --tone-paper-muted: #524c40;
-  --tone-paper-faint: #736b5c;
-  --tone-cinnabar: #8d314d;
-  --tone-cinnabar-soft: #873047;
-  --tone-haze: rgb(var(--tone-paper-rgb) / 0.11);
-
-  --tone-body-text: #201e1a;
-  --tone-quote-text: #5c5547;
-  --lead-veil: rgb(var(--tone-ink-rgb) / 0.86);
-  --shadow-lift: 0 14px 34px -18px rgb(72 58 38 / 0.38);
-  --dim-hidden: contrast(0.78) saturate(0.5);
-  /* 纸纹在浅底上直接叠加会发灰，改用正片叠底让噪点沉进纸里 */
-  --grain-opacity: 0.04;
-  --grain-blend: multiply;
-
-  --color-ink: var(--tone-ink);
-  --color-ink-raised: var(--tone-ink-raised);
-  --color-ink-deep: var(--tone-ink-deep);
-  --color-paper: var(--tone-paper);
-  --color-paper-muted: var(--tone-paper-muted);
-  --color-paper-faint: var(--tone-paper-faint);
-  --color-cinnabar: var(--tone-cinnabar);
-  --color-cinnabar-soft: var(--tone-cinnabar-soft);
-  --color-haze: var(--tone-haze);
+[data-accent='blue'][data-theme='light'],
+[data-theme='light'] [data-accent='blue'] {
+  --accent: #1856f3;
+  --accent-rgb: 24 86 243;
+  --accent-strong: #1856f3;
+  --accent-strong-rgb: 24 86 243;
+  --accent-on: #ffffff;
+  --accent-wash: rgb(var(--accent-rgb) / 0.1);
+  --accent-border: rgb(var(--accent-rgb) / 0.3);
+  --color-accent: var(--accent);
+  --color-accent-strong: var(--accent-strong);
+  --color-accent-on: var(--accent-on);
+  --color-accent-wash: var(--accent-wash);
+  --color-accent-border: var(--accent-border);
 }
 
-/*
- * 风格方案（data-scheme）
- *
- * 与 data-theme 正交：同一套语义 token，不同配色与展示字体。
- * --tone-cinnabar 是「主题强调色」语义 token（名称保留兼容，各方案取色不同）。
- * 未命中任何方案块时（data-scheme 缺省或为 ink），上方 [data-theme] 两块即墨问。
- *
- * 选择器写双联：既命中 <html> 根节点，也命中方案根下局部强制深/浅的子树
- * （图片查看器、视频播放器的 data-theme="dark"）。
- */
-
-/* 竹青 · 夜：幽篁深谷，冷翠冰裂月白，青竹晨露 */
-[data-scheme='celadon'][data-theme='dark'],
-[data-scheme='celadon'] [data-theme='dark'] {
-  color-scheme: dark;
-
-  --tone-paper-rgb: 215 232 222;
-  --tone-ink-rgb: 13 22 18;
-  --tone-ink-raised-rgb: 21 34 28;
-  --tone-ink-deep-rgb: 7 12 10;
-  --tone-paper-muted-rgb: 129 166 144;
-  --tone-paper-faint-rgb: 107 143 122;
-  --tone-cinnabar-rgb: 59 181 126;
-  --tone-cinnabar-soft-rgb: 87 204 151;
-
-  --tone-ink: #0d1612;
-  --tone-ink-raised: #15221c;
-  --tone-ink-deep: #070c0a;
-  --tone-paper: #d7e8de;
-  --tone-paper-muted: #81a690;
-  --tone-paper-faint: #6b8f7a;
-  --tone-cinnabar: #3bb57e;
-  --tone-cinnabar-soft: #57cc97;
-  --tone-haze: rgb(var(--tone-paper-rgb) / 0.08);
-
-  --tone-body-text: rgb(var(--tone-paper-rgb) / 0.86);
-  --tone-quote-text: rgb(var(--tone-paper-rgb) / 0.72);
-  --lead-veil: rgb(var(--tone-ink-rgb) / 0.55);
-  --shadow-lift: 0 12px 36px -12px rgb(0 0 0 / 0.7);
-  --dim-hidden: brightness(0.72);
-
-  --color-ink: var(--tone-ink);
-  --color-ink-raised: var(--tone-ink-raised);
-  --color-ink-deep: var(--tone-ink-deep);
-  --color-paper: var(--tone-paper);
-  --color-paper-muted: var(--tone-paper-muted);
-  --color-paper-faint: var(--tone-paper-faint);
-  --color-cinnabar: var(--tone-cinnabar);
-  --color-cinnabar-soft: var(--tone-cinnabar-soft);
-  --color-haze: var(--tone-haze);
+[data-accent='vermilion'][data-theme='light'],
+[data-theme='light'] [data-accent='vermilion'] {
+  --accent: #8d314d;
+  --accent-rgb: 141 49 77;
+  --accent-strong: #8d314d;
+  --accent-strong-rgb: 141 49 77;
+  --accent-on: #ffffff;
+  --accent-wash: rgb(var(--accent-rgb) / 0.1);
+  --accent-border: rgb(var(--accent-rgb) / 0.3);
+  --color-accent: var(--accent);
+  --color-accent-strong: var(--accent-strong);
+  --color-accent-on: var(--accent-on);
+  --color-accent-wash: var(--accent-wash);
+  --color-accent-border: var(--accent-border);
 }
 
-/* 竹青 · 昼：晨露竹纸，幽竹墨黑，碧玉冷翠 */
-[data-scheme='celadon'][data-theme='light'],
-[data-scheme='celadon'] [data-theme='light'] {
-  color-scheme: light;
-
-  --tone-paper-rgb: 18 32 25;
-  --tone-ink-rgb: 232 240 234;
-  --tone-ink-raised-rgb: 243 248 244;
-  --tone-ink-deep-rgb: 217 229 220;
-  --tone-paper-muted-rgb: 76 105 90;
-  --tone-paper-faint-rgb: 85 114 99;
-  --tone-cinnabar-rgb: 27 115 78;
-  --tone-cinnabar-soft-rgb: 40 150 104;
-
-  --tone-ink: #e8f0ea;
-  --tone-ink-raised: #f3f8f4;
-  --tone-ink-deep: #d9e5dc;
-  --tone-paper: #122019;
-  --tone-paper-muted: #4c695a;
-  --tone-paper-faint: #557263;
-  --tone-cinnabar: #1b734e;
-  --tone-cinnabar-soft: #289668;
-  --tone-haze: rgb(var(--tone-paper-rgb) / 0.08);
-
-  --tone-body-text: #122019;
-  --tone-quote-text: #4c695a;
-  --lead-veil: rgb(var(--tone-ink-rgb) / 0.86);
-  --shadow-lift: 0 10px 28px -10px rgb(27 115 78 / 0.12);
-  --dim-hidden: contrast(0.78) saturate(0.5);
-
-  --color-ink: var(--tone-ink);
-  --color-ink-raised: var(--tone-ink-raised);
-  --color-ink-deep: var(--tone-ink-deep);
-  --color-paper: var(--tone-paper);
-  --color-paper-muted: var(--tone-paper-muted);
-  --color-paper-faint: var(--tone-paper-faint);
-  --color-cinnabar: var(--tone-cinnabar);
-  --color-cinnabar-soft: var(--tone-cinnabar-soft);
-  --color-haze: var(--tone-haze);
+[data-accent='purple'][data-theme='light'],
+[data-theme='light'] [data-accent='purple'] {
+  --accent: #7e3ba8;
+  --accent-rgb: 126 59 168;
+  --accent-strong: #7e3ba8;
+  --accent-strong-rgb: 126 59 168;
+  --accent-on: #ffffff;
+  --accent-wash: rgb(var(--accent-rgb) / 0.1);
+  --accent-border: rgb(var(--accent-rgb) / 0.3);
+  --color-accent: var(--accent);
+  --color-accent-strong: var(--accent-strong);
+  --color-accent-on: var(--accent-on);
+  --color-accent-wash: var(--accent-wash);
+  --color-accent-border: var(--accent-border);
 }
 
-/* 群青 · 夜：深空钛晶墨黑，冷白钢板字，高光钴蓝 */
-[data-scheme='pearl'][data-theme='dark'],
-[data-scheme='pearl'] [data-theme='dark'] {
-  color-scheme: dark;
-
-  --tone-paper-rgb: 230 236 245;
-  --tone-ink-rgb: 11 14 20;
-  --tone-ink-raised-rgb: 20 24 34;
-  --tone-ink-deep-rgb: 6 8 12;
-  --tone-paper-muted-rgb: 136 148 168;
-  --tone-paper-faint-rgb: 118 130 149;
-  --tone-cinnabar-rgb: 56 123 255;
-  --tone-cinnabar-soft-rgb: 96 151 255;
-
-  --tone-ink: #0b0e14;
-  --tone-ink-raised: #141822;
-  --tone-ink-deep: #06080c;
-  --tone-paper: #e6ecf5;
-  --tone-paper-muted: #8894a8;
-  --tone-paper-faint: #768295;
-  --tone-cinnabar: #387bff;
-  --tone-cinnabar-soft: #6097ff;
-  --tone-haze: rgb(var(--tone-paper-rgb) / 0.08);
-
-  --tone-body-text: rgb(var(--tone-paper-rgb) / 0.86);
-  --tone-quote-text: rgb(var(--tone-paper-rgb) / 0.72);
-  --lead-veil: rgb(var(--tone-ink-rgb) / 0.55);
-  --shadow-lift: 0 10px 30px -12px rgb(0 0 0 / 0.6);
-  --dim-hidden: brightness(0.72);
-  --grain-opacity: 0;
-
-  --font-display: 'Noto Sans SC', 'PingFang SC', system-ui, sans-serif;
-
-  --color-ink: var(--tone-ink);
-  --color-ink-raised: var(--tone-ink-raised);
-  --color-ink-deep: var(--tone-ink-deep);
-  --color-paper: var(--tone-paper);
-  --color-paper-muted: var(--tone-paper-muted);
-  --color-paper-faint: var(--tone-paper-faint);
-  --color-cinnabar: var(--tone-cinnabar);
-  --color-cinnabar-soft: var(--tone-cinnabar-soft);
-  --color-haze: var(--tone-haze);
+[data-accent='orange'][data-theme='light'],
+[data-theme='light'] [data-accent='orange'] {
+  --accent: #9d5815;
+  --accent-rgb: 157 88 21;
+  --accent-strong: #9d5815;
+  --accent-strong-rgb: 157 88 21;
+  --accent-on: #ffffff;
+  --accent-wash: rgb(var(--accent-rgb) / 0.1);
+  --accent-border: rgb(var(--accent-rgb) / 0.3);
+  --color-accent: var(--accent);
+  --color-accent-strong: var(--accent-strong);
+  --color-accent-on: var(--accent-on);
+  --color-accent-wash: var(--accent-wash);
+  --color-accent-border: var(--accent-border);
 }
 
-/* 群青 · 昼：工业冷白钛纸，纯黑石墨字，包豪斯群青蓝 */
-[data-scheme='pearl'][data-theme='light'],
-[data-scheme='pearl'] [data-theme='light'] {
-  color-scheme: light;
-
-  --tone-paper-rgb: 16 19 24;
-  --tone-ink-rgb: 244 246 249;
-  --tone-ink-raised-rgb: 255 255 255;
-  --tone-ink-deep-rgb: 232 237 244;
-  --tone-paper-muted-rgb: 95 104 119;
-  --tone-paper-faint-rgb: 104 113 129;
-  --tone-cinnabar-rgb: 24 86 243;
-  --tone-cinnabar-soft-rgb: 69 122 248;
-
-  --tone-ink: #f4f6f9;
-  --tone-ink-raised: #ffffff;
-  --tone-ink-deep: #e8edf4;
-  --tone-paper: #101318;
-  --tone-paper-muted: #5f6877;
-  --tone-paper-faint: #687181;
-  --tone-cinnabar: #1856f3;
-  --tone-cinnabar-soft: #457af8;
-  --tone-haze: rgb(var(--tone-paper-rgb) / 0.07);
-
-  --tone-body-text: #101318;
-  --tone-quote-text: #5f6877;
-  --lead-veil: rgb(var(--tone-ink-rgb) / 0.86);
-  --shadow-lift: 0 8px 24px -10px rgb(24 86 243 / 0.12);
-  --dim-hidden: contrast(0.78) saturate(0.5);
-  --grain-opacity: 0;
-
-  --font-display: 'Noto Sans SC', 'PingFang SC', system-ui, sans-serif;
-
-  --color-ink: var(--tone-ink);
-  --color-ink-raised: var(--tone-ink-raised);
-  --color-ink-deep: var(--tone-ink-deep);
-  --color-paper: var(--tone-paper);
-  --color-paper-muted: var(--tone-paper-muted);
-  --color-paper-faint: var(--tone-paper-faint);
-  --color-cinnabar: var(--tone-cinnabar);
-  --color-cinnabar-soft: var(--tone-cinnabar-soft);
-  --color-haze: var(--tone-haze);
+[data-accent='green'][data-theme='light'],
+[data-theme='light'] [data-accent='green'] {
+  --accent: #0b9e58;
+  --accent-rgb: 11 158 88;
+  --accent-strong: #08804a;
+  --accent-strong-rgb: 8 128 74;
+  --accent-on: #ffffff;
+  --accent-wash: rgb(var(--accent-rgb) / 0.1);
+  --accent-border: rgb(var(--accent-rgb) / 0.3);
+  --color-accent: var(--accent);
+  --color-accent-strong: var(--accent-strong);
+  --color-accent-on: var(--accent-on);
+  --color-accent-wash: var(--accent-wash);
+  --color-accent-border: var(--accent-border);
 }
 
-/* 赤霞 · 夜：深焦暗岩黑，晚霞暖沙白，暮光暖珊瑚赤 */
-[data-scheme='amber'][data-theme='dark'],
-[data-scheme='amber'] [data-theme='dark'] {
-  color-scheme: dark;
-
-  --tone-paper-rgb: 236 225 216;
-  --tone-ink-rgb: 20 16 14;
-  --tone-ink-raised-rgb: 30 24 21;
-  --tone-ink-deep-rgb: 11 9 7;
-  --tone-paper-muted-rgb: 160 141 130;
-  --tone-paper-faint-rgb: 144 126 115;
-  --tone-cinnabar-rgb: 231 166 110;
-  --tone-cinnabar-soft-rgb: 239 185 137;
-
-  --tone-ink: #14100e;
-  --tone-ink-raised: #1e1815;
-  --tone-ink-deep: #0b0907;
-  --tone-paper: #ece1d8;
-  --tone-paper-muted: #a08d82;
-  --tone-paper-faint: #907e73;
-  --tone-cinnabar: #e7a66e;
-  --tone-cinnabar-soft: #efb989;
-  --tone-haze: rgb(var(--tone-paper-rgb) / 0.08);
-
-  --tone-body-text: rgb(var(--tone-paper-rgb) / 0.86);
-  --tone-quote-text: rgb(var(--tone-paper-rgb) / 0.72);
-  --lead-veil: rgb(var(--tone-ink-rgb) / 0.55);
-  --shadow-lift: 0 12px 36px -12px rgb(0 0 0 / 0.7);
-  --dim-hidden: brightness(0.72);
-
-  --color-ink: var(--tone-ink);
-  --color-ink-raised: var(--tone-ink-raised);
-  --color-ink-deep: var(--tone-ink-deep);
-  --color-paper: var(--tone-paper);
-  --color-paper-muted: var(--tone-paper-muted);
-  --color-paper-faint: var(--tone-paper-faint);
-  --color-cinnabar: var(--tone-cinnabar);
-  --color-cinnabar-soft: var(--tone-cinnabar-soft);
-  --color-haze: var(--tone-haze);
+[data-accent='blue'][data-theme='dark'],
+[data-theme='dark'] [data-accent='blue'],
+[data-accent='vermilion'][data-theme='dark'],
+[data-theme='dark'] [data-accent='vermilion'],
+[data-accent='purple'][data-theme='dark'],
+[data-theme='dark'] [data-accent='purple'],
+[data-accent='orange'][data-theme='dark'],
+[data-theme='dark'] [data-accent='orange'],
+[data-accent='green'][data-theme='dark'],
+[data-theme='dark'] [data-accent='green'] {
+  --accent: var(--accent-night, #2dbe75);
+  --accent-rgb: var(--accent-night-rgb, 45 190 117);
+  --accent-strong: var(--accent-night-strong, #2dbe75);
+  --accent-strong-rgb: var(--accent-night-strong-rgb, 45 190 117);
+  --accent-on: #000000;
+  --accent-wash: rgb(var(--accent-rgb) / 0.1);
+  --accent-border: rgb(var(--accent-rgb) / 0.3);
+  --color-accent: var(--accent);
+  --color-accent-strong: var(--accent-strong);
+  --color-accent-on: var(--accent-on);
+  --color-accent-wash: var(--accent-wash);
+  --color-accent-border: var(--accent-border);
 }
 
-/* 赤霞 · 昼：陶土暖砂纸面，深栗褐字，落霞红陶赤橙 */
-[data-scheme='amber'][data-theme='light'],
-[data-scheme='amber'] [data-theme='light'] {
-  color-scheme: light;
-
-  --tone-paper-rgb: 36 24 20;
-  --tone-ink-rgb: 246 239 234;
-  --tone-ink-raised-rgb: 252 248 245;
-  --tone-ink-deep-rgb: 235 224 216;
-  --tone-paper-muted-rgb: 120 93 82;
-  --tone-paper-faint-rgb: 131 103 92;
-  --tone-cinnabar-rgb: 157 88 21;
-  --tone-cinnabar-soft-rgb: 150 80 20;
-
-  --tone-ink: #f6efea;
-  --tone-ink-raised: #fcf8f5;
-  --tone-ink-deep: #ebe0d8;
-  --tone-paper: #241814;
-  --tone-paper-muted: #785d52;
-  --tone-paper-faint: #83675c;
-  --tone-cinnabar: #9d5815;
-  --tone-cinnabar-soft: #965014;
-  --tone-haze: rgb(var(--tone-paper-rgb) / 0.08);
-
-  --tone-body-text: #241814;
-  --tone-quote-text: #785d52;
-  --lead-veil: rgb(var(--tone-ink-rgb) / 0.86);
-  --shadow-lift: 0 10px 28px -10px rgb(196 72 32 / 0.14);
-  --dim-hidden: contrast(0.78) saturate(0.5);
-
-  --color-ink: var(--tone-ink);
-  --color-ink-raised: var(--tone-ink-raised);
-  --color-ink-deep: var(--tone-ink-deep);
-  --color-paper: var(--tone-paper);
-  --color-paper-muted: var(--tone-paper-muted);
-  --color-paper-faint: var(--tone-paper-faint);
-  --color-cinnabar: var(--tone-cinnabar);
-  --color-cinnabar-soft: var(--tone-cinnabar-soft);
-  --color-haze: var(--tone-haze);
+[data-accent='blue'][data-theme='dark'],
+[data-theme='dark'] [data-accent='blue'] {
+  --accent-night: #4c8dff;
+  --accent-night-rgb: 76 141 255;
+  --accent-night-strong: #4c8dff;
+  --accent-night-strong-rgb: 76 141 255;
 }
-
-/* 紫宸 · 夜：深邃玄紫暗夜，淡雾丁香月白，璀璨星紫 */
-[data-scheme='dusk'][data-theme='dark'],
-[data-scheme='dusk'] [data-theme='dark'] {
-  color-scheme: dark;
-
-  --tone-paper-rgb: 231 222 238;
-  --tone-ink-rgb: 18 14 24;
-  --tone-ink-raised-rgb: 28 22 37;
-  --tone-ink-deep-rgb: 10 7 14;
-  --tone-paper-muted-rgb: 158 140 168;
-  --tone-paper-faint-rgb: 141 123 151;
-  --tone-cinnabar-rgb: 183 110 232;
-  --tone-cinnabar-soft-rgb: 205 139 247;
-
-  --tone-ink: #120e18;
-  --tone-ink-raised: #1c1625;
-  --tone-ink-deep: #0a070e;
-  --tone-paper: #e7deee;
-  --tone-paper-muted: #9e8ca8;
-  --tone-paper-faint: #8d7b97;
-  --tone-cinnabar: #b76ee8;
-  --tone-cinnabar-soft: #cd8bf7;
-  --tone-haze: rgb(var(--tone-paper-rgb) / 0.08);
-
-  --tone-body-text: rgb(var(--tone-paper-rgb) / 0.86);
-  --tone-quote-text: rgb(var(--tone-paper-rgb) / 0.72);
-  --lead-veil: rgb(var(--tone-ink-rgb) / 0.55);
-  --shadow-lift: 0 12px 36px -12px rgb(0 0 0 / 0.7);
-  --dim-hidden: brightness(0.72);
-
-  --color-ink: var(--tone-ink);
-  --color-ink-raised: var(--tone-ink-raised);
-  --color-ink-deep: var(--tone-ink-deep);
-  --color-paper: var(--tone-paper);
-  --color-paper-muted: var(--tone-paper-muted);
-  --color-paper-faint: var(--tone-paper-faint);
-  --color-cinnabar: var(--tone-cinnabar);
-  --color-cinnabar-soft: var(--tone-cinnabar-soft);
-  --color-haze: var(--tone-haze);
+[data-accent='vermilion'][data-theme='dark'],
+[data-theme='dark'] [data-accent='vermilion'] {
+  --accent-night: #d9899c;
+  --accent-night-rgb: 217 137 156;
+  --accent-night-strong: #d9899c;
+  --accent-night-strong-rgb: 217 137 156;
 }
-
-/* 紫宸 · 昼：暮云微霞薄紫底，深李墨紫字，典雅高贵罗兰星紫 */
-[data-scheme='dusk'][data-theme='light'],
-[data-scheme='dusk'] [data-theme='light'] {
-  color-scheme: light;
-
-  --tone-paper-rgb: 34 22 40;
-  --tone-ink-rgb: 243 239 247;
-  --tone-ink-raised-rgb: 250 246 254;
-  --tone-ink-deep-rgb: 230 222 236;
-  --tone-paper-muted-rgb: 110 85 122;
-  --tone-paper-faint-rgb: 126 100 136;
-  --tone-cinnabar-rgb: 126 59 168;
-  --tone-cinnabar-soft-rgb: 155 84 201;
-
-  --tone-ink: #f3eff7;
-  --tone-ink-raised: #faf6fe;
-  --tone-ink-deep: #e6deec;
-  --tone-paper: #221628;
-  --tone-paper-muted: #6e557a;
-  --tone-paper-faint: #7e6488;
-  --tone-cinnabar: #7e3ba8;
-  --tone-cinnabar-soft: #9b54c9;
-  --tone-haze: rgb(var(--tone-paper-rgb) / 0.08);
-
-  --tone-body-text: #221628;
-  --tone-quote-text: #6e557a;
-  --lead-veil: rgb(var(--tone-ink-rgb) / 0.86);
-  --shadow-lift: 0 10px 28px -10px rgb(126 59 168 / 0.14);
-  --dim-hidden: contrast(0.78) saturate(0.5);
-
-  --color-ink: var(--tone-ink);
-  --color-ink-raised: var(--tone-ink-raised);
-  --color-ink-deep: var(--tone-ink-deep);
-  --color-paper: var(--tone-paper);
-  --color-paper-muted: var(--tone-paper-muted);
-  --color-paper-faint: var(--tone-paper-faint);
-  --color-cinnabar: var(--tone-cinnabar);
-  --color-cinnabar-soft: var(--tone-cinnabar-soft);
-  --color-haze: var(--tone-haze);
+[data-accent='purple'][data-theme='dark'],
+[data-theme='dark'] [data-accent='purple'] {
+  --accent-night: #b97ae6;
+  --accent-night-rgb: 185 122 230;
+  --accent-night-strong: #b97ae6;
+  --accent-night-strong-rgb: 185 122 230;
 }
-
-/* 不二 · 夜：纯粹玄墨黑底，微冷纯白字，纯正电光绿珠宝级微标。BUER.AI 核心 VI。 */
-[data-scheme='buer'][data-theme='dark'],
-[data-scheme='buer'] [data-theme='dark'] {
-  color-scheme: dark;
-
-  --tone-paper-rgb: 244 245 247;
-  --tone-ink-rgb: 9 10 12;
-  --tone-ink-raised-rgb: 19 21 24;
-  --tone-ink-deep-rgb: 4 4 5;
-  --tone-paper-muted-rgb: 142 146 157;
-  --tone-paper-faint-rgb: 122 127 137;
-  --tone-cinnabar-rgb: 200 240 8;
-  --tone-cinnabar-soft-rgb: 216 245 56;
-
-  --tone-ink: #090a0c;
-  --tone-ink-raised: #131518;
-  --tone-ink-deep: #040405;
-  --tone-paper: #f4f5f7;
-  --tone-paper-muted: #8e929d;
-  --tone-paper-faint: #7a7f89;
-  --tone-cinnabar: #c8f008;
-  --tone-cinnabar-soft: #d8f538;
-  --tone-haze: rgb(var(--tone-paper-rgb) / 0.08);
-
-  --tone-body-text: #ededf0;
-  --tone-quote-text: #d0d3dc;
-  --lead-veil: rgb(var(--tone-ink-rgb) / 0.55);
-  --shadow-lift: 0 14px 36px -12px rgb(0 0 0 / 0.7);
-  --dim-hidden: brightness(0.72);
-  --grain-opacity: 0;
-
-  --font-display: -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans CJK SC", "Microsoft YaHei", "Helvetica Neue", Arial, sans-serif;
-
-  --color-ink: var(--tone-ink);
-  --color-ink-raised: var(--tone-ink-raised);
-  --color-ink-deep: var(--tone-ink-deep);
-  --color-paper: var(--tone-paper);
-  --color-paper-muted: var(--tone-paper-muted);
-  --color-paper-faint: var(--tone-paper-faint);
-  --color-cinnabar: var(--tone-cinnabar);
-  --color-cinnabar-soft: var(--tone-cinnabar-soft);
-  --color-haze: var(--tone-haze);
+[data-accent='orange'][data-theme='dark'],
+[data-theme='dark'] [data-accent='orange'] {
+  --accent-night: #e7a66e;
+  --accent-night-rgb: 231 166 110;
+  --accent-night-strong: #e7a66e;
+  --accent-night-strong-rgb: 231 166 110;
 }
-
-/* 不二 · 昼：通透纯净冷白，深石墨黑字，高知高阶社论排版。 */
-[data-scheme='buer'][data-theme='light'],
-[data-scheme='buer'] [data-theme='light'] {
-  color-scheme: light;
-
-  --tone-paper-rgb: 17 18 21;
-  --tone-ink-rgb: 250 250 252;
-  --tone-ink-raised-rgb: 255 255 255;
-  --tone-ink-deep-rgb: 240 241 244;
-  --tone-paper-muted-rgb: 98 102 112;
-  --tone-paper-faint-rgb: 105 113 125;
-  --tone-cinnabar-rgb: 200 240 8;
-  --tone-cinnabar-soft-rgb: 216 245 56;
-
-  --tone-ink: #fafafc;
-  --tone-ink-raised: #ffffff;
-  --tone-ink-deep: #f0f1f4;
-  --tone-paper: #111215;
-  --tone-paper-muted: #626670;
-  --tone-paper-faint: #69717d;
-  --tone-cinnabar: #c8f008;
-  --tone-cinnabar-soft: #d8f538;
-  --tone-haze: rgb(var(--tone-paper-rgb) / 0.06);
-
-  --tone-body-text: #18191d;
-  --tone-quote-text: #3e4149;
-  --lead-veil: rgb(var(--tone-ink-rgb) / 0.86);
-  --shadow-lift: 0 12px 32px -12px rgb(0 0 0 / 0.08);
-  --dim-hidden: contrast(0.78) saturate(0.5);
-  --grain-opacity: 0;
-
-  --font-display: -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans CJK SC", "Microsoft YaHei", "Helvetica Neue", Arial, sans-serif;
-
-  --color-ink: var(--tone-ink);
-  --color-ink-raised: var(--tone-ink-raised);
-  --color-ink-deep: var(--tone-ink-deep);
-  --color-paper: var(--tone-paper);
-  --color-paper-muted: var(--tone-paper-muted);
-  --color-paper-faint: var(--tone-paper-faint);
-  --color-cinnabar: var(--tone-cinnabar);
-  --color-cinnabar-soft: var(--tone-cinnabar-soft);
-  --color-haze: var(--tone-haze);
+[data-accent='green'][data-theme='dark'],
+[data-theme='dark'] [data-accent='green'] {
+  --accent-night: #2dbe75;
+  --accent-night-rgb: 45 190 117;
+  --accent-night-strong: #2dbe75;
+  --accent-night-strong-rgb: 45 190 117;
 }
-

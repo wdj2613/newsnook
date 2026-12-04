@@ -30,10 +30,10 @@ function normalizePaletteColor(val: string): string {
 
 export function browserThemePalette(): Record<string, string> {
   const css = getComputedStyle(document.documentElement)
-  const tones: Record<string, string> = {ink: 'ink', surface: 'ink-raised', paper: 'paper', muted: 'paper-muted', accent: 'cinnabar', outline: 'paper-faint'}
+  const tones: Record<string, string> = {ink: 'ink', surface: 'ink-raised', paper: 'paper', muted: 'paper-muted', accent: 'accent', outline: 'paper-faint'}
   const palette: Record<string, string> = {}
   for (const [key, tone] of Object.entries(tones)) {
-    palette[key] = normalizePaletteColor(css.getPropertyValue('--tone-' + tone))
+    palette[key] = normalizePaletteColor(css.getPropertyValue('--' + tone))
   }
   return palette
 }
@@ -391,7 +391,7 @@ export function useBrowserSession(
     if (typeof MutationObserver === 'undefined') return
     const observer = new MutationObserver(mutations => {
       for (const m of mutations) {
-        if (m.type === 'attributes' && (m.attributeName === 'data-theme' || m.attributeName === 'data-scheme')) {
+        if (m.type === 'attributes' && (m.attributeName === 'data-theme' || m.attributeName === 'data-accent')) {
           if (opened.current && !closing.current) {
             void nativeBrowser.updatePalette({palette: browserThemePalette()}).catch(() => undefined)
           }
@@ -399,7 +399,7 @@ export function useBrowserSession(
         }
       }
     })
-    observer.observe(document.documentElement, {attributes: true, attributeFilter: ['data-theme', 'data-scheme']})
+    observer.observe(document.documentElement, {attributes: true, attributeFilter: ['data-theme', 'data-accent']})
     return () => observer.disconnect()
   }, [])
 

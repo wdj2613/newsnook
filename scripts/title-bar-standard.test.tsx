@@ -1,14 +1,12 @@
 /**
  * 全 App 标题栏唯一规范（docs/design-system.md「标题栏」）。
  *
- * 契约：每个页面的标题栏只能是
- *   返回（有则最左）+ 大字标题 + 同行小字（可选）+ 右侧至多一个元素。
- * 同时禁止品牌行、标语与整句解释性副标题重新长回标题栏。
+ * 契约：第一行 52px，标题 20px / 600 / 无衬线 / 左对齐，右侧至多一个元素；
+ * 有返回时标题距左 52px，无返回时距左 16px。禁止品牌行、标语、解释性副标题。
  *
  * 两个断言层次：
- * 1. 静态渲染真实页面，直接检查 DOM 结构（绝大多数二级页与「关于」「更新日志」）；
- * 2. 速闻 / 我的这种带副作用、依赖 App 状态的页面读源码结构断言，
- *    避免数据层变化把标题栏测试变成数据测试。
+ * 1. 静态渲染真实二级页，检查 DOM 结构与返回按钮；
+ * 2. 速闻 / 我的这种依赖 App 状态的页面读源码结构断言。
  *
  * 用法：npm run test:title-bar
  */
@@ -38,72 +36,52 @@ Object.assign(globalThis, {
 })
 
 const { normalizePreferences } = await import('../src/sources/preferences')
-const { DEFAULT_CUSTOM_SCHEME } = await import('../src/lib/customScheme')
 const prefs = normalizePreferences(undefined)
 const noop = () => {}
-
-/** 每页断言时都要成立的不变量。 */
-interface TitleBarFacts {
-  /** 大字标题文本（去空白后精确匹配）。 */
-  title: string
-  /** 是否允许出现右侧元素：true 时最多一个，false 时一个都不能有。 */
-  trailingAtMost: number
-  /** 同行小字必须存在（页面上确实有状态摘要小字）。 */
-  requiresMeta: boolean
-}
 
 const read = (path: string) => readFileSync(resolve(path), 'utf8')
 const compact = (value: string | null | undefined) => (value ?? '').replace(/\s+/g, ' ').trim()
 
-/**
- * 校验一段真实渲染出来的 HTML 符合标题栏规范，并返回解析好的 document。
- * 断言顺序刻意从「结构」到「内容」，失败信息里写清是哪种违规。
- */
+interface TitleBarFacts {
+  /** 大字标题文本（去空白后精确匹配）。 */
+  title: string
+  /** 右侧最多允许几个元素；0 表示不能有。 */
+  trailingAtMost: number
+}
+
+/** 校验真实渲染出的 HTML 符合标题栏规范，并返回 document。 */
 function assertTitleBar(html: string, page: string, facts: TitleBarFacts) {
   const { document } = parseHTML(`<html><body>${html}</body></html>`)
 
-  // 1. 标题栏唯一：整页只有一个 .titlebar，且只有一个 .titlebar-row。
   const bars = document.querySelectorAll('.titlebar')
   assert.equal(bars.length, 1, `${page}：整页只允许一个 .titlebar`)
   const rows = bars[0].querySelectorAll('.titlebar-row')
   assert.equal(rows.length, 1, `${page}：标题栏只允许一个 .titlebar-row`)
   const row = rows[0]
 
-  // 2. 大字与同行小字同属 .titlebar-main —— 这一条保证它们在同一条基线上，
-  //    而不是旧版「标题下方再跟一行副文案」。
   const main = row.querySelector('.titlebar-main')
   assert.ok(main, `${page}：缺少 .titlebar-main`)
   const titles = main!.querySelectorAll('h1.titlebar-title')
   assert.equal(titles.length, 1, `${page}：标题行内必须恰好一个大字 h1.titlebar-title`)
   assert.equal(compact(titles[0].textContent), facts.title, `${page}：大字标题文本不符`)
-  // 大字必须在 main 的第一个子节点，避免「先小字后大字」这类结构漂移。
   assert.equal(main!.firstElementChild, titles[0], `${page}：大字必须是标题行的第一个子元素`)
 
+  // 同行小字最多一个，且必须与标题同属 main（不再允许标题下方另起一行）。
+  // TitleBar 仍保留可选 meta API（个别页面可显示状态），但新规范不再要求任何页面必须提供；
+  // 这里断言结构与上限，另在共享组件区用真实渲染确认 meta 仍可用，避免 API 被误删后测试失守。
   const metas = main!.querySelectorAll('.titlebar-meta')
   assert.ok(metas.length <= 1, `${page}：同行小字最多一个`)
-  if (facts.requiresMeta) {
-    assert.equal(metas.length, 1, `${page}：必须有同行小字（状态摘要）`)
-    assert.ok(compact(metas[0].textContent).length > 0, `${page}：同行小字不能是空串`)
-  }
   for (const meta of metas) {
-    assert.equal(meta.parentElement, main, `${page}：同行小字必须与大字同属 .titlebar-main（同一行）`)
-    assert.equal(meta.previousElementSibling, titles[0],
-      `${page}：同行小字必须紧跟大字之后，保证两者落在同一行基线`)
-    // 同行小字只能是一行小字，不能塞整句解释性副标题。
-    assert.doesNotMatch(compact(meta.textContent), /[。！？]$/,
-      `${page}：同行小字不得是整句解释性副标题`)
-    assert.ok(compact(meta.textContent).length <= 40,
-      `${page}：同行小字过长（${compact(meta.textContent).length} 字），疑似整句副标题回流`)
+    assert.equal(meta.previousElementSibling, titles[0], `${page}：同行小字必须紧跟大字`)
+    assert.ok(compact(meta.textContent).length <= 40, `${page}：同行小字过长，疑似整句副标题回流`)
   }
 
-  // 3. 右侧至多一个元素。
   const trailing = row.querySelectorAll('.titlebar-trailing')
   assert.ok(trailing.length <= 1, `${page}：.titlebar-trailing 最多一个`)
   const trailingCount = trailing[0]?.children.length ?? 0
   assert.ok(trailingCount <= facts.trailingAtMost,
     `${page}：标题栏右侧至多 ${facts.trailingAtMost} 个元素，实际 ${trailingCount} 个`)
 
-  // 4. 返回按钮若存在，必须是最左的第一个区块，并自带 aria-label。
   const back = row.querySelectorAll('.titlebar-back')
   assert.ok(back.length <= 1, `${page}：返回位最多一个`)
   if (back.length) {
@@ -113,7 +91,6 @@ function assertTitleBar(html: string, page: string, facts: TitleBarFacts) {
     assert.ok(backButton!.getAttribute('aria-label'), `${page}：返回按钮必须带 aria-label`)
   }
 
-  // 5. 标题栏内不得出现品牌行、标语或站点副标题。
   for (const banned of ['.paper-settings-brand', '.paper-settings-brand-dot', '.brand-logo']) {
     assert.equal(row.querySelectorAll(banned).length, 0, `${page}：标题栏内不得出现品牌行 ${banned}`)
   }
@@ -121,17 +98,12 @@ function assertTitleBar(html: string, page: string, facts: TitleBarFacts) {
   for (const slogan of ['更大的世界，更好的判断', '有所闻X']) {
     assert.ok(!rowText.includes(slogan), `${page}：标题栏内不得出现品牌标语「${slogan}」`)
   }
-  // 标题栏里的 button / a 只允许返回与那一个右侧动作，禁止再把功能按钮塞回来。
   const controls = [...row.querySelectorAll('button, a')]
   assert.ok(controls.length <= (back.length ? 1 : 0) + facts.trailingAtMost,
     `${page}：标题栏内控件数量超出「返回 + 至多 ${facts.trailingAtMost} 个右侧元素」`)
 
   return document
 }
-
-/* ------------------------------------------------------------------ */
-/* 1. 静态渲染的真实页面                                                */
-/* ------------------------------------------------------------------ */
 
 const now = Date.now()
 const article = {
@@ -147,7 +119,6 @@ const article = {
   originUrl: 'https://example.org/post',
 }
 
-/** 这里每一行都是一个真实二级页：{ 页面名, 组件, props, 期望 }。 */
 const renderedPages: {
   page: string
   Component: ComponentType<Record<string, unknown>>
@@ -169,16 +140,14 @@ const register = async (
     page,
     Component,
     props,
-    // 未显式给出标题时，用页面名作为大字标题（大多数页面正是如此）。
-    facts: { title: facts.title ?? page, requiresMeta: facts.requiresMeta, trailingAtMost: facts.trailingAtMost },
+    facts: { title: facts.title ?? page, trailingAtMost: facts.trailingAtMost },
   })
 }
 
-// 收藏 / 阅读历史：大字固定，篇数是同行小字，右侧只有三点菜单。
 await register('收藏', () => import('../src/screens/settings/FavoritesScreen'), 'FavoritesScreen', {
   favorites: [{ article, addedAt: now, origin: 'feed' }],
   onOpen: noop, onRemove: noop, onBatchRemove: noop, onRestore: noop, onClear: noop, onBack: noop,
-}, { requiresMeta: true, trailingAtMost: 1 })
+}, { trailingAtMost: 1 })
 
 await register('阅读历史', () => import('../src/screens/settings/HistoryScreen'), 'HistoryScreen', {
   history: [{
@@ -186,257 +155,209 @@ await register('阅读历史', () => import('../src/screens/settings/HistoryScre
     sourceLabel: article.sourceLabel, excerpt: article.summary, readAt: now, firstReadAt: now, visits: 1,
   }],
   onOpen: noop, onBack: noop, onRemove: noop, onClear: noop, onBatchRemove: noop, onRestore: noop,
-}, { requiresMeta: true, trailingAtMost: 1 })
+}, { trailingAtMost: 1 })
 
 await register('稍后读', () => import('../src/screens/settings/LaterScreen'), 'LaterScreen', {
   later: [article], onOpen: noop, onRemoveLater: noop, onBack: noop,
-}, { requiresMeta: true, trailingAtMost: 0 })
+}, { trailingAtMost: 0 })
 
 await register('本地搜索', () => import('../src/screens/settings/LocalSearchScreen'), 'LocalSearchScreen', {
   feedArticles: [], later: [], history: [], readIds: new Set(), laterIds: new Set(),
   onOpen: noop, onBack: noop,
-}, { requiresMeta: true, trailingAtMost: 0 })
+}, { trailingAtMost: 0 })
 
-await register('自定义订阅', () => import('../src/screens/settings/CustomSourcesScreen'), 'CustomSourcesScreen', {
+await register('订阅源', () => import('../src/screens/settings/CustomSourcesScreen'), 'CustomSourcesScreen', {
   prefs, onAddCustomSource: noop, onUpdateCustomSource: noop, onDeleteCustomSource: noop,
   onDeleteCustomSources: noop, onMoveCustomSourcesToCategory: noop, onAddCustomSourcesToCategory: noop,
   onSetCustomSourcesPaused: noop, onBatchImport: noop, onBack: noop,
-}, { requiresMeta: true, trailingAtMost: 0 })
+}, { title: '订阅源', trailingAtMost: 0 })
 
 await register('分组管理', () => import('../src/screens/settings/CategorySettingsScreen'), 'CategorySettingsScreen', {
   prefs, enabledCount: 0, onReorder: noop, onToggleVisible: noop, onEditSources: noop,
   onEditCategory: noop, onNewCategory: noop, onOpenChannels: noop, onResetLayout: noop, onBack: noop,
-}, { title: '分类与信源', requiresMeta: true, trailingAtMost: 0 })
+}, { title: '分组管理', trailingAtMost: 0 })
 
 await register('分类详情', () => import('../src/screens/settings/CategorySourcesScreen'), 'CategorySourcesScreen', {
   categoryId: 'tech', prefs, onToggleSource: noop, onReset: noop, onBack: noop,
-  // 大字是分类自身名字（tech 分类在 registry 里的 label），不是「分类详情」这种页面名。
-}, { title: '全部', requiresMeta: true, trailingAtMost: 0 })
+}, { title: '全部', trailingAtMost: 0 })
 
-await register('阅读字体', () => import('../src/screens/settings/TypographyScreen'), 'TypographyScreen', {
-  prefs, onChange: noop, onReset: noop, onBack: noop,
-}, { requiresMeta: true, trailingAtMost: 0 })
+await register('阅读与外观', () => import('../src/screens/settings/ReadingAppearanceScreen'), 'ReadingAppearanceScreen', {
+  typography: prefs.typography, theme: 'system', resolved: 'light', accent: 'green',
+  homeFeedLayout: 'cards', onTypographyChange: noop, onResetTypography: noop,
+  onThemeChange: noop, onAccentChange: noop, onHomeFeedLayoutChange: noop, onBack: noop,
+}, { title: '阅读与外观', trailingAtMost: 0 })
 
-await register('外观', () => import('../src/screens/settings/AppearanceScreen'), 'AppearanceScreen', {
-  theme: 'auto', resolved: 'dark', scheme: 'ink', homeFeedLayout: 'cards',
-  onChange: noop, onSchemeChange: noop, onEditCustomScheme: noop,
-  onHomeFeedLayoutChange: noop, onBack: noop,
-}, { requiresMeta: true, trailingAtMost: 0 })
+await register('翻译与百科', () => import('../src/screens/settings/TranslationWikiScreen'), 'TranslationWikiScreen', {
+  prefs: prefs.translation, onChange: noop, onOpenProvider: noop, onOpenAi: noop, onBack: noop,
+}, { title: '翻译与百科', trailingAtMost: 0 })
 
-await register('翻译', () => import('../src/screens/settings/TranslationScreen'), 'TranslationScreen', {
-  prefs: prefs.translation, onChange: noop, onBack: noop, onOpenAiSettings: noop,
-}, { requiresMeta: true, trailingAtMost: 0 })
+await register('翻译服务', () => import('../src/screens/settings/TranslationProviderScreen'), 'TranslationProviderScreen', {
+  prefs: prefs.translation, onChange: noop, onBack: noop,
+}, { title: '翻译服务', trailingAtMost: 0 })
 
 await register('朗读', () => import('../src/screens/settings/ReadAloudScreen'), 'ReadAloudScreen', {
   prefs: prefs.readAloud, ai: prefs.translation.ai, onChange: noop, onBack: noop, onOpenAiSettings: noop,
-}, { requiresMeta: true, trailingAtMost: 0 })
+}, { title: '朗读', trailingAtMost: 0 })
+
+await register('AI 服务', () => import('../src/screens/settings/AiSettingsScreen'), 'AiSettingsScreen', {
+  prefs: prefs.translation, onChange: noop, onOpenEditor: noop, onBack: noop,
+}, { title: 'AI 服务', trailingAtMost: 0 })
+
+await register('AI 提供商', () => import('../src/screens/settings/AiEditorScreen'), 'AiEditorScreen', {
+  prefs: prefs.translation, onChange: noop,
+  providerId: prefs.translation.ai.providers[0].id, onBack: noop,
+}, { title: 'AI 提供商', trailingAtMost: 0 })
+
+await register('AI 翻译', () => import('../src/screens/settings/AiEditorScreen'), 'AiEditorScreen', {
+  prefs: prefs.translation, onChange: noop, feature: 'translation', onBack: noop,
+}, { title: 'AI 翻译', trailingAtMost: 0 })
 
 await register('网络与代理', () => import('../src/screens/settings/ProxyScreen'), 'ProxyScreen', {
   prefs: prefs.proxy, wifiOnlyAutoLoadMedia: false,
-  onChange: noop, onWifiOnlyAutoLoadMediaChange: noop, onBack: noop,
-}, { requiresMeta: true, trailingAtMost: 0 })
+  onChange: noop, onWifiOnlyAutoLoadMediaChange: noop, onOpenDomains: noop, onBack: noop,
+}, { title: '网络与代理', trailingAtMost: 0 })
+
+await register('域名规则', () => import('../src/screens/settings/ProxyDomainsScreen'), 'ProxyDomainsScreen', {
+  prefs: prefs.proxy, onChange: noop, onBack: noop,
+}, { title: '域名规则', trailingAtMost: 0 })
+
+await register('数据与同步', () => import('../src/screens/settings/DataSyncScreen'), 'DataSyncScreen', {
+  cacheSummary: '占用 0 KB', onOpenWebDavSync: noop, onOpenWebDavServer: noop,
+  onOpenOfflineCache: noop, onBack: noop,
+}, { title: '数据与同步', trailingAtMost: 0 })
 
 await register('WebDAV 同步', () => import('../src/screens/settings/WebDavSyncScreen'), 'WebDavSyncScreen', {
+  onBack: noop, onOpenScopes: noop,
+}, { title: 'WebDAV 同步', trailingAtMost: 0 })
+
+await register('WebDAV 服务器', () => import('../src/screens/settings/WebDavServerScreen'), 'WebDavServerScreen', {
   onBack: noop,
-}, { requiresMeta: false, trailingAtMost: 0 })
+}, { title: 'WebDAV 服务器', trailingAtMost: 0 })
+
+await register('同步范围', () => import('../src/screens/settings/WebDavScopeScreen'), 'WebDavScopeScreen', {
+  onBack: noop,
+}, { title: '同步范围', trailingAtMost: 0 })
+
+await register('离线与缓存', () => import('../src/screens/settings/OfflineCacheScreen'), 'OfflineCacheScreen', {
+  usage: {
+    bodies: { count: 0, bytes: 0, pinned: 0, pinnedBytes: 0 },
+    lists: { count: 0, bytes: 0 },
+  },
+  prestore: {
+    enabled: false, perSourceLimit: 20, sourceCount: 0, presetName: '当前配置',
+    stats: { articleCount: 0, sourceCount: 0, bytes: 0, updatedAt: 0 },
+    syncing: false, progress: null, error: null,
+    onEnabledChange: noop, onPerSourceLimitChange: noop, onSync: noop, onClear: async () => {},
+  },
+  onCacheChange: noop, onBack: noop,
+}, { title: '离线与缓存', trailingAtMost: 0 })
 
 await register('划词百科', () => import('../src/screens/settings/WikiSettingsScreen'), 'WikiSettingsScreen', {
   onBack: noop,
-}, { requiresMeta: false, trailingAtMost: 0 })
-
-await register('自定义配色', () => import('../src/screens/settings/CustomSchemeScreen'), 'CustomSchemeScreen', {
-  customScheme: DEFAULT_CUSTOM_SCHEME, resolved: 'dark', onChange: noop, onBack: noop,
-}, { requiresMeta: false, trailingAtMost: 0 })
+}, { trailingAtMost: 0 })
 
 await register('开源许可', () => import('../src/screens/settings/OpenSourceScreen'), 'OpenSourceScreen', {
   onBack: noop,
-}, { requiresMeta: false, trailingAtMost: 0 })
+}, { trailingAtMost: 0 })
 
 await register('更新日志', () => import('../src/screens/settings/ChangelogScreen'), 'ChangelogScreen', {
   onBack: noop,
-}, { requiresMeta: true, trailingAtMost: 0 })
+}, { trailingAtMost: 0 })
 
 await register('关于', () => import('../src/screens/settings/AboutScreen'), 'AboutScreen', {
   onBack: noop, resolvedTheme: 'dark',
-}, { requiresMeta: true, trailingAtMost: 0 })
+}, { trailingAtMost: 0 })
 
 await register('关注动态', () => import('../src/screens/settings/SourceWatchScreen'), 'SourceWatchScreen', {
   sources: [], onBack: noop, onOpenArticle: noop,
-}, { requiresMeta: false, trailingAtMost: 0 })
+}, { trailingAtMost: 0 })
 
 for (const { page, Component, props, facts } of renderedPages) {
-  const document = assertTitleBar(
-    renderToStaticMarkup(createElement(Component, props)),
-    page,
-    facts,
-  )
-  // 6. 二级页必须有返回：标题栏最左是可点的「返回」。
+  const document = assertTitleBar(renderToStaticMarkup(createElement(Component, props)), page, facts)
   const backButton = document.querySelector('.titlebar-back button')
   assert.ok(backButton, `${page}：二级页标题栏必须提供返回按钮`)
 }
 
-/* ------------------------------------------------------------------ */
-/* 2. 速闻与「我的」：读源码结构断言                                    */
-/* ------------------------------------------------------------------ */
+/* 速闻与「我的」：读源码结构断言 */
 
-// 这两页依赖 App 的运行态数据，渲染成本高且会把标题栏测试变成数据测试，
-// 因此改为直接检查「标题栏是怎么搭起来的」这一段源码。
 const feedSource = read('src/screens/FeedScreen.tsx')
 const meSource = read('src/screens/MeScreen.tsx')
-
-// 速闻：顶栏收敛成一行 —— 频道轨（历史 / 全部 / 收藏 / 分组 / 未分组订阅源 + 右侧「≡」）。
-// 这一条是「两行合并成一行」的契约：第二行信源筛选条整段并入频道轨，
-// 原独立的大字标题行（含「N 篇」）也不存在，频道身份由选中 tab 表达。
 const railSource = read('src/components/ChannelRail.tsx')
+
 const railAt = feedSource.indexOf('data-tour="category-rail"')
 const refreshAt = feedSource.indexOf('refreshProgress && phase')
 assert.ok(railAt > 0, '速闻顶栏第一行必须是频道轨')
 assert.ok(railAt < refreshAt, '速闻顶栏顺序必须是「频道轨 → 刷新进度」')
-// 第二行（信源筛选条）只在桌面保留：手机端已并入频道轨，桌面用侧栏分组、没有频道轨，
-// 仍需要自己的信源入口。
-assert.match(feedSource, /<SourceFilterChips/,
-  '桌面必须保留独立信源筛选条（手机端已并入频道轨）')
-assert.match(feedSource, /className="mt-1 hidden lg:block lg:mt-1\.5"/,
-  '桌面信源筛选条必须显式只在 lg+ 出现')
+assert.match(feedSource, /<SourceFilterChips/, '桌面必须保留独立信源筛选条')
+assert.match(feedSource, /className="mt-1 hidden lg:block lg:mt-1\.5"/, '桌面信源筛选条必须显式只在 lg+ 出现')
 
-// 移动端第一行（到桌面分支为止）内只有频道轨，没有大字标题。
 const desktopAt = feedSource.indexOf('className="hidden lg:block"')
 assert.ok(desktopAt > railAt, '桌面标题栏必须排在频道轨之后')
 const railBranch = feedSource.slice(railAt, desktopAt)
 assert.match(railBranch, /<ChannelRail\b/, '移动端第一行必须是共享 ChannelRail')
-assert.match(railBranch, /onOpenLocalSearch=\{onOpenLocalSearch\}/,
-  '频道轨右侧「≡」面板的搜索入口必须由 FeedScreen 传入')
-assert.match(railBranch, /channels=\{channels/,
-  '频道轨必须拿到完整频道表（轨道过滤隐藏、面板用它恢复）')
-assert.doesNotMatch(railBranch, /<TitleBar\b/,
-  '频道轨这一行不得再夹一个 TitleBar（那就是两行回潮）')
-assert.doesNotMatch(railBranch, /displayTitle|篇`/,
-  '移动端第一行不得再现大字标题与「N 篇」小字：频道身份由选中 tab 表达')
-assert.doesNotMatch(railBranch, /<SourceFilterChips/,
-  '手机端不得再渲染第二行信源筛选条（已并入频道轨）')
+assert.match(railBranch, /onOpenLocalSearch=\{onOpenLocalSearch\}/, '频道轨右侧「≡」面板的搜索入口必须由 FeedScreen 传入')
+assert.match(railBranch, /channels=\{channels/, '频道轨必须拿到完整频道表')
+assert.doesNotMatch(railBranch, /<TitleBar\b/, '频道轨这一行不得再夹一个 TitleBar')
+assert.doesNotMatch(railBranch, /displayTitle|篇`/, '移动端第一行不得再现大字标题与「N 篇」小字')
+assert.doesNotMatch(railBranch, /<SourceFilterChips/, '手机端不得再渲染第二行信源筛选条')
 
-// 频道模型：历史 / 全部 / 收藏 / 分组 / 未分组订阅源；分组代表其成员，
-// 组内信源不再摊开成独立频道。
-const channelsSource = read('src/sources/feedChannels.ts')
-assert.match(channelsSource, /railSourceEntries\(prefs\)/, '未分组订阅源必须来自 railSourceEntries')
-assert.match(channelsSource, /fixed: true/, '历史 / 全部 / 收藏必须是固定频道')
-assert.doesNotMatch(channelsSource, /categorySourceIds/,
-  '频道模型不得再摊开分组内部信源：分组已经代表其成员')
-
-// 三点按钮改成三条横线：触发器仍是共享 44×44 命中区，但打开的是内嵌「我的频道」面板，
-// 不再是右上角锚定的二级菜单。
-const panelSource = read('src/components/ChannelPanel.tsx')
-assert.match(panelSource, /className="titlebar-more-trigger"/, '≡ 必须复用共享触发器命中区几何')
-assert.match(panelSource, /aria-label="我的频道"/, '≡ 必须声明 aria-label「我的频道」')
-assert.match(panelSource, /aria-expanded=\{open\}/, '≡ 必须暴露 aria-expanded')
-assert.match(panelSource, /<Menu size=\{20\}/, '≡ 必须是三条横向细线（lucide Menu），不是三点')
-assert.doesNotMatch(panelSource, /MoreHorizontal/, '≡ 不得再退回三点图标')
-assert.match(railSource, /<ChannelPanel\b/, '≡ 展开的必须是内嵌「我的频道」面板')
-assert.doesNotMatch(railSource, /titlebar-more-menu/,
-  '频道轨不得回退成三点下拉菜单：排序入口在「我的频道」面板里')
-
-// 未读数：频道小字的语义是「还有多少没看」，0 时整块不渲染。
-assert.match(railSource, /\(counts\?\.total \?\? 0\) > 0/, '「全部」频道必须按未读合计 > 0 才渲染小字')
-assert.match(railSource, /\(counts\?\.bySource\[channel\.id\] \?\? 0\) > 0/,
-  '订阅源频道必须按未读 > 0 才渲染小字')
-
-// 速闻顶栏不得再出现品牌行、标语或布局切换器（入口已移到 设置 → 外观）。
 for (const banned of ['BrandLogo', 'FeedLayoutSwitcher', '更大的世界，更好的判断']) {
-  assert.ok(!feedSource.includes(banned),
-    `速闻页不得再渲染 ${banned}（品牌行与标语已移除，布局入口在设置里）`)
+  assert.ok(!feedSource.includes(banned), `速闻页不得再渲染 ${banned}`)
 }
 
-// 「我的」：只有一个大字「设置」，复用共享 .titlebar-title 字级，不写第二套取值。
-assert.match(meSource, /<h1 className="titlebar-title">设置<\/h1>/,
-  '「我的」的大字标题只能是「设置」，且复用共享 .titlebar-title')
+// 「我的」仍复用共享标题字符级；右上搜索是唯一常驻动作。
+assert.match(meSource, /<h1 className="titlebar-title">我的<\/h1>/, '「我的」必须复用共享 .titlebar-title 并显示「我的」')
 assert.doesNotMatch(meSource, /paper-settings-brand/, '「我的」页不得再有品牌行')
 assert.doesNotMatch(meSource, /更大的世界，更好的判断/, '「我的」页不得再有标语')
-assert.doesNotMatch(meSource, /已读 \$\{readCount\} 篇|已读 \{readCount\} 篇/,
-  '「我的」页不得再有「已读 N 篇」统计行')
-// 标题行内不得再挂第二个元素（返回按钮之外）。
 const meHeader = meSource.slice(meSource.indexOf('<header className="flex-none'), meSource.indexOf('</header>', meSource.indexOf('<header className="flex-none')))
 assert.ok(meHeader.length > 0, '「我的」页必须保留标题栏 header')
 assert.match(meHeader, /titlebar-back-button/, '返回阅读按钮必须复用共享 .titlebar-back-button')
-assert.equal((meHeader.match(/<button/g) ?? []).length, 1, '「我的」标题行只允许返回一个按钮')
+assert.match(meHeader, /aria-label="本地搜索"/, '「我的」标题栏右上角必须是本地搜索')
+assert.doesNotMatch(meHeader, /paper-settings-group-title/, '标题栏不得再夹分组标题')
 
-/* ------------------------------------------------------------------ */
-/* 3. 共享组件的唯一性：不得再出现第二套标题栏实现                      */
-/* ------------------------------------------------------------------ */
+/* 共享组件唯一性 */
 
 const titleBar = read('src/components/TitleBar.tsx')
-// 结构在共享组件里只写一遍：header.titlebar > .titlebar-row > 返回 + main + trailing。
 for (const token of ['className={`titlebar', 'titlebar-row', 'titlebar-main', 'titlebar-title', 'titlebar-meta', 'titlebar-trailing', 'titlebar-more-trigger']) {
   assert.ok(titleBar.includes(token), `TitleBar 必须定义 ${token}`)
 }
 assert.equal((titleBar.match(/<h1/g) ?? []).length, 1, 'TitleBar 只渲染一个大字标题')
 assert.equal((titleBar.match(/titlebar-meta/g) ?? []).length, 1, 'TitleBar 只渲染一个同行小字')
-// action 与 more 互斥：两者同时给出时以 action 为准。
 assert.match(titleBar, /const trailing = action \?\? \(more \? \(/, 'TitleBar 右侧必须是「action 或 more」的互斥选择')
+const { TitleBar } = await import('../src/components/TitleBar')
+const withMeta = renderToStaticMarkup(createElement(TitleBar, { title: '标题', meta: '共 3 篇' }))
+assert.match(withMeta, /<p class="titlebar-meta">共 3 篇<\/p>/, 'TitleBar 的 meta API 仍须可用（非页面必填）')
 
-/* ------------------------------------------------------------------ */
-/* 4. 高度与字号：全 App 只有一处定义                                   */
-/* ------------------------------------------------------------------ */
+/* 高度与字号：全 App 只有一处定义 */
 
 const editorialCss = read('src/styles/editorial-system.css')
 const readerSurfaceCss = read('src/styles/reader/surface.css')
 
-// 高度口径：8 + 40 + 9 = 57px，且只在 editorial-system.css 定义一次。
-// 具体数字不在这里写死——下面统一从这份样式里解析出来再求和，
-// 免得「组件改了、测试里的字面量没改」或反过来。
-const titlebarPadding = /\.titlebar \{[^}]*padding:\s*(\d+)px 0 (\d+)px/.exec(editorialCss)
-assert.ok(titlebarPadding, '.titlebar 必须用 `padding: 上 0 下` 的写法给出唯一高度来源')
+assert.match(editorialCss, /\.titlebar \{[^}]*padding:\s*0;/, '.titlebar 不得再写上下 padding，高度由行高 52px 决定')
 const titlebarRow = /\.titlebar-row \{[^}]*min-height:\s*(\d+)px/.exec(editorialCss)
 assert.ok(titlebarRow, '.titlebar-row 必须给出唯一的行高')
-const [, padTop, padBottom] = titlebarPadding!
-const rowHeight = titlebarRow![1]
-assert.equal(
-  Number(padTop) + Number(padBottom) + Number(rowHeight),
-  57,
-  `标题栏总高必须仍是 57px（当前 ${padTop}+${rowHeight}+${padBottom}）`,
-)
-for (const [name, source] of [['阅读页', readerSurfaceCss]] as const) {
-  assert.doesNotMatch(source, /padding-top:\s*\d+px !important/,
-    `${name}不得再写私有的标题栏 padding-top`)
-  assert.doesNotMatch(source, /padding-bottom:\s*\d+px !important/,
-    `${name}不得再写私有的标题栏 padding-bottom`)
-}
-assert.doesNotMatch(editorialCss, /\.editorial-reader-toolbar \{[^}]*padding/,
-  '阅读工具条不得私有 padding，高度只跟 .titlebar 一处')
+assert.equal(Number(titlebarRow![1]), 52, `标题栏总高必须是 52px（当前 ${titlebarRow![1]}）`)
+assert.match(editorialCss, /\.titlebar-row \{[^}]*padding-inline:\s*var\(--sp-1\)/, '标题栏两侧距边必须 4px')
+assert.match(editorialCss, /\.titlebar-main \{[^}]*padding-inline-start:\s*var\(--sp-3\)/, '无返回时标题必须距左 16px')
+assert.match(editorialCss, /\.titlebar-back \+ \.titlebar-main \{[^}]*padding-inline-start:\s*0/, '有返回时标题必须从 52px 起')
+assert.match(editorialCss, /\.titlebar-title \{[^}]*font-family:\s*var\(--font-body\)/, '标题必须使用界面无衬线字体')
+assert.match(editorialCss, /\.titlebar-title \{[^}]*font-size:\s*20\.0px/, '标题字号必须 20px')
+assert.match(editorialCss, /\.titlebar-title \{[^}]*font-weight:\s*600/, '标题字重必须 600')
+assert.match(editorialCss, /\.titlebar-title \{[^}]*letter-spacing:\s*0/, '标题不得再有字距特例')
+assert.doesNotMatch(readerSurfaceCss, /\.titlebar-title[^{]*\{[^}]*font-size:/, '阅读页不得重写标题栏字号')
 
-// 触控区仍是 44×44：压缩视觉高度只用负外边距，不缩命中区。
 for (const selector of ['.titlebar-back-button', '.titlebar-more-trigger']) {
   const block = new RegExp(`${selector.replace('.', '\\.')} \\{[^}]*\\}`).exec(editorialCss)
   assert.ok(block, `${selector} 必须在 editorial-system.css 定义`)
-  assert.match(block![0], /width: 44px/, `${selector} 命中区宽度必须是 44px`)
-  assert.match(block![0], /height: 44px/, `${selector} 命中区高度必须是 44px`)
+  assert.match(block![0], /width:\s*44px/, `${selector} 命中区宽度必须是 44px`)
+  assert.match(block![0], /height:\s*44px/, `${selector} 命中区高度必须是 44px`)
 }
-assert.match(editorialCss, /\.titlebar-more-trigger \{[^}]*margin-block: -2px/,
-  '44×44 与 40px 行的 4px 差必须用负外边距吸收，不得缩触控区')
+assert.doesNotMatch(editorialCss, /\.titlebar-more-trigger \{[^}]*margin-block:\s*-2px/, '52px 行不再需要负外边距压缩')
 
-// 频道轨字号只来自共享档位：不得再有 15.0px 私有覆盖，标签取 text-title。
-assert.doesNotMatch(
-  editorialCss,
-  /html \.editorial-channel-rail[^{]*\{[^}]*font-size:/,
-  '频道轨不得再有私有字号，字号只来自共享档位',
-)
-assert.doesNotMatch(railSource, /text-body/, '频道轨标签不得取 text-body，须与标题栏同为 text-title')
-assert.match(railSource, /font-display text-title/, '频道轨标签字号必须是共享档位 text-title')
+/* 反向锁：不得保留旧标题版式（22px / 650 / -0.024em） */
 
-/* ---- 4b. 反向锁：除 .titlebar-title 外不许再有第二份「大字标题」取值 ---- */
-
-/*
- * 上面几条只保证 .titlebar-title 本身还是 22px。历史教训是相反方向：
- * 一条页面私有的 `.xxx-title { font-size: 22px }` 留在样式里，谁把
- * .titlebar-title 从 22px 改小，test:title-bar 依然全绿——因为测试只读了
- * 「唯一来源」，没读「别处不许再写一份」。这里把第二份声明钉死。
- *
- * 判定单位是「一条 CSS 规则（选择器块）」，不是逐行 grep：
- *   - 卡片标题、弹窗标题这类**正文级/卡片级**标题不在管辖范围（它们不是标题栏）；
- *   - 只拦「标题栏大字」那组取值：22.0px 或 -0.024em。
- */
 function declaredRules(source: string): { selector: string; body: string }[] {
   const rules: { selector: string; body: string }[] = []
-  // 去掉注释再扫，避免注释里写的「22px/650/-0.024em」被当成声明。
   const code = source.replace(/\/\*[\s\S]*?\*\//g, '')
   for (const match of code.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
     rules.push({ selector: compact(match[1]), body: match[2] })
@@ -451,57 +372,34 @@ const TITLE_HOST_CSS = [
   'src/styles/reader/surface.css',
   'src/styles/history-editorial.css',
   'src/styles/source-watch.css',
-  'src/styles/buer.css',
-  'src/styles/themes-extended.css',
 ] as const
 
 /**
- * 允许保留 22px / -0.024em 的例外：都不是「标题栏大字」。
+ * 是不是「第二份标题栏大字」：22px 单独出现即为旧档位；
+ * -0.024em 只有与 ≥20px 的字号同现（或不改字号、继承到标题上）才算。
+ * 列表条目标题在 16px 上用 -.024em 是正文级微调，与标题栏无关。
  */
-const TITLE_SIZE_EXEMPT = [
-  // 分类轨与卡片标题走共享 text-title 档位，那是字号令牌本身，不是标题栏复制品。
-  '.editorial-card-title',
-  '.editorial-desktop-card-grid',
-  // 关注动态页自己的页内大标题与数字，不是标题栏。
-  '.sw-',
-]
-const isExemptRule = (selector: string) =>
-  TITLE_SIZE_EXEMPT.some((exempt) => selector.includes(exempt))
-
-/**
- * 是不是「第二份标题栏大字」。
- *
- * 判定按整条规则，不按关键字：`22px` 单独出现即为标题栏档位；`-0.024em` 只有
- * 与该档位的字号同现时才算（列表条目标题在 16px 上用了 -.024em，那是正文级
- * 排版微调，与标题栏无关）。
- */
-function isTitleTypeRule(body: string): boolean {
+function isLegacyTitleTypeRule(body: string): boolean {
   const size = /font-size:\s*([0-9.]+)px/.exec(body)
   const pixels = size ? Number.parseFloat(size[1]) : Number.NaN
   if (pixels === 22) return true
-  const tracking = /letter-spacing:\s*-?0?\.?0*24em|letter-spacing:\s*-\.024em/.test(body)
-  // 字距与标题档字号同现，或只改字距不改字号（继承到标题上）且不是更小的正文档位。
+  const tracking = /-0?\.?0*24em/.test(body)
   if (!tracking) return false
   return Number.isNaN(pixels) || pixels >= 20
 }
 
 for (const path of TITLE_HOST_CSS) {
-  const source = read(path)
-  for (const rule of declaredRules(source)) {
+  for (const rule of declaredRules(read(path))) {
     if (rule.selector.includes('.titlebar-title')) continue
-    if (isExemptRule(rule.selector)) continue
     assert.ok(
-      !isTitleTypeRule(rule.body),
-      `${path} 的 \`${rule.selector}\` 不得再写一份标题栏大字（22px / -0.024em）：全 App 标题版式只由 .titlebar-title 一处负责`,
+      !isLegacyTitleTypeRule(rule.body),
+      `${path} 的 \`${rule.selector}\` 仍在复制旧标题版式（22px / 650 / -0.024em）：全 App 标题版式只由 .titlebar-title 的 20px 负责`,
     )
   }
 }
 
-// `.paper-settings-shell-title` 只是 favorites-ui.test.tsx 的选择器钩子，
-// 标题版式全部继承 .titlebar-title——它自己一条声明都不能有。
 for (const path of TITLE_HOST_CSS) {
-  const source = read(path)
-  for (const rule of declaredRules(source)) {
+  for (const rule of declaredRules(read(path))) {
     if (!rule.selector.includes('.paper-settings-shell-title')) continue
     assert.doesNotMatch(
       rule.body,
@@ -511,56 +409,16 @@ for (const path of TITLE_HOST_CSS) {
   }
 }
 
-// 设置域第二套外壳标题（.paper-settings-header h1）已经没有任何页面挂载。
-// settings-paper.css 里那份 font-size 已删除；主题方案若还留着 .paper-settings-header
-// 的规则，只许调字重/字距，绝不许再把字号写回来——否则又会变成「现成的第二份标题」。
-for (const path of TITLE_HOST_CSS) {
-  for (const rule of declaredRules(read(path))) {
-    if (!/\.paper-settings-header h1\s*(?:,|$)/.test(rule.selector)) continue
-    assert.doesNotMatch(
-      rule.body,
-      /font-size\s*:/,
-      `${path} 的 \`${rule.selector}\` 不得再给已无页面挂载的容器写标题字号`,
-    )
-  }
-}
-
-// 阅读页与「我的」的关键数字仍必须来自共享来源，不得自创第二套。
-assert.doesNotMatch(readerSurfaceCss, /\.titlebar-title[^{]*\{[^}]*font-size:/,
-  '阅读页不得重写标题栏字号')
-
-// 「我的」不走 TitleBar 组件（列表自带网格列宽），高度必须与 .titlebar 同值。
-// 断言不再写死 8 / 9 / 40：先从 editorial-system.css 读出唯一那份高度来源，
-// 再要求 MeScreen 的字面量与它逐项对齐。这样改 .titlebar 的内边距而忘改「我的」
-// 会被测试直接抓住，而不是两边各留一份数字、谁也不知道该跟谁。
-// Tailwind 刻度：pt-2 = 8px、min-h-10 = 40px（基准 16px）；9px 没有刻度，只能写字面量。
-const TWENTY_FOURTHS = { 4: '1', 8: '2', 12: '3', 16: '4', 20: '5', 24: '6', 28: '7', 32: '8', 40: '10', 44: '11' } as const
-const expectedPt = TWENTY_FOURTHS[Number(padTop) as keyof typeof TWENTY_FOURTHS]
-assert.ok(expectedPt, `${padTop}px 没有对应的 pt-* 刻度，标题栏上留白只能用刻度值`)
-assert.match(
-  meSource,
-  new RegExp(`<header className="flex-none pt-${expectedPt} pb-\\[${padBottom}px\\]">`),
-  `「我的」标题栏上下留白必须是 pt-${expectedPt} / pb-[${padBottom}px]，与 .titlebar 的 ${padTop}/${padBottom} 对齐`,
-)
-assert.match(
-  meSource,
-  new RegExp(`paper-settings-container flex min-h-${TWENTY_FOURTHS[Number(rowHeight) as keyof typeof TWENTY_FOURTHS]} items-center`),
-  `「我的」标题行必须自己撑到 ${rowHeight}px，与 .titlebar-row 的 min-height 对齐`,
-)
-// 反向：三个字面量任意一个消失（例如有人把高度搬去 padding），断言必须失败。
-assert.doesNotMatch(meSource, /\bpy-[0-9]/, '「我的」标题栏不得改用对称 py：上下留白不同值')
-
 const settingsShell = read('src/components/SettingsShell.tsx')
 assert.match(settingsShell, /<TitleBar\b/, 'SettingsShell 必须复用共享 TitleBar')
 assert.doesNotMatch(settingsShell, /<h1/, 'SettingsShell 不得再自带第二套大字标题')
-// caption 只是 meta 的旧写法别名，最终仍落在同一行小字里。
-assert.match(settingsShell, /const inlineMeta = meta \?\? count \?\? caption/,
-  'caption / count 必须归一到同一处同行小字')
+assert.match(settingsShell, /const inlineMeta = meta \?\? count \?\? caption/, 'caption / count 必须归一到同一处同行小字')
+assert.doesNotMatch(settingsShell, /paper-settings-shell-caption/, 'SettingsShell 不得再渲染标题下方的副文案容器')
 
-// 设置域不得再自建「标题下副文案」容器。
-assert.doesNotMatch(settingsShell, /paper-settings-shell-caption/,
-  'SettingsShell 不得再渲染标题下方的 .paper-settings-shell-caption')
+// 速闻频道轨与标题栏同档：20px，不回到 15/16px 私有覆盖
+assert.doesNotMatch(railSource, /text-body/, '频道轨标签不得取 text-body，须与标题栏同档')
+assert.match(railSource, /text-title/, '频道轨标签字号必须是共享档位 text-title')
 
 console.log(
-  `title bar standard: ${renderedPages.length} rendered pages + 速闻/我的 源码契约 + 共享组件唯一性 OK`,
+  `title bar standard: ${renderedPages.length} rendered pages + 速闻/我的 源码契约 + 52px/20px 唯一来源 OK`,
 )

@@ -44,15 +44,15 @@ export const ReaderTranslationBar = memo(function ReaderTranslationBar({
           : 'opacity-0 translate-y-8 scale-90 pointer-events-none'
       }`}
     >
-      <div className="relative flex items-center rounded-full border border-haze/90 bg-ink/94 p-1 shadow-2xl shadow-black/45 backdrop-blur-md">
+      <div className="relative flex items-center rounded-full border border-rule bg-raised p-1 shadow-[var(--shadow-lift)]">
         {/* 动态平滑滑块指示器 */}
         {activeIndex >= 0 && (
           <span
             aria-hidden="true"
-            className="pointer-events-none absolute top-1 bottom-1 left-1 rounded-full border border-cinnabar/30 bg-cinnabar/20 shadow-xs transition-transform duration-260 ease-[var(--ease-ink,cubic-bezier(0.22,1,0.36,1))]"
+            className="pointer-events-none absolute top-1 bottom-1 left-1 rounded-full bg-accent-wash transition-transform duration-200 ease-[var(--ease-ink,cubic-bezier(0.22,1,0.36,1))]"
             style={{
-              width: '64px',
-              transform: `translate3d(${activeIndex * 64}px, 0, 0)`,
+              width: '72px',
+              transform: `translate3d(${activeIndex * 72}px, 0, 0)`,
             }}
           />
         )}
@@ -66,14 +66,12 @@ export const ReaderTranslationBar = memo(function ReaderTranslationBar({
               role="radio"
               aria-checked={active}
               onClick={() => handleSelect(id)}
-              className={`relative z-10 flex h-7.5 w-16 items-center justify-center gap-1.5 rounded-full transition-colors duration-200 active:scale-95 ${
-                active ? 'text-cinnabar font-medium' : 'text-paper-muted hover:text-paper'
+              className={`relative z-10 flex h-11 w-[72px] items-center justify-center gap-1.5 rounded-full text-ui transition-colors duration-200 active:scale-95 ${
+                active ? 'text-primary' : 'text-secondary'
               }`}
             >
-              <Icon size={12.5} strokeWidth={active ? 2 : 1.6} />
-              <span className="font-display text-meta leading-none tracking-[0.02em]">
-                {label}
-              </span>
+              <Icon size={16} strokeWidth={active ? 2 : 1.6} className={active ? 'text-accent' : ''} />
+              <span className="leading-none">{label}</span>
             </button>
           )
         })}
@@ -84,7 +82,7 @@ export const ReaderTranslationBar = memo(function ReaderTranslationBar({
             onClick={onDismiss}
             aria-label="隐藏快捷切换栏"
             title="隐藏快捷切换栏（可随时在顶部重新打开）"
-            className="relative z-10 -mr-0.5 ml-1 flex size-6 items-center justify-center rounded-full text-paper-faint transition hover:bg-haze/40 hover:text-paper"
+            className="relative z-10 -mr-0.5 ml-1 flex size-6 items-center justify-center rounded-full text-secondary transition hover:bg-rule/40 hover:text-primary"
           >
             <X size={12} strokeWidth={1.8} />
           </button>

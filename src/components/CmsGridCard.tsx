@@ -25,7 +25,7 @@ export interface CmsGridCardProps {
 
 /**
  * 统一 CMS 站点网格卡片：
- * 用于外部布局切换（PresetSwitcher）与内部站点切换抽屉（SiteScreen），
+ * 用于外部布局切换与内部站点切换抽屉（SiteScreen），
  * 保持完全一致的 2 列网格视觉风格、微图标、品牌标题、分类角标与高亮反馈。
  */
 export const CmsGridCard = memo(function CmsGridCard({
@@ -71,18 +71,18 @@ export const CmsGridCard = memo(function CmsGridCard({
         aria-pressed={active}
         aria-label={`${active ? '当前站点' : '切换至'}：${name}${onManage ? '，长按管理' : ''}`}
         title={name}
-        className={`${onManage ? 'custom-long-press-target ' : ''}group relative flex min-h-[78px] h-full w-full flex-col overflow-hidden rounded-xl border px-2.5 py-2.5 text-left transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cinnabar/45 ${
+        className={`${onManage ? 'custom-long-press-target ' : ''}group relative flex min-h-[78px] h-full w-full flex-col overflow-hidden rounded-card border px-2.5 py-2.5 text-left transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/45 ${
           active
-            ? 'border-cinnabar/75 bg-cinnabar/12 shadow-[0_4px_12px_rgba(0,0,0,0.08)]'
-            : 'border-haze/80 bg-ink/55 hover:-translate-y-px hover:border-cinnabar/40 hover:bg-ink hover:shadow-sm active:translate-y-0'
+            ? 'border-accent/75 bg-accent/12 shadow-[0_4px_12px_rgba(0,0,0,0.08)]'
+            : 'border-rule/80 bg-canvas/55 hover:-translate-y-px hover:border-accent/40 hover:bg-canvas hover:shadow-sm active:translate-y-0'
         }`}
       >
         <span className="flex w-full min-w-0 items-center gap-2">
           <span
-            className={`flex size-7 shrink-0 items-center justify-center rounded-lg border transition-all duration-200 ${
+            className={`flex size-7 shrink-0 items-center justify-center rounded-control border transition-all duration-200 ${
               active
-                ? 'border-cinnabar bg-cinnabar text-white shadow-xs'
-                : 'border-haze bg-ink-raised text-paper-muted group-hover:border-cinnabar/35 group-hover:text-cinnabar'
+                ? 'border-accent bg-accent text-white shadow-xs'
+                : 'border-rule bg-raised text-secondary group-hover:border-accent/35 group-hover:text-accent'
             }`}
           >
             {fw.isVideo ? (
@@ -97,8 +97,8 @@ export const CmsGridCard = memo(function CmsGridCard({
           </span>
 
           <span
-            className={`min-w-0 flex-1 break-words pb-[2px] font-display text-ui font-semibold leading-[1.4] transition-colors ${
-              active ? 'text-cinnabar' : 'text-paper group-hover:text-cinnabar'
+            className={`min-w-0 flex-1 break-words pb-[2px] font-display text-ui leading-[1.4] transition-colors ${
+              active ? 'font-semibold text-primary' : 'font-normal text-primary'
             }`}
           >
             {name}
@@ -107,14 +107,14 @@ export const CmsGridCard = memo(function CmsGridCard({
 
         {/* Selection state is on the secondary row so full names have the first row. */}
         <span className="mt-1.5 flex w-full min-w-0 items-center justify-between gap-1.5">
-          <span className="min-w-0 flex-1 truncate text-label leading-[1.35] text-paper-faint transition-colors group-hover:text-paper-muted">
+          <span className="min-w-0 flex-1 truncate text-label leading-[1.35] text-secondary transition-colors group-hover:text-secondary">
             {subtitle}
           </span>
           <span
             className={`shrink-0 rounded-full px-1.5 py-0.5 font-mono text-label font-semibold leading-none tracking-[0.06em] transition-colors ${
               active
-                ? 'bg-cinnabar/15 text-cinnabar'
-                : 'border border-haze/80 bg-ink-raised/70 text-paper-faint group-hover:border-cinnabar/30 group-hover:text-cinnabar'
+                ? 'bg-accent-wash text-primary'
+                : 'border border-rule/80 bg-raised/70 text-secondary group-hover:border-accent/30 group-hover:text-primary'
             }`}
           >
             {active ? (
@@ -127,7 +127,7 @@ export const CmsGridCard = memo(function CmsGridCard({
 
         {active && (
           <span
-            className="pointer-events-none absolute inset-x-2.5 bottom-0 h-px bg-gradient-to-r from-transparent via-cinnabar/45 to-transparent"
+            className="pointer-events-none absolute inset-x-2.5 bottom-0 h-px bg-gradient-to-r from-transparent via-accent/45 to-transparent"
             aria-hidden
           />
         )}

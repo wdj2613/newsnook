@@ -37,21 +37,6 @@ export const PRODUCT_TOUR_STEPS: ProductTourStepDefinition[] = [
     },
   },
   {
-    id: 'preset-switcher',
-    tab: 'today',
-    selector: tourSelector('preset-switcher'),
-    title: '切换场景',
-    description:
-      '点底栏中间的「场景」切换场景预设，也可进入已添加的 CMS 站点。不会改变新闻订阅布局。',
-    side: 'top',
-    desktop: {
-      selector: tourSelector('desktop-preset-switcher'),
-      description:
-        '点左侧「场景」切换场景预设，也可进入已添加的 CMS 站点。不会改变新闻订阅布局。',
-      side: 'right',
-    },
-  },
-  {
     id: 'feed-list',
     tab: 'today',
     selector: tourSelector('feed-list'),
@@ -66,13 +51,13 @@ export const PRODUCT_TOUR_STEPS: ProductTourStepDefinition[] = [
     selector: tourSelector('tab-bar'),
     title: '底栏导航',
     description:
-      '「速闻」看更新，中间「场景」切换阅读场景，「我的」管收藏与设置；在速闻页双击「速闻」可快速刷新。稍后读有内容时，「我的」会带角标。',
+      '「速闻」看更新，「我的」管收藏与设置；在速闻页双击「速闻」可快速刷新。稍后读有内容时，「我的」会带角标。',
     side: 'top',
     desktop: {
       selector: tourSelector('desktop-navigation'),
       title: '侧栏导航',
       description:
-        '左侧「速闻」看更新，「收藏」「稍后读」与「阅读历史」回到存下或读过的内容；「偏好与设置」管理订阅与偏好。',
+        '左侧「速闻」看更新，「收藏」「稍后读」与「阅读历史」回到存下或读过的内容；「我的」管理订阅与偏好。',
       side: 'right',
     },
   },
@@ -95,12 +80,12 @@ export const PRODUCT_TOUR_STEPS: ProductTourStepDefinition[] = [
     side: 'bottom',
   },
   {
-    id: 'me-presets',
+    id: 'me-data-sync',
     tab: 'me',
-    selector: tourSelector('me-presets'),
-    title: '管理场景预设',
+    selector: tourSelector('me-data-sync'),
+    title: '数据与同步',
     description:
-      '「场景」中的场景预设在这里维护：可以调整内置场景，也能把常用的分类与信源组合保存成自己的预设。CMS 站点与社区工作区有各自的入口。',
+      'WebDAV 配置同步、服务器凭据、离线缓存与配置备份都在这里。同步可选，本机数据始终是运行时真相。',
     side: 'bottom',
   },
   {
@@ -118,7 +103,7 @@ export const PRODUCT_TOUR_STEPS: ProductTourStepDefinition[] = [
     selector: tourSelector('me-about'),
     title: '继续探索',
     description:
-      '「我的」里还有字体、外观、朗读、AI、网络与代理，以及离线存储与备份。想重看引导或检查更新，打开这里的「关于有所闻X」。',
+      '「我的」里还有阅读与外观、翻译与百科、朗读、AI 服务、网络与代理，以及数据与同步。想重看引导或检查更新，打开这里的「关于」。',
     side: 'top',
   },
 ]

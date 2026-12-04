@@ -3,13 +3,8 @@ import { normalizeCatalogProfile, normalizeFrameworkHint, preserveFutureCatalogP
  * 偏好归一化：读入持久化数据时剔除已下线的分类与信源，避免脏配置导致空列表。
  */
 
-import {
-  DEFAULT_THEME_MODE,
-  DEFAULT_THEME_SCHEME,
-  isThemeMode,
-  isThemeScheme,
-} from '../../lib/theme'
-import { DEFAULT_CUSTOM_SCHEME, normalizeCustomScheme } from '../../lib/customScheme'
+import { DEFAULT_ACCENT, DEFAULT_THEME_MODE, isThemeMode } from '../../lib/theme'
+import { migrateLegacyAccent } from './legacyAppearance'
 import { normalizeTranslationPrefs } from '../../features/translation/config'
 import { normalizeReadAloudPrefs } from '../../features/readAloud/config'
 import { normalizeProxyPrefs } from '../../features/proxy/config'
@@ -226,15 +221,8 @@ export function normalizePreferences(raw: unknown): Preferences {
   // 「推荐」已改为动态栏位（不进注册表）：旧数据中的 recommend id 由 uniqueValid 自然剔除
   const categoryOrder = uniqueValid(input.categoryOrder, allCategoryIds)
 
-  const scheme = isThemeScheme(input.scheme) ? input.scheme : DEFAULT_THEME_SCHEME
-  let customScheme = normalizeCustomScheme(input.customScheme)
-  // 选了自定义但还没有配色数据（例如同步来的旧偏好）：从墨问种子起步
-  if (scheme === 'custom' && !customScheme) {
-    customScheme = {
-      light: { ...DEFAULT_CUSTOM_SCHEME.light },
-      dark: { ...DEFAULT_CUSTOM_SCHEME.dark },
-    }
-  }
+  // 旧数据只有方案字段与自定义配色：一次性换算成 accent（见 legacyAppearance.ts）
+  const accent = migrateLegacyAccent(input as Record<string, unknown>) ?? DEFAULT_ACCENT
 
   return {
     categoryTaxonomyVersion: CATEGORY_TAXONOMY_VERSION,
@@ -254,8 +242,7 @@ export function normalizePreferences(raw: unknown): Preferences {
       SOURCES.some((source) => source.id === id) && typeof name === 'string' && name.trim(),
     ).map(([id, name]) => [id, name.trim()])),
     theme: isThemeMode(input.theme) ? input.theme : DEFAULT_THEME_MODE,
-    scheme,
-    customScheme,
+    accent,
     // 新装没有任何持久化偏好时启用新版双栏；旧安装/旧备份缺字段时保持经典单栏，避免升级后突变。
     homeFeedLayout:
       input.homeFeedLayout === 'classic' || input.homeFeedLayout === 'cards'

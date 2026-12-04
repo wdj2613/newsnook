@@ -17,7 +17,7 @@
   justify-content: center;
   overflow: hidden;
   border-radius: 10px;
-  background: color-mix(in srgb, var(--color-paper) 8%, transparent);
+  background: color-mix(in srgb, var(--text-primary) 8%, transparent);
   cursor: pointer;
   text-align: center;
 }
@@ -29,9 +29,9 @@
 }
 
 .reader-deferred-label {
-  font-size: 14.0px;
+  font-size: 13.0px;
   line-height: 1.5;
-  color: var(--color-paper-muted);
+  color: var(--text-secondary);
 }
 
 .reader-deferred-host.is-loading {
@@ -44,7 +44,7 @@
 }
 
 .reader-deferred-host.is-failed .reader-deferred-label {
-  color: var(--color-cinnabar-soft, var(--color-paper-muted));
+  color: var(--danger);
 }
 
 .reader-prose img.async-img-done {

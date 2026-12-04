@@ -64,7 +64,7 @@ const expression = [
   "    mapValue: Object.fromEntries(new Map([['map-key', 9]]))['map-key'],",
   '    bootMode: document.documentElement.dataset.boot,',
   '    theme: document.documentElement.dataset.theme,',
-  '    scheme: document.documentElement.dataset.scheme,',
+  '    accent: document.documentElement.dataset.accent,',
   '  }',
   '}())',
 ].join('\n')
@@ -78,7 +78,7 @@ assert.equal(result.ordinaryPrototype, true, 'the result must retain the ordinar
 assert.equal(result.mapValue, 9, 'the fallback must accept general iterables')
 assert.equal(result.bootMode, 'splash', 'the synchronous boot marker must still be set')
 assert.equal(result.theme, 'light', 'the existing theme resolution must remain unchanged')
-assert.equal(result.scheme, 'ink', 'the existing scheme fallback must remain unchanged')
+assert.equal(result.accent, 'green', 'the accent fallback must remain unchanged')
 
 assert.throws(
   () => vm.runInContext('Object.fromEntries(null)', context),

@@ -4,7 +4,7 @@ import { parseHTML } from 'linkedom'
 import type { Article } from '../src/lib/types'
 import type { ReadingHistoryEntry } from '../src/features/readingHistory/store'
 
-const { window } = parseHTML('<html data-theme="light" data-scheme="ink"><body><div id="root"></div></body></html>')
+const { window } = parseHTML('<html data-theme="light" data-accent="green"><body><div id="root"></div></body></html>')
 Object.assign(globalThis, {
   window, document: window.document, Node: window.Node, Element: window.Element,
   HTMLElement: window.HTMLElement, MutationObserver: window.MutationObserver,
@@ -75,7 +75,7 @@ try {
   // 单条移除：条目右上「⋯」→ 二次确认。
   await click('.history-entry-more')
   assert.ok(window.document.body.textContent?.includes('移出阅读历史'), '单条移除仍需确认')
-  await click('.history-archive-sheet-danger')
+  await click('.ui-btn--danger')
   assert.deepEqual(removed, ['first'], '确认后回调既有业务移除该条')
 
   // 清空入口由共享 TitleBar 三点菜单承载。
@@ -87,7 +87,7 @@ try {
   assert.match(menuItems[0].textContent!, /清空阅读记录/)
   await click('.titlebar-more-menu button')
   assert.ok(window.document.body.textContent?.includes('清空全部阅读记录'), '清空仍需确认')
-  await click('.history-archive-sheet-danger')
+  await click('.ui-btn--danger')
   assert.equal(cleared, 1, '清空回调仍存在')
 } finally {
   await act(async () => root.unmount())

@@ -16,7 +16,7 @@ export function Preview() {
   const [address, setAddress] = useState(false)
   const [privateMode, setPrivateMode] = useState(params.get('private') === '1')
   const [tabId] = useState(7)
-  const toolbar = <nav aria-label="浏览器控制" className="browser-toolbar relative z-10 shrink-0 border-y border-haze bg-ink-raised">
+  const toolbar = <nav aria-label="浏览器控制" className="browser-toolbar relative z-10 shrink-0 border-y border-rule bg-raised">
     {!top && <BrowserMediaStrip count={count} open={panel} onOpen={()=>setPanel(true)}/>}
     <div className="browser-toolbar-row flex h-14 items-center gap-0.5 px-1.5">
       <BrowserIconButton label="返回有所闻" onClick={()=>{}}><LogOut size={20} strokeWidth={1.8}/></BrowserIconButton>
@@ -31,7 +31,7 @@ export function Preview() {
     </div>
     {top && <BrowserMediaStrip count={count} open={panel} onOpen={()=>setPanel(true)}/>}
   </nav>
-  return <div data-theme={params.get('theme') === 'light' ? 'light' : 'dark'} className="browser-workspace fixed inset-0 z-[95] flex min-w-0 flex-col overflow-hidden bg-ink text-paper">
+  return <div data-theme={params.get('theme') === 'light' ? 'light' : 'dark'} className="browser-workspace fixed inset-0 z-[95] flex min-w-0 flex-col overflow-hidden bg-canvas text-primary">
     {!top && <div style={{height:15,background:'var(--color-ink)'}}/>}
     {top && toolbar}
     <div data-browser-viewport className="relative min-h-0 flex-1 overflow-hidden" style={{background:'#222428'}}>
@@ -52,8 +52,8 @@ export function Preview() {
       <button aria-label="切换隐私" onClick={()=>setPrivateMode(m=>!m)}>P</button>
     </div>
     {panel && <BrowserSheet title="媒体资源" onClose={()=>setPanel(false)}>
-      <div className="mb-3 flex items-center justify-between text-[13px] text-paper-muted"><span>发现 {count} 个资源</span><span>重新扫描</span></div>
-      {Array.from({length:Math.min(count,3)}).map((_,i)=><div key={i} className="flex min-h-[74px] items-center gap-3 border-b border-haze py-3"><Film size={20}/><div className="min-w-0 flex-1 text-[14px]">视频文件 · {1080-i*360}p</div><button type="button" aria-label={'播放 视频文件 · ' + (1080-i*360) + 'p'} onClick={()=>setPanel(false)} className="browser-media-play" title="播放"><Play size={20} strokeWidth={1.9} aria-hidden="true"/></button></div>)}
+      <div className="mb-3 flex items-center justify-between text-[13px] text-secondary"><span>发现 {count} 个资源</span><span>重新扫描</span></div>
+      {Array.from({length:Math.min(count,3)}).map((_,i)=><div key={i} className="flex min-h-[74px] items-center gap-3 border-b border-rule py-3"><Film size={20}/><div className="min-w-0 flex-1 text-[14px]">视频文件 · {1080-i*360}p</div><button type="button" aria-label={'播放 视频文件 · ' + (1080-i*360) + 'p'} onClick={()=>setPanel(false)} className="browser-media-play" title="播放"><Play size={20} strokeWidth={1.9} aria-hidden="true"/></button></div>)}
     </BrowserSheet>}
     {address && <div role="dialog" aria-label="搜索与地址" style={{position:'absolute',inset:0,background:'rgba(0,0,0,.6)',display:'grid',placeItems:'center'}}><button onClick={()=>setAddress(false)}><X/>搜索与地址</button></div>}
   </div>

@@ -20,7 +20,7 @@ try {
   const observed = await session.run(async (page, url) => {
     await page.setViewportSize({ width: 420, height: 800 })
     await page.addInitScript(() => {
-      for (const key of ['tour-seen', 'scheme-onboarding-seen', 'sync-onboarding-seen']) {
+      for (const key of ['tour-seen', 'sync-onboarding-seen']) {
         localStorage.setItem(`newsnook:${key}`, 'true')
       }
     })
@@ -34,7 +34,7 @@ try {
     })
     let releaseStore
     const storeReleased = new Promise(resolve => { releaseStore = resolve })
-    await page.route('**/src/screens/settings/TypographyScreen.tsx*', async route => {
+    await page.route('**/src/screens/settings/ReadingAppearanceScreen.tsx*', async route => {
       await storeReleased
       await route.continue()
     })
@@ -62,23 +62,23 @@ try {
     out.pendingPlaceholderCount = await page.getByRole('status').filter({ hasText: '正在打开页面' }).count()
 
     releasePage()
-    await page.getByRole('heading', { name: '设置', exact: true }).waitFor()
+    await page.getByRole('heading', { name: '我的', exact: true }).waitFor()
     out.placeholderAfterRelease = await page.getByRole('status').filter({ hasText: '正在打开页面' }).count()
-    await page.getByRole('button', { name: /阅读字体/ }).click()
+    await page.getByRole('button', { name: /阅读与外观/ }).click()
     await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))))
     out.storePlaceholderCount = await page.getByText('正在加载…', { exact: true }).count()
-    out.settingsHeadingVisible = await page.getByRole('heading', { name: '设置', exact: true }).isVisible()
+    out.settingsHeadingVisible = await page.getByRole('heading', { name: '我的', exact: true }).isVisible()
 
     releaseStore()
-    await page.getByRole('heading', { name: '阅读字体', exact: true }).waitFor()
+    await page.getByRole('heading', { name: '阅读与外观', exact: true }).waitFor()
     await page.getByRole('button', { name: '返回', exact: true }).click()
-    await page.getByRole('heading', { name: '设置', exact: true }).waitFor()
+    await page.getByRole('heading', { name: '我的', exact: true }).waitFor()
     out.loadedDock = await dock.boundingBox()
 
     // 暖路径：设置页已加载后切回去再进一次，dock 位置不能再变。
     await page.getByRole('button', { name: '速闻', exact: true }).click()
     await page.getByRole('button', { name: '我的', exact: true }).click()
-    await page.getByRole('heading', { name: '设置', exact: true }).waitFor()
+    await page.getByRole('heading', { name: '我的', exact: true }).waitFor()
     out.warmDock = await dock.boundingBox()
     return out
   }, server.resolvedUrls.local[0])

@@ -66,7 +66,7 @@ export function BrowserLauncher({ onVisibilityChange }: { onVisibilityChange?: (
     }
   }, [])
   return workspace ? (
-    <Suspense fallback={<StartupPending><div role="status" className="fixed inset-0 z-50 bg-ink text-paper flex items-center justify-center">正在打开浏览器…</div></StartupPending>}>
+    <Suspense fallback={<StartupPending><div role="status" className="fixed inset-0 z-50 bg-canvas text-primary flex items-center justify-center">正在打开浏览器…</div></StartupPending>}>
       <BrowserWorkspace
         initialUrl={workspace.initialUrl}
         returnToReader={workspace.returnToReader}

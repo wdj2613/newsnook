@@ -112,23 +112,23 @@ export function DlnaCastBanner() {
     <>
       <div
         data-theme="dark"
-        className="fixed left-1/2 z-[80] flex max-w-[calc(100vw-2rem)] -translate-x-1/2 items-center rounded-full border border-haze bg-ink-raised/95 p-1 text-paper shadow-xl shadow-black/30 backdrop-blur-md"
+        className="fixed left-1/2 z-[80] flex max-w-[calc(100vw-2rem)] -translate-x-1/2 items-center rounded-full border border-rule bg-raised/95 p-1 text-primary shadow-xl shadow-black/30 backdrop-blur-md"
         style={{ bottom: 'calc(var(--sab, 0px) + 72px)' }}
       >
         <button
           type="button"
           aria-label={`正在投屏到 ${session.deviceName}，打开遥控器`}
           onClick={() => setOpen(true)}
-          className="flex min-w-0 items-center gap-2.5 rounded-full py-1.5 pl-2 pr-2 text-left active:bg-paper/5"
+          className="flex min-w-0 items-center gap-2.5 rounded-full py-1.5 pl-2 pr-2 text-left active:bg-primary/5"
         >
-          <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-cinnabar/15 text-cinnabar-soft">
+          <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-accent/15 text-accent-strong">
             <Cast size={14} strokeWidth={2.2} />
           </span>
           <span className="min-w-0">
-            <span className="block max-w-44 truncate text-meta font-medium leading-tight">
+            <span className="block max-w-44 truncate text-meta font-normal leading-tight">
               {session.deviceName}
             </span>
-            <span className="mt-0.5 block text-label leading-tight text-paper/55">
+            <span className="mt-0.5 block text-label leading-tight text-primary/55">
               {modeLabel} · {stateLabel}
             </span>
           </span>
@@ -139,7 +139,7 @@ export function DlnaCastBanner() {
           onClick={() => void controlActiveDlnaCast(
             status?.state === 'playing' ? 'pause' : 'play',
           )}
-          className="mr-0.5 flex size-9 shrink-0 items-center justify-center rounded-full bg-paper/10 transition-transform active:scale-95 active:bg-paper/15"
+          className="mr-0.5 flex size-9 shrink-0 items-center justify-center rounded-full bg-primary/10 transition-transform active:scale-95 active:bg-primary/15"
         >
           {status?.state === 'playing' ? (
             <Pause size={14} />
@@ -165,16 +165,16 @@ export function DlnaCastBanner() {
             role="dialog"
             aria-modal="true"
             aria-label="投屏遥控器"
-            className="flex max-h-full w-full max-w-md flex-col overflow-hidden rounded-2xl border border-haze bg-ink-raised text-paper shadow-[var(--shadow-lift)]"
+            className="flex max-h-full w-full max-w-md flex-col overflow-hidden rounded-card border border-rule bg-raised text-primary shadow-[var(--shadow-lift)]"
             onClick={(event) => event.stopPropagation()}
           >
-            <div className="flex items-center gap-3 border-b border-haze/60 px-4 py-3">
-              <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-paper/10">
+            <div className="flex items-center gap-3 border-b border-rule/60 px-4 py-3">
+              <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-primary/10">
                 <Cast size={18} strokeWidth={2} />
               </span>
               <div className="min-w-0 flex-1">
-                <h3 className="truncate text-heading font-medium">{session.deviceName}</h3>
-                <p className="mt-0.5 text-meta text-paper/55">
+                <h3 className="truncate text-heading font-normal">{session.deviceName}</h3>
+                <p className="mt-0.5 text-meta text-primary/55">
                   {modeLabel} · {stateLabel}
                 </p>
               </div>
@@ -182,16 +182,16 @@ export function DlnaCastBanner() {
                 type="button"
                 aria-label="关闭遥控器"
                 onClick={() => setOpen(false)}
-                className="flex size-9 items-center justify-center rounded-full text-paper/80 active:bg-paper/10"
+                className="flex size-9 items-center justify-center rounded-full text-primary/80 active:bg-primary/10"
               >
                 <X size={19} />
               </button>
             </div>
 
             <div className="scroll-hidden min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 py-5">
-              <div className="mb-4 rounded-2xl border border-paper/10 bg-paper/5 px-3.5 py-3">
-                <div className="text-meta font-medium text-paper/90">{modeLabel}</div>
-                <p className="mt-1 text-meta leading-relaxed text-paper/55">
+              <div className="mb-4 rounded-card border border-primary/10 bg-primary/5 px-3.5 py-3">
+                <div className="text-meta font-normal text-primary/90">{modeLabel}</div>
+                <p className="mt-1 text-meta leading-relaxed text-primary/55">
                   {direct
                     ? '电视已直接连接视频源。手机可以熄屏、退出应用或关机，不影响电视继续播放。'
                     : '当前视频需要手机兼容中转。可以熄屏或退出应用，请保持手机开机并连接当前 Wi-Fi。'}
@@ -199,12 +199,12 @@ export function DlnaCastBanner() {
               </div>
 
               {error && (
-                <div className="mb-3 rounded-xl border border-cinnabar/30 bg-cinnabar/10 px-3 py-2 text-meta leading-relaxed text-cinnabar-soft">
+                <div className="mb-3 rounded-card bg-sunken px-3 py-2 text-meta leading-relaxed text-danger">
                   {error}
                 </div>
               )}
 
-              <div className="rounded-2xl bg-canvas/25 px-4 py-4">
+              <div className="rounded-card bg-canvas/25 px-4 py-4">
                 <input
                   type="range"
                   min={0}
@@ -222,7 +222,7 @@ export function DlnaCastBanner() {
                     }
                   }}
                 />
-                <div className="mt-1 flex justify-between font-mono text-meta tabular-nums text-paper/55">
+                <div className="mt-1 flex justify-between font-mono text-meta tabular-nums text-primary/55">
                   <span>{formatCastTime(seekValue)}</span>
                   <span>{formatCastTime(total)}</span>
                 </div>
@@ -232,7 +232,7 @@ export function DlnaCastBanner() {
                     type="button"
                     aria-label="后退 15 秒"
                     onClick={() => void controlActiveDlnaCast('seek', Math.max(0, remoteCurrent - 15))}
-                    className="flex size-12 items-center justify-center rounded-full bg-paper/10 text-paper active:bg-paper/15"
+                    className="flex size-12 items-center justify-center rounded-full bg-primary/10 text-primary active:bg-primary/15"
                   >
                     <SkipBack size={20} />
                   </button>
@@ -242,7 +242,7 @@ export function DlnaCastBanner() {
                     onClick={() => void controlActiveDlnaCast(
                       status?.state === 'playing' ? 'pause' : 'play',
                     )}
-                    className="flex size-16 items-center justify-center rounded-full bg-paper text-ink-deep transition-transform active:scale-95"
+                    className="flex size-16 items-center justify-center rounded-full bg-primary text-canvas transition-transform active:scale-95"
                   >
                     {status?.state === 'playing' ? (
                       <Pause size={25} fill="currentColor" fillOpacity={0.2} />
@@ -257,7 +257,7 @@ export function DlnaCastBanner() {
                       'seek',
                       Math.min(total || remoteCurrent + 15, remoteCurrent + 15),
                     )}
-                    className="flex size-12 items-center justify-center rounded-full bg-paper/10 text-paper active:bg-paper/15"
+                    className="flex size-12 items-center justify-center rounded-full bg-primary/10 text-primary active:bg-primary/15"
                   >
                     <SkipForward size={20} />
                   </button>
@@ -265,7 +265,7 @@ export function DlnaCastBanner() {
 
                 {status?.volume != null && (
                   <div className="mt-5 flex items-center gap-3">
-                    <Volume2 size={17} className="shrink-0 text-paper/60" />
+                    <Volume2 size={17} className="shrink-0 text-primary/60" />
                     <input
                       type="range"
                       min={0}
@@ -282,7 +282,7 @@ export function DlnaCastBanner() {
                         }
                       }}
                     />
-                    <span className="w-9 text-right font-mono text-meta text-paper/55">
+                    <span className="w-9 text-right font-mono text-meta text-primary/55">
                       {Math.round(volumeValue * 100)}%
                     </span>
                   </div>
@@ -296,7 +296,7 @@ export function DlnaCastBanner() {
                     .catch(() => undefined)
                     .finally(() => setOpen(false))
                 }}
-                className="mt-4 w-full rounded-2xl border border-paper/15 py-3 text-ui font-medium text-paper/80 active:bg-paper/10"
+                className="mt-4 w-full rounded-card border border-primary/15 py-3 text-ui font-normal text-primary/80 active:bg-primary/10"
               >
                 结束投屏
               </button>

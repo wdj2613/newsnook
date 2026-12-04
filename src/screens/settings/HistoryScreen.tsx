@@ -8,6 +8,8 @@ import {
   Trash2,
   X,
 } from 'lucide-react'
+import { Button } from '../../components/Button'
+import { EmptyState } from '../../components/EmptyState'
 import { SettingsShell } from '../../components/SettingsShell'
 import { ConfirmDialog } from '../../components/ConfirmDialog'
 import { relativeTime } from '../../lib/time'
@@ -141,20 +143,18 @@ export function HistoryScreen({
     >
       <div className="history-archive-content">
         {history.length === 0 ? (
-          <div className="history-archive-empty">
-            <div className="history-archive-empty-icon"><BookOpen size={34} strokeWidth={1.3} aria-hidden /></div>
-            <h2>暂无阅读记录</h2>
-            <p>打开过的文章和社区帖子会出现在这里。</p>
-          </div>
+          <EmptyState
+            className="history-archive-empty"
+            icon={BookOpen}
+            title="暂无阅读记录，打开过的文章会出现在这里。"
+          />
         ) : current.length === 0 ? (
-          <div className="history-archive-empty">
-            <div className="history-archive-empty-icon"><Search size={30} strokeWidth={1.3} aria-hidden /></div>
-            <h2>没有找到相关记录</h2>
-            <p>试试其他关键词。</p>
-            <button type="button" onClick={() => setQuery('')}>
-              清除搜索
-            </button>
-          </div>
+          <EmptyState
+            className="history-archive-empty"
+            icon={Search}
+            title="没有找到相关记录。"
+            action={<Button variant="primary" onClick={() => setQuery('')}>清除搜索</Button>}
+          />
         ) : (
           <div className="history-archive-list" role="list">
             {current.map((entry) => {

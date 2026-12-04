@@ -12,8 +12,8 @@ interface Props {
   onReload?: () => Promise<boolean>
 }
 const risky = ['unsafeWindow', 'GM_xmlhttpRequest', 'GM.xmlHttpRequest', 'GM_download', 'GM.download', 'GM_cookie', 'GM.webRequest']
-const primaryButton = 'rounded-xl border border-cinnabar/60 bg-cinnabar/15 px-4 py-3 text-sm font-semibold text-cinnabar-soft transition-colors hover:bg-cinnabar/25 disabled:opacity-40'
-const secondaryButton = 'rounded-xl border border-haze px-4 py-3 text-sm text-paper-muted hover:bg-haze disabled:opacity-40'
+const primaryButton = 'rounded-card bg-accent-strong px-4 py-3 text-ui font-semibold text-accent-on transition-opacity hover:opacity-90 disabled:opacity-40'
+const secondaryButton = 'rounded-card border border-rule px-4 py-3 text-ui text-secondary hover:bg-rule disabled:opacity-40'
 
 export function ScriptManager({ onClose, onChanged, pageStatus, onReload }: Props) {
   const [scripts, setScripts] = useState(loadUserScripts)
@@ -151,86 +151,86 @@ export function ScriptManager({ onClose, onChanged, pageStatus, onReload }: Prop
   const dangerous = candidate?.grants.filter(grant => risky.includes(grant)) ?? []
   const runAtLabel = candidate?.runAt === 'document-start' ? '网页开始加载时' : candidate?.runAt === 'document-idle' ? '网页空闲时' : '网页加载完成时'
 
-  return <div className="fixed inset-0 z-[99] flex items-center justify-center bg-ink-deep/80 p-4" onClick={closeTopLayer} role="presentation">
+  return <div className="fixed inset-0 z-[99] flex items-center justify-center bg-sunken/80 p-4" onClick={closeTopLayer} role="presentation">
     <section ref={managerDialog} tabIndex={-1} role="dialog" aria-modal="true" aria-label="用户脚本管理" onClick={event => event.stopPropagation()}
-      className="browser-script-manager relative flex max-h-full w-full max-w-xl flex-col overflow-hidden rounded-2xl border border-haze bg-ink-raised px-4 pt-5 shadow-[var(--shadow-lift)] outline-none sm:px-6">
-      <header className="flex items-center justify-between gap-3 border-b border-haze pb-4">
-        <div><h2 className="text-heading font-semibold leading-6 text-paper">用户脚本</h2><p className="mt-1 text-xs text-paper-muted">保存在本机，按网站规则运行 · {scripts.length}/128</p></div>
-        <button aria-label="关闭脚本管理" type="button" onClick={closeTopLayer} className="flex size-11 shrink-0 items-center justify-center rounded-full text-paper-muted hover:bg-haze"><X size={20}/></button>
+      className="browser-script-manager relative flex max-h-full w-full max-w-xl flex-col overflow-hidden rounded-card border border-rule bg-raised px-4 pt-5 shadow-[var(--shadow-lift)] outline-none sm:px-6">
+      <header className="flex items-center justify-between gap-3 border-b border-rule pb-4">
+        <div><h2 className="text-heading font-semibold leading-6 text-primary">用户脚本</h2><p className="mt-1 text-label text-secondary">保存在本机，按网站规则运行 · {scripts.length}/128</p></div>
+        <button aria-label="关闭脚本管理" type="button" onClick={closeTopLayer} className="flex size-11 shrink-0 items-center justify-center rounded-full text-secondary hover:bg-rule"><X size={20}/></button>
       </header>
       <div className="min-h-0 flex-1 space-y-2 overflow-y-auto py-4" inert={!!candidate || !!deleting}>
-        {pageStatus && <div className="mb-3 flex min-h-[72px] items-center gap-3 rounded-xl bg-haze/50 px-3 py-2">
+        {pageStatus && <div className="mb-3 flex min-h-[72px] items-center gap-3 rounded-card bg-rule/50 px-3 py-2">
           <div className="min-w-0 flex-1" role="status" aria-label="当前页面脚本状态">
-            <p className="text-ui font-medium text-paper">此页已运行 {pageStatus.active} 个脚本</p>
-            <p className="mt-1 text-meta text-paper-muted">{pageStatus.loading ? '正在加载网页' : '匹配此网页 ' + matchedCount + ' 个'}</p>
+            <p className="text-ui font-normal text-primary">此页已运行 {pageStatus.active} 个脚本</p>
+            <p className="mt-1 text-meta text-secondary">{pageStatus.loading ? '正在加载网页' : '匹配此网页 ' + matchedCount + ' 个'}</p>
           </div>
           {onReload && <button type="button" disabled={reloading} onClick={() => {
             setReloading(true)
             void onReload().then(ok => {if (!ok) setMessage('刷新失败，请重试')}, () => setMessage('刷新失败，请重试')).finally(() => setReloading(false))
-          }} className="flex min-h-11 shrink-0 items-center gap-1.5 rounded-xl px-2 text-ui font-medium text-paper active:bg-haze disabled:opacity-40">
+          }} className="flex min-h-11 shrink-0 items-center gap-1.5 rounded-card px-2 text-ui font-normal text-primary active:bg-rule disabled:opacity-40">
             {reloading ? <LoaderCircle size={16} className="animate-spin"/> : <RefreshCw size={16}/>}刷新网页
           </button>}
         </div>}
-        {scripts.length === 0 && <div className="rounded-2xl border border-dashed border-haze px-4 py-6 text-center"><ShieldCheck size={26} className="mx-auto text-paper-faint"/><p className="mt-3 text-sm text-paper">尚未安装用户脚本</p><p className="mt-1 text-xs text-paper-muted">从网址、文件或源代码安装</p></div>}
-        {scripts.map(script => <div key={script.id} className="flex items-center gap-3 rounded-xl border border-haze bg-ink p-3">
+        {scripts.length === 0 && <div className="rounded-card border border-dashed border-rule px-4 py-6 text-center"><ShieldCheck size={26} className="mx-auto text-secondary"/><p className="mt-3 text-ui text-primary">尚未安装用户脚本</p><p className="mt-1 text-label text-secondary">从网址、文件或源代码安装</p></div>}
+        {scripts.map(script => <div key={script.id} className="flex items-center gap-3 rounded-card border border-rule bg-canvas p-3">
           <button type="button" role="switch" aria-checked={script.enabled} aria-label={`${script.enabled ? '停用' : '启用'} ${script.name}`}
             onClick={() => update(scripts.map(item => item.id === script.id ? { ...item, enabled: !item.enabled } : item), script.enabled ? '脚本已停用，重新加载网页后生效' : '脚本已启用，重新加载网页后生效')}
-            className={`flex h-11 w-12 shrink-0 items-center rounded-xl ${script.enabled ? 'text-cinnabar' : 'text-paper-faint'}`}>
-            <span className={`block h-6 w-11 rounded-full border p-0.5 ${script.enabled ? 'border-cinnabar/60 bg-cinnabar/20' : 'border-haze bg-haze'}`}><span className={`block size-[18px] rounded-full bg-current transition-transform ${script.enabled ? 'translate-x-5' : ''}`}/></span>
+            className={`flex h-11 w-12 shrink-0 items-center rounded-card ${script.enabled ? 'text-accent' : 'text-secondary'}`}>
+            <span className={`block h-6 w-11 rounded-full border p-0.5 ${script.enabled ? 'border-accent/60 bg-accent/20' : 'border-rule bg-rule'}`}><span className={`block size-[18px] rounded-full bg-current transition-transform ${script.enabled ? 'translate-x-5' : ''}`}/></span>
           </button>
           <button type="button" className="min-w-0 flex-1 py-1 text-left" onClick={() => edit(script)}>
-            <span className="block truncate text-body font-medium leading-5 text-paper">{script.name}</span>
-            <span className="mt-1 block truncate text-meta leading-[18px] text-paper-muted">v{script.version} · {script.matches[0] || script.includes[0]}</span>
+            <span className="block truncate text-body font-normal leading-5 text-primary">{script.name}</span>
+            <span className="mt-1 block truncate text-meta leading-[18px] text-secondary">v{script.version} · {script.matches[0] || script.includes[0]}</span>
           </button>
-          <button type="button" aria-label={`删除 ${script.name}`} className="flex size-11 shrink-0 items-center justify-center rounded-xl text-paper-muted hover:bg-haze" onClick={() => { setDeleting(script); setMessage('') }}><Trash2 size={17}/></button>
+          <button type="button" aria-label={`删除 ${script.name}`} className="flex size-11 shrink-0 items-center justify-center rounded-card text-secondary hover:bg-rule" onClick={() => { setDeleting(script); setMessage('') }}><Trash2 size={17}/></button>
         </div>)}
-        {status && <p role="status" className="rounded-xl bg-haze/40 p-3 text-xs leading-relaxed text-paper-muted">{status}</p>}
-        {!candidate && !deleting && message && <p role="alert" className="rounded-xl border border-cinnabar/30 bg-cinnabar/10 p-3 text-xs leading-relaxed text-cinnabar-soft">{message}</p>}
-        <div className="pt-4"><h3 className="text-sm font-semibold text-paper">{editing ? '编辑脚本' : '安装用户脚本'}</h3>
+        {status && <p role="status" className="rounded-card bg-rule/40 p-3 text-label leading-relaxed text-secondary">{status}</p>}
+        {!candidate && !deleting && message && <p role="alert" className="rounded-card bg-sunken p-3 text-label leading-relaxed text-danger">{message}</p>}
+        <div className="pt-4"><h3 className="text-ui font-semibold text-primary">{editing ? '编辑脚本' : '安装用户脚本'}</h3>
           {!editing && <div className="mt-3 flex gap-2">
             <input type="url" autoCapitalize="none" aria-label="脚本网址" placeholder="https://.../script.user.js" value={url} onChange={event => setUrl(event.target.value)} disabled={importing}
-              className="min-w-0 flex-1 rounded-xl border border-haze bg-ink px-3 py-3 font-body text-xs text-paper outline-none focus:border-cinnabar/60 disabled:opacity-50"/>
-            <button type="button" disabled={importing || !url.trim()} onClick={() => void importUrl()} className="flex shrink-0 items-center gap-1 rounded-xl border border-haze px-3 text-xs text-paper disabled:opacity-40">
+              className="min-w-0 flex-1 rounded-card border border-rule bg-canvas px-3 py-3 font-body text-label text-primary outline-none focus:border-accent/60 disabled:opacity-50"/>
+            <button type="button" disabled={importing || !url.trim()} onClick={() => void importUrl()} className="flex shrink-0 items-center gap-1 rounded-card border border-rule px-3 text-label text-primary disabled:opacity-40">
               {importing ? <LoaderCircle size={15} className="animate-spin"/> : <Globe2 size={15}/>} {importing ? '读取中' : '网址导入'}
             </button>
           </div>}
-          {importing && <div role="status" className="mt-3 flex items-center justify-between text-xs text-paper-muted"><span>正在读取脚本…</span><button type="button" onClick={cancelImport} className="px-3 py-2 text-paper">取消读取</button></div>}
-          <label htmlFor="userscript-source" className="mt-4 mb-1.5 block text-xs text-paper-muted">.user.js 源代码</label>
+          {importing && <div role="status" className="mt-3 flex items-center justify-between text-label text-secondary"><span>正在读取脚本…</span><button type="button" onClick={cancelImport} className="px-3 py-2 text-primary">取消读取</button></div>}
+          <label htmlFor="userscript-source" className="mt-4 mb-1.5 block text-label text-secondary">.user.js 源代码</label>
           <textarea id="userscript-source" rows={7} value={source} disabled={importing} onChange={event => { setSource(event.target.value); setCandidate(null); setMessage(''); setStatus('') }} spellCheck={false}
-            className="w-full rounded-xl border border-haze bg-ink p-3 font-mono text-meta leading-relaxed text-paper outline-none focus:border-cinnabar/60 disabled:opacity-50" placeholder="// ==UserScript=="/>
+            className="w-full rounded-card border border-rule bg-canvas p-3 font-mono text-meta leading-relaxed text-primary outline-none focus:border-accent/60 disabled:opacity-50" placeholder="// ==UserScript=="/>
           <input ref={file} type="file" accept=".js,.txt,.user.js,text/javascript,text/plain" hidden onChange={event => {
             const selected = event.target.files?.[0]
             event.target.value = ''
             if (selected) void importFile(selected)
           }}/>
           <div className="mt-3 flex flex-wrap items-center gap-2">
-            <button type="button" disabled={importing} onClick={() => file.current?.click()} className="flex min-h-11 items-center gap-2 rounded-xl border border-haze px-4 py-2 text-meta text-paper disabled:opacity-40"><FileUp size={16}/>选择文件</button>
+            <button type="button" disabled={importing} onClick={() => file.current?.click()} className="flex min-h-11 items-center gap-2 rounded-card border border-rule px-4 py-2 text-meta text-primary disabled:opacity-40"><FileUp size={16}/>选择文件</button>
             <button type="button" onClick={install} disabled={importing || !source.trim()} className={`flex min-h-11 items-center gap-2 ${primaryButton}`}>{editing ? <Check size={16}/> : <Plus size={16}/>} {editing ? '审核修改' : '检查并安装'}</button>
-            {editing && <button type="button" onClick={() => { cancelImport(); setEditing(null); setSource(''); setCandidate(null); setMessage('') }} className="min-h-11 px-2 text-meta text-paper-muted">取消编辑</button>}
+            {editing && <button type="button" onClick={() => { cancelImport(); setEditing(null); setSource(''); setCandidate(null); setMessage('') }} className="min-h-11 px-2 text-meta text-secondary">取消编辑</button>}
           </div>
         </div>
       </div>
-      {candidate && <div className="absolute inset-0 z-10 flex items-center justify-center bg-ink-deep/80 p-4" onClick={() => { setCandidate(null); setMessage('') }}>
-        <div ref={permissionDialog} tabIndex={-1} role="dialog" aria-modal="true" aria-label="脚本权限确认" onClick={event => event.stopPropagation()} className="max-h-full w-full overflow-y-auto overscroll-contain rounded-2xl border border-haze bg-ink-raised p-5 shadow-[var(--shadow-lift)] outline-none">
-          <div className="flex items-center gap-3"><ShieldAlert size={21} className="shrink-0 text-cinnabar"/><div><h3 className="font-semibold text-paper">{replacing ? '确认更新脚本' : '确认脚本权限'}</h3><p className="mt-1 break-words text-xs text-paper-muted">{candidate.name} · {candidate.version}</p></div></div>
-          {replacing && <p className="mt-3 text-xs leading-relaxed text-paper-muted">将替换已安装的同一脚本，并保留当前启用状态。</p>}
-          <div className="mt-5 space-y-3 text-meta text-paper-muted">
-            <div><p className="font-semibold text-paper">运行网站</p><p className="mt-1 break-all font-body">{[...candidate.matches, ...candidate.includes].join('，')}</p></div>
-            {[...candidate.excludes, ...candidate.excludeMatches].length > 0 && <div><p className="font-semibold text-paper">排除网站</p><p className="mt-1 break-all font-body">{[...candidate.excludes, ...candidate.excludeMatches].join('，')}</p></div>}
-            <div><p className="font-semibold text-paper">运行时间</p><p className="mt-1">{runAtLabel}</p></div>
-            <div><p className="font-semibold text-paper">GM 权限</p><p className="mt-1 break-all font-body">{candidate.grants.join('，') || '无'}</p></div>
-            {candidate.connects.length > 0 && <div><p className="font-semibold text-paper">网络授权</p><p className="mt-1 break-all font-body">{candidate.connects.join('，')}</p></div>}
-            {candidate.requires.length > 0 && <div><p className="font-semibold text-paper">外部依赖</p><p className="mt-1 break-all font-body">{candidate.requires.join('，')}</p></div>}
-            {dangerous.length > 0 && <p className="rounded-lg border border-cinnabar/40 bg-cinnabar/10 p-3 leading-relaxed text-paper">该脚本包含页面对象访问、网络请求或下载等高级权限。仅安装你信任的来源。</p>}
+      {candidate && <div className="absolute inset-0 z-10 flex items-center justify-center bg-sunken/80 p-4" onClick={() => { setCandidate(null); setMessage('') }}>
+        <div ref={permissionDialog} tabIndex={-1} role="dialog" aria-modal="true" aria-label="脚本权限确认" onClick={event => event.stopPropagation()} className="max-h-full w-full overflow-y-auto overscroll-contain rounded-card border border-rule bg-raised p-5 shadow-[var(--shadow-lift)] outline-none">
+          <div className="flex items-center gap-3"><ShieldAlert size={21} className="shrink-0 text-danger"/><div><h3 className="font-semibold text-primary">{replacing ? '确认更新脚本' : '确认脚本权限'}</h3><p className="mt-1 break-words text-label text-secondary">{candidate.name} · {candidate.version}</p></div></div>
+          {replacing && <p className="mt-3 text-label leading-relaxed text-secondary">将替换已安装的同一脚本，并保留当前启用状态。</p>}
+          <div className="mt-5 space-y-3 text-meta text-secondary">
+            <div><p className="font-semibold text-primary">运行网站</p><p className="mt-1 break-all font-body">{[...candidate.matches, ...candidate.includes].join('，')}</p></div>
+            {[...candidate.excludes, ...candidate.excludeMatches].length > 0 && <div><p className="font-semibold text-primary">排除网站</p><p className="mt-1 break-all font-body">{[...candidate.excludes, ...candidate.excludeMatches].join('，')}</p></div>}
+            <div><p className="font-semibold text-primary">运行时间</p><p className="mt-1">{runAtLabel}</p></div>
+            <div><p className="font-semibold text-primary">GM 权限</p><p className="mt-1 break-all font-body">{candidate.grants.join('，') || '无'}</p></div>
+            {candidate.connects.length > 0 && <div><p className="font-semibold text-primary">网络授权</p><p className="mt-1 break-all font-body">{candidate.connects.join('，')}</p></div>}
+            {candidate.requires.length > 0 && <div><p className="font-semibold text-primary">外部依赖</p><p className="mt-1 break-all font-body">{candidate.requires.join('，')}</p></div>}
+            {dangerous.length > 0 && <p className="rounded-control border border-accent/40 bg-accent/10 p-3 leading-relaxed text-primary">该脚本包含页面对象访问、网络请求或下载等高级权限。仅安装你信任的来源。</p>}
           </div>
-          {message && <p role="alert" className="mt-4 rounded-xl border border-cinnabar/30 bg-cinnabar/10 p-3 text-xs leading-relaxed text-cinnabar-soft">{message}</p>}
+          {message && <p role="alert" className="mt-4 rounded-card bg-sunken p-3 text-label leading-relaxed text-danger">{message}</p>}
           <div className="mt-5 flex justify-end gap-2"><button type="button" onClick={() => { setCandidate(null); setMessage('') }} className={secondaryButton}>返回编辑</button><button type="button" onClick={approve} className={primaryButton}><ShieldCheck size={16} className="mr-2 inline"/>{replacing ? '确认更新' : '确认安装'}</button></div>
         </div>
       </div>}
-      {deleting && <div className="absolute inset-0 z-10 flex items-center justify-center bg-ink-deep/80 p-4" onClick={() => { setDeleting(null); setMessage('') }}>
-        <div ref={deletionDialog} tabIndex={-1} role="dialog" aria-modal="true" aria-label="删除用户脚本" onClick={event => event.stopPropagation()} className="max-h-full w-full overflow-y-auto overscroll-contain rounded-2xl border border-haze bg-ink-raised p-5 shadow-[var(--shadow-lift)] outline-none">
-          <h3 className="font-semibold text-paper">删除用户脚本</h3><p className="mt-3 break-words text-sm leading-relaxed text-paper-muted">删除「{deleting.name}」？如需再次使用，需要重新安装。</p>
-          {message && <p role="alert" className="mt-4 text-xs leading-relaxed text-cinnabar-soft">{message}</p>}
+      {deleting && <div className="absolute inset-0 z-10 flex items-center justify-center bg-sunken/80 p-4" onClick={() => { setDeleting(null); setMessage('') }}>
+        <div ref={deletionDialog} tabIndex={-1} role="dialog" aria-modal="true" aria-label="删除用户脚本" onClick={event => event.stopPropagation()} className="max-h-full w-full overflow-y-auto overscroll-contain rounded-card border border-rule bg-raised p-5 shadow-[var(--shadow-lift)] outline-none">
+          <h3 className="font-semibold text-primary">删除用户脚本</h3><p className="mt-3 break-words text-ui leading-relaxed text-secondary">删除「{deleting.name}」？如需再次使用，需要重新安装。</p>
+          {message && <p role="alert" className="mt-4 text-label leading-relaxed text-danger">{message}</p>}
           <div className="mt-5 flex justify-end gap-2"><button type="button" onClick={() => { setDeleting(null); setMessage('') }} className={secondaryButton}>取消</button><button type="button" onClick={remove} className={primaryButton}>删除脚本</button></div>
         </div>
       </div>}

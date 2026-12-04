@@ -78,7 +78,7 @@ export function SettingsShell({
               aria-label="返回"
               className="titlebar-back-button"
             >
-              <ArrowLeft size={19} strokeWidth={1.6} className="text-paper" />
+              <ArrowLeft size={19} strokeWidth={1.6} className="text-primary" />
             </button>
           )}
           title={title}
@@ -117,15 +117,17 @@ export function SettingsSection({
   children,
   variant = 'group',
 }: {
-  title: string
+  title?: string
   children: ReactNode
   variant?: 'group' | 'plain'
 }) {
   return (
     <section className={`paper-settings-section paper-settings-section--${variant}`}>
-      <div className="paper-settings-section-heading">
-        <h2 className="paper-settings-section-title">{title}</h2>
-      </div>
+      {title ? (
+        <div className="paper-settings-section-heading">
+          <h2 className="paper-settings-section-title">{title}</h2>
+        </div>
+      ) : null}
       <div className="paper-settings-section-content">{children}</div>
     </section>
   )
@@ -133,7 +135,7 @@ export function SettingsSection({
 
 export function SettingsHint({ children }: { children: ReactNode }) {
   return (
-    <p className="paper-settings-hint page-x max-w-2xl pt-4 text-meta leading-relaxed text-paper-faint">
+    <p className="paper-settings-hint page-x max-w-2xl pt-4 text-meta leading-relaxed text-secondary">
       {children}
     </p>
   )

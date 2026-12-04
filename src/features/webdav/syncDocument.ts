@@ -23,6 +23,8 @@ import { normalizeReadingPositions } from '../../lib/readingPosition'
 import { normalizeFavoriteEntries } from '../favorites/store'
 import { normalizePresetsState } from '../../sources/presets'
 import { normalizePreferences, type Preferences } from '../../sources/preferences'
+import { isAccentId } from '../../lib/theme'
+import { migrateLegacyAccent } from '../../sources/preferences/legacyAppearance'
 import {
   SETTINGS_PREF_KEYS,
   SUBSCRIPTION_PREF_KEYS,
@@ -240,13 +242,15 @@ export async function applySyncSections(
 ): Promise<ApplyResult> {
   const applied: SyncScope[] = []
   const wanted = new Set(scopes)
-  let prefs = normalizePreferences(loadPreferences())
+  const rawLocal = loadPreferences()
+  const localHadAccent = isPlainRecord(rawLocal) && isAccentId(rawLocal.accent)
+  let prefs = normalizePreferences(rawLocal)
   let prefsTouched = false
 
   if (wanted.has('subscriptions') && sections.subscriptions) {
     const data = isPlainRecord(sections.subscriptions.data) ? sections.subscriptions.data : {}
     const partialPrefs = isPlainRecord(data.preferences) ? data.preferences : {}
-    prefs = mergePreferencesInto(prefs, partialPrefs, ['subscriptions'])
+    prefs = mergePreferencesInto(prefs, partialPrefs, ['subscriptions'], localHadAccent)
     if (Array.isArray(data.enabledSources)) {
       saveEnabledSources(data.enabledSources.filter((id): id is string => typeof id === 'string'))
     }
@@ -257,7 +261,7 @@ export async function applySyncSections(
   if (wanted.has('settings') && sections.settings) {
     const data = isPlainRecord(sections.settings.data) ? sections.settings.data : {}
     const partialPrefs = isPlainRecord(data.preferences) ? data.preferences : {}
-    prefs = mergePreferencesInto(prefs, partialPrefs, ['settings'])
+    prefs = mergePreferencesInto(prefs, partialPrefs, ['settings'], localHadAccent)
     prefsTouched = true
     applied.push('settings')
   }
@@ -311,6 +315,7 @@ function mergePreferencesInto(
   current: Preferences,
   incoming: Record<string, unknown>,
   scopes: SyncScope[],
+  localHadAccent = true,
 ): Preferences {
   const merged = { ...current } as unknown as Record<string, unknown>
   for (const [key, value] of Object.entries(incoming)) {
@@ -318,6 +323,11 @@ function mergePreferencesInto(
       (scopes.includes('subscriptions') && SUBSCRIPTION_KEY_SET.has(key)) ||
       (scopes.includes('settings') && SETTINGS_KEY_SET.has(key))
     if (allowed) merged[key] = value
+  }
+  // 远端显式 accent 才覆盖本机；只有旧 scheme 时，本机已选 accent 保持不变。
+  if (scopes.includes('settings') && !isAccentId(incoming.accent) && !localHadAccent) {
+    const legacyAccent = migrateLegacyAccent(incoming)
+    if (legacyAccent) merged.accent = legacyAccent
   }
   return normalizePreferences(merged)
 }

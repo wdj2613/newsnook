@@ -1,7 +1,10 @@
 import { useId, useMemo, useState } from 'react'
 import { AlertCircle, PanelTop, Trash2 } from 'lucide-react'
 
-import { SettingsButton } from '../../components/SettingsButton'
+import { Button } from '../../components/Button'
+import { Card } from '../../components/Card'
+import { ConfirmDialog } from '../../components/ConfirmDialog'
+import { ListRow } from '../../components/ListRow'
 import { SettingsSection, SettingsShell } from '../../components/SettingsShell'
 import { SourcePicker } from '../../components/SourcePicker'
 import {
@@ -116,54 +119,55 @@ export function CategoryEditScreen({
 
   const handleDelete = () => {
     if (!categoryId || !onDelete) return
-    if (!confirmDelete) {
-      setConfirmDelete(true)
-      return
-    }
     onDelete(categoryId)
   }
 
   return (
     <SettingsShell
       title={isEditing ? '编辑分类' : '新建分类'}
-      meta={
-        selectedIds.length
-          ? `已选 ${selectedIds.length} 个信源 · ${describeSources(selectedIds, prefs.customSources)}`
-          : '已选 0 个信源'
-      }
       onBack={onBack}
       action={
-        <SettingsButton
-          size="sm"
+        <Button
           variant="primary"
           disabled={!isValid}
           onClick={() => handleSubmit()}
         >
           {isEditing ? '保存' : '创建'}
-        </SettingsButton>
+        </Button>
       }
     >
+      <SettingsSection variant="plain">
+        <Card>
+          <ListRow
+            title="已选信源"
+            value={`${selectedIds.length} 个`}
+            description={selectedIds.length
+              ? describeSources(selectedIds, prefs.customSources)
+              : '至少选择一个信源才能保存'}
+          />
+        </Card>
+      </SettingsSection>
       {/* 首页 Tab 即时预览 */}
       <div className="page-x pt-3 pb-1">
-        <div className="rounded-2xl border border-haze/80 bg-ink-raised/60 p-3.5 backdrop-blur-sm">
-          <div className="flex items-center gap-1.5 text-meta text-paper-faint">
-            <PanelTop size={13} className="text-cinnabar-soft" />
+        <div className="rounded-card border border-rule/80 bg-raised/60 p-3.5 backdrop-blur-sm">
+          <div className="flex items-center gap-1.5 text-meta text-secondary">
+            <PanelTop size={13} className="text-accent-strong" />
             <span className="font-body tracking-wider">顶栏预览</span>
           </div>
 
-          <div className="mt-3 flex items-center justify-center gap-6 overflow-hidden rounded-xl border border-haze/60 bg-ink/70 py-3.5 px-4">
-            <span className="font-display text-body text-paper-faint/40">要闻</span>
-            <span className="font-display text-body text-paper-faint/40">国际</span>
+          <div className="mt-3 flex items-center justify-center gap-6 overflow-hidden rounded-card border border-rule/60 bg-canvas/70 py-3.5 px-4">
+            <span className="font-display text-body text-secondary/40">要闻</span>
+            <span className="font-display text-body text-secondary/40">国际</span>
 
             <div className="relative flex flex-col items-center">
-              <span className="font-display text-heading font-medium text-paper transition-all duration-150">
+              <span className="font-display text-heading font-normal text-primary transition-all duration-150">
                 {displayShort}
               </span>
-              <span className="mt-1 h-[2px] w-3.5 rounded-full bg-cinnabar" />
+              <span className="mt-1 h-[2px] w-3.5 rounded-full bg-accent" />
             </div>
 
-            <span className="font-display text-body text-paper-faint/40">科技</span>
-            <span className="font-display text-body text-paper-faint/40">生活</span>
+            <span className="font-display text-body text-secondary/40">科技</span>
+            <span className="font-display text-body text-secondary/40">生活</span>
           </div>
         </div>
       </div>
@@ -173,10 +177,10 @@ export function CategoryEditScreen({
         <div className="page-x space-y-4 pt-1">
           <div>
             <div className="flex items-center justify-between">
-              <label htmlFor={nameInputId} className="block text-ui font-medium text-paper">
+              <label htmlFor={nameInputId} className="block text-ui font-normal text-primary">
                 分类名称
               </label>
-              <span className="font-mono text-label text-paper-faint">
+              <span className="font-mono text-label text-secondary">
                 {label.trim().length} / 16
               </span>
             </div>
@@ -187,10 +191,10 @@ export function CategoryEditScreen({
               maxLength={16}
               onChange={(e) => handleLabelChange(e.target.value)}
               placeholder="例如：海外精选、深度阅读、我的专栏"
-              className="mt-1.5 w-full rounded-xl border border-haze bg-ink-raised px-3.5 py-2.5 text-ui text-paper placeholder-paper-faint/45 transition-colors focus:border-cinnabar focus:outline-none"
+              className="mt-1.5 w-full rounded-card border border-rule bg-raised px-3.5 py-2.5 text-ui text-primary placeholder-paper-faint/45 transition-colors focus:border-accent focus:outline-none"
             />
             {reservedLabel && (
-              <p className="mt-1.5 flex items-center gap-1 font-body text-meta text-cinnabar">
+              <p className="mt-1.5 flex items-center gap-1 font-body text-meta text-danger">
                 <AlertCircle size={12} />
                 「推荐」留给自动出现的推荐栏了，请换一个名字。
               </p>
@@ -199,7 +203,7 @@ export function CategoryEditScreen({
 
           {/* 灵感快捷标签 */}
           <div>
-            <span className="block font-body text-label tracking-wider text-paper-faint">
+            <span className="block font-body text-label tracking-wider text-secondary">
               快捷填入
             </span>
             <div className="mt-2 flex flex-wrap gap-1.5">
@@ -208,7 +212,7 @@ export function CategoryEditScreen({
                   key={preset.label}
                   type="button"
                   onClick={() => handleApplyPreset(preset)}
-                  className="settings-chip"
+                  className="ui-chip"
                 >
                   {preset.label}
                 </button>
@@ -218,10 +222,10 @@ export function CategoryEditScreen({
 
           <div>
             <div className="flex items-center justify-between">
-              <label htmlFor={shortInputId} className="block text-ui font-medium text-paper">
+              <label htmlFor={shortInputId} className="block text-ui font-normal text-primary">
                 首页顶栏标签短名
               </label>
-              <span className="font-body text-label text-paper-faint">建议 2~4 个字</span>
+              <span className="font-body text-label text-secondary">建议 2~4 个字</span>
             </div>
             <input
               id={shortInputId}
@@ -230,10 +234,10 @@ export function CategoryEditScreen({
               maxLength={6}
               onChange={(e) => handleShortChange(e.target.value)}
               placeholder={label.trim().slice(0, 4) || '自动截取前 4 字'}
-              className="mt-1.5 w-full rounded-xl border border-haze bg-ink-raised px-3.5 py-2.5 text-ui text-paper placeholder-paper-faint/45 transition-colors focus:border-cinnabar focus:outline-none"
+              className="mt-1.5 w-full rounded-card border border-rule bg-raised px-3.5 py-2.5 text-ui text-primary placeholder-paper-faint/45 transition-colors focus:border-accent focus:outline-none"
             />
             {reservedShort && (
-              <p className="mt-1.5 flex items-center gap-1 font-body text-meta text-cinnabar">
+              <p className="mt-1.5 flex items-center gap-1 font-body text-meta text-danger">
                 <AlertCircle size={12} />
                 短名「推荐」留给自动出现的推荐栏了，请换一个短名。
               </p>
@@ -253,45 +257,32 @@ export function CategoryEditScreen({
         />
       </SettingsSection>
 
-      {/* 删除自建分类操作区 */}
-      {isEditing && onDelete && (
-        <div className="page-x pt-8 pb-4">
-          <div className="rounded-2xl border border-cinnabar/20 bg-cinnabar/8 p-4">
-            <div className="flex items-center justify-between gap-4">
-              <div>
-                <h3 className="text-meta font-medium text-paper">删除此自定义分类</h3>
-                <p className="mt-0.5 text-meta text-paper-faint">
-                  将从首页顶栏移除，不影响信源本身。
-                </p>
-              </div>
-
-              {confirmDelete ? (
-                <div className="flex shrink-0 items-center gap-2">
-                  <SettingsButton size="sm" onClick={() => setConfirmDelete(false)}>
-                    取消
-                  </SettingsButton>
-                  <SettingsButton
-                    size="sm"
-                    variant="danger"
-                    icon={<Trash2 size={13} />}
-                    onClick={handleDelete}
-                  >
-                    确认删除
-                  </SettingsButton>
-                </div>
-              ) : (
-                <SettingsButton
-                  size="sm"
-                  variant="danger"
-                  onClick={() => setConfirmDelete(true)}
-                >
-                  删除分类
-                </SettingsButton>
-              )}
-            </div>
-          </div>
+      {/* 删除自建分类：破坏性动作放页尾，二次确认。 */}
+      {isEditing && onDelete ? (
+        <div className="px-4 pt-6 pb-4">
+          <Button
+            block
+            variant="danger"
+            icon={<Trash2 size={18} strokeWidth={1.7} />}
+            onClick={() => setConfirmDelete(true)}
+          >
+            删除分类
+          </Button>
         </div>
-      )}
+      ) : null}
+
+      <ConfirmDialog
+        open={confirmDelete}
+        title="删除此自定义分类？"
+        message="将从首页顶栏移除，不影响信源本身。"
+        confirmLabel="删除"
+        danger
+        onCancel={() => setConfirmDelete(false)}
+        onConfirm={() => {
+          setConfirmDelete(false)
+          handleDelete()
+        }}
+      />
     </SettingsShell>
   )
 }

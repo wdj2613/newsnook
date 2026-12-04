@@ -43,7 +43,7 @@ const server = await createServer({
         const themeCase = ['case=theme-', 'case=workspace', 'case=player-'].some(value => request.url.includes(value))
         const theme = new URL(request.url, 'http://localhost').searchParams.get('theme') === 'dark' ? 'dark' : 'light'
         const head = themeCase ? '<link rel="stylesheet" href="/dist/assets/' + compiledStyles + '"><style>' + browserStyles + '</style>' : ''
-        response.end('<!doctype html><html data-scheme="buer" data-theme="' + theme + '"><head><meta name="viewport" content="width=device-width, initial-scale=1">' + head + '</head><body><div id="root"></div><script type="module" src="/scripts/browser-dialog-focus.fixture.tsx"></script></body></html>')
+        response.end('<!doctype html><html data-accent="green" data-theme="' + theme + '"><head><meta name="viewport" content="width=device-width, initial-scale=1">' + head + '</head><body><div id="root"></div><script type="module" src="/scripts/browser-dialog-focus.fixture.tsx"></script></body></html>')
       })
     },
   }],

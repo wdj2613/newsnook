@@ -3,13 +3,13 @@
   display: block;
   margin-top: 0.55em;
   padding-top: 0.45em;
-  border-top: 1px solid color-mix(in oklab, var(--color-cinnabar) 16%, transparent);
+  border-top: 1px solid color-mix(in oklab, var(--color-accent) 16%, transparent);
   font-family: var(--reader-font-family);
   font-size: calc(var(--reader-font-size) * 0.94);
   font-style: normal;
   font-weight: 400;
   line-height: calc(var(--reader-line-height) * 0.94);
-  color: var(--color-paper-muted);
+  color: var(--text-secondary);
   text-indent: 0;
 }
 
@@ -18,7 +18,7 @@
   font-family: var(--reader-font-family);
   font-size: calc(var(--reader-font-size) * 1.08);
   line-height: 1.55;
-  color: var(--color-paper-muted);
+  color: var(--text-secondary);
 }
 
 /* 翻译请求期间，在尚未完成翻译的段落最后一个字符后显示内联转圈，翻译完成后自动消失。
@@ -43,8 +43,8 @@
   width: 0.72em;
   height: 0.72em;
   margin-inline-start: 0.42em;
-  border: 1.5px solid color-mix(in oklab, var(--color-cinnabar) 32%, transparent);
-  border-top-color: var(--color-cinnabar-soft);
+  border: 1.5px solid color-mix(in oklab, var(--color-accent) 32%, transparent);
+  border-top-color: var(--color-accent-strong);
   border-radius: 999px;
   vertical-align: 0.02em;
   animation: translation-spin 720ms linear infinite;
@@ -73,7 +73,7 @@
   font-size: 0.62em;
   line-height: 1;
   letter-spacing: 0.04em;
-  color: var(--color-cinnabar-soft);
+  color: var(--danger);
   text-indent: 0;
   vertical-align: 0.12em;
 }

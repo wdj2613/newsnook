@@ -1,6 +1,6 @@
 import { Capacitor } from '@capacitor/core'
 
-import { localBuildIdentity } from './channel'
+import { APP_CHANNEL, localBuildIdentity } from './channel'
 import { shouldAutoPrompt, shouldFetchForAutoCheck } from './gate'
 import { fetchLatestRelease } from './github'
 import { isDifferentBuild, type BuildIdentity } from './identity'
@@ -73,11 +73,11 @@ export function resolvePackageFlavor(): PackageFlavor {
 }
 
 /**
- * 更新渠道由用户在「设置 → 关于 → 更新渠道」里选择，
- * 本机安装的是正式版还是调试版不影响订阅的渠道。
+ * 更新渠道由安装包构建决定，设置页已不提供切换；
+ * 旧的 track 偏好仅作兼容读取，不影响订阅与同步。
  */
 export function resolveUpdateTrack(): UpdateTrack {
-  return loadAppUpdatePrefsNormalized().track
+  return APP_CHANNEL
 }
 
 export function getActiveDownloadId(): number | null {
@@ -219,8 +219,9 @@ export async function checkForAutoUpdate(options?: {
   if (!isAppUpdateSupported()) return null
   if (activeDownloadId != null) return null
 
+  const track = APP_CHANNEL
   const prefs = loadAppUpdatePrefsNormalized()
-  const trackPrefs = getUpdateTrackPrefs(prefs)
+  const trackPrefs = getUpdateTrackPrefs(prefs, track)
   if (
     !shouldFetchForAutoCheck({
       prefs: trackPrefs,
@@ -232,19 +233,19 @@ export async function checkForAutoUpdate(options?: {
     return null
   }
 
-  const result = await checkForUpdate(prefs.track)
+  const result = await checkForUpdate(track)
   if (result.status !== 'available') {
-    return { result, shouldPrompt: false, subscriptionTrack: prefs.track }
+    return { result, shouldPrompt: false, subscriptionTrack: track }
   }
 
   const refreshed = loadAppUpdatePrefsNormalized()
   const shouldPrompt = shouldAutoPrompt({
     remoteVersion: result.release.version,
-    prefs: getUpdateTrackPrefs(refreshed, prefs.track),
+    prefs: getUpdateTrackPrefs(refreshed, track),
     now: Date.now(),
     downloading: false,
   })
-  return { result, shouldPrompt, subscriptionTrack: prefs.track }
+  return { result, shouldPrompt, subscriptionTrack: track }
 }
 
 export async function beginUpdate(release: LatestReleaseInfo): Promise<BeginUpdateResult> {

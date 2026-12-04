@@ -150,7 +150,7 @@ function PlayerFixture({onClose}: {onClose: () => void}) {
     }
   }, [manager])
   return <div ref={owner} tabIndex={-1} data-test-player-owner
-    className="fixed inset-0 flex flex-col bg-ink text-paper outline-none">
+    className="fixed inset-0 flex flex-col bg-canvas text-primary outline-none">
     <button id="player-back" className="min-h-11" onClick={onClose}>退出播放器</button>
     <div className="flex min-h-0 flex-1 items-center">
       <div className="w-full min-w-0">
@@ -319,10 +319,10 @@ export function Fixture() {
   </FloatingVideoProvider>
 
   if (scenario.startsWith('theme-')) return <>
-    <div className="bg-cinnabar/10" data-outside-browser>
+    <div className="bg-accent/10" data-outside-browser>
       <svg className="lucide" fill="none"><circle cx="8" cy="8" r="6" /></svg>
     </div>
-    <div className="browser-workspace fixed inset-0 bg-ink text-paper">
+    <div className="browser-workspace fixed inset-0 bg-canvas text-primary">
       {scenario === 'theme-settings' ? <ThemeSettingsFixture />
         : scenario === 'theme-search' ? <ThemeSearchFixture />
         : scenario === 'theme-scripts' ? <ScriptManager onClose={() => {}} onChanged={() => {}}

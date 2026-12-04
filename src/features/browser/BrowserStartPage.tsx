@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { ArrowRight, Bookmark, Check, ChevronRight, Clock3, Eye, EyeOff, MoreHorizontal, Plus, Search, ShieldCheck } from 'lucide-react'
 import type { BrowserShortcut, BrowserVisit } from './browserHistory'
 import { BROWSER_KEYS, browserHostLabel, readHideRecentPreference, writeBrowserPreference } from './browserPreferences'
+import { BrandLogo } from '../../components/BrandLogo'
 import { BrowserIconButton, BrowserSiteIcon } from './BrowserPrimitives'
 
 export function BrowserStartPage({
@@ -35,7 +36,7 @@ export function BrowserStartPage({
   const canManage = managing
   return <div className="browser-start">
     <div className="browser-start-brand">
-      <img src="/favicon.svg" alt=""/>
+      <BrandLogo size={42} className="browser-start-logo"/>
       <div><h1>{privateMode ? '隐私浏览' : incognitoMode ? '无痕模式' : '浏览器'}</h1>{(privateMode || incognitoMode) && <p>不保存搜索和浏览记录</p>}</div>
     </div>
     <button type="button" aria-label="首页搜索或输入网址" onClick={onSearch} className="browser-start-search">

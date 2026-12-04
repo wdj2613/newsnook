@@ -68,36 +68,6 @@
     -webkit-overflow-scrolling: touch;
   }
 
-  /* 页面水平边距：手机留白够点按，又不过分挤窄正文行宽 */
-  /* 黄金比例横向留白：8×φ²≈21 / ×φ³≈34 / ×φ⁴≈55 */
-  .page-x {
-    padding-inline: var(--gr-3);
-  }
-
-  @media (min-width: 640px) {
-    .page-x {
-      padding-inline: var(--gr-4);
-    }
-  }
-
-  @media (min-width: 768px) {
-    .page-x {
-      padding-inline: var(--gr-4);
-    }
-  }
-
-  @media (min-width: 1024px) {
-    .page-x {
-      padding-inline: var(--gr-5);
-    }
-  }
-
-  @media (min-width: 1280px) {
-    .page-x {
-      padding-inline: var(--gr-5);
-    }
-  }
-
   /* 列表项虚拟化与隔离降载：现代 WebView 跳过视口外 Layout/Paint，旧版 WebView 限制重排扩散 */
   .article-row-item {
     content-visibility: auto;
@@ -105,33 +75,11 @@
     contain: layout style;
   }
 
-  /*
-   * 整块内容区搁起：模态引导（风格选择）盖住 <main> 时挂上。
-   *
-   * Chrome 69–84 不认识 content-visibility，所以必须先给一个真正能把长列表移出
-   * style/layout/paint 热路径的基线实现。display:none 不会卸载 React DOM/状态，且此时
-   * 上层是完全不透明的全屏预览，旧 WebView 看不到也不需要下层布局。
-   *
-   * Chrome 85+ 再用 feature query 渐进增强为 content-visibility:hidden：保留 <main>
-   * 的布局盒与滚动状态，同时跳过其内容渲染。不要反过来只写 content-visibility，
-   * 否则 Chrome 69 会静默忽略属性，主题预览重新退化为整页列表重算。
-   */
-  .content-parked {
-    display: none;
-  }
-
-  @supports (content-visibility: hidden) {
-    .content-parked {
-      display: flex;
-      content-visibility: hidden;
-    }
-  }
-
   /* 加载占位：一层缓慢扫过的微光，走 GPU 合成层 */
   .ink-shimmer {
     position: relative;
     overflow: hidden;
-    background-color: rgb(var(--tone-paper-rgb) / 0.045);
+    background-color: rgb(var(--text-primary-rgb) / 0.045);
     transform: translateZ(0);
   }
 
@@ -143,8 +91,8 @@
     background-image: linear-gradient(
       90deg,
       transparent 0%,
-      rgb(var(--tone-paper-rgb) / 0.075) 45%,
-      rgb(var(--tone-paper-rgb) / 0.075) 55%,
+      rgb(var(--text-primary-rgb) / 0.075) 45%,
+      rgb(var(--text-primary-rgb) / 0.075) 55%,
       transparent 100%
     );
     animation: ink-shimmer-slide 1.7s var(--ease-ink) infinite;
@@ -157,7 +105,7 @@
     background-image: linear-gradient(
       90deg,
       transparent,
-      var(--color-cinnabar),
+      var(--color-accent),
       transparent
     );
     animation: ink-progress-slide 1.25s var(--ease-ink) infinite;
@@ -194,8 +142,8 @@
   .rule-soft {
     background-image: linear-gradient(
       to right,
-      var(--color-haze),
-      var(--color-haze) 65%,
+      var(--rule),
+      var(--rule) 65%,
       transparent
     );
   }

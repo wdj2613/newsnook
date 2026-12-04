@@ -1,8 +1,10 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
-import { ChevronRight, GripVertical, Plus, RotateCcw } from 'lucide-react'
+import { GripVertical, Plus, RotateCcw } from 'lucide-react'
 
-import { SettingsButton } from '../../components/SettingsButton'
-import { SettingsHint, SettingsShell } from '../../components/SettingsShell'
+import { Card } from '../../components/Card'
+import { ConfirmDialog } from '../../components/ConfirmDialog'
+import { ListRow } from '../../components/ListRow'
+import { SettingsHint, SettingsSection, SettingsShell } from '../../components/SettingsShell'
 import { ToggleSwitch } from '../../components/ToggleSwitch'
 import { useReducedMotion } from '../../hooks/useReducedMotion'
 import { captureItemRects, reorderIds } from '../../lib/gridReorder'
@@ -101,7 +103,6 @@ export function CategorySettingsScreen({
   onReorderRef.current = onReorder
 
   const [showResetConfirm, setShowResetConfirm] = useState(false)
-  const [removeCustomOnReset, setRemoveCustomOnReset] = useState(false)
 
   const categories = settingsCategories(prefs)
   baseOrderRef.current = categories.map((category) => category.id)
@@ -118,8 +119,6 @@ export function CategorySettingsScreen({
 
   const displayIds = draftOrder ?? baseOrderRef.current
   const byId = new Map(categories.map((category) => [category.id, category]))
-  const visibleCount = categories.filter((category) => isCategoryVisible(category.id, prefs)).length
-  const gestureActive = Boolean(holdingId || draggingId)
   const layoutSignature = displayIds.join('|')
 
   useEffect(() => {
@@ -413,7 +412,7 @@ export function CategorySettingsScreen({
       overlay.style.pointerEvents = 'none'
       overlay.style.margin = '0'
       overlay.style.boxShadow = 'var(--shadow-lift)'
-      overlay.style.borderColor = 'var(--cinnabar)'
+      overlay.style.borderColor = 'var(--accent)'
       overlay.style.willChange = 'transform'
       overlay.style.transition = 'none'
       overlay.style.transform = 'translate3d(0, 0, 0) scale(1.04)'
@@ -488,77 +487,39 @@ export function CategorySettingsScreen({
   }
 
   return (
-    <SettingsShell
-      title="分类与信源"
-      meta={
-        presetLabel
-          ? `编辑「${presetLabel}」· ${visibleCount} / ${categories.length} 个分类`
-          : `${visibleCount} / ${categories.length} 个分类`
-      }
-      onBack={onBack}
-    >
-      <div
-        ref={gridRef}
-        className={`page-x grid grid-cols-2 gap-2.5 pt-4 sm:grid-cols-3 lg:grid-cols-4 ${
-          gestureActive ? 'select-none' : ''
-        }`}
-      >
-        {/* 新建分类快捷入口卡片 */}
-        <button
-          type="button"
-          onClick={onNewCategory}
-          className="group flex min-h-[108px] flex-col items-center justify-center rounded-2xl border border-dashed border-haze/90 bg-ink-raised/30 px-3 py-3 text-center transition-all duration-200 hover:border-cinnabar/60 hover:bg-cinnabar/5"
-        >
-          <div className="flex h-8 w-8 items-center justify-center rounded-full border border-haze/80 bg-paper/5 text-paper-muted transition-colors group-hover:border-cinnabar/60 group-hover:bg-cinnabar/20 group-hover:text-cinnabar-soft">
-            <Plus size={16} strokeWidth={2.2} />
-          </div>
-          <span className="mt-2 font-display text-body font-medium text-paper group-hover:text-cinnabar-soft">
-            新建分类
-          </span>
-          <span className="mt-0.5 font-body text-label text-paper-faint">
-            自选信源组合
-          </span>
-        </button>
+    <SettingsShell title="分组管理" onBack={onBack}>
+      <SettingsSection variant="plain" title="分类">
+        <Card>
+          {displayIds.map((id, index) => {
+            const category = byId.get(id)
+            if (!category) return null
 
-        {displayIds.map((id, index) => {
-          const category = byId.get(id)
-          if (!category) return null
+            const visible = isCategoryVisible(category.id, prefs)
+            const followsChannels = category.id === FOLLOWS_ENABLED_SOURCES
+            const summary = followsChannels
+              ? `跟随频道 · ${enabledCount} 源`
+              : describeSources(category.sourceIds ?? [], prefs.customSources)
+            const customized = hasSourceOverride(category.id, prefs)
+            const isDragging = draggingId === category.id
+            const isHolding = holdingId === category.id
+            const isOver = overId === category.id && draggingId !== category.id
 
-          const visible = isCategoryVisible(category.id, prefs)
-          const followsChannels = category.id === FOLLOWS_ENABLED_SOURCES
-          const summary = followsChannels
-            ? `跟随频道 · ${enabledCount} 源`
-            : describeSources(category.sourceIds ?? [], prefs.customSources)
-          const customized = hasSourceOverride(category.id, prefs)
-          const isDragging = draggingId === category.id
-          const isHolding = holdingId === category.id
-          const isOver = overId === category.id && draggingId !== category.id
-
-          return (
-            <article
-              key={category.id}
-              data-reveal
-              data-category-id={category.id}
-              onPointerDown={(event) => armLongPress(event, category.id)}
-              onClick={() => onCardActivate(category)}
-              className={`relative flex min-h-[108px] flex-col rounded-2xl border px-3 py-3 transition-[transform,box-shadow,border-color,filter] duration-200 ${
-                isDragging
-                  ? 'z-10 scale-[1.03] border-cinnabar/70 bg-ink-raised shadow-[var(--shadow-lift)]'
-                  : isHolding
-                    ? 'border-cinnabar/40 bg-ink-raised'
-                    : isOver
-                      ? 'border-cinnabar/45 bg-cinnabar/10'
-                      : 'border-haze bg-ink-raised/55'
-              } ${visible ? '' : '[filter:var(--dim-hidden)]'} ${draggingId && !isDragging ? 'opacity-80' : ''}`}
-              style={{
-                // pan-y：卡片区域可正常纵向滚动；长按静止才进入拖拽
-                touchAction: isDragging ? 'none' : 'pan-y',
-                WebkitUserSelect: 'none',
-                userSelect: 'none',
-                WebkitTouchCallout: 'none',
-              }}
-            >
-              <div className="flex items-start justify-between gap-2">
+            return (
+              <div
+                key={category.id}
+                data-reveal
+                data-category-id={category.id}
+                onPointerDown={(event) => armLongPress(event, category.id)}
+                className={`flex min-h-[68px] items-center gap-2 px-2 transition-colors ${
+                  isDragging
+                    ? 'bg-raised'
+                    : isHolding
+                      ? 'bg-sunken'
+                      : isOver
+                        ? 'bg-accent-wash'
+                        : ''
+                } ${visible ? '' : 'opacity-60'}`}
+              >
                 <button
                   type="button"
                   aria-label={`拖动排序 ${category.label}`}
@@ -567,17 +528,31 @@ export function CategorySettingsScreen({
                     armLongPress(event, category.id, true)
                   }}
                   onClick={(event) => event.preventDefault()}
-                  className="-ml-1 flex min-h-8 min-w-8 items-center gap-1 rounded-md px-1 py-0.5 font-mono text-label tracking-[0.14em] text-paper-faint"
+                  className="grid h-11 w-8 flex-none place-items-center text-secondary"
                   style={{ touchAction: 'none' }}
                 >
-                  <GripVertical size={12} strokeWidth={1.6} className="text-paper-faint/70" />
-                  {String(index + 1).padStart(2, '0')}
+                  <GripVertical size={18} strokeWidth={1.6} aria-hidden />
                 </button>
 
-                <span
-                  onPointerDown={(event) => event.stopPropagation()}
-                  onClick={(event) => event.stopPropagation()}
+                <button
+                  type="button"
+                  onClick={() => onCardActivate(category)}
+                  className="flex min-h-[52px] min-w-0 flex-1 flex-col justify-center gap-0.5 text-left"
                 >
+                  <span className="flex items-center gap-2">
+                    <span className="truncate text-heading text-primary">{category.label}</span>
+                    {category.isCustom ? (
+                      <span className="shrink-0 rounded-pill bg-accent-wash px-1.5 text-label text-primary">自建</span>
+                    ) : customized ? (
+                      <span className="shrink-0 rounded-pill bg-accent-wash px-1.5 text-label text-primary">自定义</span>
+                    ) : null}
+                  </span>
+                  <span className="truncate text-ui text-secondary">
+                    {String(index + 1).padStart(2, '0')} · {summary}
+                  </span>
+                </button>
+
+                <span onPointerDown={(event) => event.stopPropagation()} onClick={(event) => event.stopPropagation()}>
                   <ToggleSwitch
                     checked={visible}
                     label={`${visible ? '隐藏' : '显示'} ${category.label}`}
@@ -585,109 +560,38 @@ export function CategorySettingsScreen({
                   />
                 </span>
               </div>
+            )
+          })}
+        </Card>
+      </SettingsSection>
 
-              <div className={`mt-2.5 min-w-0 flex-1 ${visible ? '' : 'opacity-60'}`}>
-                <div className="flex items-center gap-1.5">
-                  <h2 className="truncate font-display text-heading leading-none text-paper">
-                    {category.label}
-                  </h2>
-                  {category.isCustom ? (
-                    <span className="shrink-0 rounded-full bg-cinnabar/25 px-1.5 py-px font-body text-label font-medium text-cinnabar-soft">
-                      自建
-                    </span>
-                  ) : customized ? (
-                    <span className="shrink-0 rounded-full bg-cinnabar/20 px-1.5 py-px font-body text-label text-cinnabar-soft">
-                      自定义
-                    </span>
-                  ) : null}
-                </div>
-                <p className="mt-1.5 line-clamp-2 font-mono text-label leading-relaxed text-paper-faint">
-                  {summary}
-                </p>
-              </div>
+      <SettingsSection variant="plain">
+        <Card>
+          <ListRow icon={<Plus size={20} strokeWidth={1.7} />} title="新建分类" onClick={onNewCategory} />
+          <ListRow
+            icon={<RotateCcw size={20} strokeWidth={1.7} />}
+            title="恢复默认"
+            onClick={() => setShowResetConfirm(true)}
+          />
+        </Card>
+      </SettingsSection>
 
-              {category.isCustom ? (
-                <span className="mt-2 inline-flex items-center gap-0.5 self-end font-body text-label tracking-[0.12em] text-cinnabar-soft">
-                  编辑
-                  <ChevronRight size={11} strokeWidth={1.6} />
-                </span>
-              ) : !followsChannels ? (
-                <span className="mt-2 inline-flex items-center gap-0.5 self-end font-body text-label tracking-[0.12em] text-paper-faint">
-                  信源
-                  <ChevronRight size={11} strokeWidth={1.6} />
-                </span>
-              ) : (
-                <span className="mt-2 inline-flex items-center gap-0.5 self-end font-body text-label tracking-[0.12em] text-paper-faint">
-                  频道启用
-                  <ChevronRight size={11} strokeWidth={1.6} />
-                </span>
-              )}
-            </article>
-          )
-        })}
-      </div>
+      <SettingsHint>长按拖动排序，开关控制显隐。「综合」跟频道启用，其它分类单独选源。</SettingsHint>
 
-      <SettingsHint>
-        长按排序，开关控制显隐。「综合」跟频道启用，其它分类单独选源。
-      </SettingsHint>
-
-      <div className="page-x pt-2 pb-6">
-        <SettingsButton
-          icon={<RotateCcw size={13} strokeWidth={1.8} aria-hidden />}
-          onClick={() => {
-            setRemoveCustomOnReset(false)
-            setShowResetConfirm(true)
-          }}
-        >
-          恢复默认
-        </SettingsButton>
-      </div>
-
-      {/* 恢复默认确认弹窗 */}
-      {showResetConfirm && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-canvas/60 p-4 backdrop-blur-sm">
-          <div className="w-full max-w-sm rounded-2xl border border-haze bg-ink-raised p-5 shadow-2xl">
-            <div className="flex items-center gap-2 text-cinnabar-soft">
-              <RotateCcw size={18} strokeWidth={2} />
-              <h3 className="font-display text-heading font-medium text-paper">
-                {restoreFactory ? '恢复出厂配置？' : '恢复分类默认配置？'}
-              </h3>
-            </div>
-            <p className="mt-2 text-meta leading-relaxed text-paper-muted">
-              {restoreFactory
-                ? `将「${presetLabel ?? '当前预设'}」恢复为内置出厂的分类顺序、显隐与信源。当前改动会丢掉。`
-                : '将重置所有分类的排列顺序、显隐状态以及内置推荐信源为出厂预设。'}
-            </p>
-
-            {!restoreFactory && Boolean(prefs.customCategories?.length) && (
-              <label className="mt-4 flex cursor-pointer items-center gap-2.5 rounded-xl border border-haze/80 bg-ink/60 p-2.5">
-                <input
-                  type="checkbox"
-                  checked={removeCustomOnReset}
-                  onChange={(e) => setRemoveCustomOnReset(e.target.checked)}
-                  className="h-4 w-4 rounded accent-cinnabar"
-                />
-                <span className="text-meta text-paper-muted">
-                  同时清空我新建的 {prefs.customCategories?.length} 个自定义分类
-                </span>
-              </label>
-            )}
-
-            <div className="mt-5 flex items-center justify-end gap-2.5">
-              <SettingsButton onClick={() => setShowResetConfirm(false)}>取消</SettingsButton>
-              <SettingsButton
-                variant="danger"
-                onClick={() => {
-                  setShowResetConfirm(false)
-                  onResetLayout({ removeCustom: removeCustomOnReset })
-                }}
-              >
-                确认重置
-              </SettingsButton>
-            </div>
-          </div>
-        </div>
-      )}
+      <ConfirmDialog
+        open={showResetConfirm}
+        title={restoreFactory ? '恢复出厂配置？' : '恢复分类默认配置？'}
+        message={restoreFactory
+          ? `将「${presetLabel ?? '当前配置'}」恢复为内置出厂的分类顺序、显隐与信源。当前改动会丢掉。`
+          : '将重置所有分类的排列顺序、显隐状态以及内置推荐信源为出厂预设。'}
+        confirmLabel="重置"
+        danger
+        onCancel={() => setShowResetConfirm(false)}
+        onConfirm={() => {
+          setShowResetConfirm(false)
+          onResetLayout()
+        }}
+      />
     </SettingsShell>
   )
 }

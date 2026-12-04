@@ -21,10 +21,10 @@ const magazineCss = readFileSync(resolve('src/styles/editorial-magazine.css'), '
 
 // —— 1. 日期标题：预览层与正式列表同款类名 ——
 
-/** 取组件源码：从 `const CategoryPeek` 到 `export const FeedScreen` */
-const peekStart = feedSource.indexOf('const CategoryPeek')
+/** 取组件源码：从邻页预览组件（CategoryPeek / ChannelPeek）到 `export const FeedScreen` */
+const peekStart = feedSource.search(/const (?:CategoryPeek|ChannelPeek) = memo/)
 const peekEnd = feedSource.indexOf('export const FeedScreen')
-assert.ok(peekStart >= 0 && peekEnd > peekStart, 'FeedScreen 里应能找到 CategoryPeek 组件')
+assert.ok(peekStart >= 0 && peekEnd > peekStart, 'FeedScreen 里应能找到邻页预览（CategoryPeek / ChannelPeek）组件')
 const peekSource = feedSource.slice(peekStart, peekEnd)
 
 for (const marker of ['editorial-feed-day-group', 'editorial-feed-day ', 'editorial-feed-rows']) {

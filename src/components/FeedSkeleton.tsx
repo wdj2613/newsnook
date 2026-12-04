@@ -14,27 +14,27 @@ export function FeedSkeleton({ rows = 6, layout = 'classic' }: Props) {
   return (
     <div aria-hidden>
       {/* 分组日期条 */}
-      <div className="page-x lg:px-6 xl:px-8 2xl:px-10 flex items-center gap-2.5 pt-5 pb-2">
+      <div className="page-x flex items-center gap-2 pb-1 pt-3 lg:px-6 xl:px-8 2xl:px-10">
         <div className="ink-shimmer h-2 w-16 rounded-full" />
-        <span className="h-px w-8 bg-gradient-to-r from-haze/80 to-transparent" />
+        <span className="h-px w-8 bg-rule" />
       </div>
 
       {/* 手机骨架严格跟随所选布局，切换时不出现结构跳变。 */}
       {!isDesktop ? (
         layout === 'cards' ? (
-          <ul className="grid grid-cols-1 items-start gap-2.5 px-3.5 py-1.5 min-[360px]:grid-cols-2 min-[430px]:gap-3 min-[430px]:px-4">
+          <ul className="editorial-mobile-card-grid grid grid-cols-1 items-start gap-x-2 gap-y-3 px-2 pb-2 min-[360px]:grid-cols-2">
             {Array.from({ length: rows }, (_, index) => (
               <li
                 key={index}
-                className="overflow-hidden rounded-[13px] border border-haze/80 bg-ink-raised/45"
+                className="overflow-hidden rounded-card bg-raised"
                 style={{ opacity: Math.max(0.45, 1 - index * 0.08) }}
               >
-                <div className="ink-shimmer aspect-[4/3] w-full border-b border-haze/50" />
-                <div className="p-2.5 sm:p-3">
+                <div className="ink-shimmer aspect-[4/3] w-full" />
+                <div className="p-3">
                   <div className="ink-shimmer h-3.5 w-[92%] rounded-full" />
                   <div className="ink-shimmer mt-2 h-3.5 w-[68%] rounded-full" />
                   <div className="ink-shimmer mt-2.5 h-2.5 w-[82%] rounded-full" />
-                  <div className="mt-2.5 flex items-center justify-between border-t border-haze/45 pt-2">
+                  <div className="mt-2.5 flex items-center justify-between border-t border-rule pt-2">
                     <div className="ink-shimmer h-2 w-14 rounded-full" />
                     <div className="ink-shimmer h-2 w-9 rounded-full" />
                   </div>
@@ -43,11 +43,11 @@ export function FeedSkeleton({ rows = 6, layout = 'classic' }: Props) {
             ))}
           </ul>
         ) : (
-          <ul className="divide-y divide-haze/35">
+          <ul className="page-x space-y-3 pb-2">
             {Array.from({ length: rows }, (_, index) => (
               <li
                 key={index}
-                className="flex items-center gap-4 bg-ink px-4 py-3.5 sm:px-5 sm:py-4"
+                className="flex items-start gap-3 rounded-card bg-raised px-4 py-3"
                 style={{ opacity: 1 - index * 0.11 }}
               >
                 <span className="min-w-0 flex-1">
@@ -56,21 +56,21 @@ export function FeedSkeleton({ rows = 6, layout = 'classic' }: Props) {
                   <span className="ink-shimmer mt-1.5 block h-3.5 w-[64%] rounded-full" />
                   <span className="ink-shimmer mt-2 block h-2.5 w-[80%] rounded-full" />
                 </span>
-                <span className="ink-shimmer h-16 w-[5.35rem] shrink-0 rounded-[10px] sm:h-[4.5rem] sm:w-[6rem]" />
+                <span className="ink-shimmer h-[72px] w-[88px] shrink-0 rounded-card" />
               </li>
             ))}
           </ul>
         )
       ) : (
-        <div className="grid grid-cols-2 gap-4 px-6 py-3 xl:grid-cols-3 2xl:grid-cols-4 min-[2100px]:grid-cols-5 xl:px-8 2xl:px-10 min-[2100px]:gap-5">
+        <div className="editorial-desktop-card-grid grid grid-cols-2 gap-x-2 gap-y-3 px-2 py-3 xl:grid-cols-3 2xl:grid-cols-4 min-[2100px]:grid-cols-5">
           {Array.from({ length: rows }, (_, index) => (
             <div
               key={index}
-              className="flex flex-col justify-between rounded-xl border border-haze bg-ink-raised/40 p-5 space-y-4"
+              className="flex flex-col justify-between space-y-4 rounded-card bg-raised p-4"
               style={{ opacity: 1 - index * 0.1 }}
             >
               <div className="w-full space-y-3">
-                <div className="ink-shimmer h-38 w-full rounded-lg" />
+                <div className="ink-shimmer h-38 w-full rounded-control" />
                 <div className="flex justify-between items-center">
                   <div className="ink-shimmer h-2 w-20 rounded-full" />
                   <div className="ink-shimmer h-2 w-16 rounded-full" />
@@ -79,7 +79,7 @@ export function FeedSkeleton({ rows = 6, layout = 'classic' }: Props) {
                 <div className="ink-shimmer h-4 w-[75%] rounded-full" />
                 <div className="ink-shimmer h-3 w-[85%] rounded-full" />
               </div>
-              <div className="pt-3 border-t border-haze/50 flex justify-between">
+              <div className="flex justify-between border-t border-rule pt-3">
                 <div className="ink-shimmer h-2 w-20 rounded-full" />
                 <div className="ink-shimmer h-2 w-6 rounded-full" />
               </div>

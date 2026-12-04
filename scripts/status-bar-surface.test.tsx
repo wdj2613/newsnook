@@ -18,8 +18,8 @@ function statusBarStyle(): string {
   return strip.getAttribute('style') ?? ''
 }
 
-// One canvas for the whole app: the strip never follows the active page or tab.
-assert.match(statusBarStyle(), /background-color:var\(--surface-canvas\)/)
+// 状态栏与标题栏、卡片同色（raised），且不随页面或 Tab 切换。
+assert.match(statusBarStyle(), /background-color:var\(--surface-raised\)/)
 
 // No page may re-introduce a second status-bar surface.
 const app = readFileSync('src/App.tsx', 'utf8')
@@ -31,8 +31,8 @@ assert.ok(shell.includes('bg-canvas'), 'the app shell paints the canvas surface'
 
 // Toolbars sit on the canvas and are separated by a rule, not by a second colour.
 const editorialCss = readFileSync('src/styles/editorial-system.css', 'utf8')
-assert.match(editorialCss, /html \.editorial-feed-header\s*\{[^}]*background:\s*var\(--surface-canvas\)\s*!important;/)
-assert.match(editorialCss, /\.editorial-reader-toolbar\s*\{[^}]*background:\s*var\(--surface-canvas\)\s*!important;/)
+assert.match(editorialCss, /html \.editorial-feed-header\s*\{[^}]*background:\s*var\(--surface-raised\)\s*!important;/)
+assert.match(editorialCss, /\.editorial-reader-toolbar\s*\{[^}]*background:\s*var\(--surface-raised\)\s*!important;/)
 
 // The settings workspace shares the same canvas as every other surface.
 const paperCss = readFileSync('src/styles/settings-paper.css', 'utf8')

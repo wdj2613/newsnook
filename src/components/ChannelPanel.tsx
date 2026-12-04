@@ -267,10 +267,10 @@ export function ChannelPanel({
   return (
     <div className="editorial-channel-panel page-x lg:px-6 xl:px-8 2xl:px-10 pt-1 pb-3.5">
       <div className="flex items-center gap-2.5">
-        <h2 className="shrink-0 font-display text-title font-medium tracking-[-0.024em] text-paper">
+        <h2 className="shrink-0 font-display text-title font-normal tracking-[-0.024em] text-primary">
           我的频道
         </h2>
-        <span className="min-w-0 flex-1 truncate font-body text-meta text-paper-faint">
+        <span className="min-w-0 flex-1 truncate font-body text-meta text-secondary">
           {editing ? '长按调整顺序' : '点击进入频道'}
         </span>
         {onOpenLocalSearch && (
@@ -278,7 +278,7 @@ export function ChannelPanel({
             type="button"
             aria-label="本地搜索"
             onClick={onOpenLocalSearch}
-            className="flex h-8 w-8 items-center justify-center rounded-full text-paper-muted transition-colors hover:bg-paper/10 hover:text-paper"
+            className="flex h-8 w-8 items-center justify-center rounded-full text-secondary transition-colors hover:bg-primary/10 hover:text-primary"
           >
             <Search size={16} strokeWidth={1.7} aria-hidden />
           </button>
@@ -287,7 +287,7 @@ export function ChannelPanel({
           type="button"
           aria-pressed={editing}
           onClick={() => (editing ? stopEditing() : setEditing(true))}
-          className="rounded-full bg-paper/10 px-3 py-1 font-body text-meta text-paper transition-colors hover:bg-paper/20"
+          className="rounded-full bg-primary/10 px-3 py-1 font-body text-meta text-primary transition-colors hover:bg-primary/20"
         >
           {editing ? '完成' : '编辑'}
         </button>
@@ -295,7 +295,7 @@ export function ChannelPanel({
           type="button"
           aria-label="收起我的频道"
           onClick={onCollapse}
-          className="flex h-8 w-8 items-center justify-center rounded-full text-paper-muted transition-colors hover:bg-paper/10 hover:text-paper"
+          className="flex h-8 w-8 items-center justify-center rounded-full text-secondary transition-colors hover:bg-primary/10 hover:text-primary"
         >
           <ChevronUp size={16} strokeWidth={1.7} aria-hidden />
         </button>
@@ -324,13 +324,13 @@ export function ChannelPanel({
               disabled={editing && channel.fixed}
               onPointerDown={(event) => onChipPointerDown(channel, event)}
               onClick={() => onChipClick(channel)}
-              className={`relative flex h-12 items-center justify-center rounded-2xl border px-3 transition-[border-color,background-color,opacity] duration-200 ${
+              className={`relative flex h-12 items-center justify-center rounded-card border px-3 transition-[border-color,background-color,opacity] duration-200 ${
                 channel.key === activeKey && !editing
-                  ? 'border-cinnabar/60 bg-cinnabar/10 text-paper'
-                  : 'border-haze/80 bg-ink-raised/40 text-paper-muted'
+                  ? 'border-accent/60 bg-accent/10 text-primary'
+                  : 'border-rule/80 bg-raised/40 text-secondary'
               } ${dimmed ? 'opacity-45' : ''} ${
                 isDragging ? 'opacity-20' : ''
-              } ${isOver ? 'border-cinnabar/45 bg-cinnabar/10' : ''}`}
+              } ${isOver ? 'border-accent/45 bg-accent/10' : ''}`}
               style={{
                 touchAction: editing && interactive ? 'none' : 'pan-y',
                 WebkitUserSelect: 'none',
@@ -338,10 +338,10 @@ export function ChannelPanel({
                 WebkitTouchCallout: 'none',
               }}
             >
-              <span className="truncate font-display text-body font-medium">{channel.label}</span>
+              <span className="truncate font-display text-body font-normal">{channel.label}</span>
               {editing && !channel.fixed && (
                 <span
-                  className="absolute -top-1.5 -right-1.5 flex h-4 w-4 items-center justify-center rounded-full bg-paper-muted text-ink shadow-[0_1px_3px_rgba(0,0,0,0.18)]"
+                  className="absolute -top-1.5 -right-1.5 flex h-4 w-4 items-center justify-center rounded-full bg-secondary text-canvas shadow-[0_1px_3px_rgba(0,0,0,0.18)]"
                   aria-hidden
                 >
                   {channel.hidden ? (
@@ -359,7 +359,7 @@ export function ChannelPanel({
       {/* 跟手浮层：与原 chip 同尺寸，从原位平移到手指位置；网格里的原 chip 只留一个淡化占位。 */}
       {draggingChannel && dragState && (
         <span
-          className="pointer-events-none fixed z-50 flex items-center justify-center rounded-2xl border border-cinnabar/70 bg-ink-raised px-3 font-display text-body font-medium text-paper shadow-[var(--shadow-lift)]"
+          className="pointer-events-none fixed z-50 flex items-center justify-center rounded-card border border-accent/70 bg-raised px-3 font-display text-body font-normal text-primary shadow-[var(--shadow-lift)]"
           style={{
             left: dragState.origin.left + render.dx,
             top: dragState.origin.top + render.dy,

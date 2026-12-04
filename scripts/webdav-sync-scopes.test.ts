@@ -19,6 +19,7 @@ import {
 } from '../src/features/webdav/scopes'
 import {
   SYNC_FORMAT,
+  applySyncSections,
   buildSyncDocument,
   parseSyncDocument,
   serializeSyncDocument,
@@ -62,6 +63,92 @@ const cloudSettingsOnly = normalizePreferences({ ...DEFAULT_PREFERENCES, theme: 
 const mergedSettings = mergePreferencesByScopes(prefs, cloudSettingsOnly, ['settings'])
 assert.equal(mergedSettings.theme, 'light', '勾选设置时允许改主题')
 assert.equal(mergedSettings.customSources?.length, 1, '未勾选订阅时必须保留本机自建源')
+
+// 旧 synced 文档（改版前只有 scheme/customScheme）：本机没有 accent 的首次迁移才允许映射
+const legacySettings = { theme: 'dark', scheme: 'pearl', customScheme: { light: { accent: '#1856F3' } } }
+const mergedLegacy = mergePreferencesByScopes(DEFAULT_PREFERENCES, legacySettings, ['settings'], false)
+assert.equal(mergedLegacy.theme, 'dark')
+assert.equal(mergedLegacy.accent, 'blue', '本机从未有 accent 时，旧 cloud scheme=pearl 可迁移为蓝色')
+assert.ok(!('scheme' in mergedLegacy), '合并结果不得再保留旧 scheme')
+assert.ok(!('customScheme' in mergedLegacy), '合并结果不得再保留旧 customScheme')
+
+// M4：旧设备只写 scheme 时不得覆盖新设备已选 accent
+const localGreenWithLegacyCloud = mergePreferencesByScopes(
+  { ...DEFAULT_PREFERENCES, accent: 'green' },
+  { theme: 'dark', scheme: 'ink' },
+  ['settings'],
+)
+assert.equal(localGreenWithLegacyCloud.theme, 'dark', '主题仍按设置分区同步')
+assert.equal(localGreenWithLegacyCloud.accent, 'green', '远端只有旧 scheme 时不得改写本机已选 accent')
+
+const remoteAccentWins = mergePreferencesByScopes(
+  { ...DEFAULT_PREFERENCES, accent: 'green' },
+  { accent: 'blue', scheme: 'ink' },
+  ['settings'],
+)
+assert.equal(remoteAccentWins.accent, 'blue', '远端显式 accent=blue 应覆盖本机 green')
+
+const mergedLegacyCustom = mergePreferencesByScopes(
+  { ...DEFAULT_PREFERENCES, accent: 'green' },
+  { scheme: 'custom', customScheme: { light: { accent: '#9D5815' } } },
+  ['settings'],
+  false,
+)
+assert.equal(mergedLegacyCustom.accent, 'orange', '本机无 accent 时旧 customScheme 强调色应取最近色')
+
+const untouchedAccent = mergePreferencesByScopes(
+  { ...DEFAULT_PREFERENCES, accent: 'purple' },
+  { scheme: 'ink' },
+  ['subscriptions'],
+)
+assert.equal(untouchedAccent.accent, 'purple', '未勾选设置时旧 cloud scheme 不得改本机强调色')
+
+const explicitAccentWins = mergePreferencesByScopes(
+  DEFAULT_PREFERENCES,
+  { accent: 'orange', scheme: 'ink' },
+  ['settings'],
+)
+assert.equal(explicitAccentWins.accent, 'orange', '新字段 accent 优先于旧 scheme')
+
+// 端到端：旧 settings 分区经 applySyncSections 写回本机偏好
+class MemoryStorage {
+  private readonly values = new Map<string, string>()
+  get length() { return this.values.size }
+  clear() { this.values.clear() }
+  getItem(key: string) { return this.values.get(key) ?? null }
+  key(index: number) { return [...this.values.keys()][index] ?? null }
+  removeItem(key: string) { this.values.delete(key) }
+  setItem(key: string, value: string) { this.values.set(key, String(value)) }
+}
+const memory = new MemoryStorage()
+Object.defineProperty(globalThis, 'localStorage', { configurable: true, value: memory })
+memory.setItem('newsnook:preferences', JSON.stringify({ theme: 'light', scheme: 'ink' }))
+await applySyncSections(
+  { settings: { updatedAt: 1, data: { preferences: { theme: 'dark', scheme: 'pearl' } } } },
+  ['settings'],
+)
+const savedPrefs = JSON.parse(memory.getItem('newsnook:preferences')!)
+assert.equal(savedPrefs.theme, 'dark')
+assert.equal(savedPrefs.accent, 'blue', '本机无 accent 时旧 WebDAV settings 文档导入后应写入 accent=blue')
+assert.ok(!('scheme' in savedPrefs))
+assert.ok(!('customScheme' in savedPrefs))
+
+// 端到端：本机已选 green，旧设备只上传 scheme='ink' → 保持 green；显式 accent=blue → 变 blue
+memory.setItem('newsnook:preferences', JSON.stringify({ theme: 'light', accent: 'green' }))
+await applySyncSections(
+  { settings: { updatedAt: 2, data: { preferences: { scheme: 'ink' } } } },
+  ['settings'],
+)
+const keptGreen = JSON.parse(memory.getItem('newsnook:preferences')!)
+assert.equal(keptGreen.accent, 'green', '远端仅 scheme、本机已选 green 时必须保持 green')
+
+memory.setItem('newsnook:preferences', JSON.stringify({ theme: 'light', accent: 'green' }))
+await applySyncSections(
+  { settings: { updatedAt: 3, data: { preferences: { accent: 'blue' } } } },
+  ['settings'],
+)
+const changedBlue = JSON.parse(memory.getItem('newsnook:preferences')!)
+assert.equal(changedBlue.accent, 'blue', '远端 accent=blue 时应覆盖为 blue')
 
 // 分区哈希稳定，内容变化时变化
 assert.equal(hashSection({ a: 1, b: [1, 2] }), hashSection({ a: 1, b: [1, 2] }))

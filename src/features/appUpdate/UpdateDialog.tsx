@@ -6,10 +6,10 @@ import { isChannelSwitch } from './identity'
 import type { LatestReleaseInfo } from './types'
 
 const DIALOG_CANCEL_CLASS =
-  'rounded-full border border-haze bg-transparent px-4 py-1.5 font-mono text-meta text-paper-muted transition-colors hover:text-paper'
+  'rounded-full border border-rule bg-transparent px-4 py-1.5 font-mono text-meta text-secondary transition-colors hover:text-primary'
 
 const DIALOG_CONFIRM_CLASS =
-  'rounded-full border border-cinnabar/70 bg-cinnabar/15 px-4 py-1.5 font-mono text-meta font-medium text-cinnabar-soft transition-colors hover:bg-cinnabar/25 disabled:opacity-35'
+  'rounded-full bg-accent-strong px-4 py-1.5 font-mono text-meta font-semibold text-accent-on transition-opacity hover:opacity-90 disabled:opacity-35'
 
 type Props = {
   open: boolean
@@ -42,13 +42,13 @@ export function UpdateDialog({ open, release, localVersion, onUpdate, onLater, o
         role="dialog"
         aria-modal="true"
         aria-labelledby="app-update-title"
-        className="w-full max-w-sm rounded-2xl border border-haze bg-ink-raised p-5 shadow-2xl"
+        className="w-full max-w-sm rounded-card border border-rule bg-raised p-5 shadow-2xl"
         onClick={(event) => event.stopPropagation()}
       >
-        <h3 id="app-update-title" className="font-display text-heading font-medium text-paper">
+        <h3 id="app-update-title" className="font-display text-heading font-normal text-primary">
           {switching ? `切换到${targetChannel}` : `发现新版本 v${releaseLabel(release)}`}
         </h3>
-        <div className="mt-2 text-meta leading-relaxed text-paper-muted">
+        <div className="mt-2 text-meta leading-relaxed text-secondary">
           <p>
             当前 v{formatVersionString(localVersion)} → {targetChannel} v{releaseLabel(release)}
           </p>
@@ -69,13 +69,13 @@ export function UpdateDialog({ open, release, localVersion, onUpdate, onLater, o
             <button
               type="button"
               onClick={onSkip}
-              className="font-body text-meta text-paper-faint transition-colors hover:text-paper-muted"
+              className="font-body text-meta text-secondary transition-colors hover:text-secondary"
             >
               不再提醒此版本
             </button>
           </div>
         ) : (
-          <p className="mt-3 text-center font-body text-label leading-relaxed text-paper-faint">
+          <p className="mt-3 text-center font-body text-label leading-relaxed text-secondary">
             稍后仍可从“我的 → 关于 → 检查更新”继续更新
           </p>
         )}

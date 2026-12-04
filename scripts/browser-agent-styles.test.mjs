@@ -19,10 +19,10 @@ function value(selector,property){
   return result
 }
 assert.match(value('.agent-sheet','--agent-chrome'),/^linear-gradient\(/)
-assert.match(value('.agent-sheet','--agent-chrome'),/var\(--color-ink\)/)
-assert.match(value('.agent-header-mark','background'),/rgb\(var\(--tone-cinnabar-rgb\)\s*\/\s*\.12\)/)
-assert.equal(value('.agent-header-mark','color'),'var(--color-paper)')
-assert.match(value('.agent-header .agent-close','background'),/rgb\(var\(--tone-paper-rgb\)\s*\/\s*\.07\)/)
-assert.equal(value('.agent-header .agent-close','color'),'var(--color-paper)')
+assert.match(value('.agent-sheet','--agent-chrome'),/var\(--surface-canvas\)/)
+assert.match(value('.agent-header-mark','background'),/rgb\(var\(--accent-rgb\)\s*\/\s*\.12\)/)
+assert.equal(value('.agent-header-mark','color'),'var(--text-primary)')
+assert.match(value('.agent-header .agent-close','background'),/rgb\(var\(--text-primary-rgb\)\s*\/\s*\.07\)/)
+assert.equal(value('.agent-header .agent-close','color'),'var(--text-primary)')
 assert.doesNotMatch(asset.source,/transparent\s+[\d.]+%/,'production output must not contain broken color-mix fragments')
 console.log('Agent production styles: translucent header surfaces and contrasting icons PASS')

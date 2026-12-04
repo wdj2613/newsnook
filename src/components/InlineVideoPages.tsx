@@ -106,7 +106,7 @@ function InlineVideoPage({
       <button
         type="button"
         onClick={onActivate}
-        className="reader-video-aspect group relative block w-full overflow-hidden rounded-xl border border-haze/70 bg-[var(--media-letterbox)] text-left shadow-[0_12px_30px_-20px_rgba(0,0,0,0.7)]"
+        className="reader-video-aspect group relative block w-full overflow-hidden rounded-card border border-rule/70 bg-[var(--media-letterbox)] text-left shadow-[0_12px_30px_-20px_rgba(0,0,0,0.7)]"
         aria-label={`播放视频：${video.title}`}
       >
         {video.poster ? (
@@ -125,7 +125,7 @@ function InlineVideoPage({
             <Play size={25} fill="currentColor" className="ml-0.5" />
           </span>
         </span>
-        <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/75 to-transparent px-3.5 pb-3 pt-8 text-meta font-medium leading-snug text-white">
+        <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/75 to-transparent px-3.5 pb-3 pt-8 text-meta font-normal leading-snug text-white">
           {video.title}
         </span>
       </button>
@@ -134,7 +134,7 @@ function InlineVideoPage({
 
   if (phase === 'custom' && media) {
     return (
-      <div className="overflow-hidden rounded-xl border border-haze/70 bg-[var(--media-letterbox)]">
+      <div className="overflow-hidden rounded-card border border-rule/70 bg-[var(--media-letterbox)]">
         <InkVideoPlayer
           src={media.url}
           poster={video.poster}
@@ -167,7 +167,7 @@ function InlineVideoPage({
   }
 
   return (
-    <div className="reader-video-aspect relative w-full overflow-hidden rounded-xl border border-haze/70 bg-[var(--media-letterbox)]">
+    <div className="reader-video-aspect relative w-full overflow-hidden rounded-card border border-rule/70 bg-[var(--media-letterbox)]">
       {video.poster ? (
         <img
           src={video.poster}

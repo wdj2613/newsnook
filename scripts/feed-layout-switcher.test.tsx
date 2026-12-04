@@ -160,7 +160,7 @@ for (const layout of ['cards', 'classic'] as const) {
 
 // 布局切换入口没有消失，只是搬到 设置 → 外观「首页布局」：
 // 保留对源码的接线断言，避免「顶栏删掉后功能也跟着丢了」。
-const appearanceSource = readFileSync('src/screens/settings/AppearanceScreen.tsx', 'utf8')
+const appearanceSource = readFileSync('src/screens/settings/ReadingAppearanceScreen.tsx', 'utf8')
 assert.match(appearanceSource, /title="首页布局"/, '设置 → 外观必须仍有「首页布局」分组')
 assert.match(appearanceSource, /onHomeFeedLayoutChange/, '外观页仍接线布局切换回调')
 

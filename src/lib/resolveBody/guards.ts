@@ -86,7 +86,7 @@ export function buildBlockedPublisherFallback(
   const summaryHtml =
     summary && summary.length >= 40
       ? `<p>${escapeHtml(summary)}</p>`
-      : '<p class="text-paper-muted">订阅源未提供可用摘要。</p>'
+      : '<p class="text-secondary">订阅源未提供可用摘要。</p>'
   return {
     contentHtml: `${note}${summaryHtml}`,
     bodySource: 'blocked',

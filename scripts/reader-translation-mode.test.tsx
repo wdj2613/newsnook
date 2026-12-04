@@ -203,8 +203,8 @@ await act(async () => {
 })
 assert.equal(settingsOpened, true, '点击设置入口应调用 onOpenSettings')
 
-// 4. 验证设置页 (TranslationScreen) 与阅读器翻译模式底层机制双向互通
-const { TranslationScreen } = await import('../src/screens/settings/TranslationScreen')
+// 4. 验证「翻译与百科」设置页与阅读器翻译模式底层机制双向互通
+const { TranslationWikiScreen } = await import('../src/screens/settings/TranslationWikiScreen')
 
 let currentPrefs = {
   provider: 'google' as const,
@@ -224,25 +224,29 @@ let settingsChangedPrefs: typeof currentPrefs | null = null
 
 await act(async () => {
   root.render(
-    <TranslationScreen
+    <TranslationWikiScreen
       prefs={currentPrefs}
       onChange={(next) => {
         settingsChangedPrefs = next
       }}
+      onOpenProvider={() => {}}
+      onOpenAi={() => {}}
       onBack={() => {}}
     />,
   )
 })
 
-const modeSectionRadios = container.querySelectorAll('ul.grid button[role="radio"]')
-assert.equal(modeSectionRadios.length, 2, '设置页中应渲染双语对照与仅显示译文两个呈现选项')
+const modeSection = container.querySelector('[role="group"][aria-label="译文呈现方式"]')
+assert.ok(modeSection, '设置页必须用统一分段控件承载译文呈现方式')
+const modeSectionButtons = modeSection!.querySelectorAll('button')
+assert.equal(modeSectionButtons.length, 2, '设置页中应渲染双语对照与仅显示译文两个呈现选项')
 
-const settingsCompareBtn = Array.from(modeSectionRadios).find((b) => b.textContent?.includes('双语对照')) as HTMLButtonElement
-const settingsReplaceBtn = Array.from(modeSectionRadios).find((b) => b.textContent?.includes('仅显示译文')) as HTMLButtonElement
+const settingsCompareBtn = Array.from(modeSectionButtons).find((b) => b.textContent?.includes('双语对照')) as HTMLButtonElement
+const settingsReplaceBtn = Array.from(modeSectionButtons).find((b) => b.textContent?.includes('仅显示译文')) as HTMLButtonElement
 
 assert.ok(settingsCompareBtn && settingsReplaceBtn, '设置页中两个呈现按钮均应存在')
-assert.equal(settingsCompareBtn.getAttribute('aria-checked'), 'true', '当前偏好为 compare 时设置页双语对照应为 checked')
-assert.equal(settingsReplaceBtn.getAttribute('aria-checked'), 'false', '仅显示译文应为 unchecked')
+assert.equal(settingsCompareBtn.getAttribute('aria-pressed'), 'true', '当前偏好为 compare 时设置页双语对照应为选中')
+assert.equal(settingsReplaceBtn.getAttribute('aria-pressed'), 'false', '仅显示译文应为未选中')
 
 // 在设置页中点击切换到「仅显示译文」
 await act(async () => {
@@ -255,20 +259,23 @@ assert.equal(settingsChangedPrefs.displayMode, 'replace', '设置页中切换应
 currentPrefs = { ...currentPrefs, displayMode: 'replace' }
 await act(async () => {
   root.render(
-    <TranslationScreen
+    <TranslationWikiScreen
       prefs={currentPrefs}
       onChange={(next) => {
         settingsChangedPrefs = next
       }}
+      onOpenProvider={() => {}}
+      onOpenAi={() => {}}
       onBack={() => {}}
     />,
   )
 })
 
-const updatedCompareBtn = Array.from(container.querySelectorAll('ul.grid button[role="radio"]')).find((b) => b.textContent?.includes('双语对照')) as HTMLButtonElement
-const updatedReplaceBtn = Array.from(container.querySelectorAll('ul.grid button[role="radio"]')).find((b) => b.textContent?.includes('仅显示译文')) as HTMLButtonElement
+const updatedButtons = container.querySelector('[role="group"][aria-label="译文呈现方式"]')!.querySelectorAll('button')
+const updatedCompareBtn = Array.from(updatedButtons).find((b) => b.textContent?.includes('双语对照')) as HTMLButtonElement
+const updatedReplaceBtn = Array.from(updatedButtons).find((b) => b.textContent?.includes('仅显示译文')) as HTMLButtonElement
 
-assert.equal(updatedReplaceBtn.getAttribute('aria-checked'), 'true', '文章内修改同步到底层偏好后，设置页应立即显示仅显示译文为选中')
-assert.equal(updatedCompareBtn.getAttribute('aria-checked'), 'false', '双语对照应为未选中')
+assert.equal(updatedReplaceBtn.getAttribute('aria-pressed'), 'true', '文章内修改同步到底层偏好后，设置页应立即显示仅显示译文为选中')
+assert.equal(updatedCompareBtn.getAttribute('aria-pressed'), 'false', '双语对照应为未选中')
 
 console.log('reader-translation-mode: ok')

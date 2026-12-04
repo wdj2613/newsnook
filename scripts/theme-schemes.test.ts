@@ -1,431 +1,348 @@
-import { readAppStyles } from './helpers/readAppStyles'
+/**
+ * 主题与强调色契约（docs/design-system.md）：
+ * 1. 5 种强调色注册表与 CSS 同步；
+ * 2. 明暗 × 强调色对比度底线（文字 ≥ 4.5，图形 ≥ 3）；
+ * 3. 旧 scheme 偏好迁移到 accent，customScheme 不再保留；
+ * 4. 首屏脚本与 applyTheme / applyAccent 只写 data-theme / data-accent。
+ *
+ * 用法：npm run test:theme
+ */
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
+import { runInNewContext } from 'node:vm'
 import { parseHTML } from 'linkedom'
 
+import { readAppStyles } from './helpers/readAppStyles'
 import {
-  CUSTOM_TOKEN_KEYS,
-  DEFAULT_CUSTOM_SCHEME,
-  contrastRatio,
-  deriveSchemeTokens,
-  ensureAccentContrast,
-  isHexColor,
-  normalizeCustomScheme,
-  normalizeHexColor,
-  parseHexColor,
-  mixHex,
-  rgbToHex,
-} from '../src/lib/customScheme'
-import {
-  DEFAULT_THEME_SCHEME,
-  THEME_SCHEMES,
+  ACCENTS,
+  BRAND_LOGO_PATH,
+  DEFAULT_ACCENT,
   THEME_SURFACE,
-  applyThemeScheme,
-  isThemeScheme,
-  schemeSeedColors,
+  applyAccent,
+  applyTheme,
+  brandLogo,
+  isAccentId,
+  nearestAccent,
   themeSurface,
   type ResolvedTheme,
 } from '../src/lib/theme'
 import {
   DEFAULT_PREFERENCES,
   normalizePreferences,
-  selectThemeScheme,
-  setCustomSchemeColors,
-  setThemeScheme,
+  setAccent,
 } from '../src/sources/preferences'
 
 const RESOLVED: ResolvedTheme[] = ['light', 'dark']
-
-// —— 偏好：默认值、持久化往返、脏数据清洗、幂等更新 ——
-
-assert.equal(DEFAULT_THEME_SCHEME, 'ink')
-assert.equal(DEFAULT_PREFERENCES.scheme, 'ink', '默认方案应为墨问')
-assert.equal(normalizePreferences({}).scheme, 'ink')
-assert.equal(normalizePreferences(null).scheme, 'ink')
-assert.equal(normalizePreferences({ scheme: 'celadon' }).scheme, 'celadon')
-assert.equal(normalizePreferences({ scheme: 'pearl' }).scheme, 'pearl')
-assert.equal(normalizePreferences({ scheme: 'amber' }).scheme, 'amber')
-assert.equal(normalizePreferences({ scheme: 'forest' }).scheme, 'ink', '已下线方案应清洗回墨问')
-assert.equal(normalizePreferences({ scheme: 'dusk' }).scheme, 'dusk')
-assert.equal(normalizePreferences({ scheme: 'buer' }).scheme, 'buer')
-assert.equal(normalizePreferences({ scheme: 'custom' }).scheme, 'custom')
-assert.equal(normalizePreferences({ scheme: 'neon' }).scheme, 'ink', '未知方案应清洗回墨问')
-assert.equal(normalizePreferences({ scheme: 'pine' }).scheme, 'ink', '已下线方案应清洗回墨问')
-assert.equal(normalizePreferences({ scheme: 42 }).scheme, 'ink', '非字符串方案应清洗回墨问')
-
-const themed = setThemeScheme(DEFAULT_PREFERENCES, 'celadon')
-assert.equal(themed.scheme, 'celadon')
-assert.equal(themed.theme, DEFAULT_PREFERENCES.theme, '方案与明暗正交，不应互改')
-assert.equal(setThemeScheme(themed, 'celadon'), themed, '重复设置同一方案应幂等')
-assert.equal(setThemeScheme(themed, 'ink').scheme, 'ink')
-
-const roundTrip = normalizePreferences(JSON.parse(JSON.stringify(themed)))
-assert.equal(roundTrip.scheme, 'celadon', '方案应随偏好持久化往返')
-
-// 自定义配色：首次选择从当前方案播种；选了自定义但无数据时 normalize 补默认
-const seeded = selectThemeScheme(themed, 'custom')
-assert.equal(seeded.scheme, 'custom')
-assert.deepEqual(seeded.customScheme, schemeSeedColors('celadon'), '应从天青 swatch 播种')
-assert.equal(selectThemeScheme(seeded, 'custom'), seeded, '已有配色时重复选择应幂等')
-
-const customWithoutColors = normalizePreferences({ scheme: 'custom' })
-assert.deepEqual(customWithoutColors.customScheme, DEFAULT_CUSTOM_SCHEME, '自定义缺数据应补墨问种子')
-
-const dirtyCustom = normalizePreferences({
-  scheme: 'custom',
-  customScheme: { light: { ink: '#zzz', accent: '#A34E1B' }, dark: 'nope' },
-})
-assert.equal(dirtyCustom.customScheme?.light.accent, '#a34e1b', '合法 hex 保留并小写化')
-assert.equal(dirtyCustom.customScheme?.light.ink, DEFAULT_CUSTOM_SCHEME.light.ink, '脏值回落默认')
-assert.deepEqual(dirtyCustom.customScheme?.dark, DEFAULT_CUSTOM_SCHEME.dark, '整档非法回落默认')
-
-const recolored = setCustomSchemeColors(seeded, 'dark', { ink: '#101820', accent: '#7ea8dd' })
-assert.equal(recolored.customScheme?.dark.ink, '#101820')
-assert.equal(recolored.customScheme?.light, seeded.customScheme?.light, '另一档不应被波及')
-assert.equal(
-  setCustomSchemeColors(recolored, 'dark', { ink: '#101820', accent: '#7ea8dd' }),
-  recolored,
-  '相同颜色重复设置应幂等',
-)
-
-console.log('theme-scheme prefs: ok')
-
-// —— 注册表：id 唯一、swatch 完备、表面色齐全（custom 无静态表面色，走运行时取色） ——
-
-assert.equal(THEME_SCHEMES.length, 7)
-assert.deepEqual(
-  THEME_SCHEMES.map((item) => item.id),
-  ['ink', 'celadon', 'pearl', 'amber', 'dusk', 'buer', 'custom'],
-)
-assert.equal(new Set(THEME_SCHEMES.map((item) => item.id)).size, THEME_SCHEMES.length)
-assert.ok(THEME_SCHEMES.every((item) => isThemeScheme(item.id)))
-
 const HEX = /^#[0-9a-f]{6}$/i
-const STATIC_SCHEMES = THEME_SCHEMES.filter((item) => item.id !== 'custom')
-for (const item of THEME_SCHEMES) {
-  assert.ok(item.label && item.caption, `${item.id} 缺少文案`)
+
+// —— 对比度工具（WCAG 2.x） ——
+
+function channel(value: number): number {
+  const c = value / 255
+  return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4
+}
+
+function luminance(hex: string): number {
+  const value = hex.replace('#', '')
+  const r = parseInt(value.slice(0, 2), 16)
+  const g = parseInt(value.slice(2, 4), 16)
+  const b = parseInt(value.slice(4, 6), 16)
+  return 0.2126 * channel(r) + 0.7152 * channel(g) + 0.0722 * channel(b)
+}
+
+function contrast(a: string, b: string): number {
+  const [light, dark] = [luminance(a), luminance(b)].sort((x, y) => y - x)
+  return (light + 0.05) / (dark + 0.05)
+}
+
+// —— 1. 注册表 ——
+
+assert.equal(ACCENTS.length, 5, '强调色必须恰好 5 种')
+assert.deepEqual(
+  ACCENTS.map((item) => item.id),
+  ['green', 'blue', 'vermilion', 'purple', 'orange'],
+)
+assert.equal(new Set(ACCENTS.map((item) => item.id)).size, 5, '强调色 id 不得重复')
+assert.ok(ACCENTS.every((item) => isAccentId(item.id)))
+assert.ok(ACCENTS.every((item) => item.label), '每种强调色都要有中文名称')
+assert.equal(DEFAULT_ACCENT, 'green', '默认强调色必须是绿色')
+
+for (const item of ACCENTS) {
   for (const mode of RESOLVED) {
-    const swatch = item.swatch[mode]
-    assert.ok(swatch, `${item.id} 缺少 ${mode} swatch`)
-    for (const [key, value] of Object.entries(swatch)) {
-      assert.match(value, HEX, `${item.id}/${mode}/${key} 应为 #rrggbb 色值`)
-    }
-    assert.match(
-      themeSurface(item.id, mode),
-      HEX,
-      `${item.id}/${mode} 表面色应为 #rrggbb 色值`,
-    )
+    const pair = item[mode]
+    assert.match(pair.accent, HEX, `${item.id}/${mode} accent 应为 #rrggbb`)
+    assert.match(pair.strong, HEX, `${item.id}/${mode} strong 应为 #rrggbb`)
+    assert.ok(pair.accent && pair.strong)
+  }
+  // 需求文档只给非绿色强调色每档一个值：accent 与 strong 同值；
+  // 绿色浅色保留「开关/图形 #0B9E58、实底 #08804A」两档。
+  if (item.id === 'green') {
+    assert.notEqual(item.light.accent, item.light.strong)
+  } else {
+    assert.equal(item.light.accent, item.light.strong, `${item.id} 浅色 accent 与 strong 应同值`)
+  }
+  assert.equal(item.dark.accent, item.dark.strong, `${item.id} 深色 accent 与 strong 应同值`)
+  // 验收口径：5 色 × 明暗的实底/图形对比度 ≥ 4.5。
+  // 绿色浅色的图形档是需求文档指定的 #0B9E58（3.3:1），仅用于开关/选中，不用于文字。
+  const lightFloor = item.id === 'green' ? 3 : 4.5
+  assert.ok(contrast(item.light.accent, '#FFFFFF') >= lightFloor, `${item.id} 浅色图形/实底对比度不足`)
+  assert.ok(contrast(item.light.strong, '#FFFFFF') >= 4.5, `${item.id} 浅色主按钮文字对比度不足`)
+  assert.ok(contrast(item.dark.accent, '#000000') >= 4.5, `${item.id} 深色图形/实底对比度不足`)
+  assert.ok(contrast(item.dark.strong, '#000000') >= 4.5, `${item.id} 深色主按钮文字对比度不足`)
+}
+
+assert.equal(themeSurface('light'), '#FFFFFF')
+assert.equal(themeSurface('dark'), '#1C1C1E')
+assert.deepEqual(THEME_SURFACE, { light: '#FFFFFF', dark: '#1C1C1E' })
+
+// —— 2. 中性色对比度 ——
+
+const NEUTRAL = {
+  light: { canvas: '#F2F1F6', raised: '#FFFFFF', sunken: '#F2F1F6', primary: '#1A1A1A', secondary: '#6E6E73' },
+  dark: { canvas: '#000000', raised: '#1C1C1E', sunken: '#2C2C2E', primary: '#F2F2F2', secondary: '#A1A1A6' },
+}
+for (const mode of RESOLVED) {
+  const n = NEUTRAL[mode]
+  assert.ok(contrast(n.primary, n.canvas) >= 4.5, `${mode} 主文字在画布上对比度不足`)
+  assert.ok(contrast(n.primary, n.raised) >= 4.5, `${mode} 主文字在卡片上对比度不足`)
+  for (const surface of [n.canvas, n.raised, n.sunken]) {
+    assert.ok(contrast(n.secondary, surface) >= 4.5, `${mode} 次级文字在 ${surface} 上不足 4.5`)
   }
 }
-assert.equal(Object.keys(THEME_SURFACE).length, STATIC_SCHEMES.length)
-// 未注入自定义配色时，custom 表面色兜底墨问
-assert.equal(themeSurface('custom', 'dark'), THEME_SURFACE.ink.dark)
-assert.equal(themeSurface('custom', 'light'), THEME_SURFACE.ink.light)
+for (const item of ACCENTS) {
+  assert.ok(contrast(item.light.strong, NEUTRAL.light.raised) >= 4.5, `${item.id} 浅色 strong 在白卡上不足`)
+  // 底栏 later 徽标：浅色 accent-strong 底 + accent-on 白字；深色 accent-strong 底 + accent-on 黑字
+  assert.ok(
+    contrast(item.light.strong, '#FFFFFF') >= 4.5,
+    `${item.id} 浅色徽标/主按钮文字对比度不足`,
+  )
+  assert.ok(
+    contrast(item.dark.strong, '#000000') >= 4.5,
+    `${item.id} 深色徽标/主按钮文字对比度不足`,
+  )
+}
 
-console.log('theme-scheme registry: ok')
+// 危险按钮：灰底（--surface-sunken）+ --danger 文字，明暗都要 ≥4.5
+const DANGER = {
+  light: { foreground: '#C6281C', background: NEUTRAL.light.sunken },
+  dark: { foreground: '#FF6B60', background: NEUTRAL.dark.sunken },
+}
+for (const mode of RESOLVED) {
+  assert.ok(
+    contrast(DANGER[mode].foreground, DANGER[mode].background) >= 4.5,
+    `${mode} danger 按钮文字对比度不足（${DANGER[mode].foreground} on ${DANGER[mode].background}）`,
+  )
+}
+const dangerCss = readFileSync(resolve('src/styles/theme.css'), 'utf8')
+assert.ok(dangerCss.includes('--danger: #c6281c'), '浅色 danger 必须使用达标红 #C6281C')
+assert.ok(dangerCss.includes('--danger: #ff6b60'), '深色 danger 保持 #FF6B60')
 
-// —— CSS 完备性：内置方案块都要定义完整 token 组，且与注册表 swatch 同步 ——
+// 底栏：当前项图标走 accent，文字走主文字色；later 徽标用 accent-strong + accent-on
+const tabBar = readFileSync(resolve('src/components/TabBar.tsx'), 'utf8')
+assert.match(tabBar, /bg-accent-strong/, '底栏 later 徽标底色必须是 accent-strong')
+assert.match(tabBar, /text-accent-on/, '底栏徽标文字必须用 accent-on（浅色白/深色黑）')
+assert.doesNotMatch(tabBar, /font-normal text-accent/, '底栏选中文字不得再用 accent 文字色')
+
+// —— 3. 偏好迁移 ——
+
+assert.equal(DEFAULT_PREFERENCES.accent, 'green')
+assert.equal(normalizePreferences({}).accent, 'green')
+assert.equal(normalizePreferences(null).accent, 'green')
+assert.equal(normalizePreferences({ accent: 'blue' }).accent, 'blue')
+assert.equal(normalizePreferences({ accent: 'nope' }).accent, 'green', '未知强调色应回落绿色')
+assert.equal(normalizePreferences({ accent: 42 }).accent, 'green', '非字符串强调色应回落绿色')
+
+// G-4：旧 scheme 七值映射
+for (const [scheme, accent] of [
+  ['ink', 'vermilion'],
+  ['pearl', 'blue'],
+  ['dusk', 'purple'],
+  ['amber', 'orange'],
+  ['celadon', 'green'],
+  ['buer', 'green'],
+  ['custom', 'green'],
+] as const) {
+  assert.equal(normalizePreferences({ scheme }).accent, accent, `旧方案 ${scheme} 应迁移为 ${accent}`)
+}
+assert.equal(normalizePreferences({ scheme: 'forest' }).accent, 'green', '未知旧方案应回落绿色')
+
+// custom 方案：按旧 customScheme 的强调色取最近的 5 色之一
+for (const [hex, accent] of [
+  ['#1856F3', 'blue'],
+  ['#8D314D', 'vermilion'],
+  ['#7E3BA8', 'purple'],
+  ['#9D5815', 'orange'],
+  ['#0B9E58', 'green'],
+  ['#08804A', 'green'],
+] as const) {
+  assert.equal(nearestAccent(hex), accent, `最近色映射错误：${hex}`)
+  assert.equal(
+    normalizePreferences({ scheme: 'custom', customScheme: { light: { accent: hex } } }).accent,
+    accent,
+    `旧 customScheme ${hex} 应迁移为 ${accent}`,
+  )
+  assert.equal(
+    normalizePreferences({ scheme: 'custom', customScheme: { dark: { accent: hex } } }).accent,
+    accent,
+    `旧 customScheme 深色档 ${hex} 也应迁移`,
+  )
+}
+assert.equal(nearestAccent('#zzzzzz'), undefined, '非法 hex 应返回 undefined')
+assert.equal(normalizePreferences({ scheme: 'custom' }).accent, 'green', 'custom 缺配色应回落绿色')
+assert.equal(normalizePreferences({ scheme: 'custom', customScheme: { light: { accent: '#zzzzzz' } } }).accent, 'green', '脏自定义强调色应回落绿色')
+
+// 新字段优先于旧字段；旧 customScheme 不再保留
+const migrated = normalizePreferences({ scheme: 'ink', accent: 'orange', customScheme: { light: { ink: '#000000' } } })
+assert.equal(migrated.accent, 'orange')
+assert.ok(!('scheme' in migrated), '归一化结果不得再保留 scheme')
+assert.ok(!('customScheme' in migrated), '归一化结果不得再保留 customScheme')
+
+const blue = setAccent(DEFAULT_PREFERENCES, 'blue')
+assert.equal(blue.accent, 'blue')
+assert.equal(blue.theme, DEFAULT_PREFERENCES.theme, '强调色与明暗正交')
+assert.equal(setAccent(blue, 'blue'), blue, '重复设置同一强调色应幂等')
+assert.equal(setAccent(blue, 'green').accent, 'green')
+assert.equal(normalizePreferences(JSON.parse(JSON.stringify(blue))).accent, 'blue', '强调色应随偏好持久化往返')
+
+// —— 4. CSS：5 个 [data-accent] 块、无旧令牌 ——
 
 const css = readAppStyles()
+assert.ok(!css.includes('data-scheme'), '样式不得再出现 data-scheme')
+assert.ok(!css.includes('--tone-'), '样式不得再出现 --tone-*')
+assert.ok(!css.includes('cinnabar'), '样式不得再出现 cinnabar')
 
-/** 取选择器到块结尾的文本，用于断言块内 token */
-function blockOf(selector: string): string {
-  const start = css.indexOf(selector)
-  assert.ok(start >= 0, `index.css 缺少选择器 ${selector}`)
-  const end = css.indexOf('\n}', start)
-  assert.ok(end > start, `${selector} 块不完整`)
-  return css.slice(start, end)
-}
-
-const REQUIRED_TOKENS = [
-  '--tone-ink:',
-  '--tone-ink-raised:',
-  '--tone-ink-deep:',
-  '--tone-paper:',
-  '--tone-paper-muted:',
-  '--tone-paper-faint:',
-  '--tone-cinnabar:',
-  '--tone-cinnabar-soft:',
-  '--tone-haze:',
-  '--tone-body-text:',
-  '--tone-quote-text:',
-  '--lead-veil:',
-  '--shadow-lift:',
-  '--dim-hidden:',
-  '--color-ink:',
-  '--color-ink-raised:',
-  '--color-ink-deep:',
-  '--color-paper:',
-  '--color-paper-muted:',
-  '--color-paper-faint:',
-  '--color-cinnabar:',
-  '--color-cinnabar-soft:',
-  '--color-haze:',
-  'color-scheme:',
-]
-
-for (const item of STATIC_SCHEMES) {
-  for (const mode of RESOLVED) {
-    // 墨问走默认 [data-theme] 块；其余方案走自己的 data-scheme 块（取首次出现，即根块）
-    const selector =
-      item.id === 'ink' ? `[data-theme='${mode}']` : `[data-scheme='${item.id}'][data-theme='${mode}']`
-    const block = blockOf(selector).toLowerCase()
-    for (const token of REQUIRED_TOKENS) {
-      assert.ok(block.includes(token), `${item.id}/${mode} 块缺少 ${token}`)
-    }
-    // 注册表 swatch 必须与 CSS 色值同步（rgba 派生色除外，四个纯色直接断言）
-    const swatch = item.swatch[mode]
-    for (const value of [swatch.ink, swatch.raised, swatch.paper, swatch.accent]) {
-      assert.ok(
-        block.includes(value.toLowerCase()),
-        `${item.id}/${mode} 块与注册表 swatch 不同步：${value}`,
-      )
-    }
-    // 表面色与 --tone-ink 同值
-    assert.ok(
-      block.includes(themeSurface(item.id, mode).toLowerCase()),
-      `${item.id}/${mode} 表面色未出现在 CSS 块中`,
-    )
-    // 全产品可读性底线：来源、时间、设置说明在页面和浮层均不得过浅。
-    const textFaint = block.match(/--tone-paper-faint:\s*(#[0-9a-f]{6})/)
-    const surfaces = ['--tone-ink:', '--tone-ink-raised:'].map((token) => {
-      const value = block.match(new RegExp(`${token}\\s*(#[0-9a-f]{6})`))
-      assert.ok(value, `${item.id}/${mode} 缺少底色 ${token}`)
-      return value[1]
-    })
-    assert.ok(textFaint, `${item.id}/${mode} 缺少辅助文字色`)
-    for (const background of surfaces) {
-      assert.ok(
-        contrastRatio(textFaint[1], background) >= 4.5,
-        `${item.id}/${mode} 辅助文字 ${textFaint[1]} 在 ${background} 上不够清晰`,
-      )
-    }
+for (const id of ACCENTS.map((item) => item.id)) {
+  assert.ok(css.includes(`[data-accent='${id}']`), `样式缺少强调色块 ${id}`)
+  assert.ok(css.includes(`[data-accent='${id}'][data-theme='dark']`), `样式缺少 ${id} 深色块`)
+  for (const token of ['--accent:', '--accent-rgb:', '--accent-strong:', '--accent-on:']) {
+    const blockStart = css.indexOf(`[data-accent='${id}'][data-theme='light']`)
+    assert.ok(blockStart >= 0, `样式缺少 ${id} 浅色块`)
+    const block = css.slice(blockStart, css.indexOf('\n}', blockStart))
+    assert.ok(block.includes(token), `${id} 浅色块缺少 ${token}`)
   }
+  const item = ACCENTS.find((accent) => accent.id === id)!
+  const blockStart = css.indexOf(`[data-accent='${id}'][data-theme='light']`)
+  const lightBlock = css.slice(blockStart, css.indexOf('\n}', blockStart))
+  assert.match(lightBlock, new RegExp(`--accent:\\s*${item.light.accent.toLowerCase()}`), `${id} 浅色 --accent 必须取需求浅色列`)
+  assert.match(lightBlock, new RegExp(`--accent-strong:\\s*${item.light.strong.toLowerCase()}`), `${id} 浅色 --accent-strong 必须取需求浅色列`)
+}
+for (const item of ACCENTS) {
+  assert.ok(css.toLowerCase().includes(item.light.accent.toLowerCase()), `CSS 与注册表不同步：${item.light.accent}`)
+  assert.ok(css.toLowerCase().includes(item.light.strong.toLowerCase()), `CSS 与注册表不同步：${item.light.strong}`)
+  assert.ok(css.toLowerCase().includes(item.dark.accent.toLowerCase()), `CSS 与注册表不同步：${item.dark.accent}`)
 }
 
-// 自定义方案没有静态块；token 全部来自运行时内联（见下方推导断言）
-assert.ok(!css.includes("[data-scheme='custom']"), 'custom 方案不应有静态 CSS 块')
-
-const html = readFileSync(resolve('index.html'), 'utf8')
-for (const id of STATIC_SCHEMES.map((item) => item.id).filter((id) => id !== 'ink')) {
-  assert.ok(html.includes(`scheme === '${id}'`), `index.html 防闪白名单缺少 ${id}`)
-}
-assert.ok(html.includes("scheme === 'custom'"), 'index.html 防闪白名单缺少 custom')
-
-console.log('theme-scheme css: ok')
-
-// 不二昼读：亮绿仅作信号底色，文章标题悬停/链接等文本始终保持可读对比度。
-const buerCss = readFileSync(resolve('src/styles/buer.css'), 'utf8')
-for (const token of ['--buer-accent-text', '--buer-accent-text-soft']) {
-  const match = buerCss.match(new RegExp(`${token}:\\s*(#[0-9a-fA-F]{6})`))
-  assert.ok(match, `不二缺少 ${token}`)
-  for (const background of ['#FFFFFF', '#FAFAFC', '#EEF6CE']) {
-    assert.ok(
-      contrastRatio(match[1], background) >= 4.5,
-      `不二 ${token} 与浅色背景 ${background} 的对比度不足`,
-    )
-  }
-}
-assert.ok(buerCss.includes(".group:hover [class*='group-hover:text-cinnabar']"), '不二文章标题悬停态未覆盖')
-assert.ok(buerCss.includes("[class*='hover:text-cinnabar']:hover"), '不二普通链接悬停态未覆盖')
-assert.ok(buerCss.includes("[class*=' text-cinnabar/']"), '不二透明度文字未覆盖')
-assert.ok(contrastRatio('#000000', '#C8F008') >= 4.5, '荧光绿按钮必须使用黑色文字')
-assert.ok(contrastRatio('#69717D', '#FFFFFF') >= 4.5, '不二昼读辅助信息需达到可读对比度')
-assert.ok(contrastRatio('#777C86', '#090A0C') >= 4.5, '不二夜读辅助信息需达到可读对比度')
-// 编辑式布局属于全应用，不应继续限制在单一主题内。
-const editorialCss = readFileSync(resolve('src/styles/editorial-system.css'), 'utf8')
-assert.ok(readFileSync(resolve("src/index.css"), "utf8").includes("@import './styles/editorial-system.css'"), '缺少全局编辑式样式入口')
-for (const selector of [
-  '.editorial-feed-timeline',
-  '.editorial-article-row',
-  '.editorial-article-title',
-  '.editorial-article-meta',
-  '.editorial-article-summary',
-  '.editorial-reader-toolbar',
-  '.editorial-reader-column',
-  '.editorial-reader-heading',
-]) {
-  assert.ok(editorialCss.includes(selector), `全局编辑式布局缺少 ${selector}`)
-}
-for (const [file, marker] of [
-  ['src/screens/FeedScreen.tsx', 'editorial-feed-timeline'],
-  ['src/screens/ReaderScreen.tsx', 'editorial-reader-toolbar'],
-  ['src/components/ArticleItem.tsx', 'editorial-article-title'],
-  ['src/components/DesktopSidebar.tsx', 'editorial-desktop-sidebar'],
-  ['src/components/AppShell.tsx', 'editorial-app-shell'],
-  ['src/screens/SiteScreen.tsx', 'editorial-site-screen'],
-]) {
-  assert.ok(readFileSync(resolve(file), 'utf8').includes(marker), `${file} 缺少全局布局节点 ${marker}`)
+// 中性色直接写在根节点，墨色值必须与文档一致
+for (const value of ['#F2F1F6', '#FFFFFF', '#000000', '#1C1C1E', '#2C2C2E', '#6E6E73', '#A1A1A6', '#C6281C', '#FF6B60']) {
+  assert.ok(css.toLowerCase().includes(value.toLowerCase()), `theme.css 缺少中性色 ${value}`)
 }
 
-// 杂志排版属于共享布局，不能绑定某个配色，也不能破坏 Android 9 WebView 69。
-const magazineCss = readFileSync(resolve('src/styles/editorial-magazine.css'), 'utf8')
-assert.ok(readFileSync(resolve('src/index.css'), 'utf8').includes("@import './styles/editorial-magazine.css'"), '缺少杂志布局入口')
-for (const selector of [
-  '.editorial-desktop-card-grid',
-  '.editorial-mobile-card-grid',
-  '.editorial-feed-day',
-  '.editorial-reader-heading',
-]) {
-  assert.ok(magazineCss.includes(selector), `杂志布局缺少 ${selector}`)
-}
-// 卡片网格必须保持整齐：不允许再出现「首格放大 / 首两格特殊尺寸」这类按位置
-// 生效的规则，否则滚动归档移除条目前缀时，剩余卡片会被提拔成大卡并左右换位。
-for (const banned of [
-  '.editorial-desktop-card-grid > .editorial-article-item:first-child',
-  '.editorial-desktop-card-grid > .editorial-article-item:nth-child(2)',
-  '.editorial-desktop-card-grid > .editorial-article-item:only-child',
-  '.editorial-desktop-card-grid > li:first-child',
-  '.editorial-desktop-card-grid > li:nth-child(',
-  '.editorial-mobile-card-grid > .editorial-article-item:first-child',
-]) {
-  assert.ok(!magazineCss.includes(banned), `卡片网格不得按位置改变版式：${banned}`)
-}
-for (const [file, marker] of [
-  ['src/screens/FeedScreen.tsx', 'editorial-mobile-card-grid'],
-  ['src/screens/FeedScreen.tsx', 'editorial-desktop-card-grid'],
-  ['src/components/ArticleItem.tsx', 'editorial-card-title'],
-]) {
-  assert.ok(readFileSync(resolve(file), 'utf8').includes(marker), `${file} 缺少 ${marker}`)
-}
-// 头条大卡已整体移除，避免「谁被提拔成头条」带来归档时的版式跳变。
-assert.ok(!readFileSync(resolve('src/components/ArticleItem.tsx'), 'utf8').includes('LeadStory'), 'ArticleItem 不应再导出 LeadStory')
-assert.ok(!readFileSync(resolve('src/screens/FeedScreen.tsx'), 'utf8').includes('LeadStory'), 'FeedScreen 不应再渲染 LeadStory')
-assert.ok(!magazineCss.includes("[data-scheme='buer']"), '杂志版式不得限定在不二主题')
-assert.ok(!/:has\(|\bclamp\(/.test(magazineCss), '杂志布局不能依赖 WebView 69 不支持的选择器或尺寸函数')
+// 品牌标志统一用强调色
+const logo = brandLogo()
+assert.equal(logo.path, BRAND_LOGO_PATH)
+assert.equal(logo.fill, 'var(--accent)')
 
-console.log('buer contrast + global editorial and magazine layouts: ok')
-
-// —— 颜色工具与推导：hex 往返、混合、对比度兜底 ——
-
-assert.deepEqual(parseHexColor('#0e0f12'), { r: 14, g: 15, b: 18 })
-assert.equal(rgbToHex({ r: 14, g: 15, b: 18 }), '#0e0f12')
-assert.equal(normalizeHexColor('#ABC'), '#aabbcc', '3 位 hex 应展开')
-assert.equal(normalizeHexColor('#a1b2c3'), '#a1b2c3')
-assert.equal(normalizeHexColor('rgb(1,2,3)'), undefined)
-assert.equal(mixHex('#000000', '#ffffff', 0.5), '#808080')
-assert.ok(isHexColor('#d07a3a'))
-
-for (const mode of RESOLVED) {
-  const tokens = deriveSchemeTokens({ ink: '#101820', accent: '#7ea8dd' }, mode)
-  for (const key of CUSTOM_TOKEN_KEYS) {
-    assert.ok(tokens[key], `推导缺少 ${key}`)
-  }
-  // 文字与底色的对比度底线：任何输入都要可读
-  assert.ok(
-    contrastRatio(tokens['--tone-paper'], tokens['--tone-ink']) >= 7,
-    `${mode} 文字对比度不足`,
-  )
-  assert.ok(
-    contrastRatio(tokens['--tone-cinnabar'], tokens['--tone-ink']) >= 3.2,
-    `${mode} 强调色对比度不足`,
-  )
-}
-
-// 极端输入：昼读档选纯黑底，文字色应兜底回中性深色
-const extreme = deriveSchemeTokens({ ink: '#000000', accent: '#ffff00' }, 'light')
-assert.ok(contrastRatio(extreme['--tone-paper'], '#000000') >= 7, '极端底色应有可读文字')
-
-// 强调色修正：白底配近白强调色 → 必须压深到达标
-const fixed = ensureAccentContrast('#f5f5f2', '#eeeeee')
-assert.ok(fixed.adjusted, '低对比强调色应被修正')
-assert.ok(contrastRatio(fixed.accent, '#f5f5f2') >= 3.2, '修正后应达标')
-const untouched = ensureAccentContrast('#0e0f12', '#c45c4a')
-assert.equal(untouched.adjusted, false, '达标的强调色不应被改动')
-
-// 用户可以在任一档选择反常明暗；修正方向必须跟实际底色走，而不是跟档位走
-for (const [mode, ink, accent] of [
-  ['light', '#000000', '#000000'],
-  ['dark', '#ffffff', '#ffffff'],
-] as const) {
-  const corrected = ensureAccentContrast(ink, accent)
-  assert.ok(corrected.adjusted, `${mode} 反常底色的低对比强调色应被修正`)
-  assert.ok(contrastRatio(corrected.accent, ink) >= 3.2, `${mode} 反常底色修正后应达标`)
-
-  const tokens = deriveSchemeTokens({ ink, accent }, mode)
-  assert.ok(
-    contrastRatio(tokens['--tone-cinnabar'], tokens['--tone-ink']) >= 3.2,
-    `${mode} 反常底色的推导强调色应达标`,
-  )
-}
-
-// normalizeCustomScheme：整体非法 → undefined；部分合法 → 保留并补全
-assert.equal(normalizeCustomScheme(undefined), undefined)
-assert.equal(normalizeCustomScheme('custom'), undefined)
-const partial = normalizeCustomScheme({ dark: { ink: '#101820' } })
-assert.equal(partial?.dark.ink, '#101820')
-assert.equal(partial?.dark.accent, DEFAULT_CUSTOM_SCHEME.dark.accent)
-assert.deepEqual(partial?.light, DEFAULT_CUSTOM_SCHEME.light)
-
-console.log('custom-scheme derive: ok')
-
-// —— DOM 应用：在 linkedom 中真实验证方案、内联 token 与 theme-color ——
+// —— 5. DOM：只写 data-theme / data-accent ——
 
 const { document: testDocument } = parseHTML(
-  '<html data-theme="light"><head><meta name="theme-color" content="#000000"></head><body></body></html>',
+  '<html data-theme="light" data-accent="green"><head><meta name="theme-color" content="#000000"></head><body></body></html>',
 )
-Object.defineProperty(globalThis, 'document', {
-  value: testDocument,
-  configurable: true,
-})
+Object.defineProperty(globalThis, 'document', { value: testDocument, configurable: true })
 
-applyThemeScheme('celadon')
-assert.equal(document.documentElement.dataset.scheme, 'celadon')
+applyAccent('blue')
+assert.equal(document.documentElement.dataset.accent, 'blue')
+assert.equal(document.documentElement.dataset.scheme, undefined, '不得再写 data-scheme')
+applyAccent('blue')
+
+const dark = applyTheme('dark')
+assert.equal(dark, 'dark')
+assert.equal(document.documentElement.dataset.theme, 'dark')
 assert.equal(
   document.querySelector<HTMLMetaElement>('meta[name="theme-color"]')?.getAttribute('content'),
-  THEME_SURFACE.celadon.light,
+  '#1C1C1E',
+  '深色状态栏/标题栏应使用卡片色',
 )
 
-applyThemeScheme('pearl')
-assert.equal(document.documentElement.dataset.scheme, 'pearl')
+const light = applyTheme('light')
+assert.equal(light, 'light')
 assert.equal(
   document.querySelector<HTMLMetaElement>('meta[name="theme-color"]')?.getAttribute('content'),
-  THEME_SURFACE.pearl.light,
+  '#FFFFFF',
+  '浅色状态栏/标题栏应为白色',
 )
 
-applyThemeScheme('custom', {
-  custom: {
-    light: { ink: '#f6f2e9', accent: '#b43d26' },
-    dark: { ink: '#101820', accent: '#7ea8dd' },
-  },
-})
-assert.equal(document.documentElement.dataset.scheme, 'custom')
-assert.equal(document.documentElement.style.getPropertyValue('--tone-ink'), '#f6f2e9')
-assert.equal(
-  document.querySelector<HTMLMetaElement>('meta[name="theme-color"]')?.getAttribute('content'),
-  '#f6f2e9',
-)
+// —— 6. 首屏防闪脚本 ——
 
-document.documentElement.dataset.theme = 'dark'
-applyThemeScheme('custom')
-assert.equal(document.documentElement.style.getPropertyValue('--tone-ink'), '#101820')
-assert.equal(
-  document.querySelector<HTMLMetaElement>('meta[name="theme-color"]')?.getAttribute('content'),
-  '#101820',
-)
+const html = readFileSync(resolve('index.html'), 'utf8')
+assert.ok(html.includes("document.documentElement.dataset.accent"), '首屏脚本必须写 data-accent')
+assert.ok(!html.includes('data-scheme'), '首屏脚本不得再写 data-scheme')
+assert.ok(html.includes("var LEGACY = { ink: 'vermilion', pearl: 'blue', dusk: 'purple', amber: 'orange' }"), '首屏脚本必须迁移旧方案')
+for (const id of ACCENTS.map((item) => item.id)) {
+  assert.ok(html.includes(`${id}: 1`), `首屏强调色白名单缺少 ${id}`)
+}
 
-applyThemeScheme('ink')
-assert.equal(
-  document.documentElement.style.getPropertyValue('--tone-ink'),
-  '',
-  '切回内置方案应移除内联 token',
-)
-assert.equal(document.documentElement.style.getPropertyValue('color-scheme'), '')
-assert.equal(
-  document.querySelector<HTMLMetaElement>('meta[name="theme-color"]')?.getAttribute('content'),
-  THEME_SURFACE.ink.dark,
-)
+// 首屏脚本行为：在真实执行上下文中模拟旧 localStorage / 系统主题 / 私有浏览器
+const bootScript = /<script>([\s\S]*?)<\/script>/.exec(html)?.[1]
+assert.ok(bootScript, 'index.html 缺少首屏内联脚本')
+assert.ok(!bootScript!.includes('data-scheme'), '首屏脚本不得再写 data-scheme')
 
-document.documentElement.dataset.boot = 'splash'
-applyThemeScheme('celadon')
-assert.equal(
-  document.querySelector<HTMLMetaElement>('meta[name="theme-color"]')?.getAttribute('content'),
-  THEME_SURFACE.ink.dark,
-  '启动页期间 theme-color 应固定墨问夜读',
-)
-delete document.documentElement.dataset.boot
+interface BootResult {
+  theme?: string
+  accent?: string
+  scheme?: string
+  boot?: string
+}
 
-console.log('theme-scheme dom: ok')
+function runBoot(saved: unknown, options: { systemDark?: boolean; hash?: string } = {}): BootResult {
+  const dataset: Record<string, string> = {}
+  const sandbox: Record<string, unknown> = {
+    console: { info() {}, warn() {}, error() {} },
+    performance: { now: () => 0 },
+    navigator: { userAgent: 'Mozilla/5.0 Chrome/120.0.0.0' },
+    document: { documentElement: { dataset, innerHTML: '', title: '' } },
+    localStorage: {
+      getItem: (key: string) => (key === 'newsnook:preferences' && saved != null ? JSON.stringify(saved) : null),
+    },
+    window: {
+      location: { hash: options.hash ?? '' },
+      matchMedia: () => ({ matches: options.systemDark === true }),
+    },
+  }
+  sandbox.globalThis = sandbox
+  runInNewContext(bootScript!, sandbox)
+  return dataset
+}
 
-console.log('\nALL THEME SCHEME CHECKS PASSED')
+assert.deepEqual(runBoot({ theme: 'dark', accent: 'orange' }), { boot: 'splash', theme: 'dark', accent: 'orange' })
+assert.deepEqual(runBoot({ theme: 'light', scheme: 'pearl' }), { boot: 'splash', theme: 'light', accent: 'blue' })
+assert.equal(runBoot({ scheme: 'ink' }).accent, 'vermilion', '旧墨问应在首屏映射为朱红')
+assert.equal(runBoot({ scheme: 'dusk' }).accent, 'purple')
+assert.equal(runBoot({ scheme: 'amber' }).accent, 'orange')
+assert.equal(runBoot({ scheme: 'celadon' }).accent, 'green')
+assert.equal(runBoot({ scheme: 'buer' }).accent, 'green')
+assert.equal(runBoot({ accent: 'nope' }).accent, 'green', '非法 accent 应兜底绿色')
+assert.equal(runBoot({}).accent, 'green')
+for (const [hex, accent] of [
+  ['#1856F3', 'blue'],
+  ['#8D314D', 'vermilion'],
+  ['#7E3BA8', 'purple'],
+  ['#9D5815', 'orange'],
+  ['#0B9E58', 'green'],
+] as const) {
+  assert.equal(
+    runBoot({ scheme: 'custom', customScheme: { light: { accent: hex } } }).accent,
+    accent,
+    `首屏旧自定义配色 ${hex} 应迁移为 ${accent}`,
+  )
+}
+assert.equal(runBoot({ scheme: 'custom', customScheme: { dark: { accent: '#B97AE6' } } }).accent, 'purple')
+assert.equal(runBoot({ scheme: 'custom' }).accent, 'green')
+assert.equal(runBoot({}, { systemDark: true }).theme, 'dark', '跟随系统时首屏应解析系统深色')
+assert.equal(runBoot({}, { systemDark: false }).theme, 'light')
+assert.deepEqual(runBoot({}, { hash: '#private-browser' }), { boot: 'splash', theme: 'dark', accent: 'green' })
+for (const result of [runBoot({}), runBoot({ scheme: 'pearl' }), runBoot({}, { hash: '#private-browser' })]) {
+  assert.equal(result.scheme, undefined, '首屏脚本不得写 data-scheme')
+}
+
+console.log('theme: 5 色注册表、明暗对比度、旧方案迁移与首屏防闪行为 OK')

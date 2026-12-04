@@ -1,31 +1,16 @@
 /*
- * 黄金比例间距刻度（φ = 1.618）。
- * 基准 8px，逐级乘 φ：8 / 12.94 / 20.94 / 33.89 / 54.83 / 88.72。
- * 设置页、关于页与更新弹窗统一使用这套比例，避免间距取值各自为政。
+ * 间距刻度：4 / 8 / 12 / 16 / 24px 五档。
+ * 页面与卡片左右外边距统一 8px（.page-x），不再使用黄金比例小数。
  */
 :root {
-  --gr-unit: 8px;
-  --gr-1: var(--gr-unit);
-  --gr-2: calc(var(--gr-unit) * 1.618);
-  --gr-3: calc(var(--gr-unit) * 2.618);
-  --gr-4: calc(var(--gr-unit) * 4.236);
-  --gr-5: calc(var(--gr-unit) * 6.854);
-  --gr-6: calc(var(--gr-unit) * 11.09);
+  --sp-1: 4px;
+  --sp-2: 8px;
+  --sp-3: 12px;
+  --sp-4: 16px;
+  --sp-5: 24px;
 }
 
-.gr-gap-1 { gap: var(--gr-1); }
-.gr-gap-2 { gap: var(--gr-2); }
-.gr-gap-3 { gap: var(--gr-3); }
-.gr-gap-4 { gap: var(--gr-4); }
-
-.gr-p-2 { padding: var(--gr-2); }
-.gr-p-3 { padding: var(--gr-3); }
-.gr-p-4 { padding: var(--gr-4); }
-.gr-px-3 { padding-inline: var(--gr-3); }
-.gr-py-3 { padding-block: var(--gr-3); }
-.gr-pt-5 { padding-top: var(--gr-5); }
-.gr-pb-3 { padding-bottom: var(--gr-3); }
-
-.gr-mt-2 { margin-top: var(--gr-2); }
-.gr-mt-3 { margin-top: var(--gr-3); }
-.gr-mb-3 { margin-bottom: var(--gr-3); }
+/* 页面横向留白：所有断点统一 8px，卡片左右外边距与正文基线一致。 */
+.page-x {
+  padding-inline: var(--sp-2);
+}

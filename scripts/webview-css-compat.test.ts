@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import { readFileSync } from 'node:fs'
+import { readFileSync, globSync } from 'node:fs'
 
 import {
   TW_VAR_FALLBACK_CSS,
@@ -11,6 +11,13 @@ import {
 // Settings toolbar is nested inside the section content wrapper. Keep its
 // vertical spacing rule as a descendant selector, not a direct-child selector.
 const settingsPaperCss = readFileSync(new URL('../src/styles/settings-paper.css', import.meta.url), 'utf8')
+
+// 构建产物门禁：Chrome 69 不认识 color-mix，任何一份 dist CSS 残留都会丢描边/浅底。
+// 构建阶段已有同规则 throw；这里在跑过 `npm run build` 后做一次等价产物检查。
+for (const file of globSync('dist/assets/*.css').map((item) => String(item))) {
+  const css = readFileSync(file, 'utf8')
+  assert.ok(!css.includes('color-mix('), `${file} 仍残留 color-mix（Chrome 69 不支持）`)
+}
 assert.match(settingsPaperCss, /\.paper-settings-section-content\s+\.custom-sources-filter-toolbar\s*\{[^}]*min-height:\s*57px;[^}]*align-items:\s*center;/s)
 
 // Nested :not() must stay intact
@@ -21,8 +28,8 @@ assert.equal(
 )
 
 assert.equal(
-  unwrapWhereSelectors(':where(.divide-haze > :not(:last-child)){border-color:red}'),
-  '.divide-haze > :not(:last-child){border-color:red}',
+  unwrapWhereSelectors(':where(.divide-rule > :not(:last-child)){border-color:red}'),
+  '.divide-rule > :not(:last-child){border-color:red}',
 )
 
 // Multiple :where in one stylesheet

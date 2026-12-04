@@ -27,12 +27,19 @@ for (const required of [
   assert.ok(app.includes(required), `ReaderScreen 懒加载入口必须带上 ${required}`)
 }
 
-// 主题方案「不二」随时可切，必须留在首屏
-assert.ok(index.includes('buer.css'), '主题方案样式必须留在首屏')
+// 多套风格方案已下线：首屏不得再加载方案专属样式
+for (const forbidden of ['buer.css', 'themes-extended.css']) {
+  assert.ok(!index.includes(forbidden), `已下线的 ${forbidden} 不得留在首屏`)
+}
 
-// 设置样式留在首屏：tsx 测试直接渲染这些组件，不能依赖 CSS import
-for (const required of ['settings-paper.css']) {
+// 令牌、公共组件与设置样式留在首屏：tsx 测试直接渲染这些组件，不能依赖 CSS import
+for (const required of ['theme.css', 'settings-paper.css', 'components.css']) {
   assert.ok(index.includes(required), `首屏必须保留 ${required}`)
+}
+
+// 单一强调色主题在首屏生效，不依赖任何懒加载样式
+for (const token of ['--surface-canvas', '--accent-strong', '--danger']) {
+  assert.ok(read('src/styles/theme.css').includes(token), `首屏主题缺少 ${token}`)
 }
 
 // 已有按需样式（历史、信源监控）保持懒加载

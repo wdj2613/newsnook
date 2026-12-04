@@ -256,6 +256,28 @@ const healed = JSON.parse(memory.getItem('newsnook:preferences')!)
 assert.ok(Array.isArray(healed.categoryOrder))
 assert.equal(typeof healed.typography.fontScale, 'number')
 
+// 13b. 旧备份（含 scheme/customScheme）导入：正常 normalize 成 accent，不报错
+const legacyBackup = parseBackup(
+  JSON.stringify({
+    format: BACKUP_FORMAT,
+    version: 1,
+    exportedAt: 2,
+    data: {
+      preferences: {
+        theme: 'dark',
+        scheme: 'custom',
+        customScheme: { light: { ink: '#101820', accent: '#7E3BA8' }, dark: { accent: '#B97AE6' } },
+      },
+    },
+  }),
+)
+await restoreBackup(legacyBackup, ['preferences'])
+const legacyHealed = JSON.parse(memory.getItem('newsnook:preferences')!)
+assert.equal(legacyHealed.theme, 'dark')
+assert.equal(legacyHealed.accent, 'purple', '旧备份自定义配色应迁移为最近色紫色')
+assert.ok(!('scheme' in legacyHealed), '导入后不得保留旧 scheme')
+assert.ok(!('customScheme' in legacyHealed), '导入后不得保留旧 customScheme')
+
 // 14. 文件名带时间戳，便于多份备份并存
 assert.equal(backupFileName(new Date(2026, 7, 24, 4, 5)), 'newsnook-backup-20260824-0405.json')
 

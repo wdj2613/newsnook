@@ -88,6 +88,6 @@ for (const dead of [
 ]) {
   assert.ok(!styles.includes(dead), `样式里仍留着已移除控件的规则：${dead}`)
 }
-assert.match(styles, /:root\[data-theme\]\[data-scheme\] \.paper-settings-shell\.history-archive-shell/, '覆盖应高于设置页对 ink 方案的特别样式')
-assert.doesNotMatch(styles, /data-scheme=['"](?:ink|celadon|pearl)['"]/, '最近阅读不允许定义与特定主题绑定的特例配色')
+assert.match(styles, /:root \.paper-settings-shell\.history-archive-shell/, '历史页档案根必须使用共享语义色')
+assert.doesNotMatch(styles, /data-scheme/, '最近阅读不允许定义与特定主题绑定的特例配色')
 console.log('reading-history UI: editorial layout and semantic theme tokens OK')

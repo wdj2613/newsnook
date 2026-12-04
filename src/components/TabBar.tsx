@@ -78,26 +78,26 @@ export const TabBar = memo(function TabBar({
               strokeWidth={isActive ? 2 : 1.5}
               className={`transition-all duration-200 ${
                 isActive
-                  ? 'scale-105 text-cinnabar'
-                  : 'text-paper-muted group-hover:text-paper group-active:scale-95'
+                  ? 'scale-105 text-accent'
+                  : 'text-secondary group-hover:text-primary group-active:scale-95'
               }`}
             />
-            {key === watchBadgeTab && watchUnreadCount > 0 && <span className="absolute -left-1.5 -top-1 h-[7px] w-[7px] rounded-full bg-cinnabar ring-2 ring-ink" aria-hidden="true" />}
+            {key === watchBadgeTab && watchUnreadCount > 0 && <span className="absolute -left-1.5 -top-1 h-[7px] w-[7px] rounded-full bg-accent ring-2 ring-raised" aria-hidden="true" />}
             {key === 'me' && (
               laterCount > 0 ? (
-                <span className="absolute -top-1 -right-2 flex h-3.5 min-w-3.5 items-center justify-center rounded-full bg-cinnabar px-1 font-mono text-label font-medium leading-none text-white shadow-sm">
+                <span className="absolute -top-1 -right-2 flex h-3.5 min-w-3.5 items-center justify-center rounded-full bg-accent-strong px-1 font-mono text-label font-normal leading-none text-accent-on shadow-sm">
                   {laterCount > 99 ? '99+' : laterCount}
                 </span>
               ) : hasUpdate ? (
-                <span className="absolute -top-0.5 -right-1 flex h-2 w-2 rounded-full bg-cinnabar ring-2 ring-ink shadow-xs" />
+                <span className="absolute -top-0.5 -right-1 flex h-2 w-2 rounded-full bg-accent ring-2 ring-raised shadow-xs" />
               ) : null
             )}
           </span>
           <span
             className={`font-body text-label tracking-[0.14em] transition-colors duration-200 ${
               isActive
-                ? 'font-medium text-cinnabar'
-                : 'text-paper-muted group-hover:text-paper'
+                ? 'font-normal text-primary'
+                : 'text-secondary group-hover:text-primary'
             }`}
           >
             {label}
@@ -111,7 +111,7 @@ export const TabBar = memo(function TabBar({
     <nav
       data-surface="tabbar"
       data-tour="tab-bar"
-      className="relative z-20 shrink-0 overflow-visible border-t border-haze/50 bg-ink/94 backdrop-blur-xl transition-colors duration-300 lg:hidden"
+      className="relative z-20 shrink-0 overflow-visible border-t border-rule/50 bg-canvas/94 backdrop-blur-xl transition-colors duration-300 lg:hidden"
       style={{ paddingBottom: 'var(--sab)' }}
     >
       <ul className={`flex h-14 items-stretch justify-center px-2 ${tabs.length > 2 ? 'gap-6' : 'gap-12'}`}>

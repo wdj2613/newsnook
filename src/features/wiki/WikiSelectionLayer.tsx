@@ -309,7 +309,7 @@ export function WikiSelectionLayer() {
             onClick={() => void lookup(selected.text)}
             title={`在百科中查找“${selected.text}”`}
           >
-            <BookOpen size={14} className="shrink-0 text-cinnabar-soft" />
+            <BookOpen size={14} className="shrink-0 text-accent-strong" />
             <span>百科</span>
           </button>
           <div className="wiki-popover-divider" aria-hidden="true" />
@@ -628,7 +628,7 @@ export function WikiSelectionLayer() {
                                   }}
                                 >
                                   <span>{provider.name}</span>
-                                  {active && <Check size={14} className="text-cinnabar shrink-0" />}
+                                  {active && <Check size={14} className="text-accent shrink-0" />}
                                 </button>
                               )
                             })}

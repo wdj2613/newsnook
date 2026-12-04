@@ -81,17 +81,17 @@ export function ReadAloudBar({
     <div
       role="region"
       aria-label="文章朗读控制"
-      className="border-b border-haze/40 bg-ink-raised/72 backdrop-blur-md"
+      className="border-b border-rule bg-raised"
     >
-      <div className="page-x mx-auto flex min-h-12 w-full max-w-4xl items-center gap-2 lg:px-8">
+      <div className="page-x mx-auto flex min-h-[52px] w-full max-w-4xl items-center gap-1 lg:px-8">
         <Volume2
           size={15}
           strokeWidth={1.7}
-          className="shrink-0 text-cinnabar"
+          className="shrink-0 text-accent"
           aria-hidden
         />
         <span className="min-w-0 flex-1">
-          <span className="block truncate text-meta text-paper">
+          <span className="block truncate text-heading text-primary">
             {snapshot.state === 'error'
               ? '朗读遇到问题'
               : snapshot.state === 'ended'
@@ -102,7 +102,7 @@ export function ReadAloudBar({
                     ? '正在朗读'
                     : '朗读已暂停'}
           </span>
-          <span className="mt-0.5 block truncate font-mono text-label tracking-[0.08em] text-paper-faint">
+          <span className="mt-0.5 block truncate text-label text-secondary">
             {snapshot.error ||
               `${segmentLabel}${snapshot.sourceName ? ` · ${snapshot.sourceName}` : ''}`}
           </span>
@@ -113,7 +113,7 @@ export function ReadAloudBar({
           onClick={onPrevious}
           aria-label="上一段"
           disabled={busy}
-          className="flex h-8 w-8 items-center justify-center rounded-full text-paper-muted hover:bg-ink hover:text-paper disabled:opacity-35"
+          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-secondary transition-colors active:bg-pressed disabled:opacity-35"
         >
           <SkipBack size={15} strokeWidth={1.8} />
         </button>
@@ -134,7 +134,7 @@ export function ReadAloudBar({
                 ? '暂停朗读'
                 : '继续朗读'
           }
-          className="flex h-9 w-9 items-center justify-center rounded-full bg-cinnabar text-white shadow-sm active:scale-95"
+          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-accent text-accent-on transition-transform active:scale-95"
         >
           {busy ? (
             <LoaderCircle size={16} strokeWidth={1.8} className="animate-spin" />
@@ -152,7 +152,7 @@ export function ReadAloudBar({
           onClick={onNext}
           aria-label="下一段"
           disabled={busy}
-          className="flex h-8 w-8 items-center justify-center rounded-full text-paper-muted hover:bg-ink hover:text-paper disabled:opacity-35"
+          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-secondary transition-colors active:bg-pressed disabled:opacity-35"
         >
           <SkipForward size={15} strokeWidth={1.8} />
         </button>
@@ -161,7 +161,7 @@ export function ReadAloudBar({
           type="button"
           onClick={onStop}
           aria-label="停止朗读"
-          className="flex h-8 w-8 items-center justify-center rounded-full text-paper-faint hover:bg-ink hover:text-paper"
+          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-secondary transition-colors active:bg-pressed"
         >
           <Square size={13} strokeWidth={1.8} />
         </button>

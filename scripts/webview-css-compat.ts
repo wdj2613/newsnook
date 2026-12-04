@@ -4,7 +4,7 @@
  * Tailwind v4 relies on `@property` initial values and `:where()` selectors.
  * Our build strips `@property` for Chrome < 85; lightningcss does not unwrap
  * `:where()` even when targeting Chrome 69. Without these fixes, utilities like
- * `divide-y` / `divide-haze` silently drop on Android WebView.
+ * `divide-y` / `divide-rule` silently drop on Android WebView.
  */
 
 import { transform } from 'lightningcss'

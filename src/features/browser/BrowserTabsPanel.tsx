@@ -66,7 +66,7 @@ export function BrowserTabsPanel({
               className="browser-tab-card browser-home-tab"
             >
               <div className="browser-tab-card-header">
-                <Home size={19} strokeWidth={1.7} aria-hidden="true" className="shrink-0 text-paper-muted" />
+                <Home size={19} strokeWidth={1.7} aria-hidden="true" className="shrink-0 text-secondary" />
                 <div className="browser-tab-card-info">
                   <span className="browser-tab-title">主页</span>
                   <span className="browser-tab-host">搜索或输入网址</span>
@@ -76,7 +76,7 @@ export function BrowserTabsPanel({
               <div className="browser-tab-preview">
                 <div className="browser-tab-preview-placeholder">
                   <div className="browser-tab-preview-blank">
-                    <Home size={34} strokeWidth={1.4} aria-hidden="true" className="mb-1 text-paper-muted" />
+                    <Home size={34} strokeWidth={1.4} aria-hidden="true" className="mb-1 text-secondary" />
                     <span className="browser-tab-preview-blank-text">搜索或输入网址</span>
                   </div>
                 </div>

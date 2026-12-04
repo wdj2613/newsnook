@@ -20,10 +20,10 @@ const fixture = resolve(name)
 let server
 let session
 try {
-  await writeFile(fixture, `<!doctype html><html lang="zh-CN" data-theme="light" data-scheme="ink"><body>
+  await writeFile(fixture, `<!doctype html><html lang="zh-CN" data-theme="light" data-accent="green"><body>
     <div class="paper-settings-shell"><div class="paper-settings-shell-scroll space-y-5 p-5">
-      <div id="frame" class="flex rounded-xl border border-haze focus-within:border-cinnabar"><input id="compound" class="outline-none" aria-label="组合输入框"></div>
-      <input id="bordered" aria-label="独立输入框" class="border border-haze focus:border-cinnabar focus:outline-none">
+      <div id="frame" class="flex rounded-card border border-rule focus-within:border-accent"><input id="compound" class="outline-none" aria-label="组合输入框"></div>
+      <input id="bordered" aria-label="独立输入框" class="border border-rule focus:border-accent focus:outline-none">
       <input id="plain" aria-label="默认焦点输入框">
       <button id="button">键盘操作</button>
     </div></div><script type="module">import '/src/index.css'; window.focusStylesReady=true;</script></body></html>`)

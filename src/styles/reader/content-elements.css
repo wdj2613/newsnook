@@ -1,7 +1,7 @@
 .reader-prose a {
-  color: var(--color-cinnabar-soft);
+  color: var(--color-accent-strong);
   text-decoration: none;
-  border-bottom: 1px solid color-mix(in oklab, var(--color-cinnabar-soft) 35%, transparent);
+  border-bottom: 1px solid color-mix(in oklab, var(--color-accent-strong) 35%, transparent);
   overflow-wrap: anywhere;
   word-break: break-word;
 }
@@ -9,10 +9,10 @@
 .reader-prose blockquote {
   margin: 1.2em 0;
   padding-left: 14px;
-  border-left: 2px solid color-mix(in oklab, var(--color-cinnabar) 50%, transparent);
+  border-left: 2px solid color-mix(in oklab, var(--color-accent) 50%, transparent);
   font-size: var(--reader-font-size);
   line-height: var(--reader-line-height);
-  color: var(--tone-quote-text);
+  color: var(--text-secondary);
   font-style: italic;
 }
 
@@ -21,7 +21,7 @@
   margin: 0 0 var(--reader-paragraph-gap);
   padding-left: 1.2em;
   font-size: var(--reader-font-size);
-  color: var(--tone-body-text);
+  color: var(--text-primary);
   line-height: var(--reader-line-height);
 }
 
@@ -33,7 +33,7 @@
 
 .reader-prose figcaption {
   font-family: var(--font-mono);
-  font-size: 12.0px;
-  color: var(--color-paper-faint);
+  font-size: 13.0px;
+  color: var(--text-secondary);
 }
 

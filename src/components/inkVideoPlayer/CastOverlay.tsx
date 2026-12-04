@@ -120,20 +120,20 @@ export function CastOverlay({
         role="dialog"
         aria-modal="true"
         aria-label={session ? '投屏遥控器' : '选择投屏设备'}
-        className="ink-player-cast-panel flex max-h-full w-full max-w-md flex-col overflow-hidden rounded-2xl border border-haze bg-ink-raised text-paper shadow-[var(--shadow-lift)]"
+        className="ink-player-cast-panel flex max-h-full w-full max-w-md flex-col overflow-hidden rounded-card border border-rule bg-raised text-primary shadow-[var(--shadow-lift)]"
         style={{ outline: dialogRef ? 'none' : undefined }}
         onClick={(event) => event.stopPropagation()}
         onPointerDown={(event) => event.stopPropagation()}
       >
-        <div className="flex items-center gap-3 border-b border-haze/60 px-4 py-3">
-          <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-paper/10 text-paper">
+        <div className="flex items-center gap-3 border-b border-rule/60 px-4 py-3">
+          <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary">
             <Cast size={18} strokeWidth={2} />
           </span>
           <div className="min-w-0 flex-1">
-            <h3 className="truncate text-heading font-medium">
+            <h3 className="truncate text-heading font-normal">
               {session ? session.deviceName : '投屏到设备'}
             </h3>
-            <p className="mt-0.5 text-meta text-paper/55">
+            <p className="mt-0.5 text-meta text-primary/55">
               {session ? stateLabel : '搜索同一局域网内的电视和播放器'}
             </p>
           </div>
@@ -143,7 +143,7 @@ export function CastOverlay({
               aria-label="重新搜索"
               disabled={searching}
               onClick={onRefresh}
-              className="flex size-9 items-center justify-center rounded-full text-paper/80 active:bg-paper/10 disabled:opacity-40"
+              className="flex size-9 items-center justify-center rounded-full text-primary/80 active:bg-primary/10 disabled:opacity-40"
             >
               <RefreshCw size={17} className={searching ? 'animate-spin' : ''} />
             </button>
@@ -152,14 +152,14 @@ export function CastOverlay({
             type="button"
             aria-label="关闭"
             onClick={onClose}
-            className="flex size-9 items-center justify-center rounded-full text-paper/80 active:bg-paper/10"
+            className="flex size-9 items-center justify-center rounded-full text-primary/80 active:bg-primary/10"
           >
             <X size={19} />
           </button>
         </div>
 
         {error && (
-          <div className="mx-4 mt-3 rounded-xl border border-cinnabar/30 bg-cinnabar/10 px-3 py-2 text-meta leading-relaxed text-cinnabar-soft">
+          <div className="mx-4 mt-3 rounded-card bg-sunken px-3 py-2 text-meta leading-relaxed text-danger">
             {error}
           </div>
         )}
@@ -167,14 +167,14 @@ export function CastOverlay({
         {!session ? (
           <div className="scroll-hidden min-h-0 flex-1 overflow-y-auto overscroll-contain px-3 py-3">
             {searching && devices.length === 0 && (
-              <div className="flex min-h-36 flex-col items-center justify-center gap-2 text-paper/60">
+              <div className="flex min-h-36 flex-col items-center justify-center gap-2 text-primary/60">
                 <LoaderCircle size={22} className="animate-spin" />
                 <span className="text-meta">正在搜索局域网投屏设备…</span>
               </div>
             )}
 
             {!searching && devices.length === 0 && (
-              <div className="flex min-h-36 flex-col items-center justify-center gap-2 px-6 text-center text-paper/55">
+              <div className="flex min-h-36 flex-col items-center justify-center gap-2 px-6 text-center text-primary/55">
                 <Tv2 size={28} strokeWidth={1.5} />
                 <p className="text-meta leading-relaxed">
                   未发现可投屏设备。请确认手机和电视连接同一局域网，并在电视上开启投屏或 DLNA。
@@ -194,21 +194,21 @@ export function CastOverlay({
                     type="button"
                     disabled={Boolean(connectingId)}
                     onClick={() => onConnect(device)}
-                    className="flex w-full items-center gap-3 rounded-2xl px-3 py-3 text-left transition-colors active:bg-paper/10 disabled:opacity-50"
+                    className="flex w-full items-center gap-3 rounded-card px-3 py-3 text-left transition-colors active:bg-primary/10 disabled:opacity-50"
                   >
-                    <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-paper/10">
+                    <span className="flex size-10 shrink-0 items-center justify-center rounded-card bg-primary/10">
                       <Tv2 size={20} strokeWidth={1.8} />
                     </span>
                     <span className="min-w-0 flex-1">
-                      <span className="block truncate text-ui font-medium">{device.name}</span>
-                      <span className="mt-0.5 block truncate text-meta text-paper/50">
+                      <span className="block truncate text-ui font-normal">{device.name}</span>
+                      <span className="mt-0.5 block truncate text-meta text-primary/50">
                         {details || device.address}
                       </span>
                     </span>
                     {connecting ? (
-                      <LoaderCircle size={18} className="animate-spin text-paper/70" />
+                      <LoaderCircle size={18} className="animate-spin text-primary/70" />
                     ) : (
-                      <Cast size={17} className="text-paper/45" />
+                      <Cast size={17} className="text-primary/45" />
                     )}
                   </button>
                 )
@@ -217,18 +217,18 @@ export function CastOverlay({
           </div>
         ) : (
           <div className="px-5 py-5">
-            <div className="mb-4 rounded-2xl border border-paper/10 bg-paper/5 px-3.5 py-3">
-              <div className="text-meta font-medium text-paper/90">
+            <div className="mb-4 rounded-card border border-primary/10 bg-primary/5 px-3.5 py-3">
+              <div className="text-meta font-normal text-primary/90">
                 {session.mode === 'direct' ? '电视独立播放' : '兼容模式'}
               </div>
-              <p className="mt-1 text-meta leading-relaxed text-paper/55">
+              <p className="mt-1 text-meta leading-relaxed text-primary/55">
                 {session.mode === 'direct'
                   ? '电视已直接连接视频源。手机可以熄屏、退出应用或关机，不影响电视继续播放。'
                   : '当前视频需要手机兼容中转。可以熄屏或退出应用，请保持手机开机并连接当前 Wi-Fi。'}
               </p>
             </div>
 
-            <div className="rounded-2xl bg-canvas/25 px-4 py-4">
+            <div className="rounded-card bg-canvas/25 px-4 py-4">
               <input
                 type="range"
                 min={0}
@@ -246,7 +246,7 @@ export function CastOverlay({
                   }
                 }}
               />
-              <div className="mt-1 flex justify-between font-mono text-meta tabular-nums text-paper/55">
+              <div className="mt-1 flex justify-between font-mono text-meta tabular-nums text-primary/55">
                 <span>{formatTime(seekValue)}</span>
                 <span>{formatTime(total)}</span>
               </div>
@@ -256,7 +256,7 @@ export function CastOverlay({
                   type="button"
                   aria-label="后退 15 秒"
                   onClick={() => onControl('seek', Math.max(0, remoteCurrent - 15))}
-                  className="flex size-12 items-center justify-center rounded-full bg-paper/10 text-paper active:bg-paper/15"
+                  className="flex size-12 items-center justify-center rounded-full bg-primary/10 text-primary active:bg-primary/15"
                 >
                   <SkipBack size={20} />
                 </button>
@@ -264,7 +264,7 @@ export function CastOverlay({
                   type="button"
                   aria-label={status?.state === 'playing' ? '暂停电视播放' : '继续电视播放'}
                   onClick={() => onControl(status?.state === 'playing' ? 'pause' : 'play')}
-                  className="flex size-16 items-center justify-center rounded-full bg-paper text-ink-deep active:scale-95"
+                  className="flex size-16 items-center justify-center rounded-full bg-primary text-canvas active:scale-95"
                 >
                   {status?.state === 'playing' ? (
                     <Pause size={25} fill="currentColor" fillOpacity={0.2} />
@@ -276,7 +276,7 @@ export function CastOverlay({
                   type="button"
                   aria-label="前进 15 秒"
                   onClick={() => onControl('seek', Math.min(total || remoteCurrent + 15, remoteCurrent + 15))}
-                  className="flex size-12 items-center justify-center rounded-full bg-paper/10 text-paper active:bg-paper/15"
+                  className="flex size-12 items-center justify-center rounded-full bg-primary/10 text-primary active:bg-primary/15"
                 >
                   <SkipForward size={20} />
                 </button>
@@ -284,7 +284,7 @@ export function CastOverlay({
 
               {status?.volume != null && (
                 <div className="mt-5 flex items-center gap-3">
-                  <Volume2 size={17} className="shrink-0 text-paper/60" />
+                  <Volume2 size={17} className="shrink-0 text-primary/60" />
                   <input
                     type="range"
                     min={0}
@@ -301,7 +301,7 @@ export function CastOverlay({
                       }
                     }}
                   />
-                  <span className="w-9 text-right font-mono text-meta text-paper/55">
+                  <span className="w-9 text-right font-mono text-meta text-primary/55">
                     {Math.round(volumeValue * 100)}%
                   </span>
                 </div>
@@ -311,7 +311,7 @@ export function CastOverlay({
             <button
               type="button"
               onClick={onStop}
-              className="mt-4 w-full rounded-2xl border border-paper/15 py-3 text-ui font-medium text-paper/80 active:bg-paper/10"
+              className="mt-4 w-full rounded-card border border-primary/15 py-3 text-ui font-normal text-primary/80 active:bg-primary/10"
             >
               结束投屏
             </button>

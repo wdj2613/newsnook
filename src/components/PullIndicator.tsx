@@ -34,7 +34,7 @@ export function PullIndicator({ phase, indicatorRef, progress, customSources }: 
   return (
     <div
       ref={indicatorRef}
-      className="pointer-events-none absolute inset-x-0 top-0 z-10 flex flex-col items-center justify-end overflow-hidden border-b border-haze/40 bg-ink"
+      className="pointer-events-none absolute inset-x-0 top-0 z-10 flex flex-col items-center justify-end overflow-hidden border-b border-rule/40 bg-canvas"
       style={{ height: 'var(--pull-height, 0px)' }}
       aria-hidden={phase === 'idle'}
       aria-live="polite"
@@ -47,14 +47,14 @@ export function PullIndicator({ phase, indicatorRef, progress, customSources }: 
         <div className="flex h-6 items-center justify-center gap-2">
           <span className="relative flex h-6 w-6 items-center justify-center">
             <span
-              className="absolute inset-0 rounded-full bg-cinnabar/25 blur-[6px]"
+              className="absolute inset-0 rounded-full bg-accent/25 blur-[6px]"
               style={{
                 opacity: 'var(--pull-glow-opacity, 0)',
                 transform: 'scale(var(--pull-glow-scale, 0.64))',
               }}
             />
             <span
-              className={`block rounded-full bg-cinnabar ${
+              className={`block rounded-full bg-accent ${
                 phase === 'refreshing' ? 'animate-ping' : ''
               }`}
               style={{
@@ -65,7 +65,7 @@ export function PullIndicator({ phase, indicatorRef, progress, customSources }: 
               }}
             />
           </span>
-          <span className="font-mono text-label tracking-[0.2em] text-paper-faint">
+          <span className="font-mono text-label tracking-[0.2em] text-secondary">
             {LABEL[phase]}
           </span>
         </div>
@@ -73,14 +73,14 @@ export function PullIndicator({ phase, indicatorRef, progress, customSources }: 
         {phase === 'refreshing' && progress && (
           <div className="w-full" key={currentSource?.id ?? 'complete'}>
             <div className="flex min-w-0 items-center justify-between gap-3 font-mono text-label leading-none">
-              <span className="min-w-0 truncate text-paper-muted">{sourceLabel}</span>
-              <span className="shrink-0 tabular-nums text-cinnabar-soft">
+              <span className="min-w-0 truncate text-secondary">{sourceLabel}</span>
+              <span className="shrink-0 tabular-nums text-primary">
                 已同步 {progress.synced} / {progress.total}
               </span>
             </div>
-            <div className="mt-2 h-px overflow-hidden bg-haze" aria-hidden>
+            <div className="mt-2 h-px overflow-hidden bg-rule" aria-hidden>
               <span
-                className="block h-full origin-left bg-gradient-to-r from-cinnabar/80 to-cinnabar-soft/45 transition-[width] duration-300 ease-ink"
+                className="block h-full origin-left bg-gradient-to-r from-accent/80 to-accent-strong/45 transition-[width] duration-300 ease-ink"
                 style={{ width: `${progressPercent}%` }}
               />
             </div>

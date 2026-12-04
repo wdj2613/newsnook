@@ -160,26 +160,26 @@ export function SourcePicker({
     <div className={`space-y-4 ${className}`}>
       {/* 吸顶/顶部快捷控制台 */}
       <div className="page-x pt-2">
-        <div className="rounded-2xl border border-haze/90 bg-ink-raised/80 p-3 shadow-sm backdrop-blur-sm">
+        <div className="rounded-card border border-rule/90 bg-raised/80 p-3 shadow-sm backdrop-blur-sm">
           {/* 搜索框 */}
           <div className="relative flex items-center">
             <Search
               size={15}
-              className="pointer-events-none absolute left-3.5 text-paper-faint"
+              className="pointer-events-none absolute left-3.5 text-secondary"
             />
             <input
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder={placeholder}
-              className="w-full rounded-xl border border-haze bg-ink py-2 pr-9 pl-9 text-meta text-paper placeholder-paper-faint/50 transition-colors focus:border-cinnabar focus:outline-none"
+              className="w-full rounded-card border border-rule bg-canvas py-2 pr-9 pl-9 text-meta text-primary placeholder-paper-faint/50 transition-colors focus:border-accent focus:outline-none"
             />
             {searchQuery && (
               <button
                 type="button"
                 onClick={() => setSearchQuery('')}
                 aria-label="清空搜索"
-                className="absolute right-2.5 rounded-full p-1 text-paper-faint transition-colors hover:bg-paper/10 hover:text-paper"
+                className="absolute right-2.5 rounded-full p-1 text-secondary transition-colors hover:bg-primary/10 hover:text-primary"
               >
                 <X size={14} />
               </button>
@@ -187,15 +187,15 @@ export function SourcePicker({
           </div>
 
           {/* 快速筛选胶囊与全局折叠切换 */}
-          <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-haze/40">
+          <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-rule/40">
             <div className="flex flex-wrap items-center gap-1.5">
               <button
                 type="button"
                 onClick={() => setFilterMode('all')}
-                className={`rounded-lg px-2.5 py-1 text-meta font-medium transition-all ${
+                className={`rounded-control px-2.5 py-1 text-meta font-normal transition-all ${
                   filterMode === 'all'
-                    ? 'border border-cinnabar bg-cinnabar/20 text-cinnabar-soft'
-                    : 'border border-haze/70 bg-ink text-paper-muted hover:border-paper/40 hover:text-paper'
+                    ? 'border border-accent bg-accent-wash font-semibold text-primary'
+                    : 'border border-rule/70 bg-canvas text-secondary hover:border-primary/40 hover:text-primary'
                 }`}
               >
                 全部 ({sources.length})
@@ -204,10 +204,10 @@ export function SourcePicker({
               <button
                 type="button"
                 onClick={() => setFilterMode('selected')}
-                className={`flex items-center gap-1 rounded-lg px-2.5 py-1 text-meta font-medium transition-all ${
+                className={`flex items-center gap-1 rounded-control px-2.5 py-1 text-meta font-normal transition-all ${
                   filterMode === 'selected'
-                    ? 'border border-cinnabar bg-cinnabar/20 text-cinnabar-soft'
-                    : 'border border-haze/70 bg-ink text-paper-muted hover:border-paper/40 hover:text-paper'
+                    ? 'border border-accent bg-accent-wash font-semibold text-primary'
+                    : 'border border-rule/70 bg-canvas text-secondary hover:border-primary/40 hover:text-primary'
                 }`}
               >
                 <Check size={11} strokeWidth={2.4} />
@@ -218,10 +218,10 @@ export function SourcePicker({
                 <button
                   type="button"
                   onClick={() => setFilterMode('custom')}
-                  className={`flex items-center gap-1 rounded-lg px-2.5 py-1 text-meta font-medium transition-all ${
+                  className={`flex items-center gap-1 rounded-control px-2.5 py-1 text-meta font-normal transition-all ${
                     filterMode === 'custom'
-                      ? 'border border-cinnabar bg-cinnabar/20 text-cinnabar-soft'
-                      : 'border border-haze/70 bg-ink text-paper-muted hover:border-paper/40 hover:text-paper'
+                      ? 'border border-accent bg-accent-wash font-semibold text-primary'
+                      : 'border border-rule/70 bg-canvas text-secondary hover:border-primary/40 hover:text-primary'
                   }`}
                 >
                   <Rss size={11} />
@@ -235,7 +235,7 @@ export function SourcePicker({
               <button
                 type="button"
                 onClick={toggleAllGroups}
-                className="flex items-center gap-1 rounded-lg border border-haze/60 bg-ink px-2 py-1 font-mono text-label text-paper-faint transition-colors hover:border-paper/30 hover:text-paper"
+                className="flex items-center gap-1 rounded-control border border-rule/60 bg-canvas px-2 py-1 font-mono text-label text-secondary transition-colors hover:border-primary/30 hover:text-primary"
               >
                 {allAreCollapsed ? (
                   <>
@@ -256,15 +256,15 @@ export function SourcePicker({
 
       {/* 搜索/过滤状态提示 */}
       {isSearching && (
-        <div className="page-x flex items-center justify-between text-meta text-paper-faint">
+        <div className="page-x flex items-center justify-between text-meta text-secondary">
           <span className="flex items-center gap-1.5 font-mono">
-            <Filter size={12} className="text-cinnabar-soft" />
+            <Filter size={12} className="text-accent-strong" />
             包含「{searchQuery}」的信源：共找到 {filteredSources.length} 个
           </span>
           <button
             type="button"
             onClick={() => setSearchQuery('')}
-            className="font-body text-cinnabar-soft hover:underline"
+            className="font-semibold text-primary hover:underline"
           >
             清除搜索
           </button>
@@ -274,15 +274,15 @@ export function SourcePicker({
       {/* 结果为空时的空状态 */}
       {groupedSources.length === 0 && (
         <div className="page-x py-12 text-center">
-          <div className="mx-auto flex h-11 w-11 items-center justify-center rounded-full border border-haze bg-paper/5 text-paper-faint">
+          <div className="mx-auto flex h-11 w-11 items-center justify-center rounded-full border border-rule bg-primary/5 text-secondary">
             <Search size={18} />
           </div>
-          <p className="mt-3 text-meta font-medium text-paper">
+          <p className="mt-3 text-meta font-normal text-primary">
             {filterMode === 'selected'
               ? '当前尚未勾选任何信源'
               : `未找到与「${searchQuery}」相关的信源`}
           </p>
-          <p className="mt-1 text-meta text-paper-faint">
+          <p className="mt-1 text-meta text-secondary">
             {filterMode === 'selected'
               ? '请切换至「全部」胶囊开始添加信源。'
               : '请尝试更换关键词，或切换上方过滤选项。'}
@@ -302,19 +302,19 @@ export function SourcePicker({
           return (
             <div
               key={item.group}
-              className="overflow-hidden rounded-2xl border border-haze/90 bg-ink-raised/40 transition-colors"
+              className="overflow-hidden rounded-card border border-rule/90 bg-raised/40 transition-colors"
             >
               {/* 分组卡片头部 */}
               <div
                 onClick={() => toggleGroupCollapse(item.group)}
-                className="page-x flex cursor-pointer select-none items-center justify-between py-3 transition-colors hover:bg-paper/5"
+                className="page-x flex cursor-pointer select-none items-center justify-between py-3 transition-colors hover:bg-primary/5"
               >
                 <div className="flex items-center gap-2.5 min-w-0">
                   <div
-                    className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-lg border text-meta ${
+                    className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-control border text-meta ${
                       item.selectedCount > 0
-                        ? 'border-cinnabar/40 bg-cinnabar/15 text-cinnabar-soft'
-                        : 'border-haze bg-paper/5 text-paper-muted'
+                        ? 'border-accent/40 bg-accent/15 text-accent-strong'
+                        : 'border-rule bg-primary/5 text-secondary'
                     }`}
                   >
                     {item.group === 'custom' ? <Rss size={13} /> : <Layers size={13} />}
@@ -322,21 +322,21 @@ export function SourcePicker({
 
                   <div className="min-w-0">
                     <div className="flex items-center gap-2">
-                      <span className="font-display text-ui font-medium text-paper">
+                      <span className="font-display text-ui font-normal text-primary">
                         {item.info.title}
                       </span>
                       <span
-                        className={`rounded-full px-2 py-0.5 font-mono text-label font-medium ${
+                        className={`rounded-full px-2 py-0.5 font-mono text-label font-normal ${
                           item.selectedCount > 0
-                            ? 'bg-cinnabar/20 text-cinnabar-soft border border-cinnabar/30'
-                            : 'bg-paper/5 text-paper-faint border border-haze/60'
+                            ? 'bg-accent-wash text-primary border border-accent/30'
+                            : 'bg-primary/5 text-secondary border border-rule/60'
                         }`}
                       >
                         已选 {item.selectedCount} / {item.totalInSourceList}
                       </span>
                     </div>
                     {item.info.caption && (
-                      <span className="block truncate font-mono text-label text-paper-faint">
+                      <span className="block truncate font-mono text-label text-secondary">
                         {item.info.caption}
                       </span>
                     )}
@@ -347,7 +347,7 @@ export function SourcePicker({
                   <button
                     type="button"
                     onClick={() => handleToggleGroup(allGroupSourceIds, item.allSelected)}
-                    className="rounded-lg border border-haze/70 bg-ink px-2.5 py-1 font-mono text-label text-cinnabar-soft transition-colors hover:border-cinnabar/50 hover:bg-cinnabar/10"
+                    className="rounded-control border border-rule/70 bg-canvas px-2.5 py-1 font-mono text-label font-semibold text-primary transition-colors hover:border-accent/50 hover:bg-accent/10"
                   >
                     {item.allSelected ? '取消全选' : '全选本组'}
                   </button>
@@ -356,7 +356,7 @@ export function SourcePicker({
                     type="button"
                     onClick={() => toggleGroupCollapse(item.group)}
                     aria-label={isCollapsed ? '展开分组' : '折叠分组'}
-                    className="rounded-full p-1 text-paper-faint transition-transform duration-200 hover:text-paper"
+                    className="rounded-full p-1 text-secondary transition-transform duration-200 hover:text-primary"
                     style={{ transform: isCollapsed ? 'rotate(-90deg)' : 'rotate(0deg)' }}
                   >
                     <ChevronDown size={16} />
@@ -366,34 +366,34 @@ export function SourcePicker({
 
               {/* 分组展开内容 */}
               {!isCollapsed && (
-                <div className="border-t border-haze/60 bg-ink">
-                  <ul className="divide-y divide-haze md:grid md:grid-cols-2 md:gap-px md:divide-y-0 md:bg-haze xl:grid-cols-3">
+                <div className="border-t border-rule/60 bg-canvas">
+                  <ul className="divide-y divide-rule md:grid md:grid-cols-2 md:gap-px md:divide-y-0 md:bg-rule xl:grid-cols-3">
                     {item.sources.map((source) => {
                       const checked = selectedIds.includes(source.id)
                       const isDisabled = disabledIds?.includes(source.id)
 
                       return (
-                        <li key={source.id} className="bg-ink">
+                        <li key={source.id} className="bg-canvas">
                           <button
                             type="button"
                             role="checkbox"
                             aria-checked={checked}
                             disabled={isDisabled}
                             onClick={() => onToggleSource(source.id)}
-                            className="page-x flex w-full items-center gap-3 py-3 text-left transition-colors hover:bg-paper/5 disabled:opacity-50"
+                            className="page-x flex w-full items-center gap-3 py-3 text-left transition-colors hover:bg-primary/5 disabled:opacity-50"
                           >
                             <span
-                              className={`flex h-[18px] w-[18px] shrink-0 items-center justify-center rounded-[5px] border transition-colors duration-200 ${
+                              className={`flex h-[18px] w-[18px] shrink-0 items-center justify-center rounded-control-sm border transition-colors duration-200 ${
                                 checked
-                                  ? 'border-cinnabar bg-cinnabar/25'
-                                  : 'border-haze bg-paper/5'
+                                  ? 'border-accent bg-accent/25'
+                                  : 'border-rule bg-primary/5'
                               }`}
                             >
                               {checked && (
                                 <Check
                                   size={12}
                                   strokeWidth={2.4}
-                                  className="text-cinnabar-soft"
+                                  className="text-accent-strong"
                                 />
                               )}
                             </span>
@@ -401,19 +401,19 @@ export function SourcePicker({
                             <span className="min-w-0 flex-1">
                               <span className="flex items-center gap-1.5">
                                 {source.isCustom && (
-                                  <span className="rounded border border-cinnabar/30 bg-cinnabar/10 px-1 py-0.2 font-body text-label font-medium text-cinnabar-soft">
+                                  <span className="rounded border border-accent/30 bg-accent-wash px-1 py-0.2 font-body text-label font-normal text-primary">
                                     自建
                                   </span>
                                 )}
-                                <span className="truncate text-meta font-medium text-paper">
+                                <span className="truncate text-meta font-normal text-primary">
                                   {source.name}
                                 </span>
                               </span>
-                              <span className="mt-0.5 block truncate font-mono text-label text-paper-faint">
+                              <span className="mt-0.5 block truncate font-mono text-label text-secondary">
                                 {source.url.replace(/^https?:\/\//, '').slice(0, 48)}
                               </span>
                               {usageBySourceId?.[source.id]?.length ? (
-                                <span className="mt-0.5 block truncate font-mono text-label text-paper-faint">
+                                <span className="mt-0.5 block truncate font-mono text-label text-secondary">
                                   亦用于 · {usageBySourceId[source.id].join(' · ')}
                                 </span>
                               ) : null}

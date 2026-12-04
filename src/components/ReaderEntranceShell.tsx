@@ -7,24 +7,24 @@ export function ReaderEntranceShell({ article, onBack, shared = false }: {
   shared?: boolean
 }) {
   return (
-    <div role="status" aria-label="正在打开文章" className="absolute inset-0 z-30 bg-ink"
+    <div role="status" aria-label="正在打开文章" className="absolute inset-0 z-30 bg-canvas"
       style={{ paddingTop: 'var(--sat)' }}>
       <div className="mx-auto w-full max-w-3xl px-5 pt-5">
         <button type="button" onClick={onBack} aria-label="返回文章列表"
-          className="-ml-2 rounded-lg px-2 py-2 text-meta text-paper-muted active:scale-95">
+          className="-ml-2 rounded-control px-2 py-2 text-meta text-secondary active:scale-95">
           ← 返回
         </button>
         <div className="pt-8">
-          <span className="font-mono text-label tracking-[0.14em] text-cinnabar-soft">
+          <span className="font-mono text-label tracking-[0.14em] text-secondary">
             {article.sourceLabel || article.sourceName}
           </span>
-          <h1 className="reader-title mt-3 font-display text-paper">{article.title}</h1>
-          <p className="mt-7 font-mono text-meta text-paper-faint">
+          <h1 className="reader-title mt-3 font-display text-primary">{article.title}</h1>
+          <p className="mt-7 font-mono text-meta text-secondary">
             {shared ? '正在打开分享的文章…' : '正在准备阅读页面…'}
           </p>
           <div className="mt-5 space-y-3.5" aria-hidden="true">
             {[96, 83, 91, 67].map(width => (
-              <div key={width} className="h-3 rounded-full bg-paper/10" style={{ width: `${width}%` }} />
+              <div key={width} className="h-3 rounded-full bg-primary/10" style={{ width: `${width}%` }} />
             ))}
           </div>
         </div>

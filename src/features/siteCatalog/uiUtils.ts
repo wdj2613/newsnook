@@ -90,25 +90,25 @@ export function getSiteFrameworkInfo(framework?: FrameworkId | string): SiteFram
   const fw = (framework || '').toLowerCase()
   switch (fw) {
     case 'maccms':
-      return { name: '苹果CMS', categoryBadge: '影视', isVideo: true, badgeClass: 'text-cinnabar-soft bg-cinnabar/10 border-cinnabar/20' }
+      return { name: '苹果CMS', categoryBadge: '影视', isVideo: true, badgeClass: 'text-primary bg-accent-wash border-accent/20' }
     case 'seacms':
-      return { name: '海洋CMS', categoryBadge: '影视', isVideo: true, badgeClass: 'text-paper-muted bg-paper/10 border-haze' }
+      return { name: '海洋CMS', categoryBadge: '影视', isVideo: true, badgeClass: 'text-secondary bg-primary/10 border-rule' }
     case 'fyfcms':
-      return { name: '飞飞CMS', categoryBadge: '影视', isVideo: true, badgeClass: 'text-cinnabar bg-cinnabar/10 border-cinnabar/20' }
+      return { name: '飞飞CMS', categoryBadge: '影视', isVideo: true, badgeClass: 'text-primary bg-accent-wash border-accent/20' }
     case 'zanpian':
-      return { name: '赞片CMS', categoryBadge: '影视', isVideo: true, badgeClass: 'text-cinnabar-soft bg-cinnabar/10 border-cinnabar/20' }
+      return { name: '赞片CMS', categoryBadge: '影视', isVideo: true, badgeClass: 'text-primary bg-accent-wash border-accent/20' }
     case 'nnyy':
-      return { name: '影院', categoryBadge: '影视', isVideo: true, badgeClass: 'text-cinnabar bg-cinnabar/12 border-cinnabar/25' }
+      return { name: '影院', categoryBadge: '影视', isVideo: true, badgeClass: 'text-primary bg-accent-wash border-accent/25' }
     case 'wordpress':
-      return { name: 'WordPress', categoryBadge: '文章', isVideo: false, badgeClass: 'text-paper-muted bg-paper/10 border-haze' }
+      return { name: 'WordPress', categoryBadge: '文章', isVideo: false, badgeClass: 'text-secondary bg-primary/10 border-rule' }
     case 'typecho':
-      return { name: 'Typecho', categoryBadge: '博客', isVideo: false, badgeClass: 'text-paper bg-paper/8 border-haze' }
+      return { name: 'Typecho', categoryBadge: '博客', isVideo: false, badgeClass: 'text-primary bg-primary/8 border-rule' }
     case 'dedecms':
-      return { name: '织梦CMS', categoryBadge: '资讯', isVideo: false, badgeClass: 'text-paper-muted bg-paper/10 border-haze' }
+      return { name: '织梦CMS', categoryBadge: '资讯', isVideo: false, badgeClass: 'text-secondary bg-primary/10 border-rule' }
     case 'discuz':
-      return { name: 'Discuz!', categoryBadge: '社区', isVideo: false, badgeClass: 'text-paper-muted bg-paper/8 border-haze' }
+      return { name: 'Discuz!', categoryBadge: '社区', isVideo: false, badgeClass: 'text-secondary bg-primary/8 border-rule' }
     default:
-      return { name: 'Web 目录', categoryBadge: '目录', isVideo: false, badgeClass: 'text-paper-muted bg-paper/8 border-haze' }
+      return { name: 'Web 目录', categoryBadge: '目录', isVideo: false, badgeClass: 'text-secondary bg-primary/8 border-rule' }
   }
 }
 
@@ -164,12 +164,12 @@ export function parseArticlePosterMeta(title: string): {
  * 不再使用 Tailwind 调色板（stone/indigo/amber…），否则换主题后会露出异色块。
  */
 const BRAND_GRADIENTS = [
-  'from-cinnabar/90 to-cinnabar',
-  'from-ink-raised to-ink-deep',
-  'from-paper/20 to-paper/8',
-  'from-cinnabar-soft/80 to-cinnabar/70',
-  'from-ink-deep to-ink',
-  'from-paper/14 to-cinnabar/18',
+  'from-accent/90 to-accent',
+  'from-raised to-ink-deep',
+  'from-primary/20 to-primary/8',
+  'from-accent-strong/80 to-accent/70',
+  'from-sunken to-ink',
+  'from-primary/14 to-accent/18',
 ]
 
 export function getSiteAvatarMeta(seed: string): {

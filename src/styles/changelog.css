@@ -1,8 +1,8 @@
 /* Release notes / 更新日志：紧凑 Markdown，不复用 reader-prose */
 .changelog-md {
-  font-size: 14.0px;
+  font-size: 13.0px;
   line-height: 1.65;
-  color: var(--color-paper-muted);
+  color: var(--text-secondary);
   overflow-wrap: anywhere;
   word-break: break-word;
 }
@@ -20,8 +20,8 @@
 .changelog-md h3 {
   margin: 0.85em 0 0.4em;
   font-family: var(--font-display);
-  font-weight: 500;
-  color: var(--color-paper);
+  font-weight: 400;
+  color: var(--text-primary);
   line-height: 1.35;
 }
 
@@ -56,14 +56,14 @@
 }
 
 .changelog-md strong {
-  color: var(--color-paper);
+  color: var(--text-primary);
   font-weight: 600;
 }
 
 .changelog-md a {
-  color: var(--color-cinnabar-soft);
+  color: var(--color-accent-strong);
   text-decoration: none;
-  border-bottom: 1px solid color-mix(in oklab, var(--color-cinnabar-soft) 35%, transparent);
+  border-bottom: 1px solid color-mix(in oklab, var(--color-accent-strong) 35%, transparent);
 }
 
 .changelog-md code {
@@ -71,16 +71,16 @@
   font-size: 0.9em;
   padding: 0.1em 0.35em;
   border-radius: 4px;
-  background: color-mix(in oklab, var(--color-paper) 8%, transparent);
+  background: color-mix(in oklab, var(--text-primary) 8%, transparent);
 }
 
 .changelog-md pre {
   margin: 0.7em 0;
   padding: 0.75em 0.85em;
   overflow-x: auto;
-  border: 1px solid var(--color-haze);
+  border: 1px solid var(--rule);
   border-radius: 8px;
-  background: var(--color-ink-raised);
+  background: var(--surface-raised);
   font-family: var(--font-mono);
   font-size: 0.85em;
   line-height: 1.55;
@@ -94,13 +94,13 @@
 .changelog-md blockquote {
   margin: 0.7em 0;
   padding-left: 0.85em;
-  border-left: 2px solid color-mix(in oklab, var(--color-cinnabar) 45%, transparent);
-  color: var(--color-paper-faint);
+  border-left: 2px solid color-mix(in oklab, var(--color-accent) 45%, transparent);
+  color: var(--text-secondary);
 }
 
 .changelog-md hr {
   margin: 0.9em 0;
   border: none;
-  border-top: 1px solid var(--color-haze);
+  border-top: 1px solid var(--rule);
 }
 

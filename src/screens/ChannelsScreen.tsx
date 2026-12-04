@@ -1,7 +1,9 @@
 import { useEffect, useRef } from 'react'
 import { ChevronRight } from 'lucide-react'
 
-import { SettingsHint, SettingsShell } from '../components/SettingsShell'
+import { Card } from '../components/Card'
+import { ListRow } from '../components/ListRow'
+import { SettingsHint, SettingsSection, SettingsShell } from '../components/SettingsShell'
 import { ToggleSwitch } from '../components/ToggleSwitch'
 import { useReducedMotion } from '../hooks/useReducedMotion'
 import { revealItems } from '../lib/motion'
@@ -27,12 +29,12 @@ const STATE_TEXT: Record<SourceStatus['state'], string> = {
 function StatusDot({ state }: { state: SourceStatus['state'] }) {
   const tone =
     state === 'ready'
-      ? 'bg-paper/70'
+      ? 'bg-primary/70'
       : state === 'error'
-        ? 'bg-cinnabar'
+        ? 'bg-accent'
         : state === 'loading'
-          ? 'bg-paper/40 animate-pulse'
-          : 'bg-paper/20'
+          ? 'bg-primary/40 animate-pulse'
+          : 'bg-primary/20'
   return <span className={`h-[5px] w-[5px] shrink-0 rounded-full ${tone}`} aria-hidden />
 }
 
@@ -56,69 +58,57 @@ export function ChannelsScreen({
   }, [reduced])
 
   return (
-    <SettingsShell
-      title="综合频道"
-      meta={`${enabledIds.length} / ${allSources.length} 个来源`}
-      onBack={onBack}
-    >
+    <SettingsShell title="综合频道" onBack={onBack}>
+      <SettingsSection variant="plain">
+        <Card>
+          <ListRow title="已启用来源" value={`${enabledIds.length} / ${allSources.length}`} />
+        </Card>
+      </SettingsSection>
       <div ref={rootRef}>
         {SOURCE_GROUP_ORDER.map((group) => {
           const groupSources = allSources.filter((source) => source.group === group)
           if (!groupSources.length) return null
 
           return (
-            <div key={group} data-reveal>
-              <div className="page-x flex items-baseline gap-3 pt-6 pb-2">
-                <h2 className="font-display text-body text-paper">{SOURCE_GROUPS[group].title}</h2>
-                <span className="font-mono text-label text-paper-faint">
-                  {SOURCE_GROUPS[group].caption}
-                </span>
-              </div>
-
-              <ul className="divide-y divide-haze border-y border-haze md:grid md:grid-cols-2 md:gap-px md:divide-y-0 md:bg-haze xl:grid-cols-3">
+            <SettingsSection key={group} variant="plain" title={SOURCE_GROUPS[group].title}>
+              <Card>
                 {groupSources.map((source) => {
-                const status = statusMap.get(source.id)
-                const enabled = enabledIds.includes(source.id)
-                return (
-                  <li
-                    key={source.id}
-                    className="flex items-center gap-3 bg-ink px-5 py-3.5 sm:px-6 md:px-5"
-                  >
-                    <button
-                      type="button"
-                      onClick={() => onInspect(source.id)}
-                      className="flex min-w-0 flex-1 items-center gap-2 text-left"
-                    >
-                      <span className="min-w-0">
-                        <span className="block truncate text-ui text-paper">
-                          {source.name}
-                        </span>
-                        <span className="mt-0.5 flex items-center gap-1.5 font-mono text-label text-paper-faint">
-                          <StatusDot state={status?.state ?? 'idle'} />
-                          {STATE_TEXT[status?.state ?? 'idle']}
-                          {status?.count ? ` · ${status.count} 条` : ''}
-                        </span>
-                        {status?.state === 'error' && status.error ? (
-                          <span className="mt-0.5 block truncate font-mono text-label text-cinnabar/80">
-                            {status.error}
+                  const status = statusMap.get(source.id)
+                  const enabled = enabledIds.includes(source.id)
+                  return (
+                    <div key={source.id} className="ui-row" data-reveal>
+                      <button
+                        type="button"
+                        onClick={() => onInspect(source.id)}
+                        className="flex min-w-0 flex-1 items-center gap-2 text-left"
+                      >
+                        <span className="min-w-0">
+                          <span className="block truncate text-heading text-primary">{source.name}</span>
+                          <span className="mt-0.5 flex items-center gap-1.5 text-ui text-secondary">
+                            <StatusDot state={status?.state ?? 'idle'} />
+                            {STATE_TEXT[status?.state ?? 'idle']}
+                            {status?.count ? ` · ${status.count} 条` : ''}
                           </span>
-                        ) : null}
-                      </span>
-                      <ChevronRight size={14} strokeWidth={1.5} className="text-paper-faint" />
-                    </button>
-
-                    <ToggleSwitch
-                      checked={enabled}
-                      label={`${enabled ? '停用' : '启用'} ${source.name}`}
-                      onChange={() => onToggle(source.id)}
-                    />
-                  </li>
-                )
-              })}
-            </ul>
-          </div>
-        )
-      })}
+                          {status?.state === 'error' && status.error ? (
+                            <span className="mt-0.5 block truncate text-label text-danger">
+                              {status.error}
+                            </span>
+                          ) : null}
+                        </span>
+                        <ChevronRight size={16} strokeWidth={1.7} className="ml-auto text-secondary" aria-hidden />
+                      </button>
+                      <ToggleSwitch
+                        checked={enabled}
+                        label={`${enabled ? '停用' : '启用'} ${source.name}`}
+                        onChange={() => onToggle(source.id)}
+                      />
+                    </div>
+                  )
+                })}
+              </Card>
+            </SettingsSection>
+          )
+        })}
 
         <SettingsHint>
           控制「综合」混读哪些源；点名称进入单源列表。

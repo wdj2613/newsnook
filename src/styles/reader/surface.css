@@ -10,18 +10,18 @@
 .editorial-reader-toolbar.titlebar > .titlebar-row {
   max-width: 800px !important;
   gap: 8px !important;
-  padding-inline: var(--gr-3) !important;
+  padding-inline: var(--sp-4) !important;
 }
 
 @media (min-width: 640px) {
   .editorial-reader-toolbar.titlebar > .titlebar-row {
-    padding-inline: var(--gr-4) !important;
+    padding-inline: var(--sp-5) !important;
   }
 }
 
 @media (min-width: 1024px) {
   .editorial-reader-toolbar.titlebar > .titlebar-row {
-    padding-inline: var(--gr-5) !important;
+    padding-inline: var(--sp-5) !important;
   }
 }
 
@@ -67,3 +67,65 @@
   box-shadow: -18px 0 38px rgb(0 0 0 / 38%);
 }
 
+
+/*
+ * 阅读页顶栏右侧三个图标：收藏 / 稍后读 / 更多。
+ * 与全 App 标题栏同一个 44×44 命中区，未选中次级色、选中强调色（需求 A-7/C-6）。
+ */
+.titlebar-icon-button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  flex: none;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--text-secondary);
+  transition: background 160ms ease, color 160ms ease;
+}
+.titlebar-icon-button:active { background: var(--pressed-surface); }
+.titlebar-icon-button[aria-pressed='true'] { color: var(--accent); }
+.titlebar-icon-button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/*
+ * 正文入卡：外 8 / 内 12（需求 C-6）。
+ * 标题、封面与正文同处一块 --surface-raised 卡片；画布色在卡片外，只有一块可见面。
+ */
+.editorial-reader-column {
+  margin: var(--sp-2) auto var(--sp-3) !important;
+  overflow: hidden;
+  border: 0 !important;
+  border-radius: var(--radius-card);
+  background: var(--surface-raised) !important;
+}
+
+.editorial-reader-heading {
+  padding: var(--sp-3) var(--sp-3) var(--sp-3) !important;
+}
+
+.editorial-reader-main {
+  padding: var(--sp-3) !important;
+}
+
+@media (min-width: 768px) {
+  .editorial-reader-column {
+    border: 0 !important;
+  }
+
+  .editorial-reader-heading,
+  .editorial-reader-cover,
+  .editorial-reader-main {
+    padding-right: var(--sp-3) !important;
+    padding-left: var(--sp-3) !important;
+  }
+
+  .editorial-reader-heading {
+    padding-top: var(--sp-3) !important;
+  }
+
+  .editorial-reader-main {
+    padding-top: var(--sp-3) !important;
+  }
+}

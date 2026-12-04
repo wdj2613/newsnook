@@ -12,9 +12,9 @@ import { useHardwareBackLayer } from '../hooks/useHardwareBackLayer'
 export interface TitleBarProps {
   /** 最左侧返回按钮/链接；有则必须自带 aria-label。 */
   back?: ReactNode
-  /** 大字标题：22px / text-title / font-display / 650 / -0.024em。 */
+  /** 大字标题：20px / 600 / 界面无衬线，单行省略。 */
   title: ReactNode
-  /** 与标题同行的小字：12px / text-meta / 三级文字色，不换行。 */
+  /** 与标题同行的小字：13px / 次级文字色，不换行。 */
   meta?: ReactNode
   /**
    * 右侧唯一按钮位（保存、创建这类单一提交动作，或任意自定义控件）。
@@ -26,6 +26,8 @@ export interface TitleBarProps {
   className?: string
   /** 附加到内层行容器的类名，供设置域沿用 `.paper-settings-shell-header-inner` 等既有引用。 */
   rowClassName?: string
+  /** 附加到标题主区的类名，供内置浏览器沿用 `.browser-page-heading` 等既有引用。 */
+  mainClassName?: string
   /** 附加到 h1 的类名，供设置域沿用 `.paper-settings-shell-title` 等既有引用。 */
   titleClassName?: string
 }
@@ -38,6 +40,7 @@ export function TitleBar({
   more,
   className,
   rowClassName,
+  mainClassName,
   titleClassName,
 }: TitleBarProps) {
   const [menuOpen, setMenuOpen] = useState(false)
@@ -95,7 +98,7 @@ export function TitleBar({
     <header className={`titlebar${className ? ` ${className}` : ''}`}>
       <div className={`titlebar-row${rowClassName ? ` ${rowClassName}` : ''}`}>
         {back ? <div className="titlebar-back">{back}</div> : null}
-        <div className="titlebar-main">
+        <div className={`titlebar-main${mainClassName ? ` ${mainClassName}` : ''}`}>
           <h1 className={`titlebar-title${titleClassName ? ` ${titleClassName}` : ''}`}>{title}</h1>
           {meta ? <p className="titlebar-meta">{meta}</p> : null}
         </div>

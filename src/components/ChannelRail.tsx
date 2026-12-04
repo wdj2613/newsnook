@@ -70,7 +70,7 @@ const BASE_INDICATOR_WIDTH = 16 // 16px 精致杂志书签指示条
 
 /** 频道 tab 的公共几何：与旧分类轨逐字一致，只换频道来源。 */
 const TAB_CLASS =
-  'custom-long-press-target relative shrink-0 px-3.5 py-1.5 text-paper hover:opacity-90 first:pl-0'
+  'custom-long-press-target relative inline-flex h-[52px] shrink-0 items-center px-3.5 text-primary hover:opacity-90 first:pl-0'
 
 export interface ChannelRailGestureHandle {
   followSwipe: (offset: number, width: number, transitionMs?: number) => void
@@ -433,18 +433,18 @@ export const ChannelRail = forwardRef<ChannelRailGestureHandle, Props>(function 
 
   const renderLabel = (channel: FeedChannel, weight: number) => (
     <span
-      className={`block whitespace-nowrap font-display text-title tracking-[0.012em] ${
-        weight >= 0.5 ? 'font-medium text-paper' : 'font-normal text-paper/80'
+      className={`block whitespace-nowrap font-body text-title leading-none tracking-[0.01em] ${
+        weight >= 0.5 ? 'font-semibold text-primary' : 'font-normal text-secondary'
       }`}
     >
       {channel.label}
       {channel.kind === 'category' && channel.id === FOLLOWS_ENABLED_SOURCES && (counts?.total ?? 0) > 0 && (
-        <span className="ml-1 align-super font-mono text-label tabular-nums text-paper-faint">
+        <span className="ml-1 align-super font-mono text-label tabular-nums text-secondary">
           {counts?.total}
         </span>
       )}
       {channel.kind === 'source' && (counts?.bySource[channel.id] ?? 0) > 0 && (
-        <span className="ml-1 align-super font-mono text-label tabular-nums text-paper-faint">
+        <span className="ml-1 align-super font-mono text-label tabular-nums text-secondary">
           {counts?.bySource[channel.id]}
         </span>
       )}
@@ -525,10 +525,8 @@ export const ChannelRail = forwardRef<ChannelRailGestureHandle, Props>(function 
                   }}
                   className={TAB_CLASS}
                 >
-                  {/* 字号只取共享档位 text-title（22px），与设置页、阅读页的 .titlebar-title 同一档。 */}
+                  {/* 字号只取共享档位 text-title（20px），与标题栏同一档。 */}
                   {renderLabel(channel, weight)}
-                  {/* 占位间距，保持高度与垂直居中一致 */}
-                  <span className="mx-auto mt-1.5 block h-px w-4 opacity-0" aria-hidden />
                 </button>
               </Fragment>
             )
@@ -538,7 +536,7 @@ export const ChannelRail = forwardRef<ChannelRailGestureHandle, Props>(function 
           {currentCenter > 0 && (
             <span
               ref={indicatorRef}
-              className="pointer-events-none absolute bottom-1 left-0 h-[2.5px] rounded-full bg-cinnabar shadow-[0_1px_5px_rgba(196,92,74,0.4)] will-change-transform"
+              className="pointer-events-none absolute bottom-1 left-0 h-[2px] rounded-full bg-accent will-change-transform"
               style={{
                 width: `${BASE_INDICATOR_WIDTH}px`,
                 transform: `translate3d(${indicatorLeft}px, 0, 0) scaleX(${indicatorWidth / BASE_INDICATOR_WIDTH})`,

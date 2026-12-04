@@ -17,10 +17,10 @@ export function OpenInAppBanner({ href, onDismiss }: Props) {
       className="pointer-events-none absolute inset-x-0 z-40 flex justify-center"
       style={{ bottom: 'calc(var(--sab) + 18px)' }}
     >
-      <div className="pointer-events-auto flex items-center gap-1 rounded-full border border-haze bg-ink-raised/95 py-1 pl-1.5 pr-1 shadow-lg backdrop-blur">
+      <div className="pointer-events-auto flex items-center gap-1 rounded-full border border-rule bg-raised/95 py-1 pl-1.5 pr-1 shadow-lg backdrop-blur">
         <a
           href={href}
-          className="flex items-center gap-1.5 rounded-full bg-cinnabar/15 px-3 py-1.5 font-body text-meta font-medium text-cinnabar-soft"
+          className="flex items-center gap-1.5 rounded-full bg-accent-wash px-3 py-1.5 font-body text-meta font-semibold text-primary"
         >
           <Smartphone size={13} strokeWidth={1.8} />
           在「有所闻X」App 中打开
@@ -29,7 +29,7 @@ export function OpenInAppBanner({ href, onDismiss }: Props) {
           type="button"
           onClick={onDismiss}
           aria-label="关闭提示"
-          className="flex h-7 w-7 items-center justify-center text-paper-faint transition-colors hover:text-paper"
+          className="flex h-7 w-7 items-center justify-center text-secondary transition-colors hover:text-primary"
         >
           <X size={14} strokeWidth={1.7} />
         </button>

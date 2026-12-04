@@ -3,6 +3,8 @@ import { AlertCircle, ArrowLeft, Globe2, ShieldCheck, X, type LucideIcon } from 
 import { shortcutFaviconUrl } from './browserHistory'
 import { useBrowserDialogFocus } from './useBrowserDialogFocus'
 import { getBrowserBrandIcon } from './browserBrandIcons'
+import { TitleBar } from '../../components/TitleBar'
+import { EmptyState } from '../../components/EmptyState'
 
 export function BrowserIconButton({label, children, onClick, disabled = false, pressed, className = '', buttonRef}: {
   label: string; children: ReactNode; onClick: () => void; disabled?: boolean
@@ -47,29 +49,40 @@ export function BrowserSheet({title, children, onClose}: {title: string; childre
   </div>
 }
 
+/**
+ * 内置浏览器页头：并入全 App 唯一标题栏（需求 A-8）。
+ * 返回 44×44 + 20px 大字标题 + 同行小字 + 至多一个右侧元素；面板内的动作按钮
+ * 一律走 BrowserIconButton（图标）或 .browser-action-button（灰底/强调色两档）。
+ */
 export function BrowserPageHeader({title, onBack, children, subtitle, onTitleActivate}: {
   title: string; onBack: () => void; children?: ReactNode; subtitle?: string
   onTitleActivate?: () => void
 }) {
-  return <header className="browser-page-header">
-    <BrowserIconButton label="返回浏览器" onClick={onBack}><ArrowLeft size={21} strokeWidth={1.8}/></BrowserIconButton>
-    <div className="browser-page-heading">
-      <h2>{onTitleActivate ? <button type="button" className="browser-page-title-tap" aria-label={title} onClick={onTitleActivate}>{title}</button> : title}</h2>
-      {subtitle && <p>{subtitle}</p>}
-    </div>
-    {children && <div className="browser-page-actions">{children}</div>}
-  </header>
+  return <TitleBar
+    className="browser-page-header"
+    rowClassName="browser-page-header-row"
+    mainClassName="browser-page-heading"
+    back={<button type="button" className="titlebar-back-button" aria-label="返回浏览器" onClick={onBack}>
+      <ArrowLeft size={20} strokeWidth={1.6} aria-hidden="true"/>
+    </button>}
+    title={onTitleActivate
+      ? <button type="button" className="browser-page-title-tap" aria-label={title} onClick={onTitleActivate}>{title}</button>
+      : title}
+    meta={subtitle}
+    action={children ? <div className="browser-page-actions">{children}</div> : undefined}
+  />
 }
 
+/** 空状态：图标 + 一句话 + 至多 1 个主按钮（需求 G-6）。 */
 export function BrowserEmptyState({icon: Icon, title, description, children}: {
   icon: LucideIcon; title: string; description?: string; children?: ReactNode
 }) {
-  return <div className="browser-empty-state">
-    <span className="browser-empty-icon"><Icon size={26} strokeWidth={1.6} aria-hidden="true"/></span>
-    <h3>{title}</h3>
-    {description && <p>{description}</p>}
-    {children}
-  </div>
+  return <EmptyState
+    className="browser-empty-state"
+    icon={Icon}
+    title={description ? `${title}，${description}` : title}
+    action={children}
+  />
 }
 
 export function BrowserStatusBanner({children, error = false}: {children: ReactNode; error?: boolean}) {

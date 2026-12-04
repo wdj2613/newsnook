@@ -22,14 +22,14 @@ interface Props {
 }
 
 const SHEET_SECONDARY_CLASS =
-  'flex flex-1 items-center justify-center gap-1.5 rounded-full border border-haze px-4 py-2.5 font-mono text-meta text-paper-muted transition-colors hover:text-paper'
+  'flex flex-1 items-center justify-center gap-1.5 rounded-full border border-rule px-4 py-2.5 font-mono text-meta text-secondary transition-colors hover:text-primary'
 
 const SHEET_PRIMARY_CLASS =
-  'flex flex-1 items-center justify-center gap-1.5 rounded-full border border-cinnabar/70 bg-cinnabar/15 px-4 py-2.5 font-mono text-meta font-medium text-cinnabar-soft transition-colors hover:bg-cinnabar/25'
+  'flex flex-1 items-center justify-center gap-1.5 rounded-full border border-accent-strong bg-accent-strong px-4 py-2.5 font-mono text-meta font-semibold text-accent-on transition-opacity hover:opacity-90'
 
 /**
  * 分享预览：先在应用内按现有 paper 主题排一张卡片，确认后再调系统面板。
- * 卡片只用主题变量着色，明暗与配色方案都跟着 data-scheme 走。
+ * 卡片只用主题变量着色，明暗与强调色都跟着 data-theme / data-accent 走。
  * 呈现为居中对话框：不再从屏幕底部升起，Esc / 点遮罩 / 系统返回都能关。
  */
 export function ShareArticleSheet({
@@ -67,58 +67,58 @@ export function ShareArticleSheet({
       <button
         type="button"
         aria-label="关闭分享卡片"
-        className="absolute inset-0 bg-ink/40"
+        className="absolute inset-0 bg-canvas/40"
         onClick={onClose}
       />
       <div
         role="dialog"
         aria-modal="true"
         aria-label="分享文章"
-        className="relative z-10 flex max-h-full w-full max-w-md flex-col overflow-hidden rounded-2xl border border-haze bg-ink-raised shadow-[var(--shadow-lift)]"
+        className="relative z-10 flex max-h-full w-full max-w-md flex-col overflow-hidden rounded-card border border-rule bg-raised shadow-[var(--shadow-lift)]"
       >
         <div className="page-x scroll-hidden min-h-0 w-full space-y-3 overflow-y-auto overscroll-contain pt-3 pb-3">
           <div className="flex items-center justify-between gap-2">
-            <span className="font-body text-label tracking-[0.16em] text-paper-faint">
+            <span className="font-body text-label tracking-[0.16em] text-secondary">
               分享这篇
             </span>
             <button
               type="button"
               onClick={onClose}
               aria-label="关闭"
-              className="flex h-8 w-8 items-center justify-center text-paper-muted"
+              className="flex h-8 w-8 items-center justify-center text-secondary"
             >
               <X size={16} strokeWidth={1.7} />
             </button>
           </div>
 
-          <article className="overflow-hidden rounded-2xl border border-haze bg-ink-raised">
-            <span className="block h-px bg-cinnabar/35" aria-hidden />
+          <article className="overflow-hidden rounded-card border border-rule bg-raised">
+            <span className="block h-px bg-accent/35" aria-hidden />
             <div className="space-y-2.5 px-4 py-4">
-              <div className="flex items-center gap-2 font-mono text-label tracking-[0.14em] text-paper-faint">
-                {sourceName && <span className="truncate text-cinnabar-soft">{sourceName}</span>}
+              <div className="flex items-center gap-2 font-mono text-label tracking-[0.14em] text-secondary">
+                {sourceName && <span className="truncate font-semibold text-primary">{sourceName}</span>}
                 {sourceName && <span aria-hidden>·</span>}
                 <span className="truncate">{time}</span>
               </div>
 
-              <h3 className="line-clamp-3 font-display text-heading leading-[1.5] text-paper">
+              <h3 className="line-clamp-3 font-display text-heading leading-[1.5] text-primary">
                 {title}
               </h3>
 
               {summary && (
-                <p className="line-clamp-2 text-meta leading-relaxed text-paper-muted">
+                <p className="line-clamp-2 text-meta leading-relaxed text-secondary">
                   {summary}
                 </p>
               )}
 
-              <div className="flex items-center gap-2.5 border-t border-haze/60 pt-3">
+              <div className="flex items-center gap-2.5 border-t border-rule/60 pt-3">
                 <span
-                  className="flex h-7 w-7 shrink-0 items-center justify-center rounded-[8px] bg-cinnabar/15 font-display text-ui leading-none text-cinnabar-soft"
+                  className="flex h-7 w-7 shrink-0 items-center justify-center rounded-control bg-accent-wash font-display text-ui leading-none text-primary"
                   aria-hidden
                 >
                   闻
                 </span>
                 <span className="min-w-0 flex-1">
-                  <span className="block text-meta text-paper">有所闻X · NewsNook</span>
+                  <span className="block text-meta text-primary">有所闻X · NewsNook</span>
                   {/* 卡片里的链接可直接点开，方便自己确认这条分享是通的 */}
                   <a
                     href={shareUrl}
@@ -128,7 +128,7 @@ export function ShareArticleSheet({
                       if (openContentLink(shareUrl)) event.preventDefault()
                     }}
                     title={shareUrl}
-                    className="mt-0.5 block truncate font-mono text-label text-paper-faint underline-offset-2 hover:text-cinnabar-soft hover:underline"
+                    className="mt-0.5 block truncate font-mono text-label text-secondary underline-offset-2 hover:font-semibold hover:text-primary hover:underline"
                   >
                     {shareUrlDisplay(shareUrl)}
                   </a>
@@ -137,7 +137,7 @@ export function ShareArticleSheet({
             </div>
           </article>
 
-          <p className="font-body text-label leading-relaxed text-paper-faint">
+          <p className="font-body text-label leading-relaxed text-secondary">
             链接打开后在「有所闻X」网页版站内读全文
             {originHost ? ` · 原文来自 ${originHost}` : ''}
             <br />

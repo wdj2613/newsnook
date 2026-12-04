@@ -22,8 +22,9 @@ import {
   truncateReleaseNotes,
 } from '../src/features/appUpdate/github'
 import { normalizeSupportedAbis, selectPreferredAbi } from '../src/features/appUpdate/abi'
-import { selectEligibleUpdateResult } from '../src/features/appUpdate/service'
-import { normalizeAppUpdatePrefs } from '../src/features/appUpdate/prefs'
+import { resolveUpdateTrack, selectEligibleUpdateResult } from '../src/features/appUpdate/service'
+import { APP_CHANNEL } from '../src/features/appUpdate/channel'
+import { getUpdateTrackPrefs, normalizeAppUpdatePrefs } from '../src/features/appUpdate/prefs'
 import {
   shouldAutoPrompt,
   shouldFetchForAutoCheck,
@@ -315,18 +316,29 @@ assert.match(updateDialogSource, /不再提醒此版本/)
 assert.match(updateHookSource, /dialogOrigin !== 'manual'/)
 assert.match(updateHookSource, /origin: 'auto'/)
 assert.match(updateHookSource, /origin: 'manual'/)
-// 更新渠道由用户在设置里选择并持久化，不再硬编码单一稳定流。
-assert.match(updateHookSource, /onSelectTrack/)
-assert.match(updateHookSource, /saveUpdateTrack\(next\)/)
+// 应用内更新渠道切换已下线：hook 不再暴露切换回调或写渠道偏好。
+assert.doesNotMatch(updateHookSource, /onSelectTrack/)
+assert.doesNotMatch(updateHookSource, /saveUpdateTrack\(next\)/)
 assert.doesNotMatch(updateHookSource, /RELEASE_TRACK = 'stable'/)
+// 运行时渠道以构建常量为准，不再读冻结的 appUpdate.track 偏好。
+assert.match(updateHookSource, /const track = APP_CHANNEL/)
+assert.doesNotMatch(updateHookSource, /loadAppUpdatePrefsNormalized\(\)\.track/)
+const updateServiceSource = readFileSync(new URL('../src/features/appUpdate/service.ts', import.meta.url), 'utf8')
+assert.match(updateServiceSource, /return APP_CHANNEL/)
+const updatePrefsSource = readFileSync(new URL('../src/features/appUpdate/prefs.ts', import.meta.url), 'utf8')
+assert.doesNotMatch(updatePrefsSource, /saveUpdateTrack/)
+assert.equal(resolveUpdateTrack(), APP_CHANNEL, '运行时渠道必须来自构建常量')
+const storedDebug = normalizeAppUpdatePrefs({ track: 'debug', tracks: { debug: { lastCheckAt: 123 } } })
+assert.equal(storedDebug.track, 'debug', '旧字段仍需容错读取，不破坏旧备份')
+assert.equal(getUpdateTrackPrefs(storedDebug), storedDebug.tracks[APP_CHANNEL], '按渠道取偏好时默认用构建渠道')
 assert.doesNotMatch(updateHookSource, /resolveSupportedAbis\(target\)/)
 assert.doesNotMatch(updateHookSource, /fetchReleaseApkForFlavor\(/)
 const aboutScreenSource = readFileSync(
   new URL('../src/screens/settings/AboutScreen.tsx', import.meta.url),
   'utf8',
 )
-assert.match(aboutScreenSource, /更新渠道/)
-assert.match(aboutScreenSource, /onSelectChannel/)
+assert.doesNotMatch(aboutScreenSource, /更新渠道/, '关于页不再暴露更新渠道选择')
+assert.doesNotMatch(aboutScreenSource, /onSelectChannel/, '关于页不再接收渠道切换回调')
 assert.match(aboutScreenSource, /formatBuildLabel/)
 
 // 调试包的构建契约：与正式版同包名、同签名、同 versionCode。

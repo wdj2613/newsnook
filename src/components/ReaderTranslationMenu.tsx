@@ -1,6 +1,7 @@
 import { memo, useEffect } from 'react'
 import { Check, Columns2, FileText, Languages, RefreshCw, Settings, Undo2, X } from 'lucide-react'
 
+import { Button } from './Button'
 import { haptics } from '../lib/haptics'
 import {
   translationLanguageLabel,
@@ -111,19 +112,19 @@ export const ReaderTranslationMenu = memo(function ReaderTranslationMenu({
       />
 
       {/* 居中对话框：实体不透明背景，杜绝正文文字穿透；内容自身滚动 */}
-      <div className="relative z-10 flex max-h-full w-full max-w-lg flex-col overflow-hidden rounded-2xl border border-haze bg-ink-raised shadow-[var(--shadow-lift)]">
-        <div className="page-x scroll-hidden min-h-0 w-full space-y-3 overflow-y-auto overscroll-contain pt-4 pb-4">
+      <div className="relative z-10 flex max-h-full w-full max-w-lg flex-col overflow-hidden rounded-dialog bg-raised shadow-[var(--shadow-lift)]">
+        <div className="scroll-hidden min-h-0 w-full space-y-3 overflow-y-auto overscroll-contain p-3">
           {/* 顶栏：标题与关闭按钮 */}
           <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2.5 text-paper">
-              <span className="flex size-7 items-center justify-center rounded-lg bg-cinnabar/15 text-cinnabar">
+            <div className="flex items-center gap-2.5 text-primary">
+              <span className="flex size-7 items-center justify-center rounded-control bg-accent/15 text-accent">
                 <Languages size={16} strokeWidth={2} />
               </span>
               <div>
-                <h3 className="font-display text-body font-semibold text-paper">
+                <h3 className="text-heading font-semibold text-primary">
                   译文呈现方式
                 </h3>
-                <p className="font-mono text-label text-paper-faint">
+                <p className="text-label text-secondary">
                   {sourceLang} → {targetLang} · {providerName}
                 </p>
               </div>
@@ -132,7 +133,7 @@ export const ReaderTranslationMenu = memo(function ReaderTranslationMenu({
               type="button"
               onClick={onClose}
               aria-label="关闭菜单"
-              className="flex size-8 items-center justify-center rounded-full text-paper-muted hover:bg-paper/10 hover:text-paper transition"
+              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-secondary transition-colors active:bg-pressed"
             >
               <X size={18} strokeWidth={1.8} />
             </button>
@@ -149,37 +150,33 @@ export const ReaderTranslationMenu = memo(function ReaderTranslationMenu({
                   role="radio"
                   aria-checked={selected}
                   onClick={() => handleModeChange(id)}
-                  className={`flex w-full items-center justify-between rounded-2xl border p-3.5 text-left transition-all active:scale-[0.99] ${
-                    selected
-                      ? 'border-cinnabar bg-cinnabar/10 shadow-xs ring-1 ring-cinnabar/40'
-                      : 'border-haze bg-paper/5 hover:border-paper/20 hover:bg-paper/10'
+                  className={`flex min-h-[68px] w-full items-center justify-between rounded-control px-4 py-3 text-left transition-colors active:bg-pressed ${
+                    selected ? 'bg-accent-wash' : 'bg-transparent'
                   }`}
                 >
                   <div className="flex items-center gap-3 min-w-0">
                     <div
-                      className={`flex size-9 shrink-0 items-center justify-center rounded-xl transition-colors ${
-                        selected
-                          ? 'bg-cinnabar text-white shadow-xs'
-                          : 'bg-haze text-paper-muted'
+                      className={`flex size-9 shrink-0 items-center justify-center rounded-control transition-colors ${
+                        selected ? 'font-semibold text-primary' : 'text-secondary'
                       }`}
                     >
                       <Icon size={17} strokeWidth={selected ? 2.2 : 1.7} />
                     </div>
                     <div className="min-w-0">
                       <div
-                        className={`font-display text-ui leading-tight ${
-                          selected ? 'font-semibold text-paper' : 'font-medium text-paper'
+                        className={`text-heading leading-tight ${
+                          selected ? 'font-semibold text-primary' : 'font-normal text-primary'
                         }`}
                       >
                         {title}
                       </div>
-                      <div className="mt-1 font-mono text-meta text-paper-faint">
+                      <div className="mt-0.5 text-ui text-secondary">
                         {caption}
                       </div>
                     </div>
                   </div>
                   {selected && (
-                    <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-cinnabar/15 text-cinnabar">
+                    <span className="flex size-6 shrink-0 items-center justify-center rounded-full text-accent">
                       <Check size={14} strokeWidth={2.4} />
                     </span>
                   )}
@@ -190,32 +187,31 @@ export const ReaderTranslationMenu = memo(function ReaderTranslationMenu({
 
           {/* 报错重试条 */}
           {hasError && onRetry && (
-            <div className="rounded-xl border border-cinnabar/40 bg-cinnabar/10 p-3 text-meta text-cinnabar-soft flex items-center justify-between gap-2">
-              <span className="truncate">{errorMessage || '部分内容翻译失败'}</span>
-              <button
-                type="button"
+            <div className="flex items-center justify-between gap-2 rounded-control bg-sunken p-3 text-ui text-primary">
+              <span className="min-w-0 truncate text-danger">{errorMessage || '部分内容翻译失败'}</span>
+              <Button
+                variant="secondary"
+                icon={<RefreshCw size={16} strokeWidth={2} aria-hidden />}
                 onClick={onRetry}
-                className="shrink-0 font-medium underline hover:text-cinnabar flex items-center gap-1.5"
               >
-                <RefreshCw size={12} strokeWidth={2} /> 重试
-              </button>
+                重试
+              </Button>
             </div>
           )}
 
           {/* 底部设置入口 */}
           {onOpenSettings && (
-            <div className="pt-1 flex justify-end">
-              <button
-                type="button"
+            <div className="flex justify-end pt-1">
+              <Button
+                variant="secondary"
+                icon={<Settings size={16} strokeWidth={1.8} aria-hidden />}
                 onClick={() => {
                   onClose()
                   onOpenSettings()
                 }}
-                className="flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-haze text-paper-muted hover:text-paper hover:border-paper/30 font-body text-meta transition"
               >
-                <Settings size={13} strokeWidth={1.8} />
-                <span>翻译引擎与偏好设置</span>
-              </button>
+                翻译引擎与偏好设置
+              </Button>
             </div>
           )}
         </div>

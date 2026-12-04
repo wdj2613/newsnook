@@ -87,16 +87,16 @@ export function BrowserAddressBar({
   const countText = available > 9 ? '9+' : String(available)
   const label = '媒体资源，发现 ' + available + ' 个视频'
 
-  return <div className={'browser-address flex h-11 min-w-0 flex-1 items-center rounded-xl bg-haze/60 text-paper ' + (privateMode ? 'ring-1 ring-paper-muted/35' : '')}
+  return <div className={'browser-address flex h-11 min-w-0 flex-1 items-center rounded-card bg-rule/60 text-primary ' + (privateMode ? 'ring-1 ring-secondary/35' : '')}
     data-browser-media-count={available} data-browser-media-prompt={announcedNow ? '' : undefined}>
       {active ? <button type="button" aria-label={privateMode ? '隐私模式与网站信息' : '网站信息'} onClick={onOpenSite}
-        className="browser-address-site flex h-11 w-10 shrink-0 items-center justify-center rounded-l-xl text-paper-muted">
+        className="browser-address-site flex h-11 w-10 shrink-0 items-center justify-center rounded-l-xl text-secondary">
         {privateMode ? <Shield size={17}/> : /^https:/i.test(current) ? <LockKeyhole size={15}/> : <Globe2 size={17}/>}
-      </button> : <span className="flex w-10 shrink-0 justify-center text-paper-muted">{privateMode ? <Shield size={17}/> : <Search size={17}/>}</span>}
+      </button> : <span className="flex w-10 shrink-0 justify-center text-secondary">{privateMode ? <Shield size={17}/> : <Search size={17}/>}</span>}
       <button type="button" aria-label="搜索或输入网址" onClick={onSearch}
         className="browser-address-text flex h-11 min-w-0 flex-1 items-center gap-1.5 pr-1 text-left">
-        {privateMode && <span className="shrink-0 text-meta font-semibold text-paper-muted">隐私</span>}
-        <span className="browser-address-label block min-w-0 truncate text-ui font-medium">
+        {privateMode && <span className="shrink-0 text-meta font-semibold text-secondary">隐私</span>}
+        <span className="browser-address-label block min-w-0 truncate text-ui font-normal">
           <span className={announcedNow ? 'browser-address-host-during-hint' : ''}>{active ? browserHostLabel(current) : privateMode ? '搜索或网址' : '搜索或输入网址'}</span>
           {announcedNow && <span className="browser-media-address-hint">发现 {available} 个视频</span>}
         </span>

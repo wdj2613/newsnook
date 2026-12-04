@@ -518,72 +518,207 @@ function upstreamProxy(): Plugin {
   }
 }
 
-const staticColorRgb: Record<string, string> = {
-  black: '0 0 0',
-  white: '255 255 255',
-  'rose-300': '255 162 174',
-  'rose-400': '255 102 127',
-  'rose-500': '255 35 87',
-  'rose-600': '231 0 68',
-  'rose-950': '77 2 24',
-  'emerald-500': '0 187 127',
+/**
+ * Tailwind 的 /alpha 语法会编译成 color-mix，旧 WebView 不认；这里改写成
+ * rgb(var(--<token>-rgb) / alpha)。颜色名只允许语义层与迁移期别名。
+ */
+const semanticColorRgb: Record<string, string> = {
+  canvas: 'surface-canvas-rgb',
+  raised: 'surface-raised-rgb',
+  sunken: 'surface-sunken-rgb',
+  rule: 'rule-rgb',
+  primary: 'text-primary-rgb',
+  secondary: 'text-secondary-rgb',
+  accent: 'accent-rgb',
+  'accent-strong': 'accent-strong-rgb',
+  danger: 'danger-rgb',
+}
+
+/**
+ * 直接以语义令牌名书写的颜色（含组件局部别名）。旧 WebView 不支持 color-mix，
+ * 构建期统一改写成 rgb(var(--<token>-rgb) / α)；wiki-* 在 wiki.css 里绑定了三元组。
+ */
+const semanticTokenRgb: Record<string, string> = {
+  'surface-canvas': 'surface-canvas-rgb',
+  'surface-raised': 'surface-raised-rgb',
+  'surface-sunken': 'surface-sunken-rgb',
+  rule: 'rule-rgb',
+  'text-primary': 'text-primary-rgb',
+  'text-secondary': 'text-secondary-rgb',
+  accent: 'accent-rgb',
+  'accent-strong': 'accent-strong-rgb',
+  danger: 'danger-rgb',
+  'wiki-bg': 'wiki-bg-rgb',
+  'wiki-fg': 'wiki-fg-rgb',
+  'wiki-edge': 'wiki-edge-rgb',
+}
+
+function rgbVariable(token: string): string | undefined {
+  const direct = semanticTokenRgb[token]
+  if (direct) return direct
+  const stripped = token.startsWith('color-') ? token.slice(6) : token
+  return semanticColorRgb[stripped] ?? semanticTokenRgb[stripped]
+}
+
+interface ColorAtom {
+  token?: string
+  fallback?: string
+  hex?: string
+  keyword?: 'white' | 'black' | 'transparent' | 'currentcolor'
+  alpha: number
+}
+
+function parseColorAtom(part: string): ColorAtom | null {
+  const percent = /^(.*?)\s+([0-9.]+)%$/.exec(part.trim())
+  const value = (percent ? percent[1] : part).trim()
+  const alpha = percent ? Number(percent[2]) / 100 : 1
+  const variable = /^var\(--([a-z0-9-]+)(?:\s*,\s*([^)]+))?\)$/.exec(value)
+  if (variable) return { token: variable[1], fallback: variable[2]?.trim(), alpha }
+  if (/^#[0-9a-f]{3,8}$/i.test(value)) return { hex: value, alpha }
+  const keyword = /^(white|black|transparent|currentcolor)$/i.exec(value)
+  if (keyword) return { keyword: keyword[1].toLowerCase() as ColorAtom['keyword'], alpha }
+  return null
+}
+
+function splitTopLevel(input: string, separator: string): string[] {
+  const parts: string[] = []
+  let depth = 0
+  let start = 0
+  for (let index = 0; index < input.length; index += 1) {
+    const char = input[index]
+    if (char === '(') depth += 1
+    else if (char === ')') depth -= 1
+    else if (char === separator && depth === 0) {
+      parts.push(input.slice(start, index))
+      start = index + 1
+    }
+  }
+  parts.push(input.slice(start))
+  return parts
+}
+
+function hexToRgb(hex: string): [number, number, number] | null {
+  let value = hex.replace('#', '')
+  if (value.length === 3) value = value.split('').map((char) => char + char).join('')
+  if (value.length !== 6 || !/^[0-9a-f]{6}$/i.test(value)) return null
+  return [
+    parseInt(value.slice(0, 2), 16),
+    parseInt(value.slice(2, 4), 16),
+    parseInt(value.slice(4, 6), 16),
+  ]
+}
+
+const formatAlpha = (alpha: number) => String(Number(alpha.toFixed(4)))
+
+function colorExpression(atom: ColorAtom, alpha = atom.alpha): string {
+  if (atom.keyword === 'currentcolor') return 'currentcolor'
+  if (atom.keyword === 'transparent') return 'transparent'
+  if (atom.keyword === 'white' || atom.keyword === 'black') {
+    const rgb = atom.keyword === 'white' ? '255 255 255' : '0 0 0'
+    return alpha < 1 ? `rgb(${rgb} / ${formatAlpha(alpha)})` : `rgb(${rgb})`
+  }
+  if (atom.hex) {
+    const rgb = hexToRgb(atom.hex)
+    if (!rgb) return atom.hex
+    return alpha < 1
+      ? `rgb(${rgb.join(' ')} / ${formatAlpha(alpha)})`
+      : atom.hex
+  }
+  if (atom.token) {
+    const variable = rgbVariable(atom.token)
+    if (variable) {
+      return alpha < 1
+        ? `rgb(var(--${variable}) / ${formatAlpha(alpha)})`
+        : `rgb(var(--${variable}))`
+    }
+    // 未知令牌保留完整回退：优先用 var 里声明的 hex，其次保留原始变量（不丢样式）。
+    if (atom.fallback) {
+      const rgb = hexToRgb(atom.fallback)
+      if (rgb) {
+        return alpha < 1
+          ? `rgb(${rgb.join(' ')} / ${formatAlpha(alpha)})`
+          : atom.fallback
+      }
+    }
+    return `var(--${atom.token})`
+  }
+  return 'transparent'
+}
+
+/** 把一条 color-mix(...) 转成 Chrome 69 可解析的 rgb()/var()；无法理解时返回 null。 */
+function convertColorMix(inner: string): string | null {
+  const parts = splitTopLevel(inner, ',')
+  if (parts.length !== 3) return null
+  if (!/^\s*in\s+(?:oklab|srgb)\s*$/i.test(parts[0])) return null
+  const first = parseColorAtom(parts[1])
+  const second = parseColorAtom(parts[2])
+  if (!first || !second) return null
+  // 与透明混合保留第一色的 α；与白色混合近似为第一色实底（旧写法同此兜底）。
+  if (second.keyword === 'white' || second.keyword === 'black') {
+    return colorExpression(first, 1)
+  }
+  return colorExpression(first, first.alpha)
+}
+
+function replaceColorMixFunctions(input: string): string {
+  let out = ''
+  let index = 0
+  while (index < input.length) {
+    const start = input.indexOf('color-mix(', index)
+    if (start < 0) {
+      out += input.slice(index)
+      break
+    }
+    out += input.slice(index, start)
+    const open = start + 'color-mix'.length
+    let depth = 0
+    let cursor = open
+    for (; cursor < input.length; cursor += 1) {
+      if (input[cursor] === '(') depth += 1
+      else if (input[cursor] === ')') {
+        depth -= 1
+        if (depth === 0) {
+          cursor += 1
+          break
+        }
+      }
+    }
+    if (depth !== 0) {
+      out += input.slice(start)
+      break
+    }
+    const converted = convertColorMix(input.slice(open + 1, cursor - 1))
+    out += converted ?? input.slice(start, cursor)
+    index = cursor
+  }
+  return out
 }
 
 function colorMixToRgb(val: string): string {
-  return val
-    .replace(
-      /color-mix\(\s*in\s+oklab\s*,\s*var\(--color-([a-z0-9-]+)\)\s+([0-9.]+)%\s*,\s*transparent\s*\)/g,
-      (_match, colorName, pct) => {
-        const alpha = Number((Number(pct) / 100).toFixed(4))
-        if (staticColorRgb[colorName]) {
-          return `rgb(${staticColorRgb[colorName]} / ${alpha})`
-        }
-        if (colorName === 'haze') {
-          return `rgb(var(--tone-paper-rgb) / ${Number((alpha * 0.08).toFixed(4))})`
-        }
-        return `rgb(var(--tone-${colorName}-rgb) / ${alpha})`
-      },
-    )
-    .replace(
-      /color-mix\(\s*in\s+oklab\s*,\s*var\(--color-([a-z0-9-]+)\)\s*,\s*transparent\s*\)/g,
-      (_match, colorName) => {
-        if (staticColorRgb[colorName]) {
-          return `rgb(${staticColorRgb[colorName]})`
-        }
-        return `rgb(var(--tone-${colorName}-rgb))`
-      },
-    )
-    // color-mix(in srgb, var(--color-xxx) NN%, transparent)
-    .replace(
-      /color-mix\(\s*in\s+srgb\s*,\s*var\(--color-([a-z0-9-]+)\)\s+([0-9.]+)%\s*,\s*transparent\s*\)/g,
-      (_match, colorName, pct) => {
-        const alpha = Number((Number(pct) / 100).toFixed(4))
-        if (staticColorRgb[colorName]) {
-          return `rgb(${staticColorRgb[colorName]} / ${alpha})`
-        }
-        return `rgb(var(--tone-${colorName}-rgb) / ${alpha})`
-      },
-    )
-    // color-mix(in srgb, var(--color-xxx) NN%, white NN%)
-    .replace(
-      /color-mix\(\s*in\s+srgb\s*,\s*var\(--color-([a-z0-9-]+)\)\s+([0-9.]+)%\s*,\s*white\s+([0-9.]+)%\s*\)/g,
-      (_match, colorName) => {
-        if (staticColorRgb[colorName]) {
-          return `rgb(${staticColorRgb[colorName]})`
-        }
-        return `var(--color-${colorName})`
-      },
-    )
-    // color-mix(in oklab, currentcolor NN%, transparent)
-    .replace(
-      /color-mix\(\s*in\s+oklab\s*,\s*currentcolor\s+([0-9.]+)%\s*,\s*transparent\s*\)/gi,
-      () => `currentcolor`,
-    )
-    // color-mix(in oklab, #hex var(--alpha), transparent) — Tailwind shadow
-    .replace(
-      /color-mix\(\s*in\s+oklab\s*,\s*(#[0-9a-fA-F]+)\s+var\([^)]+\)\s*,\s*transparent\s*\)/g,
-      (_match, hex) => hex,
-    )
+  // Tailwind 阴影颜色是嵌套 color-mix（内层生成带 α 的色值，外层再乘 shadow-alpha）。
+  // 旧 WebView 无法解析嵌套，直接降级为内层 rgb()。
+  let css = val.replace(
+    /color-mix\(\s*in\s+oklab\s*,\s*color-mix\(\s*in\s+oklab\s*,\s*var\(--color-([a-z0-9-]+)\)\s+([0-9.]+)%\s*,\s*transparent\s*\)\s+var\(--tw-shadow-alpha\)\s*,\s*transparent\s*\)/g,
+    (_match, name: string, pct: string) => {
+      const alpha = formatAlpha(Number(pct) / 100)
+      if (name === 'black') return `rgb(0 0 0 / ${alpha})`
+      if (name === 'white') return `rgb(255 255 255 / ${alpha})`
+      const variable = rgbVariable(`color-${name}`)
+      return variable ? `rgb(var(--${variable}) / ${alpha})` : 'currentcolor'
+    },
+  )
+  // Tailwind 阴影的 `#hex var(--alpha)` 写法先降级为纯色。
+  css = css.replace(
+    /color-mix\(\s*in\s+oklab\s*,\s*(#[0-9a-fA-F]+)\s+var\([^)]+\)\s*,\s*transparent\s*\)/g,
+    (_match, hex) => hex,
+  )
+  // 反复处理内层嵌套，直到没有 color-mix 或无法继续理解。
+  for (let round = 0; round < 5; round += 1) {
+    const next = replaceColorMixFunctions(css)
+    if (next === css) break
+    css = next
+  }
+  return css
 }
 
 function unlayerCssPlugin(): Plugin {
@@ -713,6 +848,12 @@ function unlayerCssPlugin(): Plugin {
           // A regex ending at the first ')' corrupts nested var() values and can
           // discard valid modern-browser styling or break final CSS compression.
           let css = colorMixToRgb(lowered.code.toString())
+          const residualMix = css.indexOf('color-mix(')
+          if (residualMix >= 0) {
+            throw new Error(
+              `[unlayer-css] 构建产物仍含 color-mix（Chrome 69 不支持）：${css.slice(Math.max(0, residualMix - 80), residualMix + 160)}`,
+            )
+          }
 
           // Flex gap polyfill: Chrome < 84 不支持 flex gap。
           // 为每个 .gap-* utility 追加精确的 margin fallback。

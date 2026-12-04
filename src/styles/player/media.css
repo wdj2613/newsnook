@@ -66,7 +66,7 @@
   background: rgb(0 0 0 / 52%);
   backdrop-filter: blur(6px);
   color: rgb(255 255 255 / 80%);
-  font-size: 10.5px;
+  font-size: 11.0px;
   letter-spacing: 0.03em;
   line-height: 1;
 }
@@ -97,7 +97,7 @@
 .reader-video-sniff-failed-text {
   margin: 0;
   color: rgb(255 255 255 / 55%);
-  font-size: 12.0px;
+  font-size: 13.0px;
 }
 
 .reader-video-sniff-retry {
@@ -109,7 +109,7 @@
   border-radius: 999px;
   background: rgb(232 185 138 / 8%);
   color: #e8b98a;
-  font-size: 10.5px;
+  font-size: 11.0px;
 }
 
 .reader-video-sniff-retry:active {
@@ -161,10 +161,10 @@
   aspect-ratio: 16 / 9;
   min-height: 200px;
   overflow: hidden;
-  border: 1px solid color-mix(in srgb, var(--color-paper) 14%, transparent);
+  border: 1px solid color-mix(in srgb, var(--text-primary) 14%, transparent);
   border-radius: 12px;
   background:
-    radial-gradient(circle at 50% 40%, rgb(var(--tone-paper-rgb) / 10%), transparent 48%),
+    radial-gradient(circle at 50% 40%, rgb(var(--text-primary-rgb) / 10%), transparent 48%),
     #08090b;
   box-shadow: 0 10px 30px rgb(0 0 0 / 18%);
   text-indent: 0;
@@ -253,8 +253,8 @@ button.reader-youtube-action {
 }
 
 .reader-youtube-play.is-loading {
-  border-color: color-mix(in srgb, var(--color-cinnabar-soft) 68%, white 20%);
-  color: var(--color-cinnabar-soft);
+  border-color: color-mix(in srgb, var(--color-accent-strong) 68%, white 20%);
+  color: var(--color-accent-strong);
 }
 
 .reader-youtube-play.is-loading svg {
@@ -266,7 +266,7 @@ button.reader-youtube-action {
   border-radius: 999px;
   background: rgb(8 9 11 / 68%);
   font-family: var(--font-mono);
-  font-size: 12.0px;
+  font-size: 13.0px;
   line-height: 1.25;
   letter-spacing: 0.08em;
   color: rgb(247 241 230 / 92%);
@@ -282,7 +282,7 @@ button.reader-youtube-action {
   align-items: center;
   gap: 5px;
   font-family: var(--font-mono);
-  font-size: 10.5px;
+  font-size: 11.0px;
   letter-spacing: 0.04em;
   color: rgb(255 255 255 / 76%);
 }
@@ -294,7 +294,7 @@ button.reader-youtube-action {
   place-items: center;
   border-radius: 3px;
   background: #e62117;
-  font-size: 10.5px;
+  font-size: 11.0px;
   line-height: 1;
   color: white;
 }
@@ -343,9 +343,9 @@ button.reader-youtube-action {
   width: 100%;
   margin: 0.8em 0 1.2em;
   padding: 0.9em 1em 1em;
-  border: 1px solid color-mix(in srgb, var(--color-paper) 14%, transparent);
+  border: 1px solid color-mix(in srgb, var(--text-primary) 14%, transparent);
   border-radius: 14px;
-  background: color-mix(in srgb, var(--color-paper) 7%, transparent);
+  background: color-mix(in srgb, var(--text-primary) 7%, transparent);
   text-indent: 0;
 }
 
@@ -359,10 +359,10 @@ button.reader-youtube-action {
 .reader-audio-player-kicker {
   flex: none;
   font-family: var(--font-mono, ui-monospace, monospace);
-  font-size: 10.5px;
+  font-size: 11.0px;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--color-paper-muted);
+  color: var(--text-secondary);
 }
 
 .reader-audio-player-title {
@@ -370,7 +370,7 @@ button.reader-youtube-action {
   overflow: hidden;
   font-size: calc(var(--reader-font-size) * 0.82);
   line-height: 1.35;
-  color: var(--color-paper);
+  color: var(--text-primary);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -393,17 +393,17 @@ button.reader-youtube-action {
 .reader-audio-rates button {
   min-height: 28px;
   padding: 0 0.7em;
-  border: 1px solid color-mix(in srgb, var(--color-paper) 16%, transparent);
+  border: 1px solid color-mix(in srgb, var(--text-primary) 16%, transparent);
   border-radius: 999px;
   background: transparent;
-  color: var(--color-paper-muted);
-  font-size: 12.0px;
+  color: var(--text-secondary);
+  font-size: 13.0px;
 }
 
 .reader-audio-rates button.is-active {
-  border-color: color-mix(in oklab, var(--color-cinnabar) 45%, transparent);
-  background: color-mix(in oklab, var(--color-cinnabar) 16%, transparent);
-  color: var(--color-paper);
+  border-color: color-mix(in oklab, var(--color-accent) 45%, transparent);
+  background: color-mix(in oklab, var(--color-accent) 16%, transparent);
+  color: var(--text-primary);
 }
 
 .reader-audio-player-error {
@@ -411,9 +411,9 @@ button.reader-youtube-action {
   align-items: center;
   gap: 0.4em;
   margin: 0;
-  font-size: 12.0px;
+  font-size: 13.0px;
   line-height: 1.45;
-  color: var(--color-cinnabar-soft, var(--color-paper-muted));
+  color: var(--danger);
 }
 
 

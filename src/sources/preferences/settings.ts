@@ -2,8 +2,7 @@
  * 外观与阅读行为 setter：主题/配色、Wi-Fi 媒体、预存、排版与代理。
  */
 
-import { schemeSeedColors, type ResolvedTheme, type ThemeMode, type ThemeScheme } from '../../lib/theme'
-import { DEFAULT_CUSTOM_SCHEME, type CustomSchemeColors } from '../../lib/customScheme'
+import { type AccentId, type ThemeMode } from '../../lib/theme'
 import { DEFAULT_PROXY_PREFS, normalizeProxyPrefs } from '../../features/proxy/config'
 import type { ProxyPrefs } from '../../features/proxy/types'
 import {
@@ -18,34 +17,8 @@ export function setThemeMode(prefs: Preferences, theme: ThemeMode): Preferences 
   return prefs.theme === theme ? prefs : { ...prefs, theme }
 }
 
-export function setThemeScheme(prefs: Preferences, scheme: ThemeScheme): Preferences {
-  return prefs.scheme === scheme ? prefs : { ...prefs, scheme }
-}
-
-/**
- * 选择方案；首次选「自定义」时从当前方案复制种子色，让编辑器有可见的起点。
- * （外观页与编辑器都走这个入口）
- */
-export function selectThemeScheme(prefs: Preferences, scheme: ThemeScheme): Preferences {
-  if (scheme === 'custom' && !prefs.customScheme) {
-    return { ...setThemeScheme(prefs, scheme), customScheme: schemeSeedColors(prefs.scheme) }
-  }
-  return setThemeScheme(prefs, scheme)
-}
-
-/** 更新自定义配色中某一档（昼/夜）的底色与强调色 */
-export function setCustomSchemeColors(
-  prefs: Preferences,
-  mode: ResolvedTheme,
-  colors: CustomSchemeColors,
-): Preferences {
-  const current = prefs.customScheme ?? {
-    light: { ...DEFAULT_CUSTOM_SCHEME.light },
-    dark: { ...DEFAULT_CUSTOM_SCHEME.dark },
-  }
-  const existing = current[mode]
-  if (existing.ink === colors.ink && existing.accent === colors.accent) return prefs
-  return { ...prefs, customScheme: { ...current, [mode]: colors } }
+export function setAccent(prefs: Preferences, accent: AccentId): Preferences {
+  return prefs.accent === accent ? prefs : { ...prefs, accent }
 }
 
 export function setHomeFeedLayout(prefs: Preferences, layout: HomeFeedLayout): Preferences {

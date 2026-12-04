@@ -1,5 +1,8 @@
 import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 import { createPortal } from 'react-dom'
+
+import { Button } from './Button'
+import { FilterChip } from './FilterChip'
 import {
   ChevronRight,
   Copy,
@@ -56,9 +59,6 @@ interface Props {
 }
 
 const NO_PARTIAL_SUBSCRIPTION = () => () => undefined
-
-const ACTION_BUTTON_CLASS =
-  'flex min-h-11 flex-1 items-center justify-center gap-1.5 rounded-full border border-haze bg-ink-raised/70 px-3 font-mono text-label text-paper-muted transition-colors hover:border-cinnabar/35 hover:text-paper disabled:opacity-35'
 
 /** 距底部在此范围内视为「贴底」，流式正文才跟随滚动 */
 const STREAM_SCROLL_STICK_THRESHOLD_PX = 64
@@ -216,7 +216,7 @@ function ThinkingPreviewRail({
       className={`speed-read-thinking-track scroll-hidden mt-1 h-[18px] max-w-full overflow-x-hidden overflow-y-hidden ${expanded ? 'hidden' : ''}`}
       aria-hidden={expanded}
     >
-      <div ref={innerRef} className="speed-read-thinking-inner inline-flex whitespace-nowrap text-meta leading-[18px] text-paper-faint/85">
+      <div ref={innerRef} className="speed-read-thinking-inner inline-flex whitespace-nowrap text-meta leading-[18px] text-secondary/85">
         <span>{text}</span>
         <span className="pl-8" aria-hidden>{text}</span>
       </div>
@@ -247,37 +247,37 @@ const SpeedReadThinkingBlock = memo(function SpeedReadThinkingBlock({
   const titlePrefix = thinkingPhase ? '思考中' : '思考过程'
 
   return (
-    <div className="mb-4 overflow-hidden rounded-lg border border-haze/80 bg-ink-raised/45">
+    <div className="mb-4 overflow-hidden rounded-control border border-rule/80 bg-raised/45">
       <button
         type="button"
         aria-expanded={expanded}
         onClick={() => setExpanded((value) => !value)}
-        className="flex w-full items-start gap-2.5 px-3 py-2.5 text-left transition-colors hover:bg-haze/20"
+        className="flex w-full items-start gap-2.5 px-3 py-2.5 text-left transition-colors hover:bg-rule/20"
       >
         <Lightbulb
           size={14}
           strokeWidth={1.6}
-          className={`mt-0.5 shrink-0 ${thinkingPhase ? 'text-cinnabar-soft' : 'text-paper-faint'}`}
+          className={`mt-0.5 shrink-0 ${thinkingPhase ? 'text-accent-strong' : 'text-secondary'}`}
         />
         <div className="min-w-0 flex-1">
           <div className="flex min-h-[19px] items-center gap-2">
-            <span className="text-meta font-medium text-paper">
+            <span className="text-meta font-normal text-primary">
               {titlePrefix}（用时
               <ThinkingElapsedLabel active={thinkingPhase} />
               秒）
             </span>
-            {thinkingPhase && <LoaderCircle size={11} className="shrink-0 animate-spin text-cinnabar-soft" />}
+            {thinkingPhase && <LoaderCircle size={11} className="shrink-0 animate-spin text-accent-strong" />}
           </div>
           <ThinkingPreviewRail text={previewText} active={thinkingPhase} expanded={expanded} />
         </div>
         <ChevronRight
           size={14}
           strokeWidth={1.8}
-          className={`mt-0.5 shrink-0 text-paper-faint transition-transform duration-200 ${expanded ? 'rotate-90' : ''}`}
+          className={`mt-0.5 shrink-0 text-secondary transition-transform duration-200 ${expanded ? 'rotate-90' : ''}`}
         />
       </button>
       {expanded && (
-        <pre className="max-h-56 overflow-y-auto whitespace-pre-wrap border-t border-haze/60 px-3 py-2.5 font-mono text-meta leading-[1.65] text-paper-faint">
+        <pre className="max-h-56 overflow-y-auto whitespace-pre-wrap border-t border-rule/60 px-3 py-2.5 font-mono text-meta leading-[1.65] text-secondary">
           {thinking.trim()}
         </pre>
       )}
@@ -461,69 +461,69 @@ export function AiSpeedReadPanel({
       <div
         role="dialog"
         aria-label="AI 速读"
-        className="mx-auto flex min-h-0 w-full max-w-3xl flex-1 flex-col bg-ink shadow-2xl"
+        className="mx-auto flex min-h-0 w-full max-w-3xl flex-1 flex-col overflow-hidden rounded-dialog bg-canvas shadow-[var(--shadow-lift)]"
         style={{
           marginTop: 'max(var(--sat), 12px)',
           marginBottom: 'max(var(--sab), 12px)',
           maxHeight: 'calc(100dvh - max(var(--sat), 12px) - max(var(--sab), 12px))',
         }}
       >
-        <div className="flex items-center gap-3 border-b border-haze px-4 py-3.5">
-          <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-cinnabar/10 text-cinnabar-soft">
-            <ScrollText size={17} strokeWidth={1.7} />
+        <div className="flex min-h-[52px] items-center gap-2 border-b border-rule bg-raised px-2 py-1">
+          <span className="flex h-11 w-11 shrink-0 items-center justify-center text-secondary">
+            <ScrollText size={20} strokeWidth={1.7} />
           </span>
           <div className="min-w-0 flex-1">
             <div className="flex items-center gap-2">
-              <h2 className="text-body font-semibold tracking-[0.01em] text-paper">AI 速读</h2>
+              <h2 className="text-heading font-semibold text-primary">AI 速读</h2>
               {scopeLabel && (
-                <span className="rounded-full border border-cinnabar/25 bg-cinnabar/8 px-2 py-0.5 font-mono text-label tracking-[0.08em] text-cinnabar-soft">
+                <span className="rounded-full bg-accent-wash px-2 py-0.5 text-label text-primary">
                   {scopeLabel}
                 </span>
               )}
               {state === 'loading' && (
-                <span className="inline-flex items-center gap-1 font-body text-label tracking-[0.08em] text-cinnabar-soft">
+                <span className="inline-flex items-center gap-1 font-body text-label tracking-[0.08em] text-primary">
                   <LoaderCircle size={10} className="animate-spin" />
                   生成中
                 </span>
               )}
             </div>
-            <p className="mt-0.5 truncate font-mono text-label tracking-[0.06em] text-paper-faint">
+            <p className="mt-0.5 truncate text-label text-secondary">
               {scopeLabel && sourceLabel ? `${sourceLabel} · ` : ''}{displayTitle}
               {model ? ` · ${model}` : ''}
             </p>
           </div>
           {state === 'loading' && (
-            <button
-              type="button"
+            <Button
+              variant="secondary"
+              icon={<Square size={14} fill="currentColor" strokeWidth={1.5} aria-hidden />}
               onClick={onCancel}
-              className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-haze px-2.5 font-body text-label text-paper-muted hover:border-cinnabar/35 hover:text-paper"
             >
-              <Square size={10} fill="currentColor" strokeWidth={1.5} />
               停止
-            </button>
+            </Button>
           )}
           <button
             type="button"
             onClick={onClose}
             aria-label="关闭 AI 速读"
-            className="flex size-9 shrink-0 items-center justify-center rounded-lg text-paper-faint hover:bg-haze hover:text-paper"
+            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-secondary transition-colors active:bg-pressed"
           >
             <X size={16} strokeWidth={1.8} />
           </button>
         </div>
 
-        <div ref={contentRef} className="scroll-hidden min-h-0 flex-1 overflow-y-auto px-4 py-4 sm:px-5">
+        <div ref={contentRef} className="page-x scroll-hidden min-h-0 flex-1 overflow-y-auto py-4">
           {state === 'error' ? (
-            <div role="alert" className="rounded-xl border border-cinnabar/30 bg-cinnabar/10 p-4">
-              <p className="text-ui leading-relaxed text-cinnabar-soft">{error}</p>
-              <button
-                type="button"
-                onClick={onRetry}
-                className="mt-3 inline-flex items-center gap-1.5 rounded-lg border border-cinnabar/35 bg-cinnabar/10 px-2.5 py-1.5 font-body text-label text-cinnabar-soft hover:bg-cinnabar/15"
-              >
-                <RefreshCw size={11} strokeWidth={1.8} />
-                重新生成
-              </button>
+            <div role="alert" className="rounded-card bg-sunken p-4">
+              <p className="text-heading leading-relaxed text-danger">{error}</p>
+              <div className="mt-3">
+                <Button
+                  variant="secondary"
+                  icon={<RefreshCw size={16} strokeWidth={1.8} aria-hidden />}
+                  onClick={onRetry}
+                >
+                  重新生成
+                </Button>
+              </div>
             </div>
           ) : (
             <>
@@ -537,30 +537,24 @@ export function AiSpeedReadPanel({
 
               {safeHtml ? (
                 <div
-                  className="speed-read-markdown text-body leading-[1.82] text-paper-muted [&_h2]:mt-6 [&_h2]:mb-2.5 [&_h2]:font-mono [&_h2]:text-meta [&_h2]:font-semibold [&_h2]:tracking-[0.12em] [&_h2]:text-paper [&_h2:first-child]:mt-0 [&_p]:my-2.5 [&_ul]:my-2.5 [&_ul]:list-disc [&_ul]:space-y-2 [&_ul]:pl-5 [&_ol]:my-2.5 [&_ol]:list-decimal [&_ol]:space-y-2 [&_ol]:pl-5 [&_li]:pl-0.5 [&_strong]:font-semibold [&_strong]:text-paper [&_a]:text-cinnabar-soft [&_a]:underline [&_a]:underline-offset-2 [&_code]:rounded [&_code]:bg-ink [&_code]:px-1 [&_code]:py-0.5 [&_code]:font-mono [&_code]:text-meta [&_blockquote]:my-3 [&_blockquote]:border-l-2 [&_blockquote]:border-cinnabar/35 [&_blockquote]:pl-3 [&_blockquote]:text-paper-faint"
+                  className="speed-read-markdown text-heading leading-[1.8] text-primary [&_h2]:mt-6 [&_h2]:mb-2 [&_h2]:text-ui [&_h2]:font-semibold [&_h2]:text-primary [&_h2:first-child]:mt-0 [&_p]:my-2.5 [&_ul]:my-2.5 [&_ul]:list-disc [&_ul]:space-y-2 [&_ul]:pl-5 [&_ol]:my-2.5 [&_ol]:list-decimal [&_ol]:space-y-2 [&_ol]:pl-5 [&_li]:pl-0.5 [&_strong]:font-semibold [&_strong]:text-primary [&_a]:font-semibold [&_a]:text-primary [&_a]:underline [&_a]:underline-offset-2 [&_code]:rounded [&_code]:bg-sunken [&_code]:px-1 [&_code]:py-0.5 [&_code]:text-ui [&_blockquote]:my-3 [&_blockquote]:border-l-2 [&_blockquote]:border-accent [&_blockquote]:pl-3 [&_blockquote]:text-secondary"
                   dangerouslySetInnerHTML={{ __html: safeHtml }}
                 />
               ) : (
-                <div className="flex items-center gap-2 py-6 font-mono text-meta text-paper-faint">
-                  <LoaderCircle size={13} className={state === 'loading' ? 'animate-spin text-cinnabar-soft' : ''} />
+                <div className="flex items-center gap-2 py-6 text-ui text-secondary">
+                  <LoaderCircle size={16} className={state === 'loading' ? 'animate-spin text-accent' : ''} />
                   {state === 'cancelled' ? '生成已停止' : status || '正在阅读全文并提炼重点…'}
                 </div>
               )}
 
               {state === 'loading' && (safeHtml || thinking.trim()) && (
-                <span className="mt-2 inline-block h-4 w-[2px] animate-pulse rounded-full bg-cinnabar-soft" aria-hidden />
+                <span className="mt-2 inline-block h-4 w-[2px] animate-pulse rounded-full bg-accent-strong" aria-hidden />
               )}
 
               {state === 'cancelled' && hasContent && (
-                <div className="mt-4 flex items-center justify-between gap-3 border-t border-haze pt-4">
-                  <span className="font-body text-label text-paper-faint">已停止生成，以上可能是不完整内容</span>
-                  <button
-                    type="button"
-                    onClick={onRetry}
-                    className="shrink-0 font-body text-label text-cinnabar-soft hover:text-cinnabar"
-                  >
-                    重新生成
-                  </button>
+                <div className="mt-4 flex items-center justify-between gap-3 border-t border-rule pt-4">
+                  <span className="text-ui text-secondary">已停止生成，以上可能是不完整内容</span>
+                  <Button variant="secondary" onClick={onRetry}>重新生成</Button>
                 </div>
               )}
             </>
@@ -568,73 +562,62 @@ export function AiSpeedReadPanel({
         </div>
 
         <div
-          className="shrink-0 border-t border-haze bg-ink/95 px-4 py-3 backdrop-blur-md"
+          className="shrink-0 border-t border-rule bg-raised px-3 py-3"
           style={{ paddingBottom: 'max(var(--sab), 12px)' }}
         >
           <div className="mb-2.5">
-            <p className="mb-1.5 font-body text-label tracking-[0.1em] text-paper-faint">分享图风格</p>
+            <p className="mb-1.5 text-label text-secondary">分享图风格</p>
             <div className="scroll-hidden flex gap-1.5 overflow-x-auto pb-0.5">
               {SPEED_READ_SHARE_STYLES.map((item) => (
-                <button
-                  key={item.id}
-                  type="button"
-                  disabled={!canExport}
-                  onClick={() => {
-                    setShareStyle(item.id)
-                    saveSpeedReadShareStyle(item.id)
-                  }}
-                  className={`shrink-0 rounded-full border px-3 py-1.5 font-mono text-label transition-colors disabled:opacity-35 ${
-                    shareStyle === item.id
-                      ? 'border-cinnabar/50 bg-cinnabar/15 text-paper'
-                      : 'border-haze bg-ink-raised/50 text-paper-muted hover:border-cinnabar/25 hover:text-paper'
-                  }`}
-                >
-                  {item.label}
-                </button>
+                <div key={item.id} className="shrink-0">
+                  <FilterChip
+                    active={shareStyle === item.id}
+                    onClick={() => {
+                      if (!canExport) return
+                      setShareStyle(item.id)
+                      saveSpeedReadShareStyle(item.id)
+                    }}
+                    ariaLabel={`分享图风格：${item.label}`}
+                  >
+                    {item.label}
+                  </FilterChip>
+                </div>
               ))}
             </div>
           </div>
           <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-            <button
-              type="button"
+            <Button
+              variant="secondary"
               disabled={!canExport || Boolean(busyAction)}
+              icon={busyAction === 'copy' ? <LoaderCircle size={16} className="animate-spin" aria-hidden /> : <Copy size={16} aria-hidden />}
               onClick={() => void runAction('copy')}
-              className={ACTION_BUTTON_CLASS}
             >
-              {busyAction === 'copy' ? <LoaderCircle size={14} className="animate-spin" /> : <Copy size={14} />}
               复制
-            </button>
-            <button
-              type="button"
+            </Button>
+            <Button
+              variant="secondary"
               disabled={!canExport || Boolean(busyAction)}
+              icon={busyAction === 'export-md' ? <LoaderCircle size={16} className="animate-spin" aria-hidden /> : <FileDown size={16} aria-hidden />}
               onClick={() => void runAction('export-md')}
-              className={ACTION_BUTTON_CLASS}
             >
-              {busyAction === 'export-md' ? <LoaderCircle size={14} className="animate-spin" /> : <FileDown size={14} />}
               导出 MD
-            </button>
-            <button
-              type="button"
+            </Button>
+            <Button
+              variant="secondary"
               disabled={!canExport || Boolean(busyAction)}
+              icon={busyAction === 'save-image' ? <LoaderCircle size={16} className="animate-spin" aria-hidden /> : <ImageDown size={16} aria-hidden />}
               onClick={() => void runAction('save-image')}
-              className={ACTION_BUTTON_CLASS}
             >
-              {busyAction === 'save-image' ? (
-                <LoaderCircle size={14} className="animate-spin" />
-              ) : (
-                <ImageDown size={14} />
-              )}
               保存图片
-            </button>
-            <button
-              type="button"
+            </Button>
+            <Button
+              variant="secondary"
               disabled={!canExport || Boolean(busyAction)}
+              icon={busyAction === 'share-image' ? <LoaderCircle size={16} className="animate-spin" aria-hidden /> : <Share2 size={16} aria-hidden />}
               onClick={() => void runAction('share-image')}
-              className={ACTION_BUTTON_CLASS}
             >
-              {busyAction === 'share-image' ? <LoaderCircle size={14} className="animate-spin" /> : <Share2 size={14} />}
               分享图片
-            </button>
+            </Button>
           </div>
         </div>
       </div>
@@ -646,7 +629,7 @@ export function AiSpeedReadPanel({
           role="status"
           aria-live="polite"
         >
-          <span className="max-w-[min(100%,24rem)] rounded-full border border-haze bg-ink/95 px-3.5 py-2 text-center font-mono text-meta leading-snug text-paper shadow-xl backdrop-blur-md">
+          <span className="max-w-[min(100%,24rem)] rounded-full bg-raised px-4 py-2 text-center text-ui leading-snug text-primary shadow-[var(--shadow-lift)]">
             {panelToast}
           </span>
         </div>

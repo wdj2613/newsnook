@@ -7,7 +7,7 @@ const volume = renderToStaticMarkup(<GestureHudOverlay hud={{ kind: 'volume', va
 assert.match(volume, /data-ink-hud="volume"/)
 assert.match(volume, /ink-gesture-level--volume/)
 assert.match(volume, /60%/)
-assert.doesNotMatch(volume, /absolute inset-0|bg-black\/|bg-ink-raised\/85/)
+assert.doesNotMatch(volume, /absolute inset-0|bg-black\/|bg-raised\/85/)
 
 const brightness = renderToStaticMarkup(<GestureHudOverlay hud={{ kind: 'brightness', value: .25 }} duration={300} />)
 assert.match(brightness, /ink-gesture-level--brightness/)

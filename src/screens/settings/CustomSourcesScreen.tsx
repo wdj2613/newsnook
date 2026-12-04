@@ -23,7 +23,7 @@ import {
 } from 'lucide-react'
 
 import { ConfirmDialog, OptionPickerDialog, type OptionPickerItem } from '../../components/ConfirmDialog'
-import { SettingsButton } from '../../components/SettingsButton'
+import { Button } from '../../components/Button'
 import { SettingsSection, SettingsShell } from '../../components/SettingsShell'
 import { fetchAbsoluteText } from '../../lib/http'
 import {
@@ -688,12 +688,7 @@ export function CustomSourcesScreen({
 
   return (
     <SettingsShell
-      title="自定义订阅"
-      meta={
-        selectionMode
-          ? `已选 ${selectedSourceCount} / ${customSources.length} 个订阅`
-          : `${customSources.length} 个订阅`
-      }
+      title="订阅源"
       onBack={selectionMode ? exitSelectionMode : onBack}
     >
       {/* 隐藏的 OPML 文件上传 input */}
@@ -711,14 +706,14 @@ export function CustomSourcesScreen({
           <button
             type="button"
             onClick={openAddModal}
-            className="flex flex-col items-center justify-center gap-2 rounded-2xl border border-haze/90 bg-ink-raised/60 p-4 text-center transition-all hover:border-cinnabar/60 hover:bg-cinnabar/5"
+            className="flex flex-col items-center justify-center gap-2 rounded-card border border-rule/90 bg-raised/60 p-4 text-center transition-all hover:border-accent/60 hover:bg-accent/5"
           >
-            <div className="flex h-9 w-9 items-center justify-center rounded-full border border-cinnabar/40 bg-cinnabar/15 text-cinnabar-soft">
+            <div className="flex h-9 w-9 items-center justify-center rounded-full border border-accent/40 bg-accent/15 text-accent-strong">
               <Rss size={18} />
             </div>
             <div>
-              <span className="block text-meta font-medium text-paper">添加 RSS 源</span>
-              <span className="mt-0.5 block font-body text-label text-paper-faint">
+              <span className="block text-meta font-normal text-primary">添加 RSS 源</span>
+              <span className="mt-0.5 block font-body text-label text-secondary">
                 直接输入 Feed 或博客网址
               </span>
             </div>
@@ -728,20 +723,20 @@ export function CustomSourcesScreen({
             type="button"
             disabled={importing}
             onClick={openOpmlImportChooser}
-            className="flex flex-col items-center justify-center gap-2 rounded-2xl border border-haze/90 bg-ink-raised/60 p-4 text-center transition-all hover:border-paper/40 hover:bg-paper/5 disabled:opacity-50"
+            className="flex flex-col items-center justify-center gap-2 rounded-card border border-rule/90 bg-raised/60 p-4 text-center transition-all hover:border-primary/40 hover:bg-primary/5 disabled:opacity-50"
           >
-            <div className="flex h-9 w-9 items-center justify-center rounded-full border border-haze bg-paper/5 text-paper-muted">
+            <div className="flex h-9 w-9 items-center justify-center rounded-full border border-rule bg-primary/5 text-secondary">
               {importing ? (
-                <Loader2 size={18} className="animate-spin text-cinnabar-soft" />
+                <Loader2 size={18} className="animate-spin text-accent-strong" />
               ) : (
                 <Upload size={18} />
               )}
             </div>
             <div>
-              <span className="block text-meta font-medium text-paper">
+              <span className="block text-meta font-normal text-primary">
                 {importing ? '解析中...' : '导入 OPML'}
               </span>
-              <span className="mt-0.5 block font-body text-label text-paper-faint">
+              <span className="mt-0.5 block font-body text-label text-secondary">
                 选文件或粘贴文本
               </span>
             </div>
@@ -750,14 +745,14 @@ export function CustomSourcesScreen({
           <button
             type="button"
             onClick={() => setShowExportModal(true)}
-            className="col-span-2 sm:col-span-1 flex flex-col items-center justify-center gap-2 rounded-2xl border border-haze/90 bg-ink-raised/60 p-4 text-center transition-all hover:border-paper/40 hover:bg-paper/5"
+            className="col-span-2 sm:col-span-1 flex flex-col items-center justify-center gap-2 rounded-card border border-rule/90 bg-raised/60 p-4 text-center transition-all hover:border-primary/40 hover:bg-primary/5"
           >
-            <div className="flex h-9 w-9 items-center justify-center rounded-full border border-haze bg-paper/5 text-paper-muted">
+            <div className="flex h-9 w-9 items-center justify-center rounded-full border border-rule bg-primary/5 text-secondary">
               <Download size={18} />
             </div>
             <div>
-              <span className="block text-meta font-medium text-paper">导出 OPML</span>
-              <span className="mt-0.5 block font-body text-label text-paper-faint">
+              <span className="block text-meta font-normal text-primary">导出 OPML</span>
+              <span className="mt-0.5 block font-body text-label text-secondary">
                 标准格式，随时迁移与备份
               </span>
             </div>
@@ -767,7 +762,7 @@ export function CustomSourcesScreen({
 
       {opmlError && (
         <div className="page-x pt-2">
-          <div className="flex items-center gap-2 rounded-xl border border-cinnabar/30 bg-cinnabar/10 p-3 text-meta text-cinnabar-soft">
+          <div className="flex items-center gap-2 rounded-card border border-danger/30 bg-danger/10 p-3 text-meta text-danger">
             <AlertCircle size={15} className="shrink-0" />
             <span>{opmlError}</span>
           </div>
@@ -778,13 +773,18 @@ export function CustomSourcesScreen({
       <SettingsSection variant="plain" title={`自建订阅列表 (${customSources.length})`}>
         {customSources.length === 0 ? (
           <div className="page-x py-10 text-center">
-            <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full border border-haze bg-paper/5 text-paper-faint">
+            <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full border border-rule bg-primary/5 text-secondary">
               <Rss size={22} />
             </div>
-            <p className="mt-3 text-ui font-medium text-paper">暂无自定义订阅源</p>
-            <p className="mt-1 text-meta text-paper-faint">
-              上方可添加 RSS，或导入 OPML（选文件 / 粘贴文本）。
+            <p className="mt-3 text-ui font-normal text-primary">暂无自定义订阅源</p>
+            <p className="mt-1 text-meta text-secondary">
+              添加 RSS 地址，或导入 OPML（选文件 / 粘贴文本）。
             </p>
+            <div className="mx-auto mt-4 max-w-xs">
+              <Button block variant="primary" icon={<Rss size={14} />} onClick={openAddModal}>
+                添加订阅源
+              </Button>
+            </div>
           </div>
         ) : (
           <div>
@@ -793,28 +793,28 @@ export function CustomSourcesScreen({
                 <div className="relative flex min-w-[160px] flex-1 items-center">
                   <Search
                     size={14}
-                    className="pointer-events-none absolute left-3.5 text-paper-faint"
+                    className="pointer-events-none absolute left-3.5 text-secondary"
                   />
                   <input
                     type="text"
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
                     placeholder="搜索自建信源名称、网址或标签..."
-                    className="w-full rounded-xl border border-haze bg-ink-raised/60 py-2 pr-9 pl-9 text-ui text-paper placeholder-paper-faint/50 transition-colors focus:border-cinnabar focus:outline-none"
+                    className="w-full rounded-card border border-rule bg-raised/60 py-2 pr-9 pl-9 text-ui text-primary placeholder-paper-faint/50 transition-colors focus:border-accent focus:outline-none"
                   />
                   {searchQuery && (
                     <button
                       type="button"
                       onClick={() => setSearchQuery('')}
                       aria-label="清空搜索"
-                      className="absolute right-2.5 rounded-full p-1 text-paper-faint transition-colors hover:bg-paper/10 hover:text-paper"
+                      className="absolute right-2.5 rounded-full p-1 text-secondary transition-colors hover:bg-primary/10 hover:text-primary"
                     >
                       <X size={13} />
                     </button>
                   )}
                 </div>
               ) : (
-                <span className="min-w-0 flex-1 font-mono text-label text-paper-faint">
+                <span className="min-w-0 flex-1 font-mono text-label text-secondary">
                   {selectionMode
                     ? '点击条目选择；可一次整理多个订阅'
                     : customSources.length > 1
@@ -823,95 +823,88 @@ export function CustomSourcesScreen({
                 </span>
               )}
 
-              <SettingsButton
-                size="sm"
+              <Button
                 icon={<Filter size={12} />}
                 onClick={() => setFilterPickerOpen(true)}
                 aria-label="按分类筛选订阅"
               >
                 {categoryFilterLabel}
-              </SettingsButton>
+              </Button>
 
               {!selectionMode && customSources.length > 1 && (
-                <SettingsButton
-                  size="sm"
+                <Button
                   icon={<Check size={12} strokeWidth={2.2} />}
                   onClick={enterSelectionMode}
                 >
                   批量管理
-                </SettingsButton>
+                </Button>
               )}
             </div>
 
             {selectionMode && (
-              <div className="page-x sticky top-0 z-10 my-3 bg-ink py-1">
-                <div className="rounded-xl border border-cinnabar/30 bg-ink-raised px-3 py-2 shadow-sm">
+              <div className="page-x sticky top-0 z-10 my-3 bg-canvas py-1">
+                <div className="rounded-card border border-accent/30 bg-raised px-3 py-2 shadow-sm">
                   <div className="flex items-center gap-2">
                     <span
                       role="status"
                       aria-live="polite"
-                      className="min-w-0 flex-1 font-body text-label text-paper-muted"
+                      className="min-w-0 flex-1 font-body text-label text-secondary"
                     >
-                      已选 <strong className="font-semibold text-paper">{selectedSourceCount}</strong> /{' '}
+                      已选 <strong className="font-semibold text-primary">{selectedSourceCount}</strong> /{' '}
                       {customSources.length}
                     </span>
-                    <SettingsButton size="sm" onClick={exitSelectionMode}>
+                    <Button onClick={exitSelectionMode}>
                       完成
-                    </SettingsButton>
-                    <SettingsButton size="sm" disabled={filteredSourceIds.length === 0} onClick={toggleAllFilteredSources}>
+                    </Button>
+                    <Button disabled={filteredSourceIds.length === 0} onClick={toggleAllFilteredSources}>
                       {allFilteredSelected
                         ? '取消全选'
                         : searchQuery.trim() || categoryFilter !== 'all'
                           ? `全选结果 ${filteredSourceIds.length}`
                           : '全选'}
-                    </SettingsButton>
-                    <SettingsButton
-                      size="sm"
+                    </Button>
+                    <Button
                       variant="danger"
                       disabled={selectedSourceCount === 0}
                       icon={<Trash2 size={12} />}
                       onClick={() => setConfirmBatchDelete(true)}
                     >
                       删除
-                    </SettingsButton>
+                    </Button>
                   </div>
                   <div className="mt-2 grid grid-cols-2 gap-1.5 sm:grid-cols-4">
-                    <SettingsButton
+                    <Button
                       block
-                      size="sm"
                       disabled={selectedSourceCount === 0 || assignableCategories.length === 0}
                       icon={<FolderInput size={13} />}
                       onClick={() => openBatchCategoryPicker('move')}
                     >
                       移动到分类
-                    </SettingsButton>
-                    <SettingsButton
+                    </Button>
+                    <Button
                       block
-                      size="sm"
                       disabled={selectedSourceCount === 0 || assignableCategories.length === 0}
                       icon={<FolderPlus size={13} />}
                       onClick={() => openBatchCategoryPicker('add')}
                     >
                       加入分类
-                    </SettingsButton>
-                    <SettingsButton
+                    </Button>
+                    <Button
                       block
-                      size="sm"
                       disabled={selectedSourceCount === 0 || allSelectedPaused}
                       icon={<PauseCircle size={13} />}
                       onClick={() => onSetCustomSourcesPaused([...selectedSourceIds], true)}
                     >
                       暂停抓取
-                    </SettingsButton>
-                    <SettingsButton
+                    </Button>
+                    <Button
                       block
-                      size="sm"
                       disabled={selectedSourceCount === 0 || allSelectedActive}
                       icon={<PlayCircle size={13} />}
                       onClick={() => onSetCustomSourcesPaused([...selectedSourceIds], false)}
                     >
                       恢复抓取
-                    </SettingsButton>
+                    </Button>
                   </div>
                 </div>
               </div>
@@ -919,7 +912,7 @@ export function CustomSourcesScreen({
 
             {filteredCustomSources.length === 0 ? (
               <div className="page-x py-8 text-center">
-                <p className="text-ui text-paper-faint">
+                <p className="text-ui text-secondary">
                   {searchQuery.trim()
                     ? `未找到与「${searchQuery}」匹配的自建订阅源`
                     : categoryFilter === 'uncategorized'
@@ -930,7 +923,7 @@ export function CustomSourcesScreen({
                 </p>
               </div>
             ) : (
-              <ul className="divide-y divide-haze border-y border-haze md:grid md:grid-cols-2 md:gap-px md:divide-y-0 md:bg-haze">
+              <ul className="divide-y divide-rule border-y border-rule md:grid md:grid-cols-2 md:gap-px md:divide-y-0 md:bg-rule">
                 {filteredCustomSources.map((source) => {
                   const timeStr = source.createdAt
                     ? new Date(source.createdAt).toLocaleDateString(undefined, {
@@ -945,8 +938,8 @@ export function CustomSourcesScreen({
                       key={source.id}
                       className={`page-x flex items-center gap-3 py-4 transition-colors ${
                         selectionMode && selected
-                          ? 'bg-cinnabar/5'
-                          : 'bg-ink hover:bg-ink-raised/40'
+                          ? 'bg-accent/5'
+                          : 'bg-canvas hover:bg-raised/40'
                       }`}
                     >
                       <button
@@ -962,10 +955,10 @@ export function CustomSourcesScreen({
                         {selectionMode && (
                           <span
                             aria-hidden
-                            className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-md border transition-colors ${
+                            className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-control border transition-colors ${
                               selected
-                                ? 'border-cinnabar bg-cinnabar text-ink'
-                                : 'border-haze bg-paper/5 text-transparent'
+                                ? 'border-accent bg-accent text-accent-on'
+                                : 'border-rule bg-primary/5 text-transparent'
                             }`}
                           >
                             <Check size={13} strokeWidth={2.5} />
@@ -973,37 +966,37 @@ export function CustomSourcesScreen({
                         )}
                         <span className="min-w-0 flex-1">
                           <span className="flex items-center gap-2">
-                            <span className="rounded-md border border-cinnabar/30 bg-cinnabar/10 px-1.5 py-0.5 font-mono text-label font-medium text-cinnabar-soft">
+                            <span className="rounded-control border border-accent/30 bg-accent/10 px-1.5 py-0.5 font-mono text-label font-normal text-primary">
                               {source.kind === 'web-catalog' ? '目录' : source.label || '自定义'}
                             </span>
-                            <span className="truncate text-ui font-medium text-paper">
+                            <span className="truncate text-ui font-normal text-primary">
                               {source.name}
                             </span>
                           </span>
-                          <span className="mt-1 block truncate font-mono text-label text-paper-faint">
+                          <span className="mt-1 block truncate font-mono text-label text-secondary">
                             {source.url.replace(/^https?:\/\//, '')}
                           </span>
                           <span className="mt-1 flex flex-wrap items-center gap-1">
                             {(sourceCategoryIdsById.get(source.id) ?? []).length > 0 ? (
                               <>
                                 {(sourceCategoryIdsById.get(source.id) ?? []).slice(0, 3).map((categoryId) => (
-                                  <span key={categoryId} className="rounded-md border border-haze/70 bg-paper/5 px-1.5 py-0.5 text-label text-paper-muted">
+                                  <span key={categoryId} className="rounded-control border border-rule/70 bg-primary/5 px-1.5 py-0.5 text-label text-secondary">
                                     {categoryById.get(categoryId)?.label ?? categoryId}
                                   </span>
                                 ))}
                                 {(sourceCategoryIdsById.get(source.id)?.length ?? 0) > 3 && (
-                                  <span className="font-body text-label text-paper-faint">+{(sourceCategoryIdsById.get(source.id)?.length ?? 0) - 3}</span>
+                                  <span className="font-body text-label text-secondary">+{(sourceCategoryIdsById.get(source.id)?.length ?? 0) - 3}</span>
                                 )}
                               </>
                             ) : (
-                              <span className="rounded-md border border-haze/60 px-1.5 py-0.5 text-label text-paper-faint">未归类</span>
+                              <span className="rounded-control border border-rule/60 px-1.5 py-0.5 text-label text-secondary">未归类</span>
                             )}
                             {source.paused === true && (
-                              <span className="rounded-md border border-haze bg-sunken px-1.5 py-0.5 text-label text-paper-muted">已暂停</span>
+                              <span className="rounded-control border border-rule bg-sunken px-1.5 py-0.5 text-label text-secondary">已暂停</span>
                             )}
                           </span>
                           {timeStr && (
-                            <span className="mt-0.5 block font-mono text-label text-paper-faint/60">
+                            <span className="mt-0.5 block font-mono text-label text-secondary/60">
                               添加于 {timeStr}
                             </span>
                           )}
@@ -1020,7 +1013,7 @@ export function CustomSourcesScreen({
                               onClick={(event) => {
                                 if (openContentLink(event.currentTarget.href)) event.preventDefault()
                               }}
-                              className="rounded-lg p-2 text-paper-faint transition-colors hover:bg-paper/5 hover:text-paper"
+                              className="rounded-control p-2 text-secondary transition-colors hover:bg-primary/5 hover:text-primary"
                               title="打开站点"
                             >
                               <ExternalLink size={15} />
@@ -1029,7 +1022,7 @@ export function CustomSourcesScreen({
                           <button
                             type="button"
                             onClick={() => setSourceToDelete(source)}
-                            className="rounded-lg p-2 text-paper-faint transition-colors hover:bg-cinnabar/10 hover:text-cinnabar"
+                            className="rounded-control p-2 text-secondary transition-colors hover:bg-danger/10 hover:text-danger"
                             title="删除订阅"
                           >
                             <Trash2 size={15} />
@@ -1052,22 +1045,22 @@ export function CustomSourcesScreen({
           onClick={resetForm}
         >
           <div
-            className="w-full max-w-lg rounded-3xl border border-haze bg-ink p-6 shadow-2xl transition-all"
+            className="w-full max-w-lg rounded-dialog border border-rule bg-canvas p-6 shadow-2xl transition-all"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="flex items-center justify-between border-b border-haze pb-4">
-              <h2 className="font-display text-heading font-medium text-paper">
+            <div className="flex items-center justify-between border-b border-rule pb-4">
+              <h2 className="font-display text-heading font-normal text-primary">
                 {editingSourceId ? '编辑自定义订阅' : '添加订阅源'}
               </h2>
-              <SettingsButton size="sm" onClick={resetForm}>
+              <Button onClick={resetForm}>
                 取消
-              </SettingsButton>
+              </Button>
             </div>
 
             <form onSubmit={handleSaveSource} className="space-y-4 pt-4">
               {/* URL 输入框与探测按钮 */}
               <div>
-                <label htmlFor={urlInputId} className="block text-ui font-medium text-paper">
+                <label htmlFor={urlInputId} className="block text-ui font-normal text-primary">
                   Feed 链接、视频站列表页或博客主页
                 </label>
                 <div className="mt-1.5 flex gap-2">
@@ -1079,38 +1072,38 @@ export function CustomSourcesScreen({
                     value={inputUrl}
                     onChange={(e) => { probeController.current?.abort(); probeController.current = null; setProbing(false); setInputUrl(e.target.value); setProbedRssHub(null); setProbeError(null); setProbeCatalogHit(null); setProbeDiscoveredFeeds([]) }}
                     placeholder="https://example.com/feed.xml 或 rsshub://站点/路由"
-                    className="min-w-0 flex-1 rounded-xl border border-haze bg-ink-raised px-3.5 py-2.5 text-ui text-paper placeholder-paper-faint/45 transition-colors focus:border-cinnabar focus:outline-none"
+                    className="min-w-0 flex-1 rounded-card border border-rule bg-raised px-3.5 py-2.5 text-ui text-primary placeholder-paper-faint/45 transition-colors focus:border-accent focus:outline-none"
                   />
-                  <SettingsButton
+                  <Button
                     disabled={probing || !inputUrl.trim()}
                     icon={probing ? <Loader2 size={13} className="animate-spin" /> : <Search size={13} />}
                     onClick={() => probeFeedUrl(inputUrl)}
                     className="shrink-0"
                   >
                     探测
-                  </SettingsButton>
+                  </Button>
                 </div>
 
                 {probedRssHub && (
-                  <p role="status" className="mt-1.5 text-meta text-cinnabar-soft">
+                  <p role="status" className="mt-1.5 text-meta text-primary">
                     RSSHub 已验证 · {new URL(probedRssHub.url).hostname}
                   </p>
                 )}
                 {probeError && (
-                  <p className="mt-1.5 flex items-center gap-1 font-body text-meta text-cinnabar">
+                  <p className="mt-1.5 flex items-center gap-1 font-body text-meta text-danger">
                     <AlertCircle size={12} />
                     {probeError}
                   </p>
                 )}
 
                 {probeCatalogHit && (
-                  <div className="mt-2 rounded-xl border border-haze bg-sunken p-2.5">
-                    <span className="block font-body text-label text-paper">
+                  <div className="mt-2 rounded-card border border-rule bg-sunken p-2.5">
+                    <span className="block font-body text-label text-primary">
                       已发现网页目录，将显示为 App 信息流；点进条目后在应用内阅读。
                     </span>
 
                     {(probeCatalogHit.catalogProfile || probeCatalogHit.frameworkHint) && (
-                      <div className="mt-1.5 font-mono text-label text-paper-muted">
+                      <div className="mt-1.5 font-mono text-label text-secondary">
                         {(probeCatalogHit.catalogProfile?.engine ?? probeCatalogHit.frameworkHint?.framework) === 'generic' ? '使用通用目录规则' : `已识别为 ${(probeCatalogHit.catalogProfile?.engine ?? probeCatalogHit.frameworkHint?.framework)?.toUpperCase()} 站点`}
                         {probeCatalogHit.frameworkHint?.themeVariant
                           ? ` · ${probeCatalogHit.frameworkHint.themeVariant} 主题`
@@ -1128,8 +1121,8 @@ export function CustomSourcesScreen({
                 )}
 
                 {probeDiscoveredFeeds.length > 0 && (
-                  <div className="mt-2 rounded-xl border border-cinnabar/30 bg-cinnabar/5 p-2.5">
-                    <span className="block font-body text-label text-cinnabar-soft">
+                  <div className="mt-2 rounded-card border border-accent/30 bg-accent/5 p-2.5">
+                    <span className="block font-body text-label text-primary">
                       发现以下 Feed，点击应用：
                     </span>
                     <div className="mt-1 space-y-1">
@@ -1144,10 +1137,10 @@ export function CustomSourcesScreen({
                               setInputLabel(feed.title.slice(0, 4))
                             }
                           }}
-                          className="flex w-full items-center justify-between rounded-lg bg-ink/70 px-2.5 py-1.5 text-left text-meta text-paper hover:bg-cinnabar/15"
+                          className="flex w-full items-center justify-between rounded-control bg-canvas/70 px-2.5 py-1.5 text-left text-meta text-primary hover:bg-accent/15"
                         >
                           <span className="truncate">{feed.title}</span>
-                          <span className="ml-2 shrink-0 font-mono text-label text-paper-faint">
+                          <span className="ml-2 shrink-0 font-mono text-label text-secondary">
                             {feed.url.slice(0, 30)}...
                           </span>
                         </button>
@@ -1160,7 +1153,7 @@ export function CustomSourcesScreen({
               {/* 源名称与标签 */}
               <div className="grid grid-cols-3 gap-3">
                 <div className="col-span-2">
-                  <label htmlFor={nameInputId} className="block text-ui font-medium text-paper">
+                  <label htmlFor={nameInputId} className="block text-ui font-normal text-primary">
                     订阅源名称
                   </label>
                   <input
@@ -1173,12 +1166,12 @@ export function CustomSourcesScreen({
                       if (!inputLabel) setInputLabel(e.target.value.slice(0, 4))
                     }}
                     placeholder="如：少数派、阮一峰网络日志"
-                    className="mt-1.5 w-full rounded-xl border border-haze bg-ink-raised px-3.5 py-2.5 text-ui text-paper placeholder-paper-faint/45 transition-colors focus:border-cinnabar focus:outline-none"
+                    className="mt-1.5 w-full rounded-card border border-rule bg-raised px-3.5 py-2.5 text-ui text-primary placeholder-paper-faint/45 transition-colors focus:border-accent focus:outline-none"
                   />
                 </div>
 
                 <div>
-                  <label htmlFor={labelInputId} className="block text-ui font-medium text-paper">
+                  <label htmlFor={labelInputId} className="block text-ui font-normal text-primary">
                     短标签
                   </label>
                   <input
@@ -1188,7 +1181,7 @@ export function CustomSourcesScreen({
                     value={inputLabel}
                     onChange={(e) => setInputLabel(e.target.value)}
                     placeholder={inputName.slice(0, 4) || '短名'}
-                    className="mt-1.5 w-full rounded-xl border border-haze bg-ink-raised px-3 py-2.5 text-ui text-paper placeholder-paper-faint/45 transition-colors focus:border-cinnabar focus:outline-none"
+                    className="mt-1.5 w-full rounded-card border border-rule bg-raised px-3 py-2.5 text-ui text-primary placeholder-paper-faint/45 transition-colors focus:border-accent focus:outline-none"
                   />
                 </div>
               </div>
@@ -1196,32 +1189,32 @@ export function CustomSourcesScreen({
               {/* 归入分类选项 (新建时可选) */}
               {!editingSourceId && (
                 <div>
-                  <label className="block text-ui font-medium text-paper">
+                  <label className="block text-ui font-normal text-primary">
                     同时归入分类 (可选)
                   </label>
                   <button
                     type="button"
                     onClick={() => setCategoryPickerOpen(true)}
-                    className="mt-1.5 flex w-full items-center justify-between gap-2 rounded-xl border border-haze bg-ink-raised px-3.5 py-2.5 text-left text-meta text-paper transition-colors hover:border-paper-faint/40 focus:border-cinnabar focus:outline-none active:scale-[0.99]"
+                    className="mt-1.5 flex w-full items-center justify-between gap-2 rounded-card border border-rule bg-raised px-3.5 py-2.5 text-left text-meta text-primary transition-colors hover:border-secondary/40 focus:border-accent focus:outline-none active:scale-[0.99]"
                   >
-                    <span className="min-w-0 flex-1 truncate text-paper">
+                    <span className="min-w-0 flex-1 truncate text-primary">
                       {selectedCategoryLabel}
                     </span>
-                    <ChevronDown size={15} strokeWidth={1.8} className="shrink-0 text-paper-faint" />
+                    <ChevronDown size={15} strokeWidth={1.8} className="shrink-0 text-secondary" />
                   </button>
                 </div>
               )}
 
-              <div className="flex items-center justify-end gap-3 pt-4 border-t border-haze">
-                <SettingsButton onClick={resetForm}>取消</SettingsButton>
-                <SettingsButton
+              <div className="flex items-center justify-end gap-3 pt-4 border-t border-rule">
+                <Button onClick={resetForm}>取消</Button>
+                <Button
                   type="submit"
                   variant="primary"
                   disabled={!inputUrl.trim()}
                   icon={<Check size={14} />}
                 >
                   {editingSourceId ? '保存修改' : '确认添加'}
-                </SettingsButton>
+                </Button>
               </div>
             </form>
           </div>
@@ -1235,19 +1228,18 @@ export function CustomSourcesScreen({
           onClick={() => setShowOpmlImportChooser(false)}
         >
           <div
-            className="w-full max-w-md rounded-3xl border border-haze bg-ink p-6 shadow-2xl"
+            className="w-full max-w-md rounded-dialog border border-rule bg-canvas p-6 shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="flex items-center justify-between border-b border-haze pb-4">
+            <div className="flex items-center justify-between border-b border-rule pb-4">
               <div>
-                <h2 className="font-display text-heading font-medium text-paper">导入 OPML</h2>
-                <p className="mt-0.5 font-body text-meta text-paper-faint">
+                <h2 className="font-display text-heading font-normal text-primary">导入 OPML</h2>
+                <p className="mt-0.5 font-body text-meta text-secondary">
                   选择文件，或在编辑器中粘贴 / 新建
                 </p>
               </div>
-              <SettingsButton
-                variant="quiet"
-                iconOnly
+              <Button
+                variant="icon"
                 icon={<X size={16} />}
                 aria-label="关闭"
                 onClick={() => setShowOpmlImportChooser(false)}
@@ -1259,14 +1251,14 @@ export function CustomSourcesScreen({
                 type="button"
                 disabled={importing}
                 onClick={openOpmlFilePicker}
-                className="flex items-center gap-3 rounded-2xl border border-haze bg-ink-raised/60 p-4 text-left transition-all hover:border-cinnabar/50 hover:bg-cinnabar/5 disabled:opacity-50"
+                className="flex items-center gap-3 rounded-card border border-rule bg-raised/60 p-4 text-left transition-all hover:border-accent/50 hover:bg-accent/5 disabled:opacity-50"
               >
-                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-haze bg-paper/5 text-paper-muted">
+                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-card border border-rule bg-primary/5 text-secondary">
                   <FolderOpen size={20} />
                 </div>
                 <div className="min-w-0">
-                  <span className="block text-ui font-medium text-paper">从文件选择</span>
-                  <span className="mt-0.5 block text-meta text-paper-faint">
+                  <span className="block text-ui font-normal text-primary">从文件选择</span>
+                  <span className="mt-0.5 block text-meta text-secondary">
                     打开设备上的 .opml / .xml（如 NetNewsWire、Reeder 导出）
                   </span>
                 </div>
@@ -1276,14 +1268,14 @@ export function CustomSourcesScreen({
                 type="button"
                 disabled={importing}
                 onClick={() => openOpmlTextEditor(false)}
-                className="flex items-center gap-3 rounded-2xl border border-haze bg-ink-raised/60 p-4 text-left transition-all hover:border-cinnabar/50 hover:bg-cinnabar/5 disabled:opacity-50"
+                className="flex items-center gap-3 rounded-card border border-rule bg-raised/60 p-4 text-left transition-all hover:border-accent/50 hover:bg-accent/5 disabled:opacity-50"
               >
-                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-haze bg-paper/5 text-paper-muted">
+                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-card border border-rule bg-primary/5 text-secondary">
                   <FileText size={20} />
                 </div>
                 <div className="min-w-0">
-                  <span className="block text-ui font-medium text-paper">粘贴或编辑文本</span>
-                  <span className="mt-0.5 block text-meta text-paper-faint">
+                  <span className="block text-ui font-normal text-primary">粘贴或编辑文本</span>
+                  <span className="mt-0.5 block text-meta text-secondary">
                     在编辑器中新建骨架，或粘贴完整 OPML 再解析
                   </span>
                 </div>
@@ -1300,19 +1292,18 @@ export function CustomSourcesScreen({
           onClick={() => setShowOpmlTextEditor(false)}
         >
           <div
-            className="flex max-h-[min(88vh,720px)] w-full max-w-lg flex-col rounded-3xl border border-haze bg-ink p-5 shadow-2xl sm:p-6"
+            className="flex max-h-[min(88vh,720px)] w-full max-w-lg flex-col rounded-dialog border border-rule bg-canvas p-5 shadow-2xl sm:p-6"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="flex items-center justify-between border-b border-haze pb-4">
+            <div className="flex items-center justify-between border-b border-rule pb-4">
               <div>
-                <h2 className="font-display text-heading font-medium text-paper">编辑 OPML</h2>
-                <p className="mt-0.5 font-body text-meta text-paper-faint">
+                <h2 className="font-display text-heading font-normal text-primary">编辑 OPML</h2>
+                <p className="mt-0.5 font-body text-meta text-secondary">
                   粘贴导出内容，或改下方骨架后解析
                 </p>
               </div>
-              <SettingsButton
-                variant="quiet"
-                iconOnly
+              <Button
+                variant="icon"
                 icon={<X size={16} />}
                 aria-label="关闭"
                 onClick={() => setShowOpmlTextEditor(false)}
@@ -1325,32 +1316,32 @@ export function CustomSourcesScreen({
                 value={opmlDraftText}
                 onChange={(e) => setOpmlDraftText(e.target.value)}
                 spellCheck={false}
-                className="h-[min(48vh,420px)] w-full resize-y rounded-2xl border border-haze bg-ink-raised/50 p-3 font-mono text-meta leading-relaxed text-paper placeholder:text-paper-faint focus:border-cinnabar/50 focus:outline-none"
+                className="h-[min(48vh,420px)] w-full resize-y rounded-card border border-rule bg-raised/50 p-3 font-mono text-meta leading-relaxed text-primary placeholder:text-secondary focus:border-accent/50 focus:outline-none"
                 placeholder="在此粘贴或编写 OPML…"
               />
             </label>
 
             {opmlError && (
-              <div className="mt-3 flex items-start gap-2 rounded-xl border border-cinnabar/30 bg-cinnabar/10 p-3 text-meta text-cinnabar-soft">
+              <div className="mt-3 flex items-start gap-2 rounded-card border border-danger/30 bg-danger/10 p-3 text-meta text-danger">
                 <AlertCircle size={15} className="mt-0.5 shrink-0" />
                 <span>{opmlError}</span>
               </div>
             )}
 
-            <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-haze pt-4">
-              <SettingsButton size="sm" onClick={() => setOpmlDraftText(OPML_STARTER_TEMPLATE)}>
+            <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-rule pt-4">
+              <Button onClick={() => setOpmlDraftText(OPML_STARTER_TEMPLATE)}>
                 重置为骨架
-              </SettingsButton>
+              </Button>
               <div className="flex items-center gap-2">
-                <SettingsButton onClick={() => setShowOpmlTextEditor(false)}>取消</SettingsButton>
-                <SettingsButton
+                <Button onClick={() => setShowOpmlTextEditor(false)}>取消</Button>
+                <Button
                   variant="primary"
                   disabled={importing || !opmlDraftText.trim()}
                   onClick={() => void parseOpmlText(opmlDraftText)}
                   icon={importing ? <Loader2 size={14} className="animate-spin" /> : <Check size={14} />}
                 >
                   解析并预览
-                </SettingsButton>
+                </Button>
               </div>
             </div>
           </div>
@@ -1364,32 +1355,32 @@ export function CustomSourcesScreen({
           onClick={() => setOpmlResult(null)}
         >
           <div
-            className="w-full max-w-lg rounded-3xl border border-haze bg-ink p-6 shadow-2xl"
+            className="w-full max-w-lg rounded-dialog border border-rule bg-canvas p-6 shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="flex items-center justify-between border-b border-haze pb-4">
+            <div className="flex items-center justify-between border-b border-rule pb-4">
               <div>
-                <h2 className="font-display text-heading font-medium text-paper">导入 OPML 订阅</h2>
-                <p className="mt-0.5 font-mono text-meta text-paper-faint">
+                <h2 className="font-display text-heading font-normal text-primary">导入 OPML 订阅</h2>
+                <p className="mt-0.5 font-mono text-meta text-secondary">
                   {opmlResult.title}
                 </p>
               </div>
-              <SettingsButton size="sm" onClick={() => setOpmlResult(null)}>
+              <Button onClick={() => setOpmlResult(null)}>
                 取消
-              </SettingsButton>
+              </Button>
             </div>
 
             <div className="space-y-4 py-4">
-              <div className="flex items-center justify-between rounded-2xl border border-haze bg-ink-raised p-4">
+              <div className="flex items-center justify-between rounded-card border border-rule bg-raised p-4">
                 <div className="flex items-center gap-3">
-                  <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-cinnabar/15 text-cinnabar-soft">
+                  <div className="flex h-10 w-10 items-center justify-center rounded-card bg-accent/15 text-accent-strong">
                     <Rss size={20} />
                   </div>
                   <div>
-                    <span className="block text-body font-medium text-paper">
+                    <span className="block text-body font-normal text-primary">
                       发现 {opmlResult.sources.length} 个订阅源
                     </span>
-                    <span className="block font-mono text-meta text-paper-faint">
+                    <span className="block font-mono text-meta text-secondary">
                       {opmlResult.categories.length > 0
                         ? `包含 ${opmlResult.categories.length} 个分类文件夹`
                         : '未包含文件夹层级'}
@@ -1399,18 +1390,18 @@ export function CustomSourcesScreen({
               </div>
 
               {opmlResult.categories.length > 0 && (
-                <label className="flex items-start gap-3 rounded-2xl border border-haze/80 bg-ink-raised/40 p-4 cursor-pointer">
+                <label className="flex items-start gap-3 rounded-card border border-rule/80 bg-raised/40 p-4 cursor-pointer">
                   <input
                     type="checkbox"
                     checked={importCategoriesOption}
                     onChange={(e) => setImportCategoriesOption(e.target.checked)}
-                    className="mt-0.5 rounded border-haze text-cinnabar focus:ring-0"
+                    className="mt-0.5 rounded border-rule text-accent focus:ring-0"
                   />
                   <div>
-                    <span className="block text-meta font-medium text-paper">
+                    <span className="block text-meta font-normal text-primary">
                       同时导入并创建分类 ({opmlResult.categories.length} 个)
                     </span>
-                    <span className="mt-0.5 block text-meta text-paper-faint">
+                    <span className="mt-0.5 block text-meta text-secondary">
                       包含：{opmlResult.categories.map((c) => c.label).join('、')}
                     </span>
                   </div>
@@ -1418,38 +1409,38 @@ export function CustomSourcesScreen({
               )}
 
               {/* 源列表预览 */}
-              <div className="max-h-48 overflow-y-auto rounded-2xl border border-haze/60 bg-ink-raised/20 p-2 divide-y divide-haze/40">
+              <div className="max-h-48 overflow-y-auto rounded-card border border-rule/60 bg-raised/20 p-2 divide-y divide-rule/40">
                 {opmlResult.sources.slice(0, 50).map((s) => (
                   <div key={s.id} className="py-1.5 px-2 flex items-center justify-between text-meta">
-                    <span className="truncate text-paper">{s.name}</span>
-                    <span className="ml-2 font-mono text-label text-paper-faint shrink-0">
+                    <span className="truncate text-primary">{s.name}</span>
+                    <span className="ml-2 font-mono text-label text-secondary shrink-0">
                       {s.url.slice(0, 25)}...
                     </span>
                   </div>
                 ))}
                 {opmlResult.sources.length > 50 && (
-                  <div className="py-2 text-center font-mono text-meta text-paper-faint">
+                  <div className="py-2 text-center font-mono text-meta text-secondary">
                     ... 及其余 {opmlResult.sources.length - 50} 个源
                   </div>
                 )}
               </div>
 
               {opmlResult.sources.length > OPML_IMPORT_SOFT_LIMIT && (
-                <p className="rounded-2xl border border-cinnabar/30 bg-cinnabar/10 px-3.5 py-3 text-meta leading-relaxed text-cinnabar-soft">
+                <p className="rounded-card border border-danger/30 bg-danger/10 px-3.5 py-3 text-meta leading-relaxed text-danger">
                   本次超过 {OPML_IMPORT_SOFT_LIMIT} 个源，导入后刷新可能较慢、更耗电。可分批导入或拆分分类。
                 </p>
               )}
             </div>
 
-            <div className="flex items-center justify-end gap-3 pt-4 border-t border-haze">
-              <SettingsButton onClick={() => setOpmlResult(null)}>取消</SettingsButton>
-              <SettingsButton
+            <div className="flex items-center justify-end gap-3 pt-4 border-t border-rule">
+              <Button onClick={() => setOpmlResult(null)}>取消</Button>
+              <Button
                 variant="primary"
                 onClick={handleConfirmOpmlImport}
                 icon={<ArrowDownToLine size={14} />}
               >
                 导入全部 ({opmlResult.sources.length})
-              </SettingsButton>
+              </Button>
             </div>
           </div>
         </div>
@@ -1462,63 +1453,63 @@ export function CustomSourcesScreen({
           onClick={() => setShowExportModal(false)}
         >
           <div
-            className="w-full max-w-md rounded-3xl border border-haze bg-ink p-6 shadow-2xl"
+            className="w-full max-w-md rounded-dialog border border-rule bg-canvas p-6 shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="flex items-center justify-between border-b border-haze pb-4">
-              <h2 className="font-display text-heading font-medium text-paper">导出 OPML 订阅</h2>
-              <SettingsButton size="sm" onClick={() => setShowExportModal(false)}>
+            <div className="flex items-center justify-between border-b border-rule pb-4">
+              <h2 className="font-display text-heading font-normal text-primary">导出 OPML 订阅</h2>
+              <Button onClick={() => setShowExportModal(false)}>
                 取消
-              </SettingsButton>
+              </Button>
             </div>
 
             <div className="space-y-3 py-5">
-              <label className="flex items-center gap-3 rounded-2xl border border-haze bg-ink-raised p-4 cursor-pointer">
+              <label className="flex items-center gap-3 rounded-card border border-rule bg-raised p-4 cursor-pointer">
                 <input
                   type="radio"
                   name="exportScope"
                   checked={!exportIncludeBuiltin}
                   onChange={() => setExportIncludeBuiltin(false)}
-                  className="text-cinnabar focus:ring-0"
+                  className="text-accent focus:ring-0"
                 />
                 <div>
-                  <span className="block text-ui font-medium text-paper">
+                  <span className="block text-ui font-normal text-primary">
                     仅导出自建订阅源 ({customSources.length} 个)
                   </span>
-                  <span className="mt-0.5 block text-meta text-paper-faint">
+                  <span className="mt-0.5 block text-meta text-secondary">
                     轻量备份与换机同步
                   </span>
                 </div>
               </label>
 
-              <label className="flex items-center gap-3 rounded-2xl border border-haze bg-ink-raised p-4 cursor-pointer">
+              <label className="flex items-center gap-3 rounded-card border border-rule bg-raised p-4 cursor-pointer">
                 <input
                   type="radio"
                   name="exportScope"
                   checked={exportIncludeBuiltin}
                   onChange={() => setExportIncludeBuiltin(true)}
-                  className="text-cinnabar focus:ring-0"
+                  className="text-accent focus:ring-0"
                 />
                 <div>
-                  <span className="block text-ui font-medium text-paper">
+                  <span className="block text-ui font-normal text-primary">
                     导出全部已订阅频道与分类
                   </span>
-                  <span className="mt-0.5 block text-meta text-paper-faint">
+                  <span className="mt-0.5 block text-meta text-secondary">
                     含内置与自建，按分类树组织
                   </span>
                 </div>
               </label>
             </div>
 
-            <div className="flex items-center justify-end gap-3 pt-4 border-t border-haze">
-              <SettingsButton onClick={() => setShowExportModal(false)}>取消</SettingsButton>
-              <SettingsButton
+            <div className="flex items-center justify-end gap-3 pt-4 border-t border-rule">
+              <Button onClick={() => setShowExportModal(false)}>取消</Button>
+              <Button
                 variant="primary"
                 onClick={handleExportOpml}
                 icon={<Download size={14} />}
               >
                 下载 OPML 文件
-              </SettingsButton>
+              </Button>
             </div>
           </div>
         </div>

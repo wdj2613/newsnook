@@ -33,7 +33,6 @@ assert.equal(hardwareBackLayerCount(), 0)
 assert.equal(dismissTopHardwareBackLayer(), false)
 
 const appSource = readFileSync(new URL('../src/App.tsx', import.meta.url), 'utf8')
-const presetSource = readFileSync(new URL('../src/components/PresetSwitcher.tsx', import.meta.url), 'utf8')
 const dialogSource = readFileSync(new URL('../src/components/ConfirmDialog.tsx', import.meta.url), 'utf8')
 const contextMenuSource = readFileSync(new URL('../src/components/ContextActionMenu.tsx', import.meta.url), 'utf8')
 const updateDialogSource = readFileSync(new URL('../src/features/appUpdate/UpdateDialog.tsx', import.meta.url), 'utf8')
@@ -45,7 +44,6 @@ assert.match(
   'minimizeApp must be the final fallback after transient overlays and routes',
 )
 assert.doesNotMatch(appSource, /CapacitorApp\.exitApp\(\)/, 'Back must never call Activity.finish via Capacitor exitApp')
-assert.match(presetSource, /useHardwareBackLayer\(open/, 'PresetSwitcher sheet must consume Android back')
 assert.match(dialogSource, /useHardwareBackLayer\(open/, 'shared dialogs must consume Android back')
 assert.match(contextMenuSource, /useHardwareBackLayer\(open/, 'context menus must consume Android back')
 assert.match(updateDialogSource, /useHardwareBackLayer\(open && Boolean\(release\)/, 'update dialog must consume Android back')

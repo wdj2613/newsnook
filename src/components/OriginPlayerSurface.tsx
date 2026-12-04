@@ -19,7 +19,7 @@ import { useHasGlobalVideoSurface, VideoSessionManagerContext } from '../feature
 
 type Mode = 'origin' | 'custom'
 
-/** Match Tailwind `rounded-xl` used by Reader cover / related cards. */
+/** Match Tailwind `rounded-card` used by Reader cover / related cards. */
 const SLOT_CORNER_RADIUS_PX = 12
 const AUTOMATIC_DISCOVERY_BUDGET_MS = 8_000
 
@@ -431,16 +431,16 @@ export function OriginPlayerSurface({
 
   return (
     <div className={embedded ? 'w-full' : 'mt-5 page-x lg:px-8'}>
-      <div className="overflow-hidden rounded-xl border border-haze bg-ink-raised/80">
+      <div className="overflow-hidden rounded-card border border-rule bg-raised/80">
         <div
           ref={slotRef}
           className={`relative w-full bg-[var(--media-letterbox)] ${mode === 'origin' && !assistMode ? 'reader-video-aspect' : ''}`}
           style={mode === 'origin' && assistMode ? { height: '58vh', maxHeight: 540, minHeight: 280 } : undefined}
         >
-          {mode === 'origin' && globalVideoSurface && <div className="reader-video-aspect flex items-center justify-center px-6 text-center text-meta text-paper-muted">关闭悬浮后可使用原站播放器</div>}
+          {mode === 'origin' && globalVideoSurface && <div className="reader-video-aspect flex items-center justify-center px-6 text-center text-meta text-secondary">关闭悬浮后可使用原站播放器</div>}
           {mode === 'origin' && !globalVideoSurface && !assistMode && !sessionError && (
-            <div className="reader-video-aspect flex flex-col items-center justify-center gap-2 px-6 text-center text-paper-muted" aria-live="polite">
-              <span className={`size-2 rounded-full bg-cinnabar-soft ${automaticFinished ? '' : 'animate-pulse'}`} />
+            <div className="reader-video-aspect flex flex-col items-center justify-center gap-2 px-6 text-center text-secondary" aria-live="polite">
+              <span className={`size-2 rounded-full bg-accent-strong ${automaticFinished ? '' : 'animate-pulse'}`} />
               <span className="text-ui">{automaticFinished ? '暂未识别到播放地址' : '正在自动识别视频资源'}</span>
               <span className="text-meta">{automaticFinished ? '可直接手动播放，系统会继续识别' : '也可立即进入原站辅助识别，无需等待'}</span>
             </div>
@@ -467,16 +467,16 @@ export function OriginPlayerSurface({
           <div className="flex items-center gap-2 px-2.5 py-2.5">
             {sessionError ? (
               <>
-                <p className="min-w-0 flex-1 text-meta leading-snug text-paper-muted" role="alert">
+                <p className="min-w-0 flex-1 text-meta leading-snug text-secondary" role="alert">
                   {sessionError}
                 </p>
                 <button type="button" onClick={() => setRetryGeneration(value => value + 1)}
-                  className="shrink-0 rounded-lg border border-haze px-3 py-2 text-meta text-paper">重新识别</button>
+                  className="shrink-0 rounded-control border border-rule px-3 py-2 text-meta text-primary">重新识别</button>
                 {openOriginal && (
                   <button
                     type="button"
                     onClick={openOriginal}
-                    className="shrink-0 rounded-lg border border-haze bg-ink px-3 py-1.5 font-body text-meta text-paper-muted hover:text-paper active:scale-95 transition-all"
+                    className="shrink-0 rounded-control border border-rule bg-canvas px-3 py-1.5 font-body text-meta text-secondary hover:text-primary active:scale-95 transition-all"
                   >
                     打开原文
                   </button>
@@ -484,9 +484,9 @@ export function OriginPlayerSurface({
               </>
             ) : (
               <>
-                <span className="inline-flex min-w-0 flex-1 items-center gap-1.5 font-mono text-meta tracking-[0.04em] text-paper-muted">
+                <span className="inline-flex min-w-0 flex-1 items-center gap-1.5 font-mono text-meta tracking-[0.04em] text-secondary">
                   {candidate ? null : (
-                    <span className="size-1.5 shrink-0 rounded-full bg-cinnabar-soft animate-pulse" />
+                    <span className="size-1.5 shrink-0 rounded-full bg-accent-strong animate-pulse" />
                   )}
                   <span className="truncate">{assistMode ? '手动辅助识别中' : candidate ? '已发现视频资源' : automaticFinished ? '可手动播放后继续识别' : '正在自动识别视频'}</span>
                 </span>
@@ -495,7 +495,7 @@ export function OriginPlayerSurface({
                     <button
                       type="button"
                       onClick={() => void openCustom()}
-                      className="shrink-0 rounded-lg bg-cinnabar px-3 py-1.5 font-body text-meta font-medium text-white hover:bg-cinnabar-soft active:scale-95 transition-all"
+                      className="shrink-0 rounded-control bg-accent px-3 py-1.5 font-body text-meta font-normal text-white hover:bg-accent-strong active:scale-95 transition-all"
                     >
                       切换播放器
                     </button>
@@ -504,7 +504,7 @@ export function OriginPlayerSurface({
                       onClick={() => void openCustom()}
                       aria-label="关闭原站并切换播放器"
                       title="关闭原站并切换播放器"
-                      className="shrink-0 rounded-lg p-1.5 text-paper-muted hover:bg-ink hover:text-paper active:scale-95 transition-all"
+                      className="shrink-0 rounded-control p-1.5 text-secondary hover:bg-canvas hover:text-primary active:scale-95 transition-all"
                     >
                       <X size={15} strokeWidth={2} />
                     </button>
@@ -518,7 +518,7 @@ export function OriginPlayerSurface({
                       setAssistMode(false)
                       void setNativeLiveSessionInteractive(false, sessionIdRef.current)
                     }}
-                    className="shrink-0 rounded-lg border border-haze px-3 py-2 text-meta text-paper-muted hover:text-paper"
+                    className="shrink-0 rounded-control border border-rule px-3 py-2 text-meta text-secondary hover:text-primary"
                   >隐藏原站</button>
                 ) : (
                   <button
@@ -533,7 +533,7 @@ export function OriginPlayerSurface({
                       setAssistMode(true)
                       if (sessionIdRef.current) void setNativeLiveSessionInteractive(true, sessionIdRef.current)
                     }}
-                    className="shrink-0 rounded-lg border border-haze px-3 py-2 text-meta text-paper hover:bg-haze disabled:opacity-40"
+                    className="shrink-0 rounded-control border border-rule px-3 py-2 text-meta text-primary hover:bg-rule disabled:opacity-40"
                   >手动辅助识别</button>
                 )}
               </>
@@ -546,7 +546,7 @@ export function OriginPlayerSurface({
         <button
           type="button"
           onClick={backToOrigin}
-          className="mt-2 px-0.5 text-meta text-paper-muted underline-offset-2 hover:underline"
+          className="mt-2 px-0.5 text-meta text-secondary underline-offset-2 hover:underline"
         >
           返回原站播放器
         </button>

@@ -240,13 +240,13 @@ export function WikiSearchBrowserSheet({
                     {brandIcon || <Globe size={13} className="opacity-60" />}
                   </span>
                   <span>{provider.name}</span>
-                  {active && <span className="w-1.5 h-1.5 rounded-full bg-cinnabar shrink-0" />}
+                  {active && <span className="w-1.5 h-1.5 rounded-full bg-accent shrink-0" />}
                 </button>
               )
             })}
           </div>
 
-          <div className="flex items-center gap-0.5 shrink-0 pl-1 border-l border-haze/40">
+          <div className="flex items-center gap-0.5 shrink-0 pl-1 border-l border-rule/40">
             <button
               type="button"
               aria-label="后退"
@@ -272,7 +272,7 @@ export function WikiSearchBrowserSheet({
               className="wiki-nav-btn"
             >
               {session.state.loading ? (
-                <Square size={13} className="text-cinnabar" />
+                <Square size={13} className="text-accent" />
               ) : (
                 <RefreshCw size={14} />
               )}
@@ -288,10 +288,10 @@ export function WikiSearchBrowserSheet({
             aria-valuemin={0}
             aria-valuemax={100}
             aria-valuenow={session.state.progress ?? 0}
-            className="pointer-events-none absolute inset-x-0 bottom-0 h-0.5 overflow-hidden bg-haze/30"
+            className="pointer-events-none absolute inset-x-0 bottom-0 h-0.5 overflow-hidden bg-rule/30"
           >
             <div
-              className="h-full bg-gradient-to-r from-cinnabar via-cinnabar-soft to-cinnabar transition-[width] duration-150"
+              className="h-full bg-gradient-to-r from-accent via-accent-strong to-accent transition-[width] duration-150"
               style={{ width: `${Math.max(6, session.state.progress ?? 6)}%` }}
             />
           </div>
@@ -299,38 +299,38 @@ export function WikiSearchBrowserSheet({
       </header>
 
       {/* Content Area */}
-      <div className="relative min-h-0 flex-1 overflow-hidden bg-ink">
+      <div className="relative min-h-0 flex-1 overflow-hidden bg-canvas">
         {!isAndroid ? (
-          <div className="flex h-full w-full flex-col items-center justify-center p-6 text-center text-paper">
-            <div className="mb-3 rounded-full bg-haze/25 p-3 text-cinnabar-soft">
+          <div className="flex h-full w-full flex-col items-center justify-center p-6 text-center text-primary">
+            <div className="mb-3 rounded-full bg-rule/25 p-3 text-accent-strong">
               <Search size={26} />
             </div>
             <h3 className="mb-1 text-body font-semibold">Web 开发预览</h3>
-            <p className="mb-4 max-w-xs text-meta text-paper-muted">
-              当前引擎：<strong className="text-paper">{currentProvider.name}</strong>。在 Android 设备中将以原生 WebView 呈现。
+            <p className="mb-4 max-w-xs text-meta text-secondary">
+              当前引擎：<strong className="text-primary">{currentProvider.name}</strong>。在 Android 设备中将以原生 WebView 呈现。
             </p>
             <a
               href={currentSearchUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 rounded-xl bg-cinnabar px-4 py-2 text-meta font-medium text-white shadow-sm transition hover:opacity-90 active:scale-95"
+              className="inline-flex items-center gap-1.5 rounded-card bg-accent px-4 py-2 text-meta font-normal text-white shadow-sm transition hover:opacity-90 active:scale-95"
             >
               <span>在外部浏览器打开搜索</span>
               <ExternalLink size={14} />
             </a>
           </div>
         ) : (
-          <div ref={viewport} data-browser-viewport className="h-full w-full overflow-hidden bg-ink" />
+          <div ref={viewport} data-browser-viewport className="h-full w-full overflow-hidden bg-canvas" />
         )}
 
         {searchError && isAndroid && (
-          <div className="absolute inset-0 flex flex-col items-center justify-center p-6 text-center bg-ink">
-            <p className="mb-3 text-ui text-paper-muted">{searchError}</p>
+          <div className="absolute inset-0 flex flex-col items-center justify-center p-6 text-center bg-canvas">
+            <p className="mb-3 text-ui text-secondary">{searchError}</p>
             {searchError.includes('不支持隔离搜索') && onOpenInFullBrowser ? (
               <button
                 type="button"
                 onClick={() => { void handleOpenFullBrowser() }}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-haze px-3 py-1.5 text-ui"
+                className="inline-flex items-center gap-1.5 rounded-control border border-rule px-3 py-1.5 text-ui"
               >
                 <ExternalLink size={14} />
                 <span>在完整浏览器中打开</span>
@@ -339,7 +339,7 @@ export function WikiSearchBrowserSheet({
               <button
                 type="button"
                 onClick={() => void session.command('reload')}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-haze px-3 py-1.5 text-ui"
+                className="inline-flex items-center gap-1.5 rounded-control border border-rule px-3 py-1.5 text-ui"
               >
                 <RefreshCw size={14} />
                 <span>重新加载</span>

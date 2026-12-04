@@ -16,100 +16,107 @@ const { MeScreen } = await import('../src/screens/MeScreen')
 
 const noop = () => {}
 const html = renderToStaticMarkup(createElement(MeScreen, {
-  favoriteCount: 0,
+  favoriteCount: 3,
   later: [],
   historyCount: 17,
-  readCount: 21,
-  customSourcesSummary: '1 个自建订阅 · OPML 导入导出',
+  customSourcesSummary: '1 个自建订阅源',
   categoriesSummary: '6 个启用分类',
-  presetsSummary: '科技数码',
-  typographySummary: '黑体 · 字号标准',
-  appearanceSummary: '墨问 · 昼读',
-  translationSummary: 'DeepLX',
-  readAloudSummary: '系统语音',
-  aiSummary: '服务商与功能模型',
-  proxySummary: '直连',
-  storageSummary: '预存与缓存',
-  accountSummary: '未登录',
+  watchSummary: '2 个信源 · 5 篇未读',
+  appearanceSummary: '标准字号 · 绿色 · 跟随系统·浅色 · 经典列表',
+  translationSummary: 'DeepLX · 双语对照',
+  readAloudSummary: '系统语音 · 1.00× · 单段',
+  aiSummary: '2 个提供商 · 翻译 gpt-4o-mini · 速读 未选模型',
+  proxySummary: '直连关闭',
+  storageSummary: '0 篇预存 · 0 篇阅读缓存 · 占用 0 KB',
+  hasUpdate: false,
+  availableVersion: undefined,
   onOpenFavorites: noop,
   onOpenLater: noop,
   onOpenHistory: noop,
   onOpenLocalSearch: noop,
-  onOpenCustomSources: noop,
-  onOpenFeedStore: noop,
-  onOpenCategories: noop,
-  onOpenPresets: noop,
   onOpenSourceWatch: noop,
-  onOpenTypographySettings: noop,
-  onOpenAppearanceSettings: noop,
-  onOpenTranslationSettings: noop,
-  onOpenWikiSettings: noop,
-  onOpenReadAloudSettings: noop,
-  onOpenAiSettings: noop,
-  onOpenProxySettings: noop,
-  onOpenStorageSettings: noop,
-  onOpenAccountSync: noop,
+  onOpenCustomSources: noop,
+  onOpenCategories: noop,
+  onOpenReadingAppearance: noop,
+  onOpenTranslationWiki: noop,
+  onOpenReadAloud: noop,
+  onOpenAi: noop,
+  onOpenProxy: noop,
+  onOpenDataSync: noop,
   onOpenAbout: noop,
 }))
 const { document } = parseHTML(html)
 const root = document.querySelector('.paper-settings-root')
 assert.ok(root, '实际设置页必须使用隔离样式根')
-assert.equal(document.querySelectorAll('.paper-settings-group').length, 4)
-assert.equal(document.querySelectorAll('button').length, 17, '保留全部十七个真实业务入口')
-assert.equal(document.querySelectorAll('.paper-settings-item').length, 15)
-for (const label of ['收藏', '稍后读', '阅读历史', '本地搜索', 'RSS 订阅源', '分组管理', '关注动态', '阅读字体', '外观', '翻译', '划词百科', '朗读', 'AI', '网络与代理', '离线存储与备份', 'WebDAV 同步', '关于有所闻']) {
-  assert.ok([...document.querySelectorAll('button')].some((button) => button.textContent?.includes(label)),
-    `入口不可丢失：${label}`)
-}
-assert.match(html, /阅读历史.*17 篇/)
-// 标题栏收敛后「我的」只剩一个大字标题「设置」：品牌行、「已读 N 篇」统计行
-// 与 RSS 行的解释性副标题都已按产品决策移除，这里改为断言它们确实不在页面上，
-// 而不是删掉断言。readCount 仍在 Props 上（保留入参，避免调用方连锁改动）。
-assert.equal(document.querySelectorAll('.paper-settings-reading-count').length, 0,
-  '「已读 N 篇」统计行已移除，不得再渲染 .paper-settings-reading-count')
-assert.equal(document.querySelectorAll('.paper-settings-brand').length, 0,
-  '「我的」页品牌行已移除')
-assert.equal(document.querySelectorAll('.paper-settings-brand-dot').length, 0,
-  '品牌圆点随品牌行一并移除')
-assert.doesNotMatch(html, /已读 21 篇/, '不再展示已读统计')
-assert.doesNotMatch(html, /更大的世界，更好的判断/, '不再出现标语')
-assert.doesNotMatch(html, /手动添加 · RSS \/ Atom · OPML 导入导出/,
-  'RSS 行不再带解释性副标题')
-// 标题栏只有一个大字：全页 h1 恰好一个，文本就是「设置」。
+
+// 标题栏：一个大字标题「我的」+ 右上搜索（唯一动作）。
 const headings = [...document.querySelectorAll('h1')]
 assert.equal(headings.length, 1, '「我的」页只有一个 h1')
-assert.equal(headings[0].textContent, '设置', '大字标题只有「设置」')
+assert.equal(headings[0].textContent, '我的', '标题与底栏一致，叫「我的」')
 assert.match(headings[0].className, /titlebar-title/, '标题必须复用共享 .titlebar-title 字级')
-// 标题栏行内不出现第二个右侧元素（「我的」是根页面，没有提交动作与三点菜单）。
-const titleRow = headings[0].closest('.titlebar-row, header')
-assert.ok(titleRow, '标题必须位于标题栏容器内')
-assert.equal(titleRow!.querySelectorAll('button').length, 0,
-  '「我的」根页面标题栏不含动作按钮（返回按钮仅在从阅读中区进入时出现）')
-assert.match(html, /1 个自建订阅/)
+const header = headings[0].closest('header')
+assert.ok(header, '标题必须位于标题栏容器内')
+const headerButtons = [...header!.querySelectorAll('button')]
+assert.equal(headerButtons.length, 1, '「我的」标题栏只保留搜索一个动作按钮')
+assert.equal(headerButtons[0].getAttribute('aria-label'), '本地搜索', '右上角是本地搜索')
+assert.equal(headerButtons[0].querySelectorAll('button').length, 0, '按钮不能嵌套')
+
+// 3 个快捷入口
+const shortcuts = [...document.querySelectorAll('.me-shortcut')]
+assert.equal(shortcuts.length, 3, '快捷区固定为收藏 / 稍后读 / 历史三格')
+assert.deepEqual(shortcuts.map((node) => node.textContent?.replace(/\s+/g, '')), [
+  '收藏3篇', '稍后读暂无内容', '历史17篇',
+])
+
+// 10 行设置入口，顺序固定
+const rows = [...document.querySelectorAll('.ui-row')]
+assert.equal(rows.length, 10, '「我的」必须恰好 10 个设置行')
+assert.deepEqual(rows.map((row) => row.querySelector('.ui-row-title')?.textContent), [
+  '订阅源', '分组管理', '关注动态', '阅读与外观',
+  '翻译与百科', '朗读', 'AI 服务', '网络与代理', '数据与同步', '关于',
+])
+
+// 状态小字全部在行右侧，不再有标题栏 meta 或分组标题/页脚。
+assert.equal(document.querySelectorAll('.titlebar-meta').length, 0, '「我的」标题栏不再挂小字')
+assert.equal(document.querySelectorAll('.paper-settings-group-title').length, 0, '分组标题已删除')
+assert.equal(document.querySelectorAll('.paper-settings-footer').length, 0, '页脚已删除')
+assert.equal(document.querySelectorAll('.paper-settings-group').length, 0, '不再使用旧分组容器')
+const values = rows.map((row) => row.querySelector('.ui-row-value')?.textContent)
+for (const [index, expected] of [
+  [0, '1 个自建订阅源'],
+  [1, '6 个启用分类'],
+  [2, '2 个信源 · 5 篇未读'],
+  [3, '标准字号 · 绿色 · 跟随系统·浅色 · 经典列表'],
+  [5, '系统语音 · 1.00× · 单段'],
+  [7, '直连关闭'],
+] as const) {
+  assert.equal(values[index], expected, `第 ${index + 1} 行右侧状态小字不符`)
+}
+
+// 新手引导锚点保留。
 for (const key of ['me-reading', 'me-custom-sources', 'me-translation', 'me-about']) {
   assert.ok(document.querySelector(`[data-tour="${key}"]`), `新手引导锚点丢失：${key}`)
 }
 
-const handlers = [
+// 入口必须连接真实回调。
+for (const handler of [
   'onOpenFavorites', 'onOpenLater', 'onOpenHistory', 'onOpenLocalSearch',
-  'onOpenCustomSources', 'onOpenCategories',
-  'onOpenTypographySettings', 'onOpenAppearanceSettings',
-  'onOpenTranslationSettings', 'onOpenWikiSettings', 'onOpenReadAloudSettings', 'onOpenAiSettings',
-  'onOpenProxySettings', 'onOpenStorageSettings', 'onOpenAccountSync', 'onOpenAbout',
-]
-for (const handler of handlers) {
-  assert.match(source, new RegExp('onClick=\\{' + handler + '\\}'), `入口必须连接真实回调：${handler}`)
+  'onOpenCustomSources', 'onOpenCategories', 'onOpenSourceWatch', 'onOpenReadingAppearance',
+  'onOpenTranslationWiki', 'onOpenReadAloud', 'onOpenAi', 'onOpenProxy', 'onOpenDataSync',
+  'onOpenAbout',
+]) {
+  assert.match(source, new RegExp('(?:onClick=\\{|onClick=\\{)' + handler), `入口必须连接真实回调：${handler}`)
 }
-assert.match(styles, /\.paper-settings-item \+ \.paper-settings-item::before/)
-assert.match(styles, /inset:\s*0 12px auto 52px/)
-// 设置页不再为「墨问」方案写死一套宣纸色：底色统一来自语义层 --surface-*，
-// 这样「我的」与状态栏、其它设置页、阅读历史才是同一块画布。
+
+// 样式：复用语义层，快捷格有独立样式，不再为方案写死纸色。
 assert.doesNotMatch(styles, /html\[data-theme='(light|dark)'\]\[data-scheme='ink'\] \.paper-settings-root/)
 assert.match(styles, /--paper-bg:\s*var\(--surface-canvas\)/)
+assert.match(styles, /\.paper-settings-scroller\s*\{[^}]*min-height:\s*0;[^}]*overflow-y:\s*auto;[^}]*overscroll-behavior:\s*contain/s, '「我的」页主区必须可滚动到末行')
+assert.match(styles, /\.paper-settings-scroller\s*\{[^}]*flex:\s*1/s, '滚动区必须占满剩余高度')
 assert.match(styles, /--paper-surface:\s*var\(--surface-raised\)/)
 assert.match(styles, /--paper-text:\s*var\(--text-primary\)/)
 assert.doesNotMatch(styles, /\.paper-settings-shell\s+button\s*\{[^}]*min-height\s*:/s)
-
 assert.doesNotMatch(styles, /color-mix\(/, '避免旧版 WebView 构建错误转换含变量的 color-mix')
-assert.match(styles, /\.paper-settings-shortcut-icon\s*\{[^}]*background:\s*var\(--paper-accent-soft\)/s)
-console.log('settings paper UI: 15 routes, 4 groups, real counts, theme isolation and switch guards OK')
+assert.match(styles, /\.me-shortcut\s*\{[^}]*background:\s*var\(--surface-sunken\)/s)
+assert.match(styles, /\.me-shortcut-icon\s*\{[^}]*color:\s*var\(--accent\)/s)
+console.log('settings paper UI: 3 shortcuts, 10 rows, row-level status and one-screen IA OK')

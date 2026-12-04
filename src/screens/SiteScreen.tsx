@@ -188,11 +188,11 @@ export const SiteScreen = memo(function SiteScreen({
   if (!source) {
     return (
       <div className="flex h-full flex-col items-center justify-center p-8 text-center">
-        <div className="flex size-14 items-center justify-center rounded-2xl bg-paper/5 text-paper-muted">
+        <div className="flex size-14 items-center justify-center rounded-card bg-primary/5 text-secondary">
           <Layers3 size={28} strokeWidth={1.5} />
         </div>
-        <p className="mt-4 font-display text-heading font-semibold text-paper">暂无已识别的 CMS 站点</p>
-        <p className="mt-2 max-w-sm text-meta leading-relaxed text-paper-muted">
+        <p className="mt-4 font-display text-heading font-semibold text-primary">暂无已识别的 CMS 站点</p>
+        <p className="mt-2 max-w-sm text-meta leading-relaxed text-secondary">
           请在自定义订阅中添加支持的网站列表或栏目地址，系统将自动识别为独立站点空间。
         </p>
         <div className="mt-5 flex flex-wrap items-center justify-center gap-2.5">
@@ -200,7 +200,7 @@ export const SiteScreen = memo(function SiteScreen({
             <button
               type="button"
               onClick={onManageSites}
-              className="inline-flex items-center gap-1.5 rounded-full bg-cinnabar px-5 py-2.5 text-meta font-medium text-white shadow-xs transition-opacity hover:opacity-90 active:scale-95"
+              className="inline-flex items-center gap-1.5 rounded-full bg-accent px-5 py-2.5 text-meta font-normal text-white shadow-xs transition-opacity hover:opacity-90 active:scale-95"
             >
               <Plus size={14} />
               添加自定义源
@@ -210,9 +210,9 @@ export const SiteScreen = memo(function SiteScreen({
             type="button"
             onClick={() => setHelpOpen(true)}
             aria-label="查看 CMS 站点说明"
-            className="inline-flex items-center gap-1.5 rounded-full border border-haze/90 bg-ink-raised px-4 py-2.5 text-meta font-medium text-paper-muted transition-colors hover:border-cinnabar/50 hover:text-cinnabar active:scale-95"
+            className="inline-flex items-center gap-1.5 rounded-full border border-rule/90 bg-raised px-4 py-2.5 text-meta font-normal text-secondary transition-colors hover:border-accent/50 hover:text-primary active:scale-95"
           >
-            <CircleAlert size={14} strokeWidth={1.8} className="text-cinnabar" />
+            <CircleAlert size={14} strokeWidth={1.8} className="text-accent" />
             支持哪些站点？
           </button>
         </div>
@@ -226,9 +226,9 @@ export const SiteScreen = memo(function SiteScreen({
   }
 
   return (
-    <div ref={containerRef} className="editorial-site-screen relative h-full overflow-y-auto overscroll-contain bg-ink text-paper selection:bg-cinnabar/30">
+    <div ref={containerRef} className="editorial-site-screen relative h-full overflow-y-auto overscroll-contain bg-canvas text-primary selection:bg-accent/30">
       {/* 沉浸式紧凑顶部 Header（无巨大空白，极简优雅原生质感） */}
-      <header className="sticky top-0 z-20 border-b border-haze/40 bg-ink/95 backdrop-blur-xl transition-colors">
+      <header className="sticky top-0 z-20 border-b border-rule/40 bg-canvas/95 backdrop-blur-xl transition-colors">
         {/* 第一行：紧凑主导航栏 */}
         <div className="page-x flex items-center justify-between gap-2 py-1.5 sm:py-2">
           {/* 左侧：返回首页 */}
@@ -238,7 +238,7 @@ export const SiteScreen = memo(function SiteScreen({
                 type="button"
                 onClick={onBack}
                 aria-label="返回"
-                className="inline-flex size-8.5 items-center justify-center rounded-full text-paper-muted transition-colors hover:bg-paper/8 hover:text-paper active:scale-95"
+                className="inline-flex size-8.5 items-center justify-center rounded-full text-secondary transition-colors hover:bg-primary/8 hover:text-primary active:scale-95"
               >
                 <ArrowLeft size={18} strokeWidth={2} />
               </button>
@@ -252,14 +252,14 @@ export const SiteScreen = memo(function SiteScreen({
               onClick={() => setSiteSheetOpen(true)}
               aria-haspopup="dialog"
               aria-label={`当前站点：${brandName}，点击切换站点`}
-              className="group inline-flex max-w-[200px] sm:max-w-xs items-center gap-1.5 rounded-full px-2.5 py-1 text-center transition-colors hover:bg-paper/6 active:scale-95"
+              className="group inline-flex max-w-[200px] sm:max-w-xs items-center gap-1.5 rounded-full px-2.5 py-1 text-center transition-colors hover:bg-primary/6 active:scale-95"
             >
-              <span className="truncate font-display text-body font-semibold text-paper group-hover:text-cinnabar transition-colors">
+              <span className="truncate font-display text-body font-semibold text-primary group-hover:underline group-hover:underline-offset-2">
                 {brandName}
               </span>
               <ChevronDown
                 size={13}
-                className="shrink-0 text-paper-muted transition-transform group-hover:translate-y-0.5"
+                className="shrink-0 text-secondary transition-transform group-hover:translate-y-0.5"
               />
             </button>
           </div>
@@ -278,8 +278,8 @@ export const SiteScreen = memo(function SiteScreen({
                 aria-label="展开搜索"
                 className={`inline-flex size-8.5 items-center justify-center rounded-full transition-colors active:scale-95 ${
                   searchOpen || searchActive
-                    ? 'bg-cinnabar/15 text-cinnabar'
-                    : 'text-paper-muted hover:bg-paper/8 hover:text-paper'
+                    ? 'bg-accent/15 text-accent'
+                    : 'text-secondary hover:bg-primary/8 hover:text-primary'
                 }`}
               >
                 <Search size={16} strokeWidth={1.8} />
@@ -291,7 +291,7 @@ export const SiteScreen = memo(function SiteScreen({
               onClick={() => setViewMode((prev) => (prev === 'grid' ? 'list' : 'grid'))}
               aria-label={viewMode === 'grid' ? '切换为列表视图' : '切换为网格海报'}
               title={viewMode === 'grid' ? '切换为列表' : '切换为网格'}
-              className="inline-flex size-8.5 items-center justify-center rounded-full text-paper-muted transition-colors hover:bg-paper/8 hover:text-paper active:scale-95"
+              className="inline-flex size-8.5 items-center justify-center rounded-full text-secondary transition-colors hover:bg-primary/8 hover:text-primary active:scale-95"
             >
               {viewMode === 'grid' ? <List size={16} /> : <LayoutGrid size={16} />}
             </button>
@@ -301,7 +301,7 @@ export const SiteScreen = memo(function SiteScreen({
               onClick={handleRefresh}
               aria-label="刷新目录"
               disabled={state.loading || refreshing}
-              className="inline-flex size-8.5 items-center justify-center rounded-full text-paper-muted transition-colors hover:bg-paper/8 hover:text-paper disabled:opacity-40 active:scale-95"
+              className="inline-flex size-8.5 items-center justify-center rounded-full text-secondary transition-colors hover:bg-primary/8 hover:text-primary disabled:opacity-40 active:scale-95"
             >
               <RotateCw size={15} className={refreshing || state.loading ? 'animate-spin' : ''} />
             </button>
@@ -311,7 +311,7 @@ export const SiteScreen = memo(function SiteScreen({
               onClick={handleOpenOriginal}
               aria-label="在浏览器中打开"
               title="在浏览器中打开"
-              className="hidden size-8.5 items-center justify-center rounded-full text-paper-muted transition-colors hover:bg-paper/8 hover:text-paper sm:inline-flex active:scale-95"
+              className="hidden size-8.5 items-center justify-center rounded-full text-secondary transition-colors hover:bg-primary/8 hover:text-primary sm:inline-flex active:scale-95"
             >
               <ExternalLink size={15} />
             </button>
@@ -331,7 +331,7 @@ export const SiteScreen = memo(function SiteScreen({
               <div className="relative flex flex-1 items-center">
                 <Search
                   size={14}
-                  className="absolute left-3 text-paper-faint pointer-events-none"
+                  className="absolute left-3 text-secondary pointer-events-none"
                 />
                 <input
                   ref={searchInputRef}
@@ -339,14 +339,14 @@ export const SiteScreen = memo(function SiteScreen({
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
                   placeholder={`在 ${brandName} 中搜索...`}
-                  className="w-full rounded-xl border border-haze/80 bg-ink-raised py-1.5 pl-8.5 pr-8 text-meta text-paper placeholder:text-paper-faint outline-none transition-all focus:border-cinnabar/60"
+                  className="w-full rounded-card border border-rule/80 bg-raised py-1.5 pl-8.5 pr-8 text-meta text-primary placeholder:text-secondary outline-none transition-all focus:border-accent/60"
                 />
                 {query && (
                   <button
                     type="button"
                     onClick={() => setQuery('')}
                     aria-label="清除输入"
-                    className="absolute right-2.5 flex size-4.5 items-center justify-center rounded-full bg-paper/10 text-paper-muted hover:text-paper"
+                    className="absolute right-2.5 flex size-4.5 items-center justify-center rounded-full bg-primary/10 text-secondary hover:text-primary"
                   >
                     <X size={11} />
                   </button>
@@ -355,7 +355,7 @@ export const SiteScreen = memo(function SiteScreen({
               <button
                 type="submit"
                 disabled={!query.trim() || state.loading}
-                className="shrink-0 rounded-xl bg-cinnabar px-3.5 py-1.5 text-meta font-medium text-white shadow-xs transition-opacity disabled:opacity-40 active:scale-95"
+                className="shrink-0 rounded-card bg-accent px-3.5 py-1.5 text-meta font-normal text-white shadow-xs transition-opacity disabled:opacity-40 active:scale-95"
               >
                 搜索
               </button>
@@ -363,14 +363,14 @@ export const SiteScreen = memo(function SiteScreen({
 
             {/* 搜索激活提示与重置按钮 */}
             {searchActive && (
-              <div className="mt-1.5 flex items-center justify-between rounded-lg bg-cinnabar/8 px-2.5 py-1 border border-cinnabar/20 text-meta">
-                <span className="text-paper-muted">
-                  结果：<span className="font-medium text-cinnabar">“{query}”</span>
+              <div className="mt-1.5 flex items-center justify-between rounded-control bg-accent/8 px-2.5 py-1 border border-accent/20 text-meta">
+                <span className="text-secondary">
+                  结果：<span className="font-semibold text-primary">“{query}”</span>
                 </span>
                 <button
                   type="button"
                   onClick={() => openUrl(selectedUrl || source.url)}
-                  className="font-medium text-cinnabar hover:underline"
+                  className="font-semibold text-primary hover:underline"
                 >
                   清除搜索
                 </button>
@@ -412,7 +412,7 @@ export const SiteScreen = memo(function SiteScreen({
           <nav
             key={`${group.parentUrl || loadedUrl}:${index}`}
             aria-label={`${group.title}子栏目`}
-            className="page-x flex items-center gap-1.5 overflow-x-auto scroll-hidden border-t border-haze/30 py-2"
+            className="page-x flex items-center gap-1.5 overflow-x-auto scroll-hidden border-t border-rule/30 py-2"
           >
             {group.links.map(link => {
               const active = (group.activeUrl || loadedUrl) === link.url
@@ -422,7 +422,7 @@ export const SiteScreen = memo(function SiteScreen({
                   type="button"
                   aria-current={active ? 'page' : undefined}
                   onClick={() => openUrl(link.url)}
-                  className={`shrink-0 rounded-lg px-3 py-1.5 text-meta font-medium transition-colors active:scale-95 ${active ? 'bg-cinnabar/12 text-cinnabar' : 'text-paper-muted hover:bg-paper/6 hover:text-paper'}`}
+                  className={`shrink-0 rounded-control px-3 py-1.5 text-meta font-normal transition-colors active:scale-95 ${active ? 'bg-accent-wash font-semibold text-primary' : 'text-secondary hover:bg-primary/6 hover:text-primary'}`}
                 >{link.title}</button>
               )
             })}
@@ -446,16 +446,16 @@ export const SiteScreen = memo(function SiteScreen({
         {state.error && (
           <div
             role="alert"
-            className="flex items-center justify-between gap-3 rounded-2xl border border-cinnabar/30 bg-cinnabar/8 p-3.5 text-meta text-paper"
+            className="flex items-center justify-between gap-3 rounded-card border border-accent/30 bg-accent/8 p-3.5 text-meta text-primary"
           >
             <div className="min-w-0 flex-1">
-              <p className="font-medium text-cinnabar">访问站点遇到异常</p>
-              <p className="mt-0.5 truncate text-paper-muted">{state.error}</p>
+              <p className="font-normal text-danger">访问站点遇到异常</p>
+              <p className="mt-0.5 truncate text-secondary">{state.error}</p>
             </div>
             <button
               type="button"
               onClick={() => void session?.retry()}
-              className="shrink-0 rounded-xl bg-cinnabar px-3.5 py-1.5 text-meta font-medium text-white shadow-xs active:scale-95"
+              className="shrink-0 rounded-card bg-accent px-3.5 py-1.5 text-meta font-normal text-white shadow-xs active:scale-95"
             >
               重试
             </button>
@@ -464,8 +464,8 @@ export const SiteScreen = memo(function SiteScreen({
 
         {/* 截断条目提醒 */}
         {state.page?.truncated && (
-          <div className="flex items-center gap-1.5 rounded-xl border border-haze/40 bg-paper/4 px-3 py-1.5 text-meta text-paper-muted">
-            <Sparkles size={13} className="text-cinnabar" />
+          <div className="flex items-center gap-1.5 rounded-card border border-rule/40 bg-primary/4 px-3 py-1.5 text-meta text-secondary">
+            <Sparkles size={13} className="text-accent" />
             <span>本页条目较多，已呈现前 200 项精选结果</span>
           </div>
         )}
@@ -482,10 +482,10 @@ export const SiteScreen = memo(function SiteScreen({
             {Array.from({ length: 9 }).map((_, i) => (
               <div
                 key={i}
-                className="animate-pulse overflow-hidden rounded-xl border border-haze/40 bg-ink-raised"
+                className="animate-pulse overflow-hidden rounded-card border border-rule/40 bg-raised"
               >
                 <div
-                  className={`w-full bg-paper/8 ${
+                  className={`w-full bg-primary/8 ${
                     viewMode === 'grid'
                       ? fwInfo.isVideo
                         ? 'aspect-[3/4]'
@@ -494,8 +494,8 @@ export const SiteScreen = memo(function SiteScreen({
                   }`}
                 />
                 <div className="p-2 space-y-1.5">
-                  <div className="h-3 w-4/5 rounded bg-paper/10" />
-                  <div className="h-2.5 w-1/2 rounded bg-paper/6" />
+                  <div className="h-3 w-4/5 rounded bg-primary/10" />
+                  <div className="h-2.5 w-1/2 rounded bg-primary/6" />
                 </div>
               </div>
             ))}
@@ -524,10 +524,10 @@ export const SiteScreen = memo(function SiteScreen({
                     key={article.id}
                     type="button"
                     onClick={() => onOpen(article)}
-                    className="group relative flex w-full items-start gap-3 overflow-hidden rounded-xl border border-haze/60 bg-ink-raised p-2.5 text-left transition-all hover:border-cinnabar/40 hover:bg-paper/4 active:scale-[0.99]"
+                    className="group relative flex w-full items-start gap-3 overflow-hidden rounded-card border border-rule/60 bg-raised p-2.5 text-left transition-all hover:border-accent/40 hover:bg-primary/4 active:scale-[0.99]"
                   >
                     {/* 左侧封面小图 (3:4 海报比例) */}
-                    <div className="relative h-22 w-16 shrink-0 overflow-hidden rounded-lg bg-paper/8 border border-haze/40 sm:h-26 sm:w-19">
+                    <div className="relative h-22 w-16 shrink-0 overflow-hidden rounded-control bg-primary/8 border border-rule/40 sm:h-26 sm:w-19">
                       {article.image ? (
                         <InkImage
                           src={article.image}
@@ -535,12 +535,12 @@ export const SiteScreen = memo(function SiteScreen({
                           className="h-full w-full object-cover transition-transform group-hover:scale-105"
                         />
                       ) : (
-                        <div className="flex h-full w-full items-center justify-center bg-paper/5 text-paper-faint">
+                        <div className="flex h-full w-full items-center justify-center bg-primary/5 text-secondary">
                           {isVideo ? <Film size={18} strokeWidth={1.5} /> : <Layers3 size={18} strokeWidth={1.5} />}
                         </div>
                       )}
                       {posterMeta.badge && (
-                        <span className="absolute top-1 left-1 rounded bg-cinnabar/90 px-1 py-0.2 font-mono text-label font-semibold text-white shadow-xs">
+                        <span className="absolute top-1 left-1 rounded bg-accent/90 px-1 py-0.2 font-mono text-label font-semibold text-white shadow-xs">
                           {posterMeta.badge}
                         </span>
                       )}
@@ -550,30 +550,30 @@ export const SiteScreen = memo(function SiteScreen({
                     <div className="min-w-0 flex-1 flex flex-col justify-between self-stretch py-0.5">
                       <div>
                         <h3
-                          className={`line-clamp-2 text-meta font-semibold leading-snug transition-colors group-hover:text-cinnabar ${
-                            isRead ? 'text-paper-faint' : 'text-paper'
+                          className={`line-clamp-2 text-meta font-semibold leading-snug group-hover:underline group-hover:underline-offset-2 ${
+                            isRead ? 'text-secondary' : 'text-primary'
                           }`}
                         >
-                          {itemMeta?.rank != null && <span className="mr-1.5 font-mono text-cinnabar" aria-label={`排名 ${itemMeta.rank}`}>{itemMeta.rank}.</span>}
+                          {itemMeta?.rank != null && <span className="mr-1.5 font-mono text-secondary" aria-label={`排名 ${itemMeta.rank}`}>{itemMeta.rank}.</span>}
                           {posterMeta.cleanTitle}
                         </h3>
                         {article.summary && article.summary !== article.title && (
-                          <p className="mt-1 line-clamp-2 text-meta leading-relaxed text-paper-muted">
+                          <p className="mt-1 line-clamp-2 text-meta leading-relaxed text-secondary">
                             {article.summary}
                           </p>
                         )}
                       </div>
 
-                      <div className="mt-2 flex items-center gap-1.5 text-label text-paper-faint">
+                      <div className="mt-2 flex items-center gap-1.5 text-label text-secondary">
                         {posterMeta.year && (
-                          <span className="rounded bg-paper/6 px-1.5 py-0.2 font-mono text-label text-paper-muted">
+                          <span className="rounded bg-primary/6 px-1.5 py-0.2 font-mono text-label text-secondary">
                             {posterMeta.year}
                           </span>
                         )}
-                        <span className="rounded bg-paper/6 px-1.5 py-0.2 text-label text-paper-muted">
+                        <span className="rounded bg-primary/6 px-1.5 py-0.2 text-label text-secondary">
                           {itemBadge}
                         </span>
-                        {isRead && <span className="ml-auto text-label text-paper-faint">已读</span>}
+                        {isRead && <span className="ml-auto text-label text-secondary">已读</span>}
                       </div>
                     </div>
                   </button>
@@ -586,11 +586,11 @@ export const SiteScreen = memo(function SiteScreen({
                   key={article.id}
                   type="button"
                   onClick={() => onOpen(article)}
-                  className="group relative flex flex-col overflow-hidden rounded-xl border border-haze/60 bg-ink-raised text-left transition-all hover:border-cinnabar/45 hover:shadow-md hover:shadow-cinnabar/5 active:scale-[0.98]"
+                  className="group relative flex flex-col overflow-hidden rounded-card border border-rule/60 bg-raised text-left transition-all hover:border-accent/45 hover:shadow-md hover:shadow-accent/5 active:scale-[0.98]"
                 >
                   {/* 海报封面容器 */}
                   <div
-                    className={`relative w-full overflow-hidden bg-paper/6 ${
+                    className={`relative w-full overflow-hidden bg-primary/6 ${
                       isVideo ? 'aspect-[3/4]' : 'aspect-[16/10]'
                     }`}
                   >
@@ -602,11 +602,11 @@ export const SiteScreen = memo(function SiteScreen({
                       />
                     ) : (
                       /* 缺省海报艺术占位 */
-                      <div className="relative flex h-full w-full flex-col items-center justify-center bg-gradient-to-br from-paper/10 via-paper/5 to-transparent p-2 text-center">
-                        <div className="flex size-8 items-center justify-center rounded-full bg-paper/8 text-paper-muted shadow-xs transition-transform group-hover:scale-110">
+                      <div className="relative flex h-full w-full flex-col items-center justify-center bg-gradient-to-br from-primary/10 via-primary/5 to-transparent p-2 text-center">
+                        <div className="flex size-8 items-center justify-center rounded-full bg-primary/8 text-secondary shadow-xs transition-transform group-hover:scale-110">
                           {isVideo ? <Film size={15} strokeWidth={1.8} /> : <Layers3 size={15} strokeWidth={1.8} />}
                         </div>
-                        <span className="mt-1 font-mono text-label font-semibold uppercase tracking-wider text-paper-faint line-clamp-1">
+                        <span className="mt-1 font-mono text-label font-semibold uppercase tracking-wider text-secondary line-clamp-1">
                           {brandName}
                         </span>
                       </div>
@@ -614,14 +614,14 @@ export const SiteScreen = memo(function SiteScreen({
 
                     {/* 封面左上角画质/集数/状态角标 */}
                     {posterMeta.badge && (
-                      <span className="absolute top-1 left-1 rounded bg-cinnabar/90 px-1 py-0.2 font-mono text-label font-semibold text-white shadow-xs backdrop-blur-xs">
+                      <span className="absolute top-1 left-1 rounded bg-accent/90 px-1 py-0.2 font-mono text-label font-semibold text-white shadow-xs backdrop-blur-xs">
                         {posterMeta.badge}
                       </span>
                     )}
 
                     {/* 封面右上角年份微标 */}
                     {posterMeta.year && (
-                      <span className="absolute top-1 right-1 rounded bg-canvas/70 px-1 py-0.2 font-mono text-label font-medium text-white/95 backdrop-blur-xs shadow-xs">
+                      <span className="absolute top-1 right-1 rounded bg-canvas/70 px-1 py-0.2 font-mono text-label font-normal text-white/95 backdrop-blur-xs shadow-xs">
                         {posterMeta.year}
                       </span>
                     )}
@@ -629,7 +629,7 @@ export const SiteScreen = memo(function SiteScreen({
                     {/* 影视底部柔和渐变与微标 */}
                     {isVideo && (
                       <div className="absolute inset-x-0 bottom-0 flex items-center justify-between bg-gradient-to-t from-black/80 via-black/30 to-transparent px-1.5 py-1 text-white">
-                        <span className="flex items-center gap-0.5 text-label font-medium opacity-90">
+                        <span className="flex items-center gap-0.5 text-label font-normal opacity-90">
                           <Film size={9} />
                           <span>{itemBadge}</span>
                         </span>
@@ -640,17 +640,17 @@ export const SiteScreen = memo(function SiteScreen({
                   {/* 标题与紧凑元数据 */}
                   <div className="flex flex-1 flex-col justify-between p-1.5 sm:p-2">
                     <h3
-                      className={`line-clamp-2 text-meta sm:text-meta font-medium leading-[1.3] transition-colors group-hover:text-cinnabar ${
-                        isRead ? 'text-paper-faint' : 'text-paper'
+                      className={`line-clamp-2 text-meta sm:text-meta font-normal leading-[1.3] group-hover:underline group-hover:underline-offset-2 ${
+                        isRead ? 'text-secondary' : 'text-primary'
                       }`}
                       title={article.title}
                     >
-                      {itemMeta?.rank != null && <span className="mr-1.5 font-body text-cinnabar" aria-label={`排名 ${itemMeta.rank}`}>{itemMeta.rank}.</span>}
+                      {itemMeta?.rank != null && <span className="mr-1.5 font-body text-secondary" aria-label={`排名 ${itemMeta.rank}`}>{itemMeta.rank}.</span>}
                       {posterMeta.cleanTitle}
                     </h3>
-                    <div className="mt-1 flex items-center justify-between text-label text-paper-faint">
+                    <div className="mt-1 flex items-center justify-between text-label text-secondary">
                       <span className="truncate">{posterMeta.year || itemBadge}</span>
-                      {isRead && <span className="shrink-0 text-label text-paper-faint">已读</span>}
+                      {isRead && <span className="shrink-0 text-label text-secondary">已读</span>}
                     </div>
                   </div>
                 </button>
@@ -662,15 +662,15 @@ export const SiteScreen = memo(function SiteScreen({
         {/* 空数据提示 */}
         {!state.loading && !state.error && (!state.page?.articles || state.page.articles.length === 0) && (
           <div className="flex flex-col items-center justify-center py-16 text-center">
-            <div className="flex size-14 items-center justify-center rounded-2xl bg-paper/5 text-paper-muted">
+            <div className="flex size-14 items-center justify-center rounded-card bg-primary/5 text-secondary">
               <Layers3 size={24} strokeWidth={1.5} />
             </div>
-            <p className="mt-4 font-display text-body font-semibold text-paper">{state.page?.kind === 'navigation' ? '请选择子栏目' : '当前栏目暂无内容'}</p>
-            <p className="mt-1 text-meta text-paper-faint">{state.page?.kind === 'navigation' ? '从上方子栏目进入内容列表' : '请尝试选择其他栏目或进行搜索'}</p>
+            <p className="mt-4 font-display text-body font-semibold text-primary">{state.page?.kind === 'navigation' ? '请选择子栏目' : '当前栏目暂无内容'}</p>
+            <p className="mt-1 text-meta text-secondary">{state.page?.kind === 'navigation' ? '从上方子栏目进入内容列表' : '请尝试选择其他栏目或进行搜索'}</p>
             <button
               type="button"
               onClick={() => openUrl(source.url)}
-              className="mt-4 rounded-xl border border-haze bg-paper/5 px-4 py-1.5 text-meta text-paper transition-colors hover:border-cinnabar/40"
+              className="mt-4 rounded-card border border-rule bg-primary/5 px-4 py-1.5 text-meta text-primary transition-colors hover:border-accent/40"
             >
               返回站点主页
             </button>
@@ -683,13 +683,13 @@ export const SiteScreen = memo(function SiteScreen({
               type="button"
               disabled={state.loading || state.index <= 0}
               onClick={() => handlePageChange('prev')}
-              className="inline-flex items-center gap-1.5 rounded-full border border-haze/80 bg-ink-raised px-4 py-2 text-meta font-medium text-paper transition-all hover:border-cinnabar/40 disabled:opacity-30 active:scale-95"
+              className="inline-flex items-center gap-1.5 rounded-full border border-rule/80 bg-raised px-4 py-2 text-meta font-normal text-primary transition-all hover:border-accent/40 disabled:opacity-30 active:scale-95"
             >
               <ChevronLeft size={15} />
               <span className="whitespace-nowrap">上一页</span>
             </button>
 
-            <span className="rounded-full bg-paper/6 px-4 py-1.5 font-mono text-meta font-medium text-paper whitespace-nowrap">
+            <span className="rounded-full bg-primary/6 px-4 py-1.5 font-mono text-meta font-normal text-primary whitespace-nowrap">
               第 {state.index + 1} 页
             </span>
 
@@ -697,7 +697,7 @@ export const SiteScreen = memo(function SiteScreen({
               type="button"
               disabled={state.loading || (state.exhausted && !state.history[state.index + 1])}
               onClick={() => handlePageChange('next')}
-              className="inline-flex items-center gap-1.5 rounded-full border border-haze/80 bg-ink-raised px-4 py-2 text-meta font-medium text-paper transition-all hover:border-cinnabar/40 disabled:opacity-30 active:scale-95"
+              className="inline-flex items-center gap-1.5 rounded-full border border-rule/80 bg-raised px-4 py-2 text-meta font-normal text-primary transition-all hover:border-accent/40 disabled:opacity-30 active:scale-95"
             >
               <span className="whitespace-nowrap">下一页</span>
               <ChevronRight size={15} />
@@ -730,20 +730,20 @@ export const SiteScreen = memo(function SiteScreen({
               role="dialog"
               aria-modal="true"
               aria-labelledby={sheetTitleId}
-              className="preset-switcher-sheet relative z-10 flex max-h-full w-full max-w-lg flex-col overflow-hidden rounded-2xl border border-haze/90 bg-ink-raised shadow-[var(--shadow-lift)]"
+              className="preset-switcher-sheet relative z-10 flex max-h-full w-full max-w-lg flex-col overflow-hidden rounded-card border border-rule/90 bg-raised shadow-[var(--shadow-lift)]"
             >
               {/* 头部标题与管理入口 */}
-              <div className="page-x flex shrink-0 items-center justify-between gap-3 border-b border-haze/50 pt-3 pb-3">
+              <div className="page-x flex shrink-0 items-center justify-between gap-3 border-b border-rule/50 pt-3 pb-3">
                 <div className="flex min-w-0 items-center gap-2.5">
-                  <div className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-cinnabar/15 text-cinnabar">
+                  <div className="flex size-8 shrink-0 items-center justify-center rounded-control bg-accent/15 text-accent">
                     <Layers3 size={16} />
                   </div>
                   <div className="min-w-0">
-                    <h2 id={sheetTitleId} className="font-display text-heading font-semibold leading-none text-paper">
+                    <h2 id={sheetTitleId} className="font-display text-heading font-semibold leading-none text-primary">
                       切换 CMS 站点
                     </h2>
-                    <p className="mt-1 truncate text-meta text-paper-faint">
-                      当前：<span className="font-medium text-cinnabar">{brandName}</span> · 共 {sites.length} 个站点
+                    <p className="mt-1 truncate text-meta text-secondary">
+                      当前：<span className="font-semibold text-primary">{brandName}</span> · 共 {sites.length} 个站点
                     </p>
                   </div>
                 </div>
@@ -754,9 +754,9 @@ export const SiteScreen = memo(function SiteScreen({
                     aria-label="查看 CMS 站点说明"
                     title="CMS 站点使用说明与支持类型"
                     onClick={() => setHelpOpen(true)}
-                    className="inline-flex size-8 shrink-0 items-center justify-center rounded-full border border-haze/90 bg-ink text-paper-muted transition-colors hover:border-cinnabar/60 hover:text-cinnabar"
+                    className="inline-flex size-8 shrink-0 items-center justify-center rounded-full border border-rule/90 bg-canvas text-secondary transition-colors hover:border-accent/60 hover:text-primary"
                   >
-                    <CircleAlert size={14} strokeWidth={1.8} className="text-cinnabar" />
+                    <CircleAlert size={14} strokeWidth={1.8} className="text-accent" />
                   </button>
                   {onManageSites && (
                     <button
@@ -765,7 +765,7 @@ export const SiteScreen = memo(function SiteScreen({
                         setSiteSheetOpen(false)
                         onManageSites()
                       }}
-                      className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-haze/90 bg-ink px-3 py-1.5 font-body text-meta font-medium text-paper-muted transition-colors hover:border-cinnabar/60 hover:text-cinnabar"
+                      className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-rule/90 bg-canvas px-3 py-1.5 font-body text-meta font-normal text-secondary transition-colors hover:border-accent/60 hover:text-primary"
                     >
                       <Plus size={13} strokeWidth={1.8} />
                       管理站点
@@ -799,14 +799,14 @@ export const SiteScreen = memo(function SiteScreen({
 
               {/* 底部新增引导 */}
               {onManageSites && (
-                <div className="shrink-0 border-t border-haze/40 p-3 sm:px-5">
+                <div className="shrink-0 border-t border-rule/40 p-3 sm:px-5">
                   <button
                     type="button"
                     onClick={() => {
                       setSiteSheetOpen(false)
                       onManageSites()
                     }}
-                    className="flex w-full items-center justify-center gap-1.5 rounded-xl border border-dashed border-haze/90 bg-ink/30 px-3 py-2 text-meta font-medium text-paper-muted transition-colors hover:border-cinnabar/50 hover:text-paper active:scale-[0.99]"
+                    className="flex w-full items-center justify-center gap-1.5 rounded-card border border-dashed border-rule/90 bg-canvas/30 px-3 py-2 text-meta font-normal text-secondary transition-colors hover:border-accent/50 hover:text-primary active:scale-[0.99]"
                   >
                     <Plus size={13} strokeWidth={2} />
                     添加更多 CMS 站点

@@ -13,14 +13,12 @@ import { DlnaCastBanner } from './components/DlnaCastBanner'
 import { OpenInAppBanner } from './components/OpenInAppBanner'
 import { DesktopSidebar } from './components/DesktopSidebar'
 import { TabBar, type TabKey } from './components/TabBar'
-import { SchemeOnboardingPrompt } from './components/SchemeOnboardingPrompt'
 import { checkWatchedSources } from './features/sourceWatch/runtime'
 import { supportsNativeSourceWatch } from './features/sourceWatch/eligibility'
 import { muteWatchBannersForNotificationOpen } from './features/sourceWatch/announcements'
 import { loadWatchState, markWatchArticleRead, updateWatchArticlePreview } from './features/sourceWatch/store'
 import { useWatchUnreadCount } from './features/sourceWatch/useWatchUnreadCount'
 import { importNativeWatchEvents, syncNativeWatchRules } from './features/sourceWatch/native'
-import { isWebDavSupported } from './features/webdav/config'
 import { useFeeds } from './hooks/useFeeds'
 import { usePreferences } from './hooks/usePreferences'
 import { usePresets } from './hooks/usePresets'
@@ -54,19 +52,16 @@ import {
   type SharePayload,
 } from './lib/shareLink'
 import {
-  hasSeenSchemeOnboarding,
   listCacheStats,
   loadEnabledSources,
   loadIdSet,
-  markSchemeOnboardingSeen,
   saveEnabledSources,
   saveIdSet,
 } from './lib/storage'
 import { chineseDate } from './lib/time'
 import type { Article } from './lib/types'
 import { backfillHistoryStamps, listHistoryStamps, stampHistoryEntries } from './lib/historyStamps'
-import { shouldShowSchemeOnboarding } from './lib/schemeOnboarding'
-import { THEME_MODES, THEME_SCHEMES, schemeSeedColors } from './lib/theme'
+import { ACCENTS, THEME_MODES } from './lib/theme'
 import { FeedScreen } from './screens/FeedScreen'
 import { clearReadingHistory, listReadingHistory, migrateCachedReadingHistory, recordArticleRead, removeReadingHistory, restoreReadingHistories, type ReadingHistoryEntry } from './features/readingHistory/store'
 import { ConfirmDialog } from './components/ConfirmDialog'
@@ -95,7 +90,6 @@ import {
 import {
   FOLLOWS_ENABLED_SOURCES,
   isAggregateCategoryId,
-  FONT_FAMILY_OPTIONS,
   FONT_SCALE_OPTIONS,
   addCustomCategory,
   addCustomSource,
@@ -123,8 +117,7 @@ import {
   setPrestorePerSourceLimit,
   setShowWatchTab,
   setWifiOnlyAutoLoadMedia,
-  selectThemeScheme,
-  setCustomSchemeColors,
+  setAccent,
   setThemeMode,
   sourceIdsForCategoryWithPrefs,
   toggleCategorySource,
@@ -138,7 +131,6 @@ import {
   visibleCategories,
   withFavoriteCategory,
   withIgnoredCategory,
-  type TypographyPrefs,
 } from './sources/preferences'
 import { SOURCES, findSource } from './sources/registry'
 import { setCustomSourcesPaused } from './features/feedDiscovery/subscriptionActions'
@@ -155,11 +147,9 @@ const UpdateDialog = lazy(() => import('./features/appUpdate/UpdateDialog').then
 
 const AboutScreen = lazyScreen(() => import('./screens/settings/AboutScreen').then(module => ({ default: module.AboutScreen })))
 const WebDavSyncScreen = lazyScreen(() => import('./screens/settings/WebDavSyncScreen').then(module => ({ default: module.WebDavSyncScreen })))
-const WikiSettingsScreen = lazyScreen(() => import('./screens/settings/WikiSettingsScreen').then(module => ({ default: module.WikiSettingsScreen })))
+const WebDavScopeScreen = lazyScreen(() => import('./screens/settings/WebDavScopeScreen').then(module => ({ default: module.WebDavScopeScreen })))
 const ChangelogScreen = lazyScreen(() => import('./screens/settings/ChangelogScreen').then(module => ({ default: module.ChangelogScreen })))
 const OpenSourceScreen = lazyScreen(() => import('./screens/settings/OpenSourceScreen').then(module => ({ default: module.OpenSourceScreen })))
-const AppearanceScreen = lazyScreen(() => import('./screens/settings/AppearanceScreen').then(module => ({ default: module.AppearanceScreen })))
-const CustomSchemeScreen = lazyScreen(() => import('./screens/settings/CustomSchemeScreen').then(module => ({ default: module.CustomSchemeScreen })))
 const CategorySettingsScreen = lazyScreen(() => import('./screens/settings/CategorySettingsScreen').then(module => ({ default: module.CategorySettingsScreen })))
 const CategorySourcesScreen = lazyScreen(() => import('./screens/settings/CategorySourcesScreen').then(module => ({ default: module.CategorySourcesScreen })))
 const CategoryEditScreen = lazyScreen(() => import('./screens/settings/CategoryEditScreen').then(module => ({ default: module.CategoryEditScreen })))
@@ -178,12 +168,16 @@ const SourceWatchScreen = lazyScreen(() => Promise.all([
   import('./screens/settings/SourceWatchScreen'),
   import('./styles/source-watch.css'),
 ]).then(([module]) => ({ default: module.SourceWatchScreen })))
-const PresetListScreen = lazyScreen(() => import('./screens/settings/PresetListScreen').then(module => ({ default: module.PresetListScreen })))
-const StorageScreen = lazyScreen(() => import('./screens/settings/StorageScreen').then(module => ({ default: module.StorageScreen })))
-const TypographyScreen = lazyScreen(() => import('./screens/settings/TypographyScreen').then(module => ({ default: module.TypographyScreen })))
-const TranslationScreen = lazyScreen(() => import('./screens/settings/TranslationScreen').then(module => ({ default: module.TranslationScreen })))
 const ReadAloudScreen = lazyScreen(() => import('./screens/settings/ReadAloudScreen').then(module => ({ default: module.ReadAloudScreen })))
 const AiSettingsScreen = lazyScreen(() => import('./screens/settings/AiSettingsScreen').then(module => ({ default: module.AiSettingsScreen })))
+const AiEditorScreen = lazyScreen(() => import('./screens/settings/AiEditorScreen').then(module => ({ default: module.AiEditorScreen })))
+const ReadingAppearanceScreen = lazyScreen(() => import('./screens/settings/ReadingAppearanceScreen').then(module => ({ default: module.ReadingAppearanceScreen })))
+const TranslationWikiScreen = lazyScreen(() => import('./screens/settings/TranslationWikiScreen').then(module => ({ default: module.TranslationWikiScreen })))
+const TranslationProviderScreen = lazyScreen(() => import('./screens/settings/TranslationProviderScreen').then(module => ({ default: module.TranslationProviderScreen })))
+const DataSyncScreen = lazyScreen(() => import('./screens/settings/DataSyncScreen').then(module => ({ default: module.DataSyncScreen })))
+const WebDavServerScreen = lazyScreen(() => import('./screens/settings/WebDavServerScreen').then(module => ({ default: module.WebDavServerScreen })))
+const OfflineCacheScreen = lazyScreen(() => import('./screens/settings/OfflineCacheScreen').then(module => ({ default: module.OfflineCacheScreen })))
+const ProxyDomainsScreen = lazyScreen(() => import('./screens/settings/ProxyDomainsScreen').then(module => ({ default: module.ProxyDomainsScreen })))
 const ProxyScreen = lazyScreen(() => import('./screens/settings/ProxyScreen').then(module => ({ default: module.ProxyScreen })))
 const ChannelsScreen = lazyScreen(() => import('./screens/ChannelsScreen').then(module => ({ default: module.ChannelsScreen })))
 
@@ -226,13 +220,13 @@ const navigationScreens = [
   ReaderScreen, MeScreen,
   // 首页右上角提醒按钮与「我的 → 划词百科」是进 App 后最先能点到的两个设置入口。
   // 预热按顺序每次只取一个模块，排在尾部会晚于用户第一次点击，所以放在最前。
-  SourceWatchScreen, WikiSettingsScreen,
-  AppearanceScreen, TypographyScreen,
+  SourceWatchScreen, ReadingAppearanceScreen,
   CategorySettingsScreen, CustomSourcesScreen, LaterScreen, FavoritesScreen, HistoryScreen,
-  LocalSearchScreen, PresetListScreen, CategorySourcesScreen, CategoryEditScreen,
-  CustomSchemeScreen, StorageScreen, TranslationScreen, ReadAloudScreen,
-  AiSettingsScreen, ProxyScreen, WebDavSyncScreen, AboutScreen,
-  ChangelogScreen, OpenSourceScreen, ChannelsScreen, SiteScreen,
+  LocalSearchScreen, CategorySourcesScreen, CategoryEditScreen,
+  DataSyncScreen, TranslationWikiScreen, ReadAloudScreen,
+  AiSettingsScreen, AiEditorScreen, ProxyScreen, WebDavSyncScreen, WebDavScopeScreen,
+  WebDavServerScreen, OfflineCacheScreen, TranslationProviderScreen, ProxyDomainsScreen,
+  AboutScreen, ChangelogScreen, OpenSourceScreen, ChannelsScreen, SiteScreen,
 ]
 
 const DEFAULT_ENABLED = SOURCES.filter((source) => source.enabled).map((source) => source.id)
@@ -459,20 +453,6 @@ export default function App() {
     updatePrefs: update,
     setEnabledIds,
   })
-  const [schemeOnboardingSeen, setSchemeOnboardingSeen] = useState(() => hasSeenSchemeOnboarding())
-  const schemeOnboardingCloserRef = useRef<(() => boolean) | null>(null)
-  const confirmSchemeOnboarding = useCallback(
-    (scheme: typeof prefs.scheme) => {
-      update((prev) => selectThemeScheme(prev, scheme))
-      markSchemeOnboardingSeen()
-      setSchemeOnboardingSeen(true)
-    },
-    [update],
-  )
-  const dismissSchemeOnboarding = useCallback(() => {
-    markSchemeOnboardingSeen()
-    setSchemeOnboardingSeen(true)
-  }, [])
   const openAccountSync = useCallback(() => {
     setTab('me')
     setSettingsRoute({ name: 'webdav-sync' })
@@ -481,7 +461,7 @@ export default function App() {
   useEffect(() => {
     function openWikiSettings() {
       setTab('me')
-      setSettingsRoute({ name: 'wiki' })
+      setSettingsRoute({ name: 'translation-wiki' })
     }
     window.addEventListener('newsnook:open-wiki-settings', openWikiSettings)
     return () => window.removeEventListener('newsnook:open-wiki-settings', openWikiSettings)
@@ -554,8 +534,7 @@ export default function App() {
       !reading &&
       !settingsRoute &&
       !focusSourceId &&
-      !deepLinkError &&
-      schemeOnboardingSeen,
+      !deepLinkError,
     setTab,
     onFinish: tourFinish,
   })
@@ -616,7 +595,8 @@ export default function App() {
   useEffect(() => {
     const needsSnapshot =
       tab === 'me' ||
-      settingsRoute?.name === 'storage' ||
+      settingsRoute?.name === 'data-sync' ||
+      settingsRoute?.name === 'offline-cache' ||
       settingsRoute?.name === 'history' ||
       settingsRoute?.name === 'later' ||
       settingsRoute?.name === 'favorites' ||
@@ -811,9 +791,6 @@ export default function App() {
       if (dismissTopHardwareBackLayer()) {
         return
       }
-      if (schemeOnboardingCloserRef.current?.()) {
-        return
-      }
       if (stopProductTourIfActive()) {
         return
       }
@@ -825,7 +802,7 @@ export default function App() {
         return
       }
       if (settingsRoute) {
-        if (readerReturnArticle && settingsRoute.name === 'translation') {
+        if (readerReturnArticle && settingsRoute.name === 'translation-wiki') {
           restoreReaderFromSettings()
           return
         }
@@ -1284,18 +1261,10 @@ export default function App() {
       sharedEntry?.payload &&
       reading.originUrl === sharedEntry.payload.originUrl,
   )
-  const showSchemeOnboarding = shouldShowSchemeOnboarding({
-    seen: schemeOnboardingSeen,
-    tab,
-    reading: Boolean(reading),
-    settingsOpen: Boolean(settingsRoute),
-    sourceFocused: Boolean(focusSourceId),
-    deepLinkError,
-  })
-  // A first-use style choice is already usable. A returning feed must first
-  // restore its local offline snapshot; network refresh never blocks readiness.
-  // Covered lazy pages do not delay the selected browser, reader or onboarding.
-  const mainSurfaceVisible = !showSchemeOnboarding && !reading && !browserOpen
+  // A returning feed must first restore its local offline snapshot; network
+  // refresh never blocks readiness. Covered lazy pages do not delay the selected
+  // browser or reader.
+  const mainSurfaceVisible = !reading && !browserOpen
   useStartupBlocker(
     mainSurfaceVisible && !settingsRoute && tab === 'today' && !prestore.restored,
   )
@@ -1351,24 +1320,16 @@ export default function App() {
     return `${prestore.snapshot.stats.articleCount} 篇预存 · ${cacheSnapshot.bodies.count} 篇阅读缓存 · 占用 ${size}`
   }, [cacheSnapshot, prestore.snapshot.stats.articleCount, prestore.snapshot.stats.bytes, tab])
 
-  const typographySummary = useMemo(() => {
-    const family = FONT_FAMILY_OPTIONS.find((item) => item.id === prefs.typography.fontFamily)
+  const readingAppearanceSummary = useMemo(() => {
     const scale = FONT_SCALE_OPTIONS.find((item) => item.value === prefs.typography.fontScale)
-    const indent = prefs.typography.firstLineIndent ? ' · 首行缩进' : ''
-    return `${family?.label ?? '黑体'} · 字号${scale?.label ?? '自定义'} · 行高 ${prefs.typography.lineHeight}${indent}`
-  }, [prefs.typography])
-
-  const appearanceSummary = useMemo(() => {
-    const mode = THEME_MODES.find((item) => item.id === prefs.theme)
-    const scheme = THEME_SCHEMES.find((item) => item.id === prefs.scheme)
-    const current = resolvedTheme === 'dark' ? '夜读深色' : '昼读浅色'
-    const themeSummary =
+    const accent = ACCENTS.find((item) => item.id === prefs.accent)
+    const theme =
       prefs.theme === 'system'
-        ? `跟随系统 · 当前${current}`
-        : `${mode?.label ?? '夜读'} · ${mode?.caption ?? ''}`
-    const layoutSummary = prefs.homeFeedLayout === 'cards' ? '双栏卡片' : '经典列表'
-    return `${scheme?.label ?? '墨问'} · ${themeSummary} · ${layoutSummary}`
-  }, [prefs.homeFeedLayout, prefs.scheme, prefs.theme, resolvedTheme])
+        ? `跟随系统·${resolvedTheme === 'dark' ? '深色' : '浅色'}`
+        : THEME_MODES.find((item) => item.id === prefs.theme)?.label ?? '浅色'
+    const layout = prefs.homeFeedLayout === 'cards' ? '双栏卡片' : '经典列表'
+    return `${scale?.label ?? '标准'}字号 · ${accent?.label ?? '绿'}色 · ${theme} · ${layout}`
+  }, [prefs.accent, prefs.homeFeedLayout, prefs.theme, prefs.typography.fontScale, resolvedTheme])
 
   const translationSummary = useMemo(
     () =>
@@ -1401,79 +1362,31 @@ export default function App() {
   const renderSettings = () => {
     if (!settingsRoute) return null
 
-    if (settingsRoute.name === 'typography') {
+    if (settingsRoute.name === 'reading-appearance') {
       return (
-        <TypographyScreen
-          prefs={prefs}
-          onChange={(patch: Partial<TypographyPrefs>) =>
-            update((prev) => updateTypography(prev, patch))
-          }
-          onReset={() => update(resetTypography)}
-          onBack={() => setSettingsRoute(null)}
-        />
-      )
-    }
-
-    if (settingsRoute.name === 'appearance') {
-      return (
-        <AppearanceScreen
+        <ReadingAppearanceScreen
+          typography={prefs.typography}
           theme={prefs.theme}
           resolved={resolvedTheme}
-          scheme={prefs.scheme}
-          customScheme={prefs.customScheme}
+          accent={prefs.accent}
           homeFeedLayout={prefs.homeFeedLayout}
-          onChange={(theme) => update((prev) => setThemeMode(prev, theme))}
-          onSchemeChange={(scheme) => update((prev) => selectThemeScheme(prev, scheme))}
-          onEditCustomScheme={() => setSettingsRoute({ name: 'custom-scheme' })}
+          onTypographyChange={(patch) => update((prev) => updateTypography(prev, patch))}
+          onResetTypography={() => update(resetTypography)}
+          onThemeChange={(theme) => update((prev) => setThemeMode(prev, theme))}
+          onAccentChange={(accent) => update((prev) => setAccent(prev, accent))}
           onHomeFeedLayoutChange={(layout) => update((prev) => setHomeFeedLayout(prev, layout))}
           onBack={() => setSettingsRoute(null)}
         />
       )
     }
 
-    if (settingsRoute.name === 'custom-scheme') {
+    if (settingsRoute.name === 'translation-wiki') {
       return (
-        <CustomSchemeScreen
-          customScheme={prefs.customScheme ?? schemeSeedColors('ink')}
-          resolved={resolvedTheme}
-          onChange={(mode, colors) => update((prev) => setCustomSchemeColors(prev, mode, colors))}
-          onBack={() => setSettingsRoute({ name: 'appearance' })}
-        />
-      )
-    }
-
-    if (settingsRoute.name === 'storage') {
-      return (
-        <StorageScreen
-          laterCount={later.length}
-          usage={{ bodies: cacheSnapshot.bodies, lists: cacheSnapshot.lists }}
-          prestore={{
-            enabled: prefs.prestore.enabled,
-            perSourceLimit: prefs.prestore.perSourceLimit,
-            sourceCount: prestore.sourceCount,
-            presetName: presets.activePreset?.name ?? '当前预设',
-            stats: prestore.snapshot.stats,
-            syncing: prestore.syncing,
-            progress: prestore.progress,
-            error: prestore.error,
-            onEnabledChange: (enabled) =>
-              update((prev) => setPrestoreEnabled(prev, enabled)),
-            onPerSourceLimitChange: (limit) =>
-              update((prev) => setPrestorePerSourceLimit(prev, limit)),
-            onSync: prestore.syncNow,
-            onClear: prestore.clear,
-          }}
-          onCacheChange={notifyCacheChange}
-          onBack={() => setSettingsRoute(null)}
-        />
-      )
-    }
-
-    if (settingsRoute.name === 'translation') {
-      return (
-        <TranslationScreen
+        <TranslationWikiScreen
           prefs={prefs.translation}
           onChange={(translation) => update((prev) => ({ ...prev, translation }))}
+          onOpenProvider={() => setSettingsRoute({ name: 'translation-provider' })}
+          onOpenAi={() => setSettingsRoute({ name: 'ai', returnTo: 'translation' })}
           onBack={() => {
             if (readerReturnArticle) {
               restoreReaderFromSettings()
@@ -1481,7 +1394,16 @@ export default function App() {
               setSettingsRoute(null)
             }
           }}
-          onOpenAiSettings={() => setSettingsRoute({ name: 'ai', returnTo: 'translation' })}
+        />
+      )
+    }
+
+    if (settingsRoute.name === 'translation-provider') {
+      return (
+        <TranslationProviderScreen
+          prefs={prefs.translation}
+          onChange={(translation) => update((prev) => ({ ...prev, translation }))}
+          onBack={() => setSettingsRoute(settingsBackRoute(settingsRoute))}
         />
       )
     }
@@ -1503,6 +1425,19 @@ export default function App() {
         <AiSettingsScreen
           prefs={prefs.translation}
           onChange={(translation) => update((prev) => ({ ...prev, translation }))}
+          onOpenEditor={(route) => setSettingsRoute({ name: 'ai-editor', ...route, returnTo: settingsRoute.returnTo })}
+          onBack={() => setSettingsRoute(settingsBackRoute(settingsRoute))}
+        />
+      )
+    }
+
+    if (settingsRoute.name === 'ai-editor') {
+      return (
+        <AiEditorScreen
+          prefs={prefs.translation}
+          onChange={(translation) => update((prev) => ({ ...prev, translation }))}
+          providerId={settingsRoute.providerId}
+          feature={settingsRoute.feature}
           onBack={() => setSettingsRoute(settingsBackRoute(settingsRoute))}
         />
       )
@@ -1517,9 +1452,73 @@ export default function App() {
           onWifiOnlyAutoLoadMediaChange={(enabled) =>
             update((prev) => setWifiOnlyAutoLoadMedia(prev, enabled))
           }
+          onOpenDomains={() => setSettingsRoute({ name: 'proxy-domains' })}
           onBack={() => setSettingsRoute(null)}
         />
       )
+    }
+
+    if (settingsRoute.name === 'proxy-domains') {
+      return (
+        <ProxyDomainsScreen
+          prefs={prefs.proxy}
+          onChange={(proxy) => update((prev) => ({ ...prev, proxy }))}
+          onBack={() => setSettingsRoute(settingsBackRoute(settingsRoute))}
+        />
+      )
+    }
+
+    if (settingsRoute.name === 'data-sync') {
+      return (
+        <DataSyncScreen
+          cacheSummary={storageSummary}
+          onOpenWebDavSync={() => setSettingsRoute({ name: 'webdav-sync' })}
+          onOpenWebDavServer={() => setSettingsRoute({ name: 'webdav-server' })}
+          onOpenOfflineCache={() => setSettingsRoute({ name: 'offline-cache' })}
+          onBack={() => setSettingsRoute(null)}
+        />
+      )
+    }
+
+    if (settingsRoute.name === 'offline-cache') {
+      return (
+        <OfflineCacheScreen
+          usage={{ bodies: cacheSnapshot.bodies, lists: cacheSnapshot.lists }}
+          prestore={{
+            enabled: prefs.prestore.enabled,
+            perSourceLimit: prefs.prestore.perSourceLimit,
+            sourceCount: prestore.sourceCount,
+            presetName: presets.activePreset?.name ?? '当前配置',
+            stats: prestore.snapshot.stats,
+            syncing: prestore.syncing,
+            progress: prestore.progress,
+            error: prestore.error,
+            onEnabledChange: (enabled) => update((prev) => setPrestoreEnabled(prev, enabled)),
+            onPerSourceLimitChange: (limit) => update((prev) => setPrestorePerSourceLimit(prev, limit)),
+            onSync: prestore.syncNow,
+            onClear: prestore.clear,
+          }}
+          onCacheChange={notifyCacheChange}
+          onBack={() => setSettingsRoute(settingsBackRoute(settingsRoute))}
+        />
+      )
+    }
+
+    if (settingsRoute.name === 'webdav-sync') {
+      return (
+        <WebDavSyncScreen
+          onOpenScopes={() => setSettingsRoute({ name: 'webdav-scope' })}
+          onBack={() => setSettingsRoute(settingsBackRoute(settingsRoute))}
+        />
+      )
+    }
+
+    if (settingsRoute.name === 'webdav-scope') {
+      return <WebDavScopeScreen onBack={() => setSettingsRoute(settingsBackRoute(settingsRoute))} />
+    }
+
+    if (settingsRoute.name === 'webdav-server') {
+      return <WebDavServerScreen onBack={() => setSettingsRoute(settingsBackRoute(settingsRoute))} />
     }
 
     if (settingsRoute.name === 'source-watch') {
@@ -1535,33 +1534,6 @@ export default function App() {
         onBack={() => setSettingsRoute(null)}
         onOpenArticle={(article) => { setSettingsRoute(null); openArticle(article) }}
       />
-    }
-
-    if (settingsRoute.name === 'presets') {
-      return (
-        <PresetListScreen
-          state={presets.state}
-          builtins={presets.builtins}
-          onApply={(id) => {
-            presets.applyPreset(id)
-            setSettingsRoute(null)
-            setTab('today')
-          }}
-          onEditPreset={(id) => {
-            if (presets.state.activePresetId !== id) {
-              presets.applyPreset(id)
-            }
-            setSettingsRoute({ name: 'categories', returnTo: 'presets' })
-          }}
-          onEditLayout={() => setSettingsRoute({ name: 'categories', returnTo: 'presets' })}
-          onSaveAs={(name) => presets.saveAs(name)}
-          onCreateBlank={(name) => presets.createBlank(name)}
-          onRestoreFactory={(id) => presets.restoreFactory(id)}
-          onRename={(id, name) => presets.rename(id, name)}
-          onDelete={(id) => presets.remove(id)}
-          onBack={() => setSettingsRoute(null)}
-        />
-      )
     }
 
     if (settingsRoute.name === 'custom-sources') {
@@ -1707,14 +1679,6 @@ export default function App() {
       )
     }
 
-    if (settingsRoute.name === 'webdav-sync') {
-      return <WebDavSyncScreen onBack={() => setSettingsRoute(null)} />
-    }
-
-    if (settingsRoute.name === 'wiki') {
-      return <WikiSettingsScreen onBack={() => setSettingsRoute(null)} />
-    }
-
     if (settingsRoute.name === 'about') {
       return (
         <AboutScreen
@@ -1728,9 +1692,7 @@ export default function App() {
           onOpenChangelog={() => setSettingsRoute({ name: 'changelog' })}
           onOpenLicenses={() => setSettingsRoute({ name: 'licenses' })}
           onReplayTour={replayProductTour}
-          channel={appUpdate.track}
           localCommit={appUpdate.localCommit}
-          onSelectChannel={appUpdate.onSelectTrack}
         />
       )
     }
@@ -1754,12 +1716,8 @@ export default function App() {
         onEditCategory={(id) => setSettingsRoute({ name: 'category-edit', categoryId: id, returnTo: 'me' })}
         onNewCategory={() => setSettingsRoute({ name: 'category-edit', returnTo: 'me' })}
         onOpenChannels={() => setSettingsRoute({ name: 'channels', returnTo: 'me' })}
-        onResetLayout={(opts) => {
-          if (presets.activePreset?.builtin) {
-            presets.restoreFactory()
-            return
-          }
-          update((prev) => resetCategoryLayout(prev, opts))
+        onResetLayout={() => {
+          update((prev) => resetCategoryLayout(prev, {}))
         }}
         onBack={() => setSettingsRoute(settingsBackRoute(settingsRoute))}
       />
@@ -1808,17 +1766,14 @@ export default function App() {
           favoriteCount={favorites.length}
           later={later}
           historyCount={readingHistory.length}
-          readCount={readIds.size}
           customSourcesSummary={customSourcesSummary}
           categoriesSummary={`${regularCategories.length} 个启用分类`}
-          typographySummary={typographySummary}
-          appearanceSummary={appearanceSummary}
+          appearanceSummary={readingAppearanceSummary}
           translationSummary={translationSummary}
           readAloudSummary={readAloudSummary}
           aiSummary={aiSummary}
           proxySummary={proxySummary}
           storageSummary={storageSummary}
-          accountSummary={isWebDavSupported() ? 'WebDAV 同步' : '同步（仅 Android）'}
           hasUpdate={appUpdate.hasUpdate}
           availableVersion={appUpdate.availableVersion}
           onBackToReading={readerReturnArticle ? restoreReaderFromSettings : undefined}
@@ -1830,15 +1785,12 @@ export default function App() {
           onOpenSourceWatch={() => setSettingsRoute({ name: 'source-watch' })}
           onOpenCustomSources={() => setSettingsRoute({ name: 'custom-sources' })}
           onOpenCategories={() => setSettingsRoute({ name: 'categories', returnTo: 'me' })}
-          onOpenTypographySettings={() => setSettingsRoute({ name: 'typography' })}
-          onOpenAppearanceSettings={() => setSettingsRoute({ name: 'appearance' })}
-          onOpenTranslationSettings={() => setSettingsRoute({ name: 'translation' })}
-          onOpenWikiSettings={() => setSettingsRoute({ name: 'wiki' })}
-          onOpenReadAloudSettings={() => setSettingsRoute({ name: 'read-aloud' })}
-          onOpenAiSettings={() => setSettingsRoute({ name: 'ai' })}
-          onOpenProxySettings={() => setSettingsRoute({ name: 'proxy' })}
-          onOpenStorageSettings={() => setSettingsRoute({ name: 'storage' })}
-          onOpenAccountSync={() => setSettingsRoute({ name: 'webdav-sync' })}
+          onOpenReadingAppearance={() => setSettingsRoute({ name: 'reading-appearance' })}
+          onOpenTranslationWiki={() => setSettingsRoute({ name: 'translation-wiki' })}
+          onOpenReadAloud={() => setSettingsRoute({ name: 'read-aloud' })}
+          onOpenAi={() => setSettingsRoute({ name: 'ai', returnTo: 'me' })}
+          onOpenProxy={() => setSettingsRoute({ name: 'proxy' })}
+          onOpenDataSync={() => setSettingsRoute({ name: 'data-sync' })}
           onOpenAbout={() => setSettingsRoute({ name: 'about' })}
         />
       )
@@ -2001,17 +1953,8 @@ export default function App() {
           onNavigateAbout={() => setSettingsRoute({ name: 'about' })}
           />
 
-        {/*
-          风格引导期间把内容区搁起：Chrome 69–84 用 display:none 兼容回退，Chrome 85+
-          渐进增强为 content-visibility:hidden。两条路径都保留 React DOM/状态，并让下层长列表
-          退出主题预览的渲染热路径；现代内核额外保留布局盒与滚动状态。
-        */}
-        <main
-          className={`relative flex min-h-0 flex-1 flex-col overflow-hidden bg-ink${
-            showSchemeOnboarding ? ' content-parked' : ''
-          }`}
-        >
-              <Suspense fallback={<StartupPending pending={mainSurfaceVisible && !settingsRoute}><div role="status" className="page-x min-h-0 flex-1 py-4 text-sm text-paper-muted">正在打开页面…</div></StartupPending>}>
+        <main className="relative flex min-h-0 flex-1 flex-col overflow-hidden bg-canvas">
+              <Suspense fallback={<StartupPending pending={mainSurfaceVisible && !settingsRoute}><div role="status" className="page-x min-h-0 flex-1 py-4 text-ui text-secondary">正在打开页面…</div></StartupPending>}>
                 {renderTab()}
               </Suspense>
 
@@ -2084,7 +2027,7 @@ export default function App() {
             onOpenTranslationSettings={() => {
               setReaderReturnArticle(reading)
               setReading(null)
-              setSettingsRoute({ name: 'translation' })
+              setSettingsRoute({ name: 'translation-wiki' })
               setTab('me')
             }}
             readAloudPrefs={prefs.readAloud}
@@ -2106,15 +2049,6 @@ export default function App() {
           <WikiSelectionLayer />
         </Suspense>
       )}
-
-      <SchemeOnboardingPrompt
-        open={showSchemeOnboarding}
-        initialScheme={prefs.scheme}
-        customScheme={prefs.customScheme}
-        onConfirm={confirmSchemeOnboarding}
-        onDismiss={dismissSchemeOnboarding}
-        closeRef={schemeOnboardingCloserRef}
-      />
 
 
       <ConfirmDialog

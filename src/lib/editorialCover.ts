@@ -90,7 +90,7 @@ export const EDITORIAL_PALETTES: readonly EditorialPalette[] = [
     },
   },
   {
-    id: 'cinnabar-sand',
+    id: 'accent-sand',
     name: '朱砂沉檀',
     dark: {
       bgStart: '#1b1313',

@@ -38,7 +38,7 @@ function isStepTargetVisible(selector: string): boolean {
  */
 function overlayConfig(): Pick<Config, 'overlayColor' | 'overlayOpacity'> {
   const styles = getComputedStyle(document.documentElement)
-  const canvas = styles.getPropertyValue('--tone-ink').trim() || 'rgb(0 0 0)'
+  const canvas = styles.getPropertyValue('--surface-canvas').trim() || 'rgb(0 0 0)'
   const light = document.documentElement.dataset.theme === 'light'
   return { overlayColor: canvas, overlayOpacity: light ? 0.45 : 0.62 }
 }

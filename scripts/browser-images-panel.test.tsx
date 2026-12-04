@@ -84,7 +84,7 @@ try {
   assert.ok(document.querySelector('[aria-label="查看图片"]'), 'the existing ImageLightbox is used')
   const viewer = document.querySelector('[data-browser-image-viewer]')!
   assert.ok(viewer.textContent?.includes('隐私'), 'private identity remains visible inside the full-screen viewer')
-  assert.ok(viewer.classList.contains('bg-ink') && !viewer.classList.contains('bg-ink/98'), 'browser viewer uses an opaque surface')
+  assert.ok(viewer.classList.contains('bg-canvas') && !viewer.classList.contains('bg-canvas/98'), 'browser viewer uses an opaque surface')
   assert.equal(viewer.querySelector('.font-mono'), null, 'browser image counters and labels use the interface font')
   assert.ok(viewer.querySelector('[aria-label="关闭"]')?.classList.contains('h-11'), 'close touch target is 44px')
   assert.equal(document.querySelectorAll('[data-image-track]').length, 1)

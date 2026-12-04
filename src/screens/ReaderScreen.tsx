@@ -3,6 +3,8 @@ import { Capacitor } from '@capacitor/core'
 import { ArrowLeft, BookmarkCheck, BookmarkPlus, Globe, LoaderCircle, MessageSquare, MoreHorizontal, RefreshCw, ScrollText, Star, Volume2, X } from 'lucide-react'
 
 import { AiSpeedReadPanel } from '../components/AiSpeedReadPanel'
+import { Button } from '../components/Button'
+import { ListRow } from '../components/ListRow'
 import { ImageLightbox } from '../components/ImageLightbox'
 import { collectImageGallery, type ImageGallery } from '../lib/imageGallery'
 import { ReaderMoreMenu } from '../components/ReaderMoreMenu'
@@ -1387,7 +1389,7 @@ export function ReaderScreen({
   return (
     <div
       ref={shellRef}
-      className="editorial-reader-shell reader-swipe-surface absolute inset-0 z-30 flex flex-col bg-ink"
+      className="editorial-reader-shell reader-swipe-surface absolute inset-0 z-30 flex flex-col bg-canvas"
       style={{
         paddingTop: 'var(--sat)',
         paddingBottom: 'var(--sab)',
@@ -1403,7 +1405,7 @@ export function ReaderScreen({
 
       {hudLabel && (
         <div
-          className="pointer-events-none absolute left-1/2 top-[40%] z-30 -translate-x-1/2 rounded-full border border-haze bg-ink/92 px-3.5 py-1.5 font-mono text-meta text-paper shadow-lg backdrop-blur-md"
+          className="pointer-events-none absolute left-1/2 top-[40%] z-30 -translate-x-1/2 rounded-full bg-raised px-4 py-2 text-ui text-primary shadow-[var(--shadow-lift)]"
           role="status"
           aria-live="polite"
         >
@@ -1412,7 +1414,7 @@ export function ReaderScreen({
       )}
 
       <div
-        className="flex min-h-0 flex-1 flex-col bg-ink"
+        className="flex min-h-0 flex-1 flex-col bg-canvas"
       >
         <header
           data-surface="reader-chrome"
@@ -1440,33 +1442,27 @@ export function ReaderScreen({
                 onClick={() => onToggleFavorite(laterArticle)}
                 aria-pressed={favorited}
                 aria-label={favorited ? '取消收藏' : '收藏文章'}
-                className={`flex h-9 items-center gap-1.5 rounded-[9px] px-2 text-meta font-medium transition-colors ${
-                  favorited ? 'text-cinnabar-soft' : 'text-paper-muted hover:text-paper'
-                }`}
+                className={`titlebar-icon-button ${favorited ? 'text-accent' : 'text-secondary'}`}
               >
                 <Star
-                  size={16}
+                  size={20}
                   strokeWidth={1.7}
                   fill={favorited ? 'currentColor' : 'none'}
                   aria-hidden
                 />
-                <span className="hidden min-[430px]:inline">{favorited ? '已收藏' : '收藏'}</span>
               </button>
               <button
                 type="button"
                 onClick={() => onToggleLater(laterArticle)}
                 aria-pressed={saved}
                 aria-label={saved ? '移出稍后读' : '加入稍后读'}
-                className={`flex h-9 items-center gap-1.5 rounded-[9px] px-2 text-meta font-medium transition-colors ${
-                  saved ? 'text-cinnabar-soft' : 'text-paper-muted hover:text-paper'
-                }`}
+                className={`titlebar-icon-button ${saved ? 'text-accent' : 'text-secondary'}`}
               >
                 {saved ? (
-                  <BookmarkCheck size={16} strokeWidth={1.7} aria-hidden />
+                  <BookmarkCheck size={20} strokeWidth={1.7} aria-hidden />
                 ) : (
-                  <BookmarkPlus size={16} strokeWidth={1.7} aria-hidden />
+                  <BookmarkPlus size={20} strokeWidth={1.7} aria-hidden />
                 )}
-                <span className="hidden min-[430px]:inline">{saved ? '已稍后读' : '稍后读'}</span>
               </button>
               <div className="titlebar-more">
                 <button
@@ -1505,58 +1501,54 @@ export function ReaderScreen({
             onScroll={handleScroll}
             className="reader-font-pinch-surface scroll-hidden h-full overflow-x-hidden overflow-y-auto"
           >
-          <div
-            className="editorial-reader-column mx-auto w-full max-w-3xl lg:max-w-4xl"
-          >
+          <div className="editorial-reader-column mx-auto w-full max-w-3xl pb-2 lg:max-w-4xl">
 
             {/* 标题在正文抽取期间就已就位，不随加载状态闪烁 */}
-            <div className="editorial-reader-heading page-x lg:px-8 pt-4">
-              <span className="flex items-center gap-2 font-mono text-label tracking-[0.16em] text-cinnabar-soft">
-                <span className="h-px w-5 bg-cinnabar" aria-hidden />
+            <div className="editorial-reader-heading px-3 pt-3">
+              <span className="flex items-center gap-2 text-label text-secondary">
+                <span className="h-px w-5 bg-accent" aria-hidden />
                 {articleRelativeTime(article)}
               </span>
-              <h1 className="reader-title mt-3 text-paper">{displayedTitle}</h1>
+              <h1 className="reader-title mt-3 text-primary">{displayedTitle}</h1>
               {comparing && translated && translated.title && translated.title !== article.title && (
                 <p className="reader-title-translation" lang={translationPrefs.targetLanguage}>
                   {translated.title}
                 </p>
               )}
               {/* 预留一行高度，正文来源确定后填入，避免标题区抖动 */}
-              <p className="mt-3 h-[13px] font-mono text-label leading-[13px] tracking-[0.12em] text-paper-faint">
+              <p className="mt-3 h-[13px] font-mono text-label leading-[13px] tracking-[0.12em] text-secondary">
                 {sourceHint}
               </p>
               {isBlockedBody && loadState === 'ready' && (
                 <div
                   role="status"
-                  className="mt-3.5 rounded-2xl border border-haze bg-ink-raised/80 p-3.5 text-meta leading-relaxed text-paper-muted"
+                  className="mt-3 rounded-card bg-sunken p-3 text-ui leading-relaxed text-secondary"
                 >
-                  <p className="text-paper">
+                  <p className="text-primary">
                     原站正文暂不可读取，目前仅有订阅源摘要，可在浏览器核对原文。
                   </p>
-                  <div className="mt-2.5 flex flex-wrap gap-2">
+                  <div className="ui-btn-row mt-3">
                     {(resolvedOriginUrl || article.originUrl) && (
-                      <button
-                        type="button"
+                      <Button
+                        variant="primary"
+                        icon={<Globe size={16} strokeWidth={2} aria-hidden />}
                         onClick={openOriginal}
-                        className="inline-flex items-center gap-1.5 rounded-lg bg-cinnabar px-3 py-1.5 font-body text-meta font-medium text-white hover:bg-cinnabar-soft active:scale-95 transition-all"
                       >
-                        <Globe size={12} strokeWidth={2} />
                         打开原文
-                      </button>
+                      </Button>
                     )}
-                    <button
-                      type="button"
+                    <Button
+                      variant="secondary"
+                      icon={<RefreshCw size={16} strokeWidth={2} aria-hidden />}
                       onClick={() => setRetryToken((token) => token + 1)}
-                      className="inline-flex items-center gap-1.5 rounded-lg border border-haze bg-ink px-3 py-1.5 font-body text-meta text-paper-muted hover:text-paper active:scale-95 transition-all"
                     >
-                      <RefreshCw size={12} strokeWidth={2} />
                       重新抽取
-                    </button>
+                    </Button>
                   </div>
                 </div>
               )}
               {(showTranslation || translationState === 'loading') && (
-                <p className="mt-2 font-mono text-label tracking-[0.1em] text-cinnabar-soft">
+                <p className="mt-2 text-label text-secondary">
                   {translationState === 'loading'
                     ? `${translationProviderLabel(translationPrefs.provider)} 正在翻译正文…`
                     : translationState === 'error'
@@ -1565,66 +1557,64 @@ export function ReaderScreen({
                 </p>
               )}
               {showTranslation && translated?.usedFallback && translationState === 'idle' && (
-                <p className="mt-2 font-body text-label tracking-[0.08em] text-paper-faint">
+                <p className="mt-2 font-body text-label tracking-[0.08em] text-secondary">
                   未可靠识别原文语言，已按英语翻译
                 </p>
               )}
               {translationError && (
                 <div
                   role="alert"
-                  className="mt-3.5 flex items-start justify-between gap-3 rounded-2xl border border-cinnabar/35 bg-cinnabar/10 p-3.5 text-meta leading-relaxed text-cinnabar-soft shadow-sm"
+                  className="mt-3 rounded-card bg-sunken p-3 text-ui leading-relaxed"
                 >
-                  <div className="min-w-0 flex-1">
-                    <p className="break-words font-medium">{translationError}</p>
-                    <div className="mt-2.5 flex flex-wrap items-center gap-2">
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setTranslationState('idle')
-                          setTranslationError('')
-                          void toggleTranslation()
-                        }}
-                        className="inline-flex items-center gap-1 rounded-lg border border-cinnabar/50 bg-cinnabar/15 px-2.5 py-1 font-body text-meta font-medium text-cinnabar-soft hover:bg-cinnabar/25 active:scale-95 transition-all"
-                      >
-                        <RefreshCw size={11} strokeWidth={2} />
-                        重试翻译
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          // 保留的只是半篇译文：回原文后清掉，下次点「翻译」重新走一遍
-                          //（已成功段由 Provider 缓存秒回），不能被当成完整译文直接展示。
-                          setTranslated(null)
-                          setShowTranslation(false)
-                          setTranslationError('')
-                          setTranslationState('idle')
-                        }}
-                        className="inline-flex items-center gap-1 rounded-lg border border-haze bg-ink-raised px-2.5 py-1 font-body text-meta text-paper-muted hover:text-paper active:scale-95 transition-all"
-                      >
-                        显示原文
-                      </button>
-                    </div>
+                  <div className="flex items-start justify-between gap-2">
+                    <p className="min-w-0 flex-1 break-words text-danger">{translationError}</p>
+                    <button
+                      type="button"
+                      onClick={() => setTranslationError('')}
+                      aria-label="关闭翻译错误提示"
+                      className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-secondary active:bg-pressed"
+                    >
+                      <X size={18} strokeWidth={2} />
+                    </button>
                   </div>
-                  <button
-                    type="button"
-                    onClick={() => setTranslationError('')}
-                    aria-label="关闭翻译错误提示"
-                    className="shrink-0 -mr-1 -mt-1 rounded-lg p-1 text-cinnabar-soft/70 hover:bg-cinnabar/20 hover:text-cinnabar-soft active:scale-95 transition-all"
-                  >
-                    <X size={15} strokeWidth={2} />
-                  </button>
+                  <div className="ui-btn-row">
+                    <Button
+                      variant="primary"
+                      icon={<RefreshCw size={16} strokeWidth={2} aria-hidden />}
+                      onClick={() => {
+                        setTranslationState('idle')
+                        setTranslationError('')
+                        void toggleTranslation()
+                      }}
+                    >
+                      重试翻译
+                    </Button>
+                    <Button
+                      variant="secondary"
+                      onClick={() => {
+                        // 保留的只是半篇译文：回原文后清掉，下次点「翻译」重新走一遍
+                        //（已成功段由 Provider 缓存秒回），不能被当成完整译文直接展示。
+                        setTranslated(null)
+                        setShowTranslation(false)
+                        setTranslationError('')
+                        setTranslationState('idle')
+                      }}
+                    >
+                      显示原文
+                    </Button>
+                  </div>
                 </div>
               )}
             </div>
 
             {showStandaloneCover && coverUrl && article.contentType !== 'video' && (
-              <div className="editorial-reader-cover mt-5 page-x lg:px-8">
+              <div className="editorial-reader-cover mt-3 px-3">
                 <InkImage
                   src={coverUrl}
                   deferLoad={!autoLoadMedia}
                   eager
                   collapseOnError
-                  className="h-[220px] w-full sm:h-[300px] md:h-[380px] lg:h-[420px] rounded-xl overflow-hidden"
+                  className="h-[220px] w-full sm:h-[300px] md:h-[380px] lg:h-[420px] rounded-card overflow-hidden"
                   onOpen={(src) => setLightbox(collectImageGallery(proseRef.current, { src, alt: article.title }))}
                 />
               </div>
@@ -1645,13 +1635,13 @@ export function ReaderScreen({
             )}
 
             {!useOriginSurface && article.contentType === 'video' && !article.videoUrl && loadState === 'loading' && (
-              <div data-reader-block className="page-x mt-5">
+              <div data-reader-block className="mt-3 px-3">
                 <VideoSniffPlaceholder state="sniffing" poster={article.image} />
               </div>
             )}
 
             {!useOriginSurface && article.contentType === 'video' && article.videoUrl && loadState === 'ready' && !/<video\b/i.test(displayedHtml) && (
-              <div data-reader-block className="page-x mt-5">
+              <div data-reader-block className="mt-3 px-3">
                 <InkVideoPlayer
                   src={article.videoUrl}
                   poster={article.image}
@@ -1672,7 +1662,7 @@ export function ReaderScreen({
             )}
 
             {article.audioUrl && loadState === 'ready' && !/<audio\b/i.test(displayedHtml) && (
-              <div data-reader-block className="page-x mt-5">
+              <div data-reader-block className="mt-3 px-3">
                 <InkAudioPlayer
                   src={article.audioUrl}
                   title={article.title}
@@ -1688,33 +1678,31 @@ export function ReaderScreen({
               </div>
             )}
 
-            <div className="editorial-reader-main page-x pt-6" style={{ paddingBottom: '40px' }}>
+            <div className="editorial-reader-main px-3 pt-4" style={{ paddingBottom: '24px' }}>
               {loadState === 'loading' && <ReaderSkeleton />}
 
               {loadState === 'error' && (
-                <div className="rounded-2xl border border-haze bg-ink-raised/80 px-5 py-6">
-                  <p className="font-display text-title text-paper">正文暂时未能展开</p>
-                  <p className="mt-2 text-ui leading-relaxed text-paper-muted">
+                <div className="rounded-card bg-sunken px-4 py-6">
+                  <p className="text-heading font-semibold text-primary">正文暂时未能展开</p>
+                  <p className="mt-2 text-ui leading-relaxed text-secondary">
                     {error || '网络或站点限制导致抽取失败。可重试，或在浏览器打开原文。'}
                   </p>
-                  <div className="mt-5 flex flex-wrap gap-2">
-                    <button
-                      type="button"
+                  <div className="ui-btn-row mt-4">
+                    <Button
+                      variant="primary"
+                      icon={<RefreshCw size={16} strokeWidth={1.7} aria-hidden />}
                       onClick={() => setRetryToken((value) => value + 1)}
-                      className="inline-flex items-center gap-2 rounded-full border border-cinnabar/50 bg-cinnabar/15 px-4 py-2.5 text-ui text-paper"
                     >
-                      <RefreshCw size={14} strokeWidth={1.7} className="text-cinnabar-soft" />
                       重新抽取正文
-                    </button>
+                    </Button>
                     {(resolvedOriginUrl || article.originUrl) && (
-                      <button
-                        type="button"
+                      <Button
+                        variant="secondary"
+                        icon={<Globe size={16} strokeWidth={1.7} aria-hidden />}
                         onClick={openOriginal}
-                        className="inline-flex items-center gap-2 rounded-full border border-haze px-4 py-2.5 text-ui text-paper-muted"
                       >
-                        <Globe size={14} strokeWidth={1.7} />
                         浏览器打开原文
-                      </button>
+                      </Button>
                     )}
                   </div>
                 </div>
@@ -1771,8 +1759,8 @@ export function ReaderScreen({
 
               {loadState === 'ready' && (
                 <div data-reader-block className="mt-8">
-                  <div className="h-px w-full bg-haze" />
-                  <p className="mt-4 font-mono text-label leading-relaxed text-paper-faint">
+                  <div className="h-px w-full bg-rule" />
+                  <p className="mt-4 font-mono text-label leading-relaxed text-secondary">
                     来源 {article.sourceName}
                     <br />
                     {resolvedOriginUrl || article.originUrl || '原文地址缺失'}
@@ -1781,35 +1769,17 @@ export function ReaderScreen({
               )}
 
               {loadState === 'ready' && canComment && (
-                <div data-reader-block className="mt-8">
-                  <div
-                    role="button"
-                    tabIndex={0}
+                <div data-reader-block className="mt-6 rounded-card bg-sunken">
+                  <ListRow
+                    icon={<MessageSquare size={20} strokeWidth={1.7} aria-hidden />}
+                    title="网友跟贴与讨论"
+                    description={commentCount != null && commentCount > 0
+                      ? `共 ${commentCount} 条跟贴互动`
+                      : '展开网友观点与最新讨论'}
+                    value="查看"
                     onClick={() => setCommentsOpen(true)}
-                    onKeyDown={(e) => {
-                      if (e.key === 'Enter' || e.key === ' ') setCommentsOpen(true)
-                    }}
-                    className="group flex w-full cursor-pointer items-center justify-between rounded-2xl border border-haze bg-ink-raised/80 p-4.5 transition hover:border-cinnabar/50 hover:bg-ink-raised"
-                  >
-                    <div className="flex items-center gap-3.5 min-w-0">
-                      <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-cinnabar/15 text-cinnabar group-hover:bg-cinnabar group-hover:text-white transition">
-                        <MessageSquare size={20} />
-                      </div>
-                      <div className="min-w-0 text-left">
-                        <h3 className="text-ui font-semibold text-paper group-hover:text-cinnabar transition">
-                          网友精彩跟贴与讨论
-                        </h3>
-                        <p className="mt-0.5 font-mono text-meta text-paper-faint truncate">
-                          {commentCount != null && commentCount > 0
-                            ? `共 ${commentCount} 条跟贴互动 · 点击展开热评与盖楼`
-                            : '点击展开网友观点与最新讨论'}
-                        </p>
-                      </div>
-                    </div>
-                    <span className="shrink-0 rounded-full border border-haze bg-ink px-3 py-1.5 font-body text-meta font-medium text-paper-muted group-hover:border-cinnabar/40 group-hover:text-cinnabar transition">
-                      展开讨论 →
-                    </span>
-                  </div>
+                    ariaLabel="打开网友跟贴与讨论"
+                  />
                 </div>
               )}
             </div>
@@ -1847,16 +1817,16 @@ export function ReaderScreen({
                 className="disabled:cursor-default disabled:opacity-40"
               >
                 {speedReadState === 'loading' ? (
-                  <LoaderCircle size={18} strokeWidth={1.7} className="shrink-0 animate-spin text-cinnabar-soft" aria-hidden />
+                  <LoaderCircle size={18} strokeWidth={1.7} className="shrink-0 animate-spin text-accent-strong" aria-hidden />
                 ) : (
                   <ScrollText
                     size={18}
                     strokeWidth={1.65}
-                    className={`shrink-0 ${speedReadOpen ? 'text-cinnabar-soft' : 'text-paper-muted'}`}
+                    className={`shrink-0 ${speedReadOpen ? 'text-accent-strong' : 'text-secondary'}`}
                     aria-hidden
                   />
                 )}
-                <span className={`min-w-0 flex-1 truncate ${speedReadOpen ? 'text-cinnabar-soft' : ''}`}>
+                <span className="min-w-0 flex-1 truncate text-primary">
                   速读
                 </span>
               </button>
@@ -1890,9 +1860,9 @@ export function ReaderScreen({
                 size={18}
                 strokeWidth={1.65}
                 aria-hidden
-                className={`shrink-0 ${readAloudBusy ? 'text-cinnabar-soft' : 'text-paper-muted'}`}
+                className={`shrink-0 ${readAloudBusy ? 'text-accent-strong' : 'text-secondary'}`}
               />
-              <span className={`min-w-0 flex-1 truncate ${readAloudBusy ? 'text-cinnabar-soft' : ''}`}>
+              <span className="min-w-0 flex-1 truncate text-primary">
                 {readAloudBusy ? '暂停朗读' : readAloudCurrent && readAloudState === 'paused' ? '继续朗读' : '朗读'}
               </span>
             </button>
@@ -1962,11 +1932,11 @@ export function ReaderScreen({
           aria-live="polite"
         >
           {toast ? (
-            <span className="rounded-full border border-haze bg-ink/95 px-3.5 py-2 font-mono text-meta text-paper shadow-xl backdrop-blur-md">
+            <span className="rounded-full bg-raised px-4 py-2 text-ui text-primary shadow-[var(--shadow-lift)]">
               {toast}
             </span>
           ) : (
-            <span className="pointer-events-auto flex items-center gap-2 rounded-full border border-haze bg-ink/95 px-3.5 py-2 font-body text-meta text-paper shadow-xl backdrop-blur-md">
+            <span className="pointer-events-auto flex items-center gap-2 rounded-full bg-raised px-4 py-2 text-ui text-primary shadow-[var(--shadow-lift)]">
               已回到上次阅读位置
               <button
                 type="button"
@@ -1976,7 +1946,7 @@ export function ReaderScreen({
                   forgetReadingPosition(article.id)
                   setResumedPosition(false)
                 }}
-                className="text-cinnabar-soft underline-offset-2 hover:underline"
+                className="font-semibold text-primary underline underline-offset-2"
               >
                 回到开头
               </button>
@@ -1984,7 +1954,7 @@ export function ReaderScreen({
                 type="button"
                 onClick={() => setResumedPosition(false)}
                 aria-label="关闭提示"
-                className="text-paper-faint hover:text-paper"
+                className="text-secondary hover:text-primary"
               >
                 <X size={13} strokeWidth={2} />
               </button>
@@ -2023,15 +1993,13 @@ export function ReaderScreen({
             type="button"
             onClick={() => setCommentsOpen(true)}
             aria-label="查看跟贴讨论"
-            className="group flex items-center gap-2 rounded-full border border-haze bg-ink/95 px-3.5 py-2 text-paper shadow-xl shadow-black/35 backdrop-blur-md transition hover:scale-105 hover:border-cinnabar/60 active:scale-95"
+            className="flex items-center gap-2 rounded-full bg-raised px-4 py-2 text-primary shadow-[var(--shadow-lift)] transition active:scale-95"
           >
-            <div className="flex size-6 shrink-0 items-center justify-center rounded-full bg-cinnabar/15 text-cinnabar group-hover:bg-cinnabar group-hover:text-white transition">
-              <MessageSquare size={13} strokeWidth={2} />
-            </div>
-            <span className="font-body text-meta font-medium tracking-[0.03em] text-paper">
+            <MessageSquare size={16} strokeWidth={1.8} className="shrink-0 text-secondary" aria-hidden />
+            <span className="text-ui text-primary">
               {commentCount != null && commentCount > 0 ? (
                 <>
-                  <span className="text-cinnabar font-semibold">{commentCount}</span> 跟贴
+                  <span className="font-semibold text-primary">{commentCount}</span> 跟贴
                 </>
               ) : (
                 '看跟贴'
@@ -2107,9 +2075,9 @@ const ArticleProseHtml = memo(function ArticleProseHtml({
 function ReaderSkeleton() {
   return (
     <div aria-hidden>
-      <div className="flex items-center gap-2 pb-6 font-mono text-label tracking-[0.2em] text-paper-faint">
+      <div className="flex items-center gap-2 pb-6 font-mono text-label tracking-[0.2em] text-secondary">
         <span
-          className="block h-1.5 w-1.5 rounded-full bg-cinnabar"
+          className="block h-1.5 w-1.5 rounded-full bg-accent"
           style={{ animation: 'ink-pulse 1.4s var(--ease-ink) infinite' }}
         />
         正在展开正文

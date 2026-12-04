@@ -11,8 +11,8 @@ const shell = read('src/components/SettingsShell.tsx')
 const css = read('src/styles/settings-paper.css')
 const dir = 'src/screens/settings'
 const screens = readdirSync(dir).filter((file) => file.endsWith('.tsx'))
-/** 这两个是嵌在翻译页里的子组件，不是独立二级页，不要求自带外壳。 */
-const EMBEDDED = new Set(['AiProviderSettings.tsx', 'AiSettingsScreen.tsx'])
+/** 合并后的子面板也挂在二级页外壳内；当前没有独立嵌入组件。 */
+const EMBEDDED = new Set<string>()
 
 // 1. 每个二级页都必须走同一个外壳（标题 / 返回 / 滚动 / 安全区）
 for (const file of screens) {
@@ -46,24 +46,52 @@ for (const file of screens) {
   }
 }
 
-// 3. 已迁移页面统一用 SettingsButton，不得再出现实心朱砂 + 白字的主按钮
+// 3. 已迁移页面统一用 Button，不得再出现实心强调色 + 白字的主按钮
 for (const file of [
   'CategorySettingsScreen.tsx',
   'CategorySourcesScreen.tsx',
-  'TypographyScreen.tsx',
+  'ReadingAppearanceScreen.tsx',
   'CustomSourcesScreen.tsx',
+  'DataSyncScreen.tsx',
+  'WebDavServerScreen.tsx',
+  'OfflineCacheScreen.tsx',
 ]) {
   const source = read(`${dir}/${file}`)
-  assert.match(source, /SettingsButton/, `${file} 必须接入统一按钮`)
-  assert.doesNotMatch(source, /bg-cinnabar text-white/, `${file} 不得使用实心朱砂白字按钮`)
+  assert.match(source, /Button|ListRow/, `${file} 必须接入公共按钮或列表行`)
+  assert.doesNotMatch(source, /bg-accent text-white/, `${file} 不得使用实心强调色白字按钮`)
 }
+
+// 4. 信息架构重组后的入口页必须使用公共行/卡片/分段控件，而不是自绘列表。
+for (const [file, token] of [
+  ['MeScreen.tsx', 'ListRow'],
+  ['ReadingAppearanceScreen.tsx', 'SegmentedControl'],
+  ['TranslationWikiScreen.tsx', 'SegmentedControl'],
+  ['AiSettingsScreen.tsx', 'ListRow'],
+  ['AiEditorScreen.tsx', 'ListRow'],
+  ['ProxyScreen.tsx', 'ListRow'],
+  ['DataSyncScreen.tsx', 'ListRow'],
+  ['WebDavSyncScreen.tsx', 'ListRow'],
+  ['WebDavScopeScreen.tsx', 'ToggleSwitch'],
+  ['OfflineCacheScreen.tsx', 'ListRow'],
+] as const) {
+  const source = read(file === 'MeScreen.tsx' ? 'src/screens/MeScreen.tsx' : `${dir}/${file}`)
+  assert.match(source, new RegExp(token), `${file} 必须使用公共 ${token}`)
+}
+
+// 5. 场景预设页面与切换器已删除，不得回流。
+for (const gone of [
+  'PresetListScreen.tsx',
+]) {
+  assert.ok(!screens.includes(gone), `已下线的 ${gone} 不得回流`)
+}
+assert.ok(!readdirSync('src/components').includes('PresetSwitcher.tsx'), 'PresetSwitcher 必须删除')
 
 // 4. 设置页不允许再手写「胶囊动作按钮」的散装组合（圆角 + 描边 + 字号）
 for (const file of screens) {
   const source = read(`${dir}/${file}`)
   const adHoc = /<button[^>]*[\s\S]{0,300}?className="[^"]*rounded-full[^"]*border[^"]*px-[0-9.]+[^"]*py-[0-9.]+[^"]*font-mono[^"]*"/
-  if (file === 'HistoryScreen.tsx' || file === 'SourceWatchScreen.tsx' || file === 'PresetListScreen.tsx') continue
-  assert.doesNotMatch(source, adHoc, `${file} 仍存在散装胶囊按钮，请改用 SettingsButton`)
+  if (file === 'HistoryScreen.tsx' || file === 'SourceWatchScreen.tsx') continue
+  assert.doesNotMatch(source, adHoc, `${file} 仍存在散装胶囊按钮，请改用 Button`)
 }
 
 // 5. 更严格：任何带描边的胶囊按钮都必须走统一组件（History / SourceWatch 使用自有 CSS 除外）

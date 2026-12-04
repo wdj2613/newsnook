@@ -25,7 +25,7 @@ export function PlayerBatteryIcon({ status }: { status: BatteryStatus | null }) 
       <Icon
         size={18}
         strokeWidth={1.8}
-        className={charging ? 'text-[var(--status-positive)]' : 'text-paper/90'}
+        className={charging ? 'text-[var(--status-positive)]' : 'text-primary/90'}
         aria-hidden="true"
       />
     </span>

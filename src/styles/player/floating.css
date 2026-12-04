@@ -7,8 +7,8 @@
   touch-action: none;
   border: 0;
   border-radius: 13px;
-  background: var(--tone-ink-deep);
-  color: var(--tone-paper);
+  background: var(--surface-sunken);
+  color: var(--text-primary);
   box-shadow: 0 10px 30px rgba(0, 0, 0, .26), 0 1px 5px rgba(0, 0, 0, .15), 0 0 0 1px rgba(255, 255, 255, .06);
 }
 .floating-video-slot {
@@ -78,8 +78,8 @@
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
-  font-size: 12.0px;
-  font-weight: 500;
+  font-size: 13.0px;
+  font-weight: 400;
   letter-spacing: 0;
   color: rgba(255, 255, 255, .91);
   text-shadow: 0 1px 5px rgba(0, 0, 0, .45);
@@ -144,17 +144,17 @@
 [data-video-compact] .ink-gesture-level--volume { right: 5px; }
 [data-video-compact] .ink-gesture-level-track { height: 30px; width: 2px; }
 [data-video-compact] .ink-gesture-level svg { width: 13px; height: 13px; }
-[data-video-compact] .ink-gesture-level-value { font-size: 10.5px; }
+[data-video-compact] .ink-gesture-level-value { font-size: 11.0px; }
 [data-video-compact] .ink-gesture-notice--top { align-items: center; padding-top: 0; }
 [data-video-compact] .ink-gesture-notice-body {
   min-height: 27px;
   gap: 4px;
   padding: 5px 8px;
   border-radius: 9px;
-  font-size: 10.5px;
+  font-size: 11.0px;
 }
 [data-video-compact] .ink-gesture-notice-body svg { width: 13px; height: 13px; }
-[data-video-compact] .ink-gesture-time { font-size: 12.0px; }
+[data-video-compact] .ink-gesture-time { font-size: 13.0px; }
 [data-video-compact] .ink-gesture-secondary { display: none; }
 [data-video-compact] .ink-video-top-chrome { display: none; }
 [data-video-compact] .ink-video-bottom-chrome {
@@ -193,7 +193,7 @@
 [data-mini-progress] > span {
   display: block;
   height: 100%;
-  background: var(--tone-paper);
+  background: var(--text-primary);
 }
 
 /* Invisible 44px touch zone; the drawn resize glyph is just two fine corner lines. */
@@ -209,7 +209,7 @@
   height: 44px;
   padding: 0;
   background: transparent;
-  color: var(--tone-paper);
+  color: var(--text-primary);
   cursor: nwse-resize;
   touch-action: none;
 }
@@ -240,33 +240,33 @@
   color: rgba(255, 255, 255, .90);
   text-align: left;
   text-shadow: 0 1px 4px rgba(0, 0, 0, .80);
-  font-size: 10.5px;
+  font-size: 11.0px;
   line-height: 1.5;
   pointer-events: auto;
 }
 .floating-video-window :focus-visible,
 .video-session-page :focus-visible {
-  outline: 2px solid var(--tone-paper);
+  outline: 2px solid var(--text-primary);
   outline-offset: -3px;
 }
 .video-session-page {
   position:fixed; inset:0; z-index:120; overflow-y:auto;
   padding:var(--sat) var(--sar) var(--sab) var(--sal);
-  background:var(--tone-ink-deep); color:var(--tone-paper);
+  background:var(--surface-sunken); color:var(--text-primary);
 }
 .video-session-page header {
   display:flex; align-items:center; gap:8px; min-height:57px; padding:0 12px;
   border-bottom:1px solid rgba(255,255,255,.1);
 }
-.video-session-page h2 { flex:1; min-width:0; font-size: 15.0px; font-weight:580; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.video-session-page h2 { flex:1; min-width:0; font-size: 16.0px; font-weight: 400; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 .video-session-page-content {
   max-width:1060px; width:100%; margin:0 auto; padding:clamp(12px,3vw,27px);
 }
 .video-session-page-content [data-video-stage] { border-radius:10px; }
 .video-session-page-content > div { box-shadow:0 8px 32px rgba(0,0,0,.25); }
 .video-session-page-meta { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:16px 2px; }
-.video-session-page-meta small { color:rgba(246,244,240,.57); font-size: 12.0px; }
-.video-session-page-meta span { color:var(--tone-paper); font-size: 12.0px; }
+.video-session-page-meta small { color:rgba(246,244,240,.57); font-size: 13.0px; }
+.video-session-page-meta span { color:var(--text-primary); font-size: 13.0px; }
 @media (prefers-reduced-motion:reduce) {
   .floating-video-window *, .video-session-page * { transition:none !important; }
 }

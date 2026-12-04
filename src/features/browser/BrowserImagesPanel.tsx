@@ -55,10 +55,10 @@ function ImageThumbnail({ item, loader, revision, enabled = true }: {
   useEffect(() => {
     if (visible && enabled && !source && !error) void loader.load(item, true).catch(() => {})
   }, [visible, enabled, item, loader, source, error, revision])
-  return <span ref={element} className="relative grid h-full w-full place-items-center bg-haze/35 text-paper-faint">
+  return <span ref={element} className="relative grid h-full w-full place-items-center bg-rule/35 text-secondary">
     {source
       ? <img src={source} alt="" draggable={false} decoding="async" className="h-full w-full object-cover"/>
-      : error?.includes('图片较大，点开即可查看') ? <span className="px-2 text-center text-meta text-paper-muted">点击查看大图</span>
+      : error?.includes('图片较大，点开即可查看') ? <span className="px-2 text-center text-meta text-secondary">点击查看大图</span>
       : error ? <ImageOff size={22} aria-hidden/> : visible && enabled ? <LoaderCircle size={20} className="animate-spin" aria-hidden/> : <Images size={22} aria-hidden/>}
   </span>
 }
@@ -75,17 +75,17 @@ function ExportConfirmation({ action, onAnswer }: { action: 'save' | 'share'; on
     window.addEventListener('keydown', onKey, true)
     return () => window.removeEventListener('keydown', onKey, true)
   }, [onAnswer])
-  return <div className="fixed inset-0 z-[90] flex items-center justify-center bg-ink/70 p-5">
+  return <div className="fixed inset-0 z-[90] flex items-center justify-center bg-canvas/70 p-5">
     <section ref={focus} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby="browser-image-export-title"
-      className="w-full max-w-sm rounded-3xl border border-haze bg-ink-raised p-5 outline-none">
-      <ShieldCheck size={26} className="text-cinnabar-soft"/>
-      <h3 id="browser-image-export-title" className="mt-4 text-lg font-semibold text-paper">将图片带出私密会话？</h3>
-      <p className="mt-2 text-sm leading-6 text-paper-muted">{action === 'save'
+      className="w-full max-w-sm rounded-dialog border border-rule bg-raised p-5 outline-none">
+      <ShieldCheck size={26} className="text-accent-strong"/>
+      <h3 id="browser-image-export-title" className="mt-4 text-heading font-semibold text-primary">将图片带出私密会话？</h3>
+      <p className="mt-2 text-ui leading-6 text-secondary">{action === 'save'
         ? '保存后的图片会留在系统相册，结束私密浏览不会删除它。'
         : '分享会把图片交给你选择的应用，结束私密浏览不会撤回已经分享的内容。'}</p>
       <div className="mt-5 flex gap-3">
-        <button type="button" onClick={() => onAnswer(false)} className="min-h-11 flex-1 rounded-xl border border-haze text-sm text-paper">取消</button>
-        <button type="button" onClick={() => onAnswer(true)} className="min-h-11 flex-1 rounded-xl bg-paper text-sm font-medium text-ink">{action === 'save' ? '继续保存' : '继续分享'}</button>
+        <button type="button" onClick={() => onAnswer(false)} className="min-h-11 flex-1 rounded-card border border-rule text-ui text-primary">取消</button>
+        <button type="button" onClick={() => onAnswer(true)} className="min-h-11 flex-1 rounded-card bg-primary text-ui font-normal text-canvas">{action === 'save' ? '继续保存' : '继续分享'}</button>
       </div>
     </section>
   </div>
@@ -236,7 +236,7 @@ export function BrowserImagesPanel({ snapshot, scanning, error, onScan, onClose,
     onScan()
   }
   return <section ref={focus} tabIndex={-1} role="dialog" aria-modal="true" aria-label="看图模式"
-    className="browser-overlay absolute inset-0 z-50 flex flex-col bg-ink outline-none"
+    className="browser-overlay absolute inset-0 z-50 flex flex-col bg-canvas outline-none"
     style={{paddingTop: 'var(--sat)', paddingBottom: 'var(--sab)'}}>
     <div inert={selected >= 0} className="flex min-h-0 flex-1 flex-col">
       <BrowserPageHeader title="看图模式" subtitle={privateMode ? '隐私会话' : undefined} onBack={onClose}>
@@ -244,52 +244,52 @@ export function BrowserImagesPanel({ snapshot, scanning, error, onScan, onClose,
           <RefreshCw size={20} className={scanning ? 'animate-spin' : ''}/>
         </BrowserIconButton>
       </BrowserPageHeader>
-      <div className="shrink-0 border-b border-haze px-4 pt-4 pb-3">
+      <div className="shrink-0 border-b border-rule px-4 pt-4 pb-3">
         <div className="flex items-center justify-between gap-3">
-          <p className="min-w-0 truncate text-ui text-paper-muted">{snapshot
+          <p className="min-w-0 truncate text-ui text-secondary">{snapshot
             ? (() => { try { return new URL(snapshot.pageUrl).hostname } catch { return '当前网页' } })()
             : '当前网页'}</p>
-          <span aria-live="polite" className="shrink-0 text-ui text-paper-muted tabular-nums">{scanning ? '扫描中…' : (snapshot?.items.length ?? 0) + ' 张图片'}</span>
+          <span aria-live="polite" className="shrink-0 text-ui text-secondary tabular-nums">{scanning ? '扫描中…' : (snapshot?.items.length ?? 0) + ' 张图片'}</span>
         </div>
         <div role="group" aria-label="图片筛选" className="mt-3 flex gap-2">
           {([['content', '内容图片 ' + contentCount], ['all', '全部图片 ' + (snapshot?.items.length ?? 0)]] as const).map(([value, label]) =>
             <button key={value} type="button" aria-pressed={filter === value} onClick={() => { setFilter(value); setPageIndex(0) }}
-              className={'min-h-11 flex-1 rounded-xl border px-3 text-sm transition-colors ' +
-                (filter === value ? 'border-cinnabar/40 bg-cinnabar/10 text-cinnabar-soft' : 'border-haze text-paper-muted active:bg-haze/40')}>{label}</button>)}
+              className={'min-h-11 flex-1 rounded-card border px-3 text-ui transition-colors ' +
+                (filter === value ? 'bg-accent-wash text-primary' : 'text-secondary active:bg-pressed')}>{label}</button>)}
         </div>
-        <p className="mt-2 text-ui leading-5 text-paper-muted">{privateMode ? '仅在私密会话内查看 · 保存或分享时需确认' : '点击缩略图查看 · 支持缩放、前后切换和分享'}</p>
+        <p className="mt-2 text-ui leading-5 text-secondary">{privateMode ? '仅在私密会话内查看 · 保存或分享时需确认' : '点击缩略图查看 · 支持缩放、前后切换和分享'}</p>
       </div>
       <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 py-4">
-        {error ? <div role="status" className="mb-4 rounded-2xl border border-haze bg-ink-raised p-4">
-          <p className="text-sm leading-6 text-paper-muted">{error}</p>
-          <button type="button" disabled={scanning} onClick={scanAgain} className="mt-2 min-h-11 text-sm text-cinnabar-soft disabled:opacity-40">重试扫描</button>
+        {error ? <div role="status" className="mb-4 rounded-card border border-rule bg-raised p-4">
+          <p className="text-ui leading-6 text-secondary">{error}</p>
+          <button type="button" disabled={scanning} onClick={scanAgain} className="mt-2 min-h-11 text-ui font-semibold text-primary underline underline-offset-2 disabled:opacity-40">重试扫描</button>
         </div> : null}
-        {scanning && !snapshot ? <div role="status" className="flex min-h-64 flex-col items-center justify-center gap-4 text-paper-muted">
-          <LoaderCircle size={30} className="animate-spin"/><p className="text-sm">正在扫描当前网页的图片</p>
+        {scanning && !snapshot ? <div role="status" className="flex min-h-64 flex-col items-center justify-center gap-4 text-secondary">
+          <LoaderCircle size={30} className="animate-spin"/><p className="text-ui">正在扫描当前网页的图片</p>
         </div> : !items.length ? <div className="flex min-h-64 flex-col items-center justify-center text-center">
-          <Images size={36} className="text-paper-faint"/>
-          <h3 className="mt-5 text-base font-medium text-paper">{filter === 'content' && (snapshot?.items.length ?? 0) > 0 ? '暂未识别到内容图片' : '暂未发现可查看的图片'}</h3>
-          <p className="mt-2 max-w-xs text-sm leading-6 text-paper-muted">{filter === 'content' && (snapshot?.items.length ?? 0) > 0
+          <Images size={36} className="text-secondary"/>
+          <h3 className="mt-5 text-heading font-normal text-primary">{filter === 'content' && (snapshot?.items.length ?? 0) > 0 ? '暂未识别到内容图片' : '暂未发现可查看的图片'}</h3>
+          <p className="mt-2 max-w-xs text-ui leading-6 text-secondary">{filter === 'content' && (snapshot?.items.length ?? 0) > 0
             ? '可以切换到全部图片，查看图标、背景和其他配图。' : '返回网页滚动或等待图片加载，再扫描一次。受限制的跨站框架可能无法读取。'}</p>
           <button type="button" disabled={scanning} onClick={filter === 'content' && (snapshot?.items.length ?? 0) > 0 ? () => setFilter('all') : scanAgain}
-            className="mt-5 min-h-11 rounded-xl border border-haze px-5 text-sm text-paper disabled:opacity-40">{filter === 'content' && (snapshot?.items.length ?? 0) > 0 ? '查看全部图片' : '重新扫描'}</button>
+            className="mt-5 min-h-11 rounded-card border border-rule px-5 text-ui text-primary disabled:opacity-40">{filter === 'content' && (snapshot?.items.length ?? 0) > 0 ? '查看全部图片' : '重新扫描'}</button>
         </div> : <div className="grid grid-cols-2 gap-3 min-[361px]:grid-cols-3 sm:grid-cols-4">
           {pageItems.map((item, offset) => {
             const position = currentPage * BROWSER_IMAGE_PAGE_SIZE + offset
             return <button key={item.id} type="button" disabled={scanning} aria-label={'查看：' + browserImageTitle(item, position)} onClick={() => setSelectedId(item.id)}
-              className="min-h-11 overflow-hidden rounded-2xl border border-haze bg-ink-raised text-left active:border-cinnabar/50">
+              className="min-h-11 overflow-hidden rounded-card border border-rule bg-raised text-left active:border-accent/50">
               <span className="block aspect-square overflow-hidden">{loader ? <ImageThumbnail item={item} loader={loader} revision={revision} enabled={selected < 0 && !scanning}/> : null}</span>
-              <span className="block truncate px-2 pt-2 text-sm text-paper">{browserImageTitle(item, position)}</span>
-              <span className="block truncate px-2 pt-1 pb-2 text-ui text-paper-muted tabular-nums">{item.width && item.height ? item.width + '×' + item.height : browserImageSourceLabel(item)}</span>
+              <span className="block truncate px-2 pt-2 text-ui text-primary">{browserImageTitle(item, position)}</span>
+              <span className="block truncate px-2 pt-1 pb-2 text-ui text-secondary tabular-nums">{item.width && item.height ? item.width + '×' + item.height : browserImageSourceLabel(item)}</span>
             </button>
           })}
         </div>}
-        {snapshot?.truncated ? <p className="mt-4 text-ui leading-5 text-paper-muted">本次扫描达到页面大小预算。可在网页加载完成后再次扫描。</p> : null}
-        {(snapshot?.inaccessibleFrames ?? 0) > 0 ? <p className="mt-2 text-ui leading-5 text-paper-muted">有 {snapshot?.inaccessibleFrames} 个跨站或未加载框架无法读取，已展示能够访问的图片。</p> : null}
+        {snapshot?.truncated ? <p className="mt-4 text-ui leading-5 text-secondary">本次扫描达到页面大小预算。可在网页加载完成后再次扫描。</p> : null}
+        {(snapshot?.inaccessibleFrames ?? 0) > 0 ? <p className="mt-2 text-ui leading-5 text-secondary">有 {snapshot?.inaccessibleFrames} 个跨站或未加载框架无法读取，已展示能够访问的图片。</p> : null}
       </div>
-      {pageCount > 1 ? <nav aria-label="图片分页" className="flex shrink-0 items-center justify-center gap-4 border-t border-haze bg-ink-raised p-2">
+      {pageCount > 1 ? <nav aria-label="图片分页" className="flex shrink-0 items-center justify-center gap-4 border-t border-rule bg-raised p-2">
         <BrowserIconButton label="上一页图片" onClick={() => setPageIndex(currentPage - 1)} disabled={currentPage === 0}><ChevronLeft size={20}/></BrowserIconButton>
-        <span className="text-ui text-paper-muted tabular-nums">{currentPage + 1} / {pageCount}</span>
+        <span className="text-ui text-secondary tabular-nums">{currentPage + 1} / {pageCount}</span>
         <BrowserIconButton label="下一页图片" onClick={() => setPageIndex(currentPage + 1)} disabled={currentPage === pageCount - 1}><ChevronRight size={20}/></BrowserIconButton>
       </nav> : null}
     </div>

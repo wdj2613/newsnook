@@ -281,17 +281,18 @@
         }
       })()
 
-      // Resolve the saved palette before external CSS; the starting chrome is white until real UI paints.
+      // Resolve the saved appearance before external CSS; the starting chrome is white until real UI paints.
       // 数据源是 localStorage 镜像，真实偏好稍后由 main.tsx 再校准一次。
       ;(function () {
         document.documentElement.dataset.boot = 'splash'
         // The isolated shell receives its appearance in memory from the native owner.
         if (window.location.hash === '#private-browser') {
           document.documentElement.dataset.theme = 'dark'
-          document.documentElement.dataset.scheme = 'ink'
+          document.documentElement.dataset.accent = 'green'
           return
         }
 
+        var ACCENTS = { green: 1, blue: 1, vermilion: 1, purple: 1, orange: 1 }
         try {
           var saved = JSON.parse(localStorage.getItem('newsnook:preferences') || '{}')
           var mode = saved && saved.theme
@@ -302,20 +303,60 @@
                 ? 'dark'
                 : 'light'
           document.documentElement.dataset.theme = resolved
-          // 方案白名单与 src/lib/theme.ts 的 ThemeScheme 保持一致，非法值兜底墨问
-          var scheme = saved && saved.scheme
-          document.documentElement.dataset.scheme =
-            scheme === 'celadon' ||
-            scheme === 'pearl' ||
-            scheme === 'amber' ||
-            scheme === 'dusk' ||
-            scheme === 'buer' ||
-            scheme === 'custom'
-              ? scheme
-              : 'ink'
+          // 强调色白名单与 src/lib/theme.ts 的 AccentId 保持一致，非法值兜底绿色。
+          // 旧数据只有 scheme：按 G-4 映射（墨问→朱红，群青→蓝，紫宸→紫，赤霞→橙，其余→绿）。
+          var LEGACY = { ink: 'vermilion', pearl: 'blue', dusk: 'purple', amber: 'orange' }
+          var ACCENT_POINTS = {
+            green: ['#0b9e58', '#08804a', '#2dbe75'],
+            blue: ['#1856f3', '#4c8dff'],
+            vermilion: ['#8d314d', '#d9899c'],
+            purple: ['#7e3ba8', '#b97ae6'],
+            orange: ['#9d5815', '#e7a66e']
+          }
+          function rgbOf(hex) {
+            if (typeof hex !== 'string') return null
+            var value = hex.replace(/^#/, '')
+            if (value.length === 3) value = value[0] + value[0] + value[1] + value[1] + value[2] + value[2]
+            if (!/^[0-9a-f]{6}$/i.test(value)) return null
+            return [parseInt(value.slice(0, 2), 16), parseInt(value.slice(2, 4), 16), parseInt(value.slice(4, 6), 16)]
+          }
+          function nearestAccent(hex) {
+            var target = rgbOf(hex)
+            if (!target) return ''
+            var best = ''
+            var bestDistance = Infinity
+            for (var id in ACCENT_POINTS) {
+              var points = ACCENT_POINTS[id]
+              for (var index = 0; index < points.length; index += 1) {
+                var rgb = rgbOf(points[index])
+                var distance =
+                  (rgb[0] - target[0]) * (rgb[0] - target[0]) +
+                  (rgb[1] - target[1]) * (rgb[1] - target[1]) +
+                  (rgb[2] - target[2]) * (rgb[2] - target[2])
+                if (distance < bestDistance) {
+                  bestDistance = distance
+                  best = id
+                }
+              }
+            }
+            return best
+          }
+          var accent = saved && saved.accent
+          if (!ACCENTS[accent]) {
+            if (saved && saved.scheme === 'custom') {
+              var custom = saved.customScheme
+              var customAccent =
+                (custom && custom.light && custom.light.accent) ||
+                (custom && custom.dark && custom.dark.accent)
+              accent = nearestAccent(customAccent) || 'green'
+            } else {
+              accent = saved && LEGACY[saved.scheme] ? LEGACY[saved.scheme] : 'green'
+            }
+          }
+          document.documentElement.dataset.accent = accent
         } catch (error) {
           document.documentElement.dataset.theme = 'dark'
-          document.documentElement.dataset.scheme = 'ink'
+          document.documentElement.dataset.accent = 'green'
         }
       })()
     </script>

@@ -1,18 +1,17 @@
 /*
- * 收藏 / 阅读历史 / 稍后读：编辑式档案页，所有样式限制在 .history-archive-shell 内。
- * 与设置页共用同一块画布和同一套语义色，这里只保留版式：
- * 不再自建 --history-* 色板，也不再用高优先级把 --paper-* 抢回旧值
- * （旧实现正是靠更高优先级让历史页比其它设置页暗一档）。
+ * 收藏 / 阅读历史 / 稍后读 / 本地搜索：档案页文章卡。
+ * 所有样式限制在 .history-archive-shell 内，与设置页共用同一块画布与同一套语义色：
+ * 卡片 = --surface-raised、12px 圆角、无描边、无阴影；左右外边距 8px、卡距 12px。
+ * 不再自建 --history-* 色板，也不再用高优先级把 --paper-* 抢回旧值。
  */
-:root .paper-settings-shell.history-archive-shell,
-:root[data-theme][data-scheme] .paper-settings-shell.history-archive-shell {
+:root .paper-settings-shell.history-archive-shell {
   --history-bg: var(--surface-canvas);
   --history-surface: var(--surface-raised);
   --history-field: var(--surface-sunken);
   --history-fg: var(--text-primary);
   --history-soft: var(--text-secondary);
   --history-muted: var(--text-secondary);
-  --history-faint: var(--text-tertiary);
+  --history-faint: var(--text-secondary);
   --history-rule: var(--rule);
   --history-strong-rule: var(--rule-strong);
   --history-accent: var(--accent);
@@ -26,10 +25,10 @@
 }
 .history-archive-shell :is(button,input) { font-family: inherit; -webkit-tap-highlight-color:transparent; }
 .history-archive-shell :is(button,input):focus-visible { outline:2px solid var(--history-accent); outline-offset:2px; }
+
 /*
- * 标题栏不再由本页私有定义：三个档案页与其它页面共用 .titlebar
- * （editorial-system.css）。这里只保留属于本页内容的列表与搜索样式，
- * 否则就会出现「历史页顶栏 68px、其它页 44px」这类第二块画布。
+ * 标题栏不在这里定义：档案页与其它页面共用 .titlebar（editorial-system.css）。
+ * 这里只保留本页的检索栏、文章卡与撤销条。
  */
 .history-archive-shell .paper-settings-shell-header {
   position:relative;
@@ -37,26 +36,23 @@
   flex:none;
   background:var(--history-bg);
   border:0;
-  -webkit-backdrop-filter:none;
-  backdrop-filter:none;
 }
-/* 篇数：与标题同行的小字，沿用共享 .titlebar-meta 的字号与颜色。 */
 .history-archive-head-count { flex:none; }
 .history-archive-shell .paper-settings-shell-toolbar { z-index:10; background:var(--history-bg); }
-.history-archive-toolbar { width:100%; max-width:800px; margin:0 auto; padding:0 var(--gr-3); }
+.history-archive-toolbar { width:100%; max-width:800px; margin:0 auto; padding:var(--sp-2) var(--sp-2) var(--sp-1); }
 .history-archive-search {
   display:flex;
   align-items:center;
-  gap:10px;
-  height:43px;
-  padding:0 12px;
-  border:1px solid var(--history-rule);
-  border-radius:12px;
-  background:var(--history-field);
+  gap:var(--sp-2);
+  height:44px;
+  padding:0 var(--sp-3);
+  border:0;
+  border-radius:var(--radius-control);
+  background:var(--history-surface);
   color:var(--history-faint);
-  transition:border-color 150ms,background 150ms;
+  transition:background 150ms;
 }
-.history-archive-search:focus-within { border-color:var(--history-accent); background:var(--history-surface); }
+.history-archive-search:focus-within { background:var(--history-surface); outline:2px solid var(--history-accent); outline-offset:-2px; }
 .history-archive-search input {
   flex:1;
   min-width:0;
@@ -65,53 +61,74 @@
   outline:0;
   background:transparent;
   color:var(--history-fg);
-  font-size: 12.0px;
-  font-weight:400;
+  font-size: 16.0px;
+  font-weight: 400;
   -webkit-appearance:none;
 }
-.history-archive-search input::placeholder { color:var(--history-faint); opacity:.93; }
-.history-archive-search-clear { display:grid; place-items:center; flex:none; width:24px; height:24px; border:0; border-radius:50%; background:var(--history-rule); color:var(--history-soft); }
+.history-archive-search input::placeholder { color:var(--history-faint); opacity:1; }
+.history-archive-search-clear { display:grid; place-items:center; flex:none; width:32px; height:32px; border:0; border-radius:50%; background:var(--history-field); color:var(--history-soft); }
 .history-archive-shell .paper-settings-shell-scroll { background:var(--history-bg); }
-/* 与 .titlebar-row 同一列宽、同一左右基线：标题与列表不能各缩进一次。 */
-.history-archive-shell .paper-settings-shell-scroll > div { max-width:800px; padding:0 0 26px; }
+.history-archive-shell .paper-settings-shell-scroll > div { max-width:800px; padding:0 0 var(--sp-5); }
 .history-archive-content { min-height:100%; }
-.history-archive-list { display:block; }
-.history-archive-entry { position:relative; padding:15px 18px 16px 20px; border-bottom:1px solid var(--history-rule); transition:background-color 150ms; }
-.history-archive-entry:last-child { border-bottom:0; }
-.history-archive-entry:active { background:var(--history-accent-wash); }
+.history-archive-list { display:block; padding:var(--sp-1) 0 0; }
+
+/* 一篇一块卡片：独立卡片取代旧的时间轴分隔线。 */
+.history-archive-entry {
+  position:relative;
+  margin:0 var(--sp-2) var(--sp-3);
+  padding:var(--sp-3) var(--sp-4) var(--sp-4);
+  border:0;
+  border-radius:var(--radius-card);
+  background:var(--history-surface);
+  transition:background-color 150ms;
+}
+.history-archive-entry:active { background:var(--pressed-surface); }
 .history-archive-open { display:block; width:100%; padding:0; margin:0; border:0; background:transparent; color:inherit; text-align:left; }
-.history-archive-entry-meta { display:flex; align-items:center; gap:8px; min-height:18px; margin-bottom:9px; padding-right:37px; color:var(--history-faint); }
-.history-archive-entry-source { min-width:0; max-width:155px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; color:var(--history-soft); font-size: 12.0px; font-weight:650; }
-.history-archive-entry-meta time { flex:none; color:var(--history-faint); font-size: 12.0px; font-weight:450; font-variant-numeric:tabular-nums; white-space:nowrap; }
-.history-archive-entry-body { display:flex; align-items:flex-start; gap:12px; width:100%; }
+.history-archive-entry-meta { display:flex; align-items:center; gap:var(--sp-2); min-height:16px; margin-bottom:var(--sp-2); padding-right:36px; color:var(--history-faint); }
+.history-archive-entry-source { min-width:0; max-width:160px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; color:var(--history-soft); font-size: 13.0px; font-weight: 600; }
+.history-archive-entry-meta time { flex:none; color:var(--history-faint); font-size: 11.0px; font-weight: 400; font-variant-numeric:tabular-nums; white-space:nowrap; }
+.history-archive-entry-body { display:flex; align-items:flex-start; gap:var(--sp-3); width:100%; }
 .history-archive-entry-copy { display:block; flex:1; min-width:0; }
-.history-archive-entry-title { display:block; color:var(--history-fg); font-size: 16.0px; font-weight:640; line-height:1.45; letter-spacing:-.024em; overflow-wrap:anywhere; }
-.history-archive-entry-excerpt { display:-webkit-box; margin-top:6px; overflow:hidden; -webkit-line-clamp:2; -webkit-box-orient:vertical; color:var(--history-muted); font-size: 12.0px; line-height:1.6; overflow-wrap:anywhere; }
-.history-archive-entry-tags { display:flex; align-items:center; flex-wrap:wrap; gap:10px; margin-top:10px; }
-.history-archive-entry-tags > span { display:inline-flex; align-items:center; gap:4px; color:var(--history-faint); font-size: 12.0px; font-weight:500; }
-.history-archive-entry-image { flex:none; width:80px; height:74px; border:1px solid var(--history-rule); border-radius:7px; object-fit:cover; background:var(--history-surface); }
-.history-entry-more { position:absolute; z-index:2; right:8px; top:2px; display:grid; place-items:center; width:44px; height:44px; padding:0; border:0; border-radius:10px; background:none; color:var(--history-faint); }
+.history-archive-entry-title { display:-webkit-box; overflow:hidden; color:var(--history-fg); font-size: 16.0px; font-weight: 600; line-height:1.45; letter-spacing:-.01em; overflow-wrap:anywhere; -webkit-line-clamp:3; -webkit-box-orient:vertical; line-clamp:3; }
+.history-archive-entry-excerpt { display:-webkit-box; margin-top:var(--sp-1); overflow:hidden; -webkit-line-clamp:2; -webkit-box-orient:vertical; color:var(--history-muted); font-size: 13.0px; line-height:1.6; overflow-wrap:anywhere; }
+.history-archive-entry-tags { display:flex; align-items:center; flex-wrap:wrap; gap:var(--sp-2); margin-top:var(--sp-2); }
+.history-archive-entry-tags > span { display:inline-flex; align-items:center; gap:var(--sp-1); color:var(--history-faint); font-size: 11.0px; font-weight: 400; }
+.history-archive-entry-image { flex:none; width:80px; height:72px; border:0; border-radius:10px; object-fit:cover; background:var(--history-field); }
+.history-entry-more { position:absolute; z-index:2; right:var(--sp-1); top:var(--sp-1); display:grid; place-items:center; width:44px; height:44px; padding:0; border:0; border-radius:50%; background:none; color:var(--history-faint); }
 .history-entry-more:active { background:var(--history-field); color:var(--history-fg); }
-.history-archive-empty { display:flex; flex-direction:column; justify-content:center; align-items:center; min-height:420px; padding:76px 35px 100px; text-align:center; }
-.history-archive-empty-icon { display:grid; place-items:center; width:76px; height:76px; border:1px solid var(--history-strong-rule); border-radius:22px; background:var(--history-surface); color:var(--history-faint); }
-.history-archive-empty h2 { margin:20px 0 5px; color:var(--history-fg); font-size: 16.0px; font-weight:650; }
-.history-archive-empty p { max-width:270px; margin:0; color:var(--history-muted); font-size: 14.0px; line-height:1.75; }
-.history-archive-empty > button { margin-top:20px; padding:10px 15px; border:1px solid var(--history-strong-rule); border-radius:10px; background:var(--history-surface); color:var(--history-soft); font-size: 12.0px; font-weight:600; }
-.history-archive-undo { position:fixed; bottom:calc(var(--sab,0px) + 16px); left:16px; right:16px; z-index:50; display:flex; align-items:center; justify-content:space-between; min-height:52px; padding:11px 15px; gap:12px; border-radius:13px; background:var(--history-surface); color:var(--history-fg); border:1px solid var(--history-strong-rule); box-shadow:var(--shadow-lift); }
-.history-archive-undo span { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size: 12.0px; }
-.history-archive-undo button { display:flex; gap:5px; align-items:center; flex:none; min-height:36px; border:0; background:none; color:var(--history-accent); font-size: 14.0px; font-weight:700; }
-/* 危险确认钮的配色统一在 editorial-system.css 的 .history-archive-sheet-danger：
-   弹层挂在 body 上，不在本 shell 内，且设置页也会渲染同一个确认框。 */
+
+/* 空态：图标 + 一句话 + 至多 1 个主按钮，统一由 .ui-empty 提供。 */
+.history-archive-empty { min-height:360px; }
+
+.history-archive-undo {
+  position:fixed;
+  bottom:calc(var(--sab,0px) + var(--sp-4));
+  left:var(--sp-4);
+  right:var(--sp-4);
+  z-index:50;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  min-height:52px;
+  padding:var(--sp-2) var(--sp-4);
+  gap:var(--sp-3);
+  border:0;
+  border-radius:var(--radius-card);
+  background:var(--history-surface);
+  color:var(--history-fg);
+  box-shadow:var(--shadow-lift);
+}
+.history-archive-undo span { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size: 13.0px; }
+.history-archive-undo button { display:flex; gap:var(--sp-1); align-items:center; flex:none; min-height:44px; border:0; background:none; color:var(--history-accent); font-size: 13.0px; font-weight: 600; }
+
 @media(max-width:360px) {
-  /* 标题栏本身不再有本页私有覆盖；窄屏只收紧本页工具栏与列表留白。 */
-  .history-archive-toolbar { padding-inline:16px; }
-  .history-archive-entry { padding-left:16px; padding-right:14px; }
-  .history-archive-entry-image { width:70px; height:68px; }
-  .history-archive-entry-title { font-size: 15.0px; }
-  .history-entry-more { right:10px; }
+  .history-archive-toolbar { padding-inline:var(--sp-2); }
+  .history-archive-entry { padding-left:var(--sp-3); padding-right:var(--sp-3); }
+  .history-archive-entry-image { width:70px; height:64px; }
+  .history-archive-entry-title { font-size: 16.0px; }
 }
 @media(hover:hover) {
-  .history-archive-entry:hover { background:var(--history-accent-wash); }
+  .history-archive-entry:hover { background:var(--history-surface); }
 }
 @media(prefers-reduced-motion:reduce) {
   .history-archive-shell * { transition:none!important; animation:none!important; }

@@ -1,8 +1,11 @@
 import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
-import { Archive, ArrowLeft, Loader2, Search, X } from 'lucide-react'
+import { Archive, ArrowLeft, Inbox, Loader2, Search, X } from 'lucide-react'
 
 import { ArticleRow } from '../components/ArticleItem'
+import { Button } from '../components/Button'
 import { ConfirmDialog } from '../components/ConfirmDialog'
+import { EmptyState } from '../components/EmptyState'
+import { FilterChip } from '../components/FilterChip'
 import { ViewportArticleRow } from '../components/ViewportArticleRow'
 import { ChannelRail, type ChannelRailGestureHandle } from '../components/ChannelRail'
 import { SourceFilterChips } from '../components/SourceFilterChips'
@@ -171,14 +174,14 @@ const ChannelPeek = memo(function ChannelPeek({
 
   if (articles.length === 0) {
     return (
-      <div className="h-full bg-ink px-4 pt-10">
+      <div className="page-x h-full bg-canvas pt-10">
         <div className="space-y-4">
-          <div className="h-4 w-1/3 rounded bg-haze/80" />
-          <div className="h-14 rounded-xl bg-haze/60" />
-          <div className="h-14 rounded-xl bg-haze/50" />
-          <div className="h-14 rounded-xl bg-haze/40" />
+          <div className="h-4 w-1/3 rounded bg-rule/80" />
+          <div className="h-14 rounded-card bg-rule/60" />
+          <div className="h-14 rounded-card bg-rule/50" />
+          <div className="h-14 rounded-card bg-rule/40" />
         </div>
-        <p className="mt-8 text-center font-body text-label tracking-[0.14em] text-paper-faint">
+        <p className="mt-8 text-center font-body text-label tracking-[0.14em] text-secondary">
           邻页加载中
         </p>
       </div>
@@ -186,11 +189,11 @@ const ChannelPeek = memo(function ChannelPeek({
   }
 
   return (
-    <div className="h-full overflow-hidden bg-ink">
+    <div className="h-full overflow-hidden bg-canvas">
       {/* 用位移模拟该分类上次的 scrollTop，松手进页后与真实列表对齐 */}
       <div style={{ transform: scrollTop ? `translateY(-${scrollTop}px)` : undefined }}>
         {homeFeedLayout === 'cards' ? (
-          <ul className="editorial-mobile-card-grid grid grid-cols-1 items-start gap-2.5 px-3.5 py-2.5 min-[360px]:grid-cols-2 min-[430px]:gap-3 min-[430px]:px-4">
+          <ul className="editorial-mobile-card-grid grid grid-cols-1 items-start gap-x-2 gap-y-3 px-2 pb-2 min-[360px]:grid-cols-2">
             {rest.map((article) => (
               <ArticleRow
                 key={article.id}
@@ -207,11 +210,11 @@ const ChannelPeek = memo(function ChannelPeek({
         ) : (
           grouped.map(([bucket, items]) => (
             <div key={bucket} className="editorial-feed-day-group">
-              <div className="editorial-feed-day page-x flex items-center gap-2.5 pt-5 pb-2 lg:px-6 xl:px-8 2xl:px-10">
-                <span className="font-mono text-meta font-medium tracking-[0.18em] text-paper-muted/90">{bucket}</span>
-                <span className="h-px w-8 bg-gradient-to-r from-haze/80 to-transparent" aria-hidden />
+              <div className="editorial-feed-day page-x flex items-center gap-2 pb-1 lg:px-6 xl:px-8 2xl:px-10">
+                <span className="text-meta font-normal text-secondary">{bucket}</span>
+                <span className="h-px w-8 bg-rule" aria-hidden />
               </div>
-              <ul className="editorial-feed-rows divide-y divide-haze/35">
+              <ul className="editorial-feed-rows page-x space-y-3 pb-2">
                 {items.map((article) => (
                   <ArticleRow
                     key={article.id}
@@ -778,68 +781,47 @@ export const FeedScreen = memo(function FeedScreen({
   const listBody = (
     <div ref={listRef} className="editorial-feed-list w-full max-w-[2400px] mx-auto pb-12">
       {searchTemplate && (
-        <div className="page-x lg:px-6 xl:px-8 2xl:px-10 flex items-center gap-2 py-2">
+        <div className="page-x flex items-center gap-2 py-2 lg:px-6 xl:px-8 2xl:px-10">
           <div className="relative flex-1">
-            <Search size={14} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-paper-muted" />
+            <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-secondary" />
             <input
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               onKeyDown={(e) => e.key === 'Enter' && handleSearch()}
               placeholder="站内搜索…"
-              className="w-full rounded-xl border border-haze bg-ink py-2 pl-8 pr-8 text-ui text-paper placeholder:text-paper-muted/50 focus:border-cinnabar/40 focus:outline-none"
+              className="h-11 w-full rounded-control bg-raised py-2 pl-9 pr-9 text-body text-primary placeholder:text-secondary focus:outline-2 focus:outline-offset-[-2px] focus:outline-accent"
             />
             {searchQuery && (
               <button
                 type="button"
                 onClick={clearSearch}
-                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-paper-muted hover:text-paper"
+                aria-label="清除搜索"
+                className="absolute right-1 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full text-secondary active:bg-pressed"
               >
-                <X size={14} />
+                <X size={16} />
               </button>
             )}
           </div>
-          <button
-            type="button"
-            onClick={handleSearch}
-            disabled={searching || !searchQuery.trim()}
-            className="rounded-xl border border-haze bg-paper/5 px-3 py-2 font-mono text-meta text-paper-muted transition-colors hover:border-cinnabar/60 hover:text-paper disabled:opacity-40"
-          >
-            {searching ? <Loader2 size={13} className="animate-spin" /> : '搜索'}
-          </button>
+          <Button variant="secondary" onClick={handleSearch} disabled={searching || !searchQuery.trim()}>
+            {searching ? <Loader2 size={16} className="animate-spin" aria-label="正在搜索" /> : '搜索'}
+          </Button>
         </div>
       )}
 
       {searchError && (
-        <p className="page-x lg:px-6 xl:px-8 2xl:px-10 py-2 text-meta text-cinnabar">{searchError}<button type="button" className="ml-3 text-cinnabar" onClick={() => void catalogSession?.retry()}>重试</button></p>
+        <p className="page-x py-2 text-meta text-secondary lg:px-6 xl:px-8 2xl:px-10">{searchError}
+          <button type="button" className="ml-3 text-primary underline-offset-2 hover:underline" onClick={() => void catalogSession?.retry()}>重试</button>
+        </p>
       )}
 
       {frameworkCategories && frameworkCategories.length > 0 && (
-        <div className="page-x lg:px-6 xl:px-8 2xl:px-10 flex gap-1.5 overflow-x-auto py-2 scrollbar-none">
-          <button
-            type="button"
-            onClick={() => selectFwCategory(null)}
-            className={`shrink-0 rounded-full px-3 py-1 text-meta transition-colors ${
-              activeFwCat === null
-                ? 'bg-cinnabar text-white'
-                : 'bg-paper/10 text-paper-muted hover:bg-paper/20'
-            }`}
-          >
-            全部
-          </button>
+        <div className="page-x flex gap-2 overflow-x-auto pb-1 lg:px-6 xl:px-8 2xl:px-10">
+          <FilterChip active={activeFwCat === null} onClick={() => selectFwCategory(null)}>全部</FilterChip>
           {frameworkCategories.map((cat, idx) => (
-            <button
-              key={cat.url}
-              type="button"
-              onClick={() => selectFwCategory(idx)}
-              className={`shrink-0 rounded-full px-3 py-1 text-meta transition-colors ${
-                activeFwCat === idx
-                  ? 'bg-cinnabar text-white'
-                  : 'bg-paper/10 text-paper-muted hover:bg-paper/20'
-              }`}
-            >
+            <FilterChip key={cat.url} active={activeFwCat === idx} onClick={() => selectFwCategory(idx)}>
               {cat.title}
-            </button>
+            </FilterChip>
           ))}
         </div>
       )}
@@ -847,18 +829,16 @@ export const FeedScreen = memo(function FeedScreen({
       {searchResults !== null ? (
         <div className="page-x lg:px-6 xl:px-8 2xl:px-10">
           <div className="flex items-center justify-between py-2">
-            <span className="font-mono text-meta text-paper-muted">
-              搜索结果：{searchResults.length} 条
-            </span>
+            <span className="text-meta text-secondary">搜索结果：{searchResults.length} 条</span>
             <button
               type="button"
               onClick={clearSearch}
-              className="font-body text-meta text-cinnabar-soft hover:text-cinnabar"
+              className="text-meta text-primary hover:underline hover:underline-offset-2"
             >
               返回列表
             </button>
           </div>
-          <ul className="divide-y divide-haze">
+          <ul className="space-y-3 pb-2">
             {searchResults.map((article) => (
               <ArticleRow
                 key={article.id}
@@ -871,13 +851,19 @@ export const FeedScreen = memo(function FeedScreen({
               />
             ))}
           </ul>
-          {!catalogState.exhausted && searchResults.length > 0 && <button type="button" disabled={searching} onClick={() => void catalogSession?.next()} className="my-4 rounded-xl border border-haze px-4 py-2 text-meta text-paper-muted">加载更多</button>}
-          {!searching && !searchError && !searchResults.length && <p className="py-6 text-center text-ui text-paper-muted">未找到相关内容</p>}
+          {!catalogState.exhausted && searchResults.length > 0 && (
+            <div className="flex justify-center py-4">
+              <Button variant="secondary" disabled={searching} onClick={() => void catalogSession?.next()}>加载更多</Button>
+            </div>
+          )}
+          {!searching && !searchError && !searchResults.length && (
+            <EmptyState icon={Search} title="没有找到相关内容，换个关键词或返回列表。" />
+          )}
         </div>
       ) : fwCatArticles !== null ? (
         <div className="page-x lg:px-6 xl:px-8 2xl:px-10">
           {fwCatLoading && !fwCatArticles.length && <FeedSkeleton />}
-          <ul className="divide-y divide-haze">
+          <ul className="space-y-3 pb-2">
             {fwCatArticles.map((article) => (
               <ArticleRow
                 key={article.id}
@@ -892,18 +878,13 @@ export const FeedScreen = memo(function FeedScreen({
           </ul>
           {!fwCatExhausted && fwCatArticles.length > 0 && (
             <div className="flex justify-center py-6">
-              <button
-                type="button"
-                onClick={loadMoreFwCat}
-                disabled={fwCatLoading}
-                className="rounded-xl border border-haze bg-paper/5 px-4 py-2 font-mono text-meta text-paper-muted transition-colors hover:border-cinnabar/60 hover:text-paper disabled:opacity-40"
-              >
-                {fwCatLoading ? <Loader2 size={13} className="animate-spin" /> : '加载更多'}
-              </button>
+              <Button variant="secondary" onClick={loadMoreFwCat} disabled={fwCatLoading}>
+                {fwCatLoading ? <Loader2 size={16} className="animate-spin" aria-label="正在加载" /> : '加载更多'}
+              </Button>
             </div>
           )}
           {fwCatExhausted && fwCatArticles.length > 0 && (
-            <p className="py-4 text-center font-body text-label text-paper-faint">没有更多了</p>
+            <p className="py-4 text-center text-label text-secondary">没有更多了</p>
           )}
         </div>
       ) : (
@@ -913,55 +894,30 @@ export const FeedScreen = memo(function FeedScreen({
           )}
 
           {articles.length === 0 && !refreshing && (
-            <div className="page-x py-16 text-center text-ui leading-relaxed text-paper-faint">
-              {selectedSourceId ? (
-                <>
-                  <p>该信源暂无已缓存文章。</p>
-                  <button
-                    type="button"
-                    onClick={() => onSelectSource?.(null)}
-                    className="mt-3 inline-flex items-center gap-1 rounded-full border border-haze bg-ink-raised px-3.5 py-1 text-meta text-paper-muted transition-colors hover:text-paper hover:border-paper-faint"
-                  >
-                    查看分类全部信源
-                  </button>
-                </>
-              ) : categoryId === IGNORED_CATEGORY_ID ? (
-                <p>
-                  历史里还没有文章。
-                  <br />
-                  打开读过的文章，以及向下滚动时划出屏幕、没读过的条目，都会自动归到这里。
-                </p>
-              ) : justArchivedAll ? (
-                <p>
-                  这些文章都已归入「历史」。
-                  <br />
-                  随时可以在历史分组里找回。
-                  {onCategoryChange && (
-                    <>
-                      <br />
-                      <button
-                        type="button"
-                        onClick={() => onCategoryChange(IGNORED_CATEGORY_ID)}
-                        className="mt-3 inline-flex items-center gap-1 rounded-full border border-haze bg-ink-raised px-3.5 py-1 text-meta text-paper-muted transition-colors hover:text-paper hover:border-paper-faint"
-                      >
-                        去历史看看
-                      </button>
-                    </>
-                  )}
-                </p>
-              ) : (
-                <p>
-                  还没有取到内容。
-                  <br />
-                  下拉刷新试试。
-                </p>
-              )}
-            </div>
+            selectedSourceId ? (
+              <EmptyState
+                icon={Search}
+                title="该信源暂无已缓存文章。"
+                action={<Button variant="secondary" onClick={() => onSelectSource?.(null)}>查看分类全部信源</Button>}
+              />
+            ) : categoryId === IGNORED_CATEGORY_ID ? (
+              <EmptyState icon={Archive} title="历史里还没有文章，读过的条目会自动归到这里。" />
+            ) : justArchivedAll ? (
+              <EmptyState
+                icon={Archive}
+                title="这些文章都已归入「历史」，随时可以找回。"
+                action={onCategoryChange
+                  ? <Button variant="secondary" onClick={() => onCategoryChange(IGNORED_CATEGORY_ID)}>去历史看看</Button>
+                  : undefined}
+              />
+            ) : (
+              <EmptyState icon={Inbox} title="还没有取到内容，下拉刷新试试。" />
+            )
           )}
 
           {useCompactCards ? (
             /* 手机双列卡片：保留双列高密度，首条变为跨列编辑特写以建立阅读节奏。 */
-            <ul className="editorial-mobile-card-grid grid grid-cols-1 items-start gap-2.5 px-3.5 py-2.5 min-[360px]:grid-cols-2 min-[430px]:gap-3 min-[430px]:px-4">
+            <ul className="editorial-mobile-card-grid grid grid-cols-1 items-start gap-x-2 gap-y-3 px-2 pb-2 min-[360px]:grid-cols-2">
               {rest.map((article) => (
                 <ViewportArticleRow
                   key={article.id}
@@ -982,11 +938,11 @@ export const FeedScreen = memo(function FeedScreen({
             /* 移动端经典单列时间线：按今天/昨天/更早分组 */
             grouped.map(([bucket, items]) => (
               <div key={bucket} className="editorial-feed-day-group">
-                <div className="editorial-feed-day page-x flex items-center gap-2.5 pt-5 pb-2 lg:px-6 xl:px-8 2xl:px-10">
-                  <span className="font-mono text-meta font-medium tracking-[0.18em] text-paper-muted/90">{bucket}</span>
-                  <span className="h-px w-8 bg-gradient-to-r from-haze/80 to-transparent" aria-hidden />
+                <div className="editorial-feed-day page-x flex items-center gap-2 pb-1 lg:px-6 xl:px-8 2xl:px-10">
+                  <span className="text-meta font-normal text-secondary">{bucket}</span>
+                  <span className="h-px w-8 bg-rule" aria-hidden />
                 </div>
-                <ul className="editorial-feed-rows divide-y divide-haze/35">
+                <ul className="editorial-feed-rows page-x space-y-3 pb-2">
                   {items.map((article) => (
                     <ViewportArticleRow
                       key={article.id}
@@ -1007,14 +963,14 @@ export const FeedScreen = memo(function FeedScreen({
             ))
           ) : homeFeedLayout === 'classic' ? (
             /* 桌面端经典单列时间线：居中舒适宽度，保持与移动端一致的经典阅读节奏 */
-            <div className="editorial-feed-timeline mx-auto w-full max-w-4xl px-4 py-2">
+            <div className="editorial-feed-timeline mx-auto w-full max-w-4xl px-2 py-2">
               {grouped.map(([bucket, items]) => (
                 <div key={bucket} className="editorial-feed-day-group">
-                  <div className="editorial-feed-day flex items-center gap-2.5 pt-5 pb-2">
-                    <span className="font-mono text-meta font-medium tracking-[0.18em] text-paper-muted/90">{bucket}</span>
-                    <span className="h-px w-8 bg-gradient-to-r from-haze/80 to-transparent" aria-hidden />
+                  <div className="editorial-feed-day flex items-center gap-2 pb-1">
+                    <span className="text-meta font-normal text-secondary">{bucket}</span>
+                    <span className="h-px w-8 bg-rule" aria-hidden />
                   </div>
-                  <ul className="editorial-feed-rows divide-y divide-haze/35">
+                  <ul className="editorial-feed-rows page-x space-y-3 pb-2">
                     {items.map((article) => (
                       <ArticleRow
                         key={article.id}
@@ -1036,7 +992,7 @@ export const FeedScreen = memo(function FeedScreen({
             </div>
           ) : (
             /* 桌面端规则多列网格：双栏/多栏卡片杂志流 */
-            <ul className="editorial-desktop-card-grid grid grid-cols-2 gap-4 px-6 py-4 xl:grid-cols-3 2xl:grid-cols-4 min-[2100px]:grid-cols-5 xl:px-8 2xl:px-10 min-[2100px]:gap-5">
+            <ul className="editorial-desktop-card-grid grid grid-cols-2 gap-x-2 gap-y-3 px-2 py-3 xl:grid-cols-3 2xl:grid-cols-4 min-[2100px]:grid-cols-5">
               {rest.map((article) => (
                 <ArticleRow
                   key={article.id}
@@ -1058,17 +1014,18 @@ export const FeedScreen = memo(function FeedScreen({
       )}
 
       {canIgnoreAll && listIds.length > 0 && catalogMode === null && (
-        <div className="page-x lg:px-6 xl:px-8 2xl:px-10 pt-8">
-          <button
-            type="button"
+        /* 按钮与计数说明同属一个交互单元：数量文案就是这条入口的副标题，
+           去掉独立居中 wrapper 后，父容器同时给出 44px 胶囊与说明文字。 */
+        <div className="page-x pt-8 text-center lg:px-6 xl:px-8 2xl:px-10">
+          <Button
+            variant="secondary"
+            icon={<Archive size={16} strokeWidth={1.7} aria-hidden />}
             disabled={ignoreAllBusy}
             onClick={() => setIgnoreAllAsking(true)}
-            className="mx-auto flex items-center justify-center gap-2 rounded-full border border-haze bg-ink-raised/50 px-5 py-2 font-body text-meta text-paper-muted transition-colors hover:border-cinnabar/50 hover:text-paper active:scale-[0.99] disabled:opacity-40 disabled:hover:border-haze disabled:hover:text-paper-muted"
           >
-            <Archive size={14} strokeWidth={1.7} aria-hidden />
             忽略全部
-          </button>
-          <p className="mt-2.5 text-center font-mono text-label leading-relaxed text-paper-faint">
+          </Button>
+          <p className="mt-2.5 text-label leading-relaxed text-secondary">
             {ignoreAllBusy
               ? '刷新中，稍后可一次性归入「历史」'
               : `将上方 ${listIds.length} 篇移到「历史」，之后可在历史分组找回`}
@@ -1077,13 +1034,13 @@ export const FeedScreen = memo(function FeedScreen({
       )}
 
       <footer
-        className={`page-x lg:px-6 xl:px-8 2xl:px-10 pt-10 pb-8 text-center font-mono text-label leading-relaxed text-paper-faint ${
+        className={`page-x lg:px-6 xl:px-8 2xl:px-10 pt-10 pb-8 text-center text-label leading-relaxed text-secondary ${
           articles.length === 0 && refreshing ? 'hidden' : ''
         }`}
       >
         {offline && !refreshing ? (
           <>
-            <span className="text-paper-muted">
+            <span className="text-secondary">
               离线内容 · 缓存于 {lastUpdated ? relativeTime(lastUpdated) : '较早'}
             </span>
             <br />
@@ -1098,37 +1055,31 @@ export const FeedScreen = memo(function FeedScreen({
         {paginationState === 'loading' && (
           <>
             <br />
-            <span className="text-paper-muted">正在加载更早内容…</span>
+            <span className="text-secondary">正在加载更早内容…</span>
           </>
         )}
         {paginationState === 'error' && articles.length > 0 && (
           <>
             <br />
-            <button
-              type="button"
-              onClick={onLoadMore}
-              className="mt-2 rounded-full border border-cinnabar/35 px-3 py-1.5 text-cinnabar/85"
-            >
-              较早内容加载失败 · 点击重试
-            </button>
+            <Button variant="secondary" onClick={onLoadMore}>较早内容加载失败 · 点击重试</Button>
           </>
         )}
         {paginationState === 'exhausted' && articles.length > 0 && (
           <>
             <br />
-            <span className="text-paper-faint">已加载全部更早内容</span>
+            <span className="text-secondary">已加载全部更早内容</span>
           </>
         )}
         {paginationState === 'unsupported' && articles.length > 0 && (
           <>
             <br />
-            <span className="text-paper-faint">当前分类暂无可续载来源</span>
+            <span className="text-secondary">当前分类暂无可续载来源</span>
           </>
         )}
         {failed.length > 0 && (
           <>
             <br />
-            <span className="text-cinnabar/80">{failed.length} 个来源本次未取回</span>
+            <span className="text-secondary">{failed.length} 个来源本次未取回</span>
           </>
         )}
       </footer>
@@ -1141,7 +1092,7 @@ export const FeedScreen = memo(function FeedScreen({
       ref={containerRef}
       {...{ [SCROLL_SURFACE_ATTR]: '' }}
       onScroll={onListScroll}
-      className="scroll-hidden h-full overflow-x-hidden overflow-y-auto overscroll-contain bg-ink"
+      className="scroll-hidden h-full overflow-x-hidden overflow-y-auto overscroll-contain bg-canvas"
       style={{
         overflowAnchor: 'none',
       }}
@@ -1247,7 +1198,7 @@ export const FeedScreen = memo(function FeedScreen({
 
         {refreshing && refreshProgress && phase === 'idle' && (
           <div className="page-x lg:px-6 xl:px-8 pt-1.5 pb-0.5 animate-fade-in">
-            <div className="flex items-center justify-between gap-2 font-mono text-label leading-tight text-paper-muted">
+            <div className="flex items-center justify-between gap-2 text-label leading-tight text-secondary">
               <span className="min-w-0 truncate">
                 {(() => {
                   const currentSource = refreshProgress.pendingSourceIds
@@ -1259,7 +1210,7 @@ export const FeedScreen = memo(function FeedScreen({
                     : '正在同步信源…'
                 })()}
               </span>
-              <span className="shrink-0 tabular-nums text-cinnabar-soft font-medium">
+              <span className="shrink-0 font-normal tabular-nums text-primary">
                 已同步 {refreshProgress.synced} / {refreshProgress.total}
               </span>
             </div>
@@ -1285,7 +1236,7 @@ export const FeedScreen = memo(function FeedScreen({
           {swipeEnabled && prevChannel && (
             <div
               data-swipe-layer="prev"
-              className="pointer-events-none absolute inset-0 overflow-hidden bg-ink"
+              className="pointer-events-none absolute inset-0 overflow-hidden bg-canvas"
               style={{
                 transform: 'translate3d(-100%, 0, 0)',
                 visibility: 'hidden',
@@ -1333,7 +1284,7 @@ export const FeedScreen = memo(function FeedScreen({
           {swipeEnabled && nextChannel && (
             <div
               data-swipe-layer="next"
-              className="pointer-events-none absolute inset-0 overflow-hidden bg-ink"
+              className="pointer-events-none absolute inset-0 overflow-hidden bg-canvas"
               style={{
                 transform: 'translate3d(100%, 0, 0)',
                 visibility: 'hidden',

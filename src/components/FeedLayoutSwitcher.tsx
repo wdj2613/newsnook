@@ -31,12 +31,12 @@ export const FeedLayoutSwitcher = memo(function FeedLayoutSwitcher({
     <div
       role="radiogroup"
       aria-label="视图布局"
-      className={`relative inline-flex h-8 items-center rounded-full border border-haze/70 bg-ink-raised/50 p-[2.5px] backdrop-blur-md transition-colors hover:border-paper-faint/30 ${className}`}
+      className={`relative inline-flex h-8 items-center rounded-full border border-rule/70 bg-raised/50 p-[2.5px] backdrop-blur-md transition-colors hover:border-secondary/30 ${className}`}
     >
       {/* 连续平滑滑动指示滑块 */}
       <span
         aria-hidden="true"
-        className="pointer-events-none absolute top-[2.5px] bottom-[2.5px] left-[2.5px] w-[27px] rounded-full border border-cinnabar/30 bg-cinnabar/15 shadow-xs transition-transform duration-260 ease-[var(--ease-ink,cubic-bezier(0.22,1,0.36,1))]"
+        className="pointer-events-none absolute top-[2.5px] bottom-[2.5px] left-[2.5px] w-[27px] rounded-full border border-accent/30 bg-accent/15 shadow-xs transition-transform duration-260 ease-[var(--ease-ink,cubic-bezier(0.22,1,0.36,1))]"
         style={{
           transform: isCards ? 'translate3d(0, 0, 0)' : 'translate3d(27px, 0, 0)',
         }}
@@ -51,7 +51,7 @@ export const FeedLayoutSwitcher = memo(function FeedLayoutSwitcher({
         title="双栏卡片"
         onClick={() => handleSelect('cards')}
         className={`relative z-10 flex h-[27px] w-[27px] items-center justify-center rounded-full transition-colors duration-200 active:scale-95 ${
-          isCards ? 'text-cinnabar' : 'text-paper-muted/80 hover:text-paper'
+          isCards ? 'text-accent' : 'text-secondary/80 hover:text-primary'
         }`}
       >
         <LayoutGrid size={14} strokeWidth={1.7} />
@@ -66,7 +66,7 @@ export const FeedLayoutSwitcher = memo(function FeedLayoutSwitcher({
         title="经典列表"
         onClick={() => handleSelect('classic')}
         className={`relative z-10 flex h-[27px] w-[27px] items-center justify-center rounded-full transition-colors duration-200 active:scale-95 ${
-          !isCards ? 'text-cinnabar' : 'text-paper-muted/80 hover:text-paper'
+          !isCards ? 'text-accent' : 'text-secondary/80 hover:text-primary'
         }`}
       >
         <List size={14} strokeWidth={1.7} />

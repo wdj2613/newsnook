@@ -84,10 +84,10 @@ function ReaderMoreMenuItem({
       title={hint}
       className="disabled:cursor-default disabled:opacity-40"
     >
-      <Icon size={18} strokeWidth={1.65} aria-hidden className="shrink-0 text-paper-muted" />
+      <Icon size={18} strokeWidth={1.65} aria-hidden className="shrink-0 text-secondary" />
       <span className="min-w-0 flex-1 truncate">{title}</span>
       {badge != null && badge !== '' ? (
-        <span className="shrink-0 font-mono text-meta text-paper-faint">{badge}</span>
+        <span className="shrink-0 font-mono text-meta text-secondary">{badge}</span>
       ) : null}
     </button>
   )
@@ -291,7 +291,7 @@ export function ReaderMoreMenu({
       onKeyDown={moveFocus}
       // 卡片挂在 body 上，超出 .editorial-app-shell 的作用域，共享的 :focus-visible
       // 描边够不到它，所以在卡片上自带一份：键盘与读屏用户始终能看见焦点落在哪一项。
-      className="titlebar-more-menu overflow-y-auto overscroll-contain [&_button:focus-visible]:outline-2 [&_button:focus-visible]:outline-offset-2 [&_button:focus-visible]:outline-paper"
+      className="titlebar-more-menu overflow-y-auto overscroll-contain [&_button:focus-visible]:outline-2 [&_button:focus-visible]:outline-offset-2 [&_button:focus-visible]:outline-primary"
       style={{
         // 共享 .titlebar-more-menu 给的是相对触发器定位；这里改为按视口绝对定位，
         // 只覆盖 position/top/right，其余（13px 圆角、描边、阴影、单行行骨架）保留。
@@ -330,9 +330,9 @@ export function ReaderMoreMenu({
                 className="flex-1 justify-center"
               >
                 {selected ? (
-                  <span className="size-1.5 shrink-0 rounded-full bg-cinnabar" aria-hidden />
+                  <span className="size-1.5 shrink-0 rounded-full bg-accent" aria-hidden />
                 ) : null}
-                <span className={selected ? 'text-cinnabar-soft' : ''}>{TRANSLATION_MODE_SHORT[mode]}</span>
+                <span className={selected ? 'font-semibold text-primary' : ''}>{TRANSLATION_MODE_SHORT[mode]}</span>
               </button>
             )
           })}

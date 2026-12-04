@@ -107,8 +107,8 @@ function GallerySlide({ src, alt = '', current, imgRef, stageRef, onLoad, onErro
     return () => observer.disconnect()
   }, [current, fitPreview, stageRef])
   return <>
-    {!current && phase === 'loading' ? <Loader2 size={24} className="absolute animate-spin text-paper-faint" /> : null}
-    {!current && phase === 'error' ? <span className={'absolute ' + (browserMode ? 'text-ui text-paper-muted' : 'text-meta text-paper-faint')}>图片暂时无法加载</span> : null}
+    {!current && phase === 'loading' ? <Loader2 size={24} className="absolute animate-spin text-secondary" /> : null}
+    {!current && phase === 'error' ? <span className={'absolute ' + (browserMode ? 'text-ui text-secondary' : 'text-meta text-secondary')}>图片暂时无法加载</span> : null}
     <img ref={(img) => { localRef.current = img; if (current) imgRef.current = img }}
       src={src || undefined} alt={current ? alt : ''} draggable={false} referrerPolicy="no-referrer"
       onLoad={() => settleImage('loaded')}
@@ -694,7 +694,7 @@ export function ImageLightbox({ src, actionSrc, alt = '', onClose, onPrevious, o
       // 看图始终用深底衬托画面，不跟随浅色主题
       data-theme="dark"
       data-browser-image-viewer={browserMode ? '' : undefined}
-      className={'fixed inset-0 z-[80] flex select-none flex-col ' + (browserMode ? 'bg-ink' : 'bg-ink/98')}
+      className={'fixed inset-0 z-[80] flex select-none flex-col ' + (browserMode ? 'bg-canvas' : 'bg-canvas/98')}
       style={browserMode ? { fontFamily: 'var(--font-sans)' } : undefined}
     >
       <div
@@ -705,14 +705,14 @@ export function ImageLightbox({ src, actionSrc, alt = '', onClose, onPrevious, o
           type="button"
           onClick={onClose}
           aria-label="关闭"
-          className={'pointer-events-auto m-3 rounded-full border border-haze bg-ink-raised/80 text-paper backdrop-blur-md ' + (browserMode ? 'grid h-11 w-11 place-items-center' : 'p-2.5')}
+          className={'pointer-events-auto m-3 rounded-full border border-rule bg-raised/80 text-primary backdrop-blur-md ' + (browserMode ? 'grid h-11 w-11 place-items-center' : 'p-2.5')}
         >
           <X size={18} strokeWidth={1.7} />
         </button>
-        {total > 1 || contextLabel ? <div className={'pointer-events-auto rounded-full border border-haze bg-ink-raised/75 px-3 py-1.5 text-paper-muted backdrop-blur-md ' + (browserMode ? 'text-ui tabular-nums' : 'font-mono text-meta')}>
+        {total > 1 || contextLabel ? <div className={'pointer-events-auto rounded-full border border-rule bg-raised/75 px-3 py-1.5 text-secondary backdrop-blur-md ' + (browserMode ? 'text-ui tabular-nums' : 'font-mono text-meta')}>
           {contextLabel ? <span>{contextLabel}{total > 1 ? ' · ' : ''}</span> : null}{total > 1 ? <span>{index + 1} / {total}</span> : null}
         </div> : <span />}
-        <button type="button" aria-label="图片操作" onClick={openMenu} className="pointer-events-auto m-3 grid h-11 w-11 place-items-center rounded-full border border-haze bg-ink-raised/80 text-paper backdrop-blur-md"><MoreHorizontal size={20} strokeWidth={1.7} /></button>
+        <button type="button" aria-label="图片操作" onClick={openMenu} className="pointer-events-auto m-3 grid h-11 w-11 place-items-center rounded-full border border-rule bg-raised/80 text-primary backdrop-blur-md"><MoreHorizontal size={20} strokeWidth={1.7} /></button>
       </div>
 
       <div
@@ -741,15 +741,15 @@ export function ImageLightbox({ src, actionSrc, alt = '', onClose, onPrevious, o
       >
         {imageState === 'loading' && !loadError ? (
           <div className="pointer-events-none absolute inset-0 grid place-items-center" role="status" aria-live="polite">
-            <div className="flex flex-col items-center gap-3 text-paper-faint">
+            <div className="flex flex-col items-center gap-3 text-secondary">
               <Loader2 size={24} className="animate-spin" />
-              <span className={browserMode ? 'text-ui text-paper-muted' : 'font-body text-label tracking-[0.12em]'}>图片加载中</span>
+              <span className={browserMode ? 'text-ui text-secondary' : 'font-body text-label tracking-[0.12em]'}>图片加载中</span>
             </div>
           </div>
         ) : null}
         {imageState === 'error' || loadError ? (
           <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 px-6">
-            {loadError ? <p role="status" className={'max-w-sm text-center leading-relaxed text-paper-muted ' + (browserMode ? 'text-ui' : 'text-meta')}>{loadError}</p> : null}
+            {loadError ? <p role="status" className={'max-w-sm text-center leading-relaxed text-secondary ' + (browserMode ? 'text-ui' : 'text-meta')}>{loadError}</p> : null}
             <button
               type="button"
               onPointerDown={(event) => event.stopPropagation()}
@@ -760,7 +760,7 @@ export function ImageLightbox({ src, actionSrc, alt = '', onClose, onPrevious, o
                 setImageState('loading')
                 setReload((value) => ({ src, index, attempt: value?.src === src && value.index === index ? value.attempt + 1 : 1 }))
               }}
-              className={'flex items-center gap-2 rounded-full border border-haze bg-ink-raised/85 px-4 py-2.5 text-paper-muted backdrop-blur-md ' + (browserMode ? 'min-h-11 text-ui' : 'text-meta')}
+              className={'flex items-center gap-2 rounded-full border border-rule bg-raised/85 px-4 py-2.5 text-secondary backdrop-blur-md ' + (browserMode ? 'min-h-11 text-ui' : 'text-meta')}
             >
               <RefreshCcw size={15} />重新加载图片
             </button>
@@ -768,8 +768,8 @@ export function ImageLightbox({ src, actionSrc, alt = '', onClose, onPrevious, o
         ) : null}
         {total > 1 ? (
           <>
-            <button type="button" disabled={!onPrevious} onPointerDown={(event) => event.stopPropagation()} onClick={(event) => { event.stopPropagation(); onPrevious?.() }} aria-label="上一张" className="absolute left-4 z-10 hidden h-11 w-11 place-items-center rounded-full border border-haze bg-ink-raised/65 text-paper backdrop-blur-md transition-colors hover:bg-ink-raised disabled:opacity-20 sm:grid"><ChevronLeft size={22} /></button>
-            <button type="button" disabled={!onNext} onPointerDown={(event) => event.stopPropagation()} onClick={(event) => { event.stopPropagation(); onNext?.() }} aria-label="下一张" className="absolute right-4 z-10 hidden h-11 w-11 place-items-center rounded-full border border-haze bg-ink-raised/65 text-paper backdrop-blur-md transition-colors hover:bg-ink-raised disabled:opacity-20 sm:grid"><ChevronRight size={22} /></button>
+            <button type="button" disabled={!onPrevious} onPointerDown={(event) => event.stopPropagation()} onClick={(event) => { event.stopPropagation(); onPrevious?.() }} aria-label="上一张" className="absolute left-4 z-10 hidden h-11 w-11 place-items-center rounded-full border border-rule bg-raised/65 text-primary backdrop-blur-md transition-colors hover:bg-raised disabled:opacity-20 sm:grid"><ChevronLeft size={22} /></button>
+            <button type="button" disabled={!onNext} onPointerDown={(event) => event.stopPropagation()} onClick={(event) => { event.stopPropagation(); onNext?.() }} aria-label="下一张" className="absolute right-4 z-10 hidden h-11 w-11 place-items-center rounded-full border border-rule bg-raised/65 text-primary backdrop-blur-md transition-colors hover:bg-raised disabled:opacity-20 sm:grid"><ChevronRight size={22} /></button>
           </>
         ) : null}
         <div ref={trackRef} data-image-track
@@ -793,10 +793,10 @@ export function ImageLightbox({ src, actionSrc, alt = '', onClose, onPrevious, o
 
       <div className="relative z-10 mx-auto flex w-full max-w-[960px] shrink-0 flex-col items-center gap-3 px-4 pt-3 safe-pb-12">
         {adjustOpen ? (
-          <div className="w-full max-w-[440px] rounded-[22px] border border-haze bg-ink-raised/95 p-2 shadow-xl backdrop-blur-xl">
+          <div className="w-full max-w-[440px] rounded-dialog border border-rule bg-raised/95 p-2 shadow-xl backdrop-blur-xl">
             <div className="flex items-center justify-between px-2 pb-1.5">
-              <span className={'font-medium text-paper ' + (browserMode ? 'text-ui' : 'text-meta')}>调整图片</span>
-              <button type="button" aria-label="收起图片调整" onClick={() => setAdjustOpen(false)} className={'grid place-items-center rounded-full text-paper-muted active:bg-haze/40 ' + (browserMode ? 'h-11 w-11' : 'h-9 w-9')}><X size={17} /></button>
+              <span className={'font-normal text-primary ' + (browserMode ? 'text-ui' : 'text-meta')}>调整图片</span>
+              <button type="button" aria-label="收起图片调整" onClick={() => setAdjustOpen(false)} className={'grid place-items-center rounded-full text-secondary active:bg-rule/40 ' + (browserMode ? 'h-11 w-11' : 'h-9 w-9')}><X size={17} /></button>
             </div>
             <div role="toolbar" aria-label="图片调整" className="grid grid-cols-5 gap-1">
               {([
@@ -806,24 +806,24 @@ export function ImageLightbox({ src, actionSrc, alt = '', onClose, onPrevious, o
                 ['vertical', FlipVertical2, '垂直镜像', '垂直'],
                 ['reset', RefreshCcw, '还原', '还原'],
               ] as const).map(([action, Icon, label, shortLabel]) => (
-                <button key={action} type="button" aria-label={label} title={label} disabled={!canAdjust} onClick={() => adjustImage(action)} className="flex min-h-12 min-w-0 flex-col items-center justify-center gap-1 rounded-xl text-paper transition-colors active:bg-haze/50 disabled:opacity-30">
+                <button key={action} type="button" aria-label={label} title={label} disabled={!canAdjust} onClick={() => adjustImage(action)} className="flex min-h-12 min-w-0 flex-col items-center justify-center gap-1 rounded-card text-primary transition-colors active:bg-rule/50 disabled:opacity-30">
                   <Icon size={20} strokeWidth={1.6} />
                   <span className={'whitespace-nowrap ' + (browserMode ? 'text-ui' : 'text-meta')}>{shortLabel}</span>
                 </button>
               ))}
             </div>
-            <p className={'pt-2 text-center ' + (browserMode ? 'text-ui text-paper-muted' : 'text-label text-paper-faint')}>仅更改显示方向 · 保存与分享仍是原图</p>
+            <p className={'pt-2 text-center ' + (browserMode ? 'text-ui text-secondary' : 'text-label text-secondary')}>仅更改显示方向 · 保存与分享仍是原图</p>
           </div>
         ) : (
           <div className="flex w-full items-center justify-between gap-3">
-            <button type="button" aria-label="调整图片" aria-expanded={false} disabled={!canAdjust} onClick={() => setAdjustOpen(true)} className={'flex min-h-11 shrink-0 items-center gap-2 rounded-full border border-haze bg-ink-raised/85 px-4 text-paper backdrop-blur-lg active:bg-haze/30 disabled:opacity-30 ' + (browserMode ? 'text-ui' : 'text-meta')}>
+            <button type="button" aria-label="调整图片" aria-expanded={false} disabled={!canAdjust} onClick={() => setAdjustOpen(true)} className={'flex min-h-11 shrink-0 items-center gap-2 rounded-full border border-rule bg-raised/85 px-4 text-primary backdrop-blur-lg active:bg-rule/30 disabled:opacity-30 ' + (browserMode ? 'text-ui' : 'text-meta')}>
               <SlidersHorizontal size={16} strokeWidth={1.7} />调整图片
             </button>
-            <p className={'text-right leading-relaxed ' + (browserMode ? 'text-ui text-paper-muted' : 'text-label text-paper-faint')}>{total > 1 ? '左右滑动切换' : '双指缩放查看'}<span className="hidden sm:inline"> · 长按保存或分享</span></p>
+            <p className={'text-right leading-relaxed ' + (browserMode ? 'text-ui text-secondary' : 'text-label text-secondary')}>{total > 1 ? '左右滑动切换' : '双指缩放查看'}<span className="hidden sm:inline"> · 长按保存或分享</span></p>
           </div>
         )}
         {items && items.length > 1 && onSelect ? (
-          <div className="w-full overflow-hidden rounded-2xl border border-paper/8 bg-ink-raised/50 p-1.5">
+          <div className="w-full overflow-hidden rounded-card border border-primary/8 bg-raised/50 p-1.5">
             <div ref={thumbnailsRef} aria-label="图片缩略图"
               className="relative flex touch-pan-x items-center gap-1.5 overflow-x-auto overscroll-x-contain scroll-hidden py-1"
               onPointerDown={(event) => {
@@ -854,9 +854,9 @@ export function ImageLightbox({ src, actionSrc, alt = '', onClose, onPrevious, o
                 <button key={`${item.src}:${position}`} type="button" aria-label={`查看第 ${position + 1} 张图片`}
                   aria-current={position === index ? 'true' : undefined} onClick={() => onSelect(position)}
                   style={browserMode ? { minHeight: 44, minWidth: 44 } : undefined}
-                  className={`relative grid h-[60px] w-[60px] shrink-0 place-items-center overflow-hidden rounded-lg border-2 transition-[border-color,opacity] [@media(max-height:500px)]:h-10 [@media(max-height:500px)]:w-12 motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-paper ${position === index ? 'border-cinnabar-soft opacity-100' : 'border-transparent opacity-50 hover:opacity-90'}`}>
+                  className={`relative grid h-[60px] w-[60px] shrink-0 place-items-center overflow-hidden rounded-control border-2 transition-[border-color,opacity] [@media(max-height:500px)]:h-10 [@media(max-height:500px)]:w-12 motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${position === index ? 'border-accent-strong opacity-100' : 'border-transparent opacity-50 hover:opacity-90'}`}>
                   {renderThumbnail ? renderThumbnail(item, position) : <img src={item.src || undefined} alt="" loading="lazy" draggable={false} referrerPolicy="no-referrer" className="h-full w-full object-cover" />}
-                  <span className={'absolute bottom-0.5 right-0.5 rounded px-1 ' + (browserMode ? 'bg-ink-raised/90 text-ui leading-5 text-paper tabular-nums' : 'bg-canvas/60 font-mono text-label leading-3 text-white')}>{position + 1}</span>
+                  <span className={'absolute bottom-0.5 right-0.5 rounded px-1 ' + (browserMode ? 'bg-raised/90 text-ui leading-5 text-primary tabular-nums' : 'bg-canvas/60 font-mono text-label leading-3 text-white')}>{position + 1}</span>
                 </button>
               ))}
             </div>
@@ -872,7 +872,7 @@ export function ImageLightbox({ src, actionSrc, alt = '', onClose, onPrevious, o
           <button
             type="button"
             aria-label="关闭菜单"
-            className="absolute inset-0 bg-ink/55"
+            className="absolute inset-0 bg-canvas/55"
             onClick={() => {
               if (busy) return
               setMenuOpen(false)
@@ -883,26 +883,26 @@ export function ImageLightbox({ src, actionSrc, alt = '', onClose, onPrevious, o
             role="dialog"
             aria-modal="true"
             aria-label="图片操作菜单"
-            className="relative z-10 max-h-full w-full max-w-sm overflow-y-auto overscroll-contain rounded-2xl border border-haze bg-ink-raised px-4 py-4 shadow-[var(--shadow-lift)]"
+            className="relative z-10 max-h-full w-full max-w-sm overflow-y-auto overscroll-contain rounded-card border border-rule bg-raised px-4 py-4 shadow-[var(--shadow-lift)]"
           >
-            <p className={'mb-3 ' + (browserMode ? 'text-ui text-paper-muted' : 'font-body text-label tracking-[0.16em] text-paper-faint')}>图片操作</p>
+            <p className={'mb-3 ' + (browserMode ? 'text-ui text-secondary' : 'font-body text-label tracking-[0.16em] text-secondary')}>图片操作</p>
             <div className="grid gap-2">
               <button
                 type="button"
                 disabled={busy !== null}
                 onClick={() => void runAction('save')}
-                className="flex items-center gap-3 rounded-xl border border-haze bg-ink/50 px-4 py-3.5 text-left text-ui text-paper disabled:opacity-50"
+                className="flex items-center gap-3 rounded-card border border-rule bg-canvas/50 px-4 py-3.5 text-left text-ui text-primary disabled:opacity-50"
               >
-                <Download size={18} strokeWidth={1.6} className={browserMode ? undefined : 'text-cinnabar-soft'} />
+                <Download size={18} strokeWidth={1.6} className={browserMode ? undefined : 'text-accent-strong'} />
                 <span className="flex-1">{busy === 'save' ? '正在保存…' : '保存到相册'}</span>
               </button>
               <button
                 type="button"
                 disabled={busy !== null}
                 onClick={() => void runAction('share')}
-                className="flex items-center gap-3 rounded-xl border border-haze bg-ink/50 px-4 py-3.5 text-left text-ui text-paper disabled:opacity-50"
+                className="flex items-center gap-3 rounded-card border border-rule bg-canvas/50 px-4 py-3.5 text-left text-ui text-primary disabled:opacity-50"
               >
-                <Share2 size={18} strokeWidth={1.6} className={browserMode ? undefined : 'text-cinnabar-soft'} />
+                <Share2 size={18} strokeWidth={1.6} className={browserMode ? undefined : 'text-accent-strong'} />
                 <span className="flex-1">{busy === 'share' ? '正在准备…' : '分享'}</span>
               </button>
               <button
@@ -912,13 +912,13 @@ export function ImageLightbox({ src, actionSrc, alt = '', onClose, onPrevious, o
                   setMenuOpen(false)
                   setStatus(null)
                 }}
-                className="mt-1 rounded-xl px-4 py-3 text-ui text-paper-muted"
+                className="mt-1 rounded-card px-4 py-3 text-ui text-secondary"
               >
                 取消
               </button>
             </div>
             {status && (
-              <p className={'mt-3 leading-relaxed text-paper-muted ' + (browserMode ? 'text-ui' : 'font-mono text-meta')}>{status}</p>
+              <p className={'mt-3 leading-relaxed text-secondary ' + (browserMode ? 'text-ui' : 'font-mono text-meta')}>{status}</p>
             )}
           </div>
         </div>

@@ -1,7 +1,10 @@
 #!/usr/bin/env node
 /** Generate the native Android 12+ launch mark from the canonical brand SVG.
  * Android SplashScreen cannot consume SVG directly; VectorDrawable preserves its
- * exact path and fill (solid color or linear gradient) without raster blur.
+ * exact path without raster blur.
+ *
+ * B-6：启动图是中性灰的，不跟随强调色，也不再使用品牌色。路径仍取自
+ * public/logo-dark.svg（保证轮廓唯一来源），填充固定引用 @color/splash_logo。
  * Run via `npm run android:splash` or automatically through `npm run android:sync`.
  */
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs'
@@ -22,16 +25,18 @@ if (!path || !viewBox || viewBox.length !== 4 ||
 const pathData = attr(path, 'd')
 if (!pathData) throw new Error('Missing logo path data')
 
-// 品牌标 fill 有两种合法形态：纯色（#RRGGBB）或引用渐变（url(#id)）。
+// 品牌标 fill 允许纯色或渐变；启动图只复用轮廓，颜色固定取中性灰资源。
 const fill = attr(path, 'fill') ?? ''
 const gradientRef = fill.match(/^url\(#([^)]+)\)$/)?.[1] ?? null
-
-let fillXml
 if (!gradientRef) {
   if (!/^#[0-9a-fA-F]{6}$/.test(fill)) {
     throw new Error(`Unsupported logo fill: expected #RRGGBB or url(#gradient), got "${fill}"`)
   }
-  fillXml = `        <path android:fillType="evenOdd" android:fillColor="${fill}" android:pathData="${escape(pathData)}" />`
+}
+
+let fillXml
+if (!gradientRef) {
+  fillXml = `        <path android:fillType="evenOdd" android:fillColor="@color/splash_logo" android:pathData="${escape(pathData)}" />`
 } else {
   const gradient = svg.match(new RegExp(`<linearGradient\\b[^>]*\\bid="${gradientRef}"[^>]*>`))?.[0]
   const stops = [...svg.matchAll(/<stop\b[^>]*>/g)].map(item => item[0])
@@ -58,8 +63,8 @@ ${stops.map(stop => `                    <item android:offset="${attr(stop, 'off
 const [left, top, width, height] = viewBox
 // The system masks the 288dp drawable to a 192dp safe circle. The SVG artwork
 // has an off-center tip, so scale about the viewBox center to keep it intact.
-// 0.78 yields a ~135dp blue mark and protects its farthest corner from clipping.
-const aaptNs = gradientRef ? '\n    xmlns:aapt="http://schemas.android.com/aapt"' : ''
+// 0.78 yields a ~135dp neutral mark and protects its farthest corner from clipping.
+const aaptNs = ''
 const xml = `<?xml version="1.0" encoding="utf-8"?>
 <!-- Generated from public/logo-dark.svg by scripts/generate-android-splash.mjs. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"${aaptNs}
@@ -75,6 +80,4 @@ ${fillXml}
 `
 mkdirSync(dirname(fileURLToPath(output)), { recursive: true })
 writeFileSync(output, xml)
-console.log(
-  `Android splash generated from public/logo-dark.svg (${gradientRef ? 'blue gradient' : `${fill} solid`} vector)`,
-)
+console.log('Android splash generated from public/logo-dark.svg (neutral #6E6E73 mark)')

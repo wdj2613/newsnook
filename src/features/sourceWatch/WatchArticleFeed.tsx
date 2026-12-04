@@ -84,7 +84,7 @@ export const WatchArticleFeed = memo(function WatchArticleFeed({
   return (
     <div className="sw-feed-body editorial-feed-list w-full max-w-[2400px] mx-auto pb-12">
       {useCompactCards ? (
-        <ul className="editorial-mobile-card-grid grid grid-cols-1 items-start gap-2.5 px-3.5 py-2.5 min-[360px]:grid-cols-2 min-[430px]:gap-3 min-[430px]:px-4">
+        <ul className="editorial-mobile-card-grid grid grid-cols-1 items-start gap-x-2 gap-y-3 px-2 pb-2 min-[360px]:grid-cols-2">
           {rest.map(event => (
             <ArticleRow
               key={event.key}
@@ -96,11 +96,11 @@ export const WatchArticleFeed = memo(function WatchArticleFeed({
       ) : !isDesktop ? (
         grouped.map(([bucket, items]) => (
           <section className="editorial-feed-day-group" key={bucket}>
-            <div className="editorial-feed-day page-x flex items-center gap-2.5 pt-5 pb-2 lg:px-6 xl:px-8 2xl:px-10">
-              <span className="font-mono text-meta font-medium tracking-[0.18em] text-paper-muted/90">{bucket}</span>
-              <span className="h-px w-8 bg-gradient-to-r from-haze/80 to-transparent" aria-hidden="true" />
+            <div className="editorial-feed-day page-x flex items-center gap-2 pb-1 lg:px-6 xl:px-8 2xl:px-10">
+              <span className="text-meta font-normal text-secondary">{bucket}</span>
+              <span className="h-px w-8 bg-rule" aria-hidden="true" />
             </div>
-            <ul className="editorial-feed-rows divide-y divide-haze/35">
+            <ul className="editorial-feed-rows page-x space-y-3 pb-2">
               {items.map(event => (
                 <ArticleRow
                   key={event.key}
@@ -112,14 +112,14 @@ export const WatchArticleFeed = memo(function WatchArticleFeed({
           </section>
         ))
       ) : layout === 'classic' ? (
-        <div className="editorial-feed-timeline mx-auto w-full max-w-4xl px-4 py-2">
+        <div className="editorial-feed-timeline mx-auto w-full max-w-4xl px-2 py-2">
           {grouped.map(([bucket, items]) => (
             <section className="editorial-feed-day-group" key={bucket}>
-              <div className="editorial-feed-day flex items-center gap-2.5 pt-5 pb-2">
-                <span className="font-mono text-meta font-medium tracking-[0.18em] text-paper-muted/90">{bucket}</span>
-                <span className="h-px w-8 bg-gradient-to-r from-haze/80 to-transparent" aria-hidden="true" />
+              <div className="editorial-feed-day flex items-center gap-2 pb-1">
+                <span className="text-meta font-normal text-secondary">{bucket}</span>
+                <span className="h-px w-8 bg-rule" aria-hidden="true" />
               </div>
-              <ul className="editorial-feed-rows divide-y divide-haze/35">
+              <ul className="editorial-feed-rows space-y-3 pb-2">
                 {items.map(event => (
                   <ArticleRow
                     key={event.key}
@@ -132,7 +132,7 @@ export const WatchArticleFeed = memo(function WatchArticleFeed({
           ))}
         </div>
       ) : (
-        <ul className="editorial-desktop-card-grid grid grid-cols-2 gap-4 px-6 py-4 xl:grid-cols-3 2xl:grid-cols-4 min-[2100px]:grid-cols-5 xl:px-8 2xl:px-10 min-[2100px]:gap-5">
+        <ul className="editorial-desktop-card-grid grid grid-cols-2 gap-x-2 gap-y-3 px-2 py-3 xl:grid-cols-3 2xl:grid-cols-4 min-[2100px]:grid-cols-5">
           {rest.map(event => (
             <ArticleRow
               key={event.key}

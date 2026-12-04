@@ -193,7 +193,7 @@ function BookmarkCollection({
   return <div className={'browser-bookmark-collection'+(isPrivate?' browser-bookmark-private':'')} aria-label={isPrivate?'隐私书签':'普通书签'}>
     {isPrivate && <div className="browser-bookmark-private-heading">
       <h3><ShieldCheck size={17} strokeWidth={1.8}/>隐私书签</h3>
-      {library.bookmarks.length > 0 && <button type="button" className="browser-text-button" onClick={()=>onClear(scope)} aria-label="清空隐私书签">清空</button>}
+      {library.bookmarks.length > 0 && <button type="button" className="browser-text-button browser-text-danger" onClick={()=>onClear(scope)} aria-label="清空隐私书签">清空</button>}
     </div>}
     {!hasQuery && currentFolder && <nav className="browser-bookmark-breadcrumb" aria-label={isPrivate?'隐私书签目录':'书签目录'}>
       <button type="button" onClick={()=>setFolderId(null)}>全部书签</button>
@@ -343,7 +343,7 @@ export function BrowserBookmarkManager({
       }
     }}>
     <BrowserPageHeader title="书签" onBack={onBack} onTitleActivate={privateMode?unlockPrivate:undefined}>
-      {normal.bookmarks.length > 0 && <button type="button" aria-label="清空书签" className="browser-text-button"
+      {normal.bookmarks.length > 0 && <button type="button" aria-label="清空书签" className="browser-text-button browser-text-danger"
         onClick={()=>onClear('normal')}>清空</button>}
     </BrowserPageHeader>
     <div className="browser-places-filter browser-bookmark-filter">

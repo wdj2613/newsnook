@@ -69,20 +69,20 @@ export function WatchBanner({
   }
 
   return createPortal(
-    <div role="status" className="fixed left-3 right-3 z-[75] mx-auto max-w-md rounded-2xl border border-haze bg-ink-raised p-3 shadow-xl" style={{ top: 'calc(var(--sat, 0px) + 66px)', animation: 'watch-banner-enter 220ms ease-out both' }}>
+    <div role="status" className="fixed left-3 right-3 z-[75] mx-auto max-w-md rounded-card border border-rule bg-raised p-3 shadow-xl" style={{ top: 'calc(var(--sat, 0px) + 66px)', animation: 'watch-banner-enter 220ms ease-out both' }}>
       <div className="flex items-start gap-3">
-        <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-cinnabar/15 text-cinnabar">
+        <span className="grid h-9 w-9 shrink-0 place-items-center rounded-card bg-accent/15 text-accent">
           <Bell size={18} aria-hidden="true" />
         </span>
         <button type="button" className="min-w-0 flex-1 text-left" onClick={open}>
-          <span className="block text-xs font-semibold text-cinnabar">
+          <span className="block text-label font-semibold text-primary">
             {preview ? '关注动态 · 横幅预览' : event?.article.sourceName + ' · 发现新内容'}
           </span>
-          <span className="mt-1 block text-sm font-medium leading-relaxed text-paper">
+          <span className="mt-1 block text-ui font-normal leading-relaxed text-primary">
             {preview ? '收到关注信源的新文章时，提醒会显示在这里。点击打开收件箱。' : event?.article.title}
           </span>
         </button>
-        <button type="button" aria-label="关闭提醒" onClick={dismiss} className="grid h-8 w-8 shrink-0 place-items-center rounded-full text-paper-muted">
+        <button type="button" aria-label="关闭提醒" onClick={dismiss} className="grid h-8 w-8 shrink-0 place-items-center rounded-full text-secondary">
           <X size={17} />
         </button>
       </div>

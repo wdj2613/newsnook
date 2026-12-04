@@ -132,14 +132,14 @@ export function BackupPanel() {
             type="button"
             disabled={busy}
             onClick={() => void handleExport()}
-            className="flex flex-col items-center justify-center gap-2 rounded-2xl border border-haze/90 bg-ink-raised/60 p-4 text-center transition-all hover:border-cinnabar/60 hover:bg-cinnabar/5 disabled:opacity-50"
+            className="flex flex-col items-center justify-center gap-2 rounded-card border border-rule/90 bg-raised/60 p-4 text-center transition-all hover:border-accent/60 hover:bg-accent/5 disabled:opacity-50"
           >
-            <div className="flex h-9 w-9 items-center justify-center rounded-full border border-haze bg-paper/5 text-paper-muted">
-              {busy ? <Loader2 size={18} className="animate-spin text-cinnabar-soft" /> : <Download size={18} />}
+            <div className="flex h-9 w-9 items-center justify-center rounded-full border border-rule bg-primary/5 text-secondary">
+              {busy ? <Loader2 size={18} className="animate-spin text-accent-strong" /> : <Download size={18} />}
             </div>
             <div>
-              <span className="block text-meta font-medium text-paper">导出配置</span>
-              <span className="mt-0.5 block font-body text-label text-paper-faint">
+              <span className="block text-meta font-normal text-primary">导出配置</span>
+              <span className="mt-0.5 block font-body text-label text-secondary">
                 生成本机 JSON 备份
               </span>
             </div>
@@ -149,14 +149,14 @@ export function BackupPanel() {
             type="button"
             disabled={busy}
             onClick={() => fileInputRef.current?.click()}
-            className="flex flex-col items-center justify-center gap-2 rounded-2xl border border-haze/90 bg-ink-raised/60 p-4 text-center transition-all hover:border-paper/40 hover:bg-paper/5 disabled:opacity-50"
+            className="flex flex-col items-center justify-center gap-2 rounded-card border border-rule/90 bg-raised/60 p-4 text-center transition-all hover:border-primary/40 hover:bg-primary/5 disabled:opacity-50"
           >
-            <div className="flex h-9 w-9 items-center justify-center rounded-full border border-haze bg-paper/5 text-paper-muted">
+            <div className="flex h-9 w-9 items-center justify-center rounded-full border border-rule bg-primary/5 text-secondary">
               <Upload size={18} />
             </div>
             <div>
-              <span className="block text-meta font-medium text-paper">导入配置</span>
-              <span className="mt-0.5 block font-body text-label text-paper-faint">
+              <span className="block text-meta font-normal text-primary">导入配置</span>
+              <span className="mt-0.5 block font-body text-label text-secondary">
                 选择备份文件后可挑分区
               </span>
             </div>
@@ -164,14 +164,14 @@ export function BackupPanel() {
         </div>
 
         {notice && (
-          <p className="mt-3 flex items-center gap-1.5 font-mono text-meta text-paper-muted">
-            <Check size={12} strokeWidth={2} className="shrink-0 text-cinnabar-soft" />
+          <p className="mt-3 flex items-center gap-1.5 font-mono text-meta text-secondary">
+            <Check size={12} strokeWidth={2} className="shrink-0 text-accent-strong" />
             {notice}
           </p>
         )}
 
         {error && (
-          <div className="mt-3 flex items-start gap-2 rounded-xl border border-cinnabar/35 bg-cinnabar/10 p-3 text-meta leading-relaxed text-cinnabar-soft">
+          <div className="mt-3 flex items-start gap-2 rounded-card bg-sunken p-3 text-meta leading-relaxed text-danger">
             <AlertCircle size={15} className="mt-0.5 shrink-0" />
             <span className="min-w-0 flex-1">{error}</span>
           </div>
@@ -189,13 +189,13 @@ export function BackupPanel() {
           onClick={() => setPending(null)}
         >
           <div
-            className="flex max-h-[min(88vh,720px)] w-full max-w-lg flex-col rounded-3xl border border-haze bg-ink p-6 shadow-2xl"
+            className="flex max-h-[min(88vh,720px)] w-full max-w-lg flex-col rounded-dialog border border-rule bg-canvas p-6 shadow-2xl"
             onClick={(event) => event.stopPropagation()}
           >
-            <div className="flex items-start justify-between gap-3 border-b border-haze pb-4">
+            <div className="flex items-start justify-between gap-3 border-b border-rule pb-4">
               <div className="min-w-0">
-                <h2 className="font-display text-heading font-medium text-paper">导入配置备份</h2>
-                <p className="mt-0.5 font-mono text-meta text-paper-faint">
+                <h2 className="font-display text-heading font-normal text-primary">导入配置备份</h2>
+                <p className="mt-0.5 font-mono text-meta text-secondary">
                   {pending.summary.exportedAt
                     ? `导出于 ${relativeTime(pending.summary.exportedAt)}`
                     : '导出时间未知'}
@@ -206,7 +206,7 @@ export function BackupPanel() {
                 type="button"
                 onClick={() => setPending(null)}
                 aria-label="关闭"
-                className="shrink-0 rounded-full border border-haze p-1.5 text-paper-faint hover:text-paper"
+                className="shrink-0 rounded-full border border-rule p-1.5 text-secondary hover:text-primary"
               >
                 <X size={16} />
               </button>
@@ -216,35 +216,35 @@ export function BackupPanel() {
               {availableSections.map((section) => (
                 <label
                   key={section}
-                  className="flex cursor-pointer items-start gap-3 rounded-2xl border border-haze/80 bg-ink-raised/40 p-3.5"
+                  className="flex cursor-pointer items-start gap-3 rounded-card border border-rule/80 bg-raised/40 p-3.5"
                 >
                   <input
                     type="checkbox"
                     checked={selected.has(section)}
                     onChange={() => toggleSection(section)}
-                    className="mt-0.5 rounded border-haze text-cinnabar focus:ring-0"
+                    className="mt-0.5 rounded border-rule text-accent focus:ring-0"
                   />
                   <span className="min-w-0 flex-1">
-                    <span className="block text-meta font-medium text-paper">
+                    <span className="block text-meta font-normal text-primary">
                       {BACKUP_SECTION_LABELS[section]}
                     </span>
-                    <span className="mt-0.5 block text-meta leading-relaxed text-paper-faint">
+                    <span className="mt-0.5 block text-meta leading-relaxed text-secondary">
                       {sectionDetail(section, pending.summary)}
                     </span>
                   </span>
                 </label>
               ))}
 
-              <p className="rounded-2xl border border-cinnabar/30 bg-cinnabar/10 px-3.5 py-3 text-meta leading-relaxed text-cinnabar-soft">
+              <p className="rounded-card bg-sunken px-3.5 py-3 text-meta leading-relaxed text-danger">
                 所选分区会整段覆盖本机现有配置，不做合并。导入完成后应用会自动重载。
               </p>
             </div>
 
-            <div className="flex items-center justify-end gap-3 border-t border-haze pt-4">
+            <div className="flex items-center justify-end gap-3 border-t border-rule pt-4">
               <button
                 type="button"
                 onClick={() => setPending(null)}
-                className="rounded-full border border-haze px-4 py-2 font-body text-meta text-paper-faint hover:text-paper"
+                className="rounded-full border border-rule px-4 py-2 font-body text-meta text-secondary hover:text-primary"
               >
                 取消
               </button>
@@ -252,7 +252,7 @@ export function BackupPanel() {
                 type="button"
                 disabled={busy || selected.size === 0}
                 onClick={() => void commitImport()}
-                className="flex items-center gap-1.5 rounded-full border border-cinnabar bg-cinnabar/25 px-5 py-2 font-mono text-meta font-medium text-cinnabar-soft hover:bg-cinnabar/35 disabled:opacity-40"
+                className="flex items-center gap-1.5 rounded-full bg-sunken px-5 py-2 font-mono text-meta font-semibold text-danger transition-opacity hover:opacity-90 disabled:opacity-40"
               >
                 <ArrowDownToLine size={14} />
                 覆盖导入 ({selected.size})

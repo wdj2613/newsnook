@@ -1,24 +1,16 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Capacitor } from '@capacitor/core'
-import {
-  AudioLines,
-  ChevronDown,
-  LoaderCircle,
-  ServerCog,
-  Volume2,
-} from 'lucide-react'
+import { ChevronRight } from 'lucide-react'
 
+import { Card } from '../../components/Card'
 import {
   OptionPickerDialog,
   PromptDialog,
   type OptionPickerItem,
 } from '../../components/ConfirmDialog'
-import {
-  SettingsHint,
-  SettingsSection,
-  SettingsShell,
-} from '../../components/SettingsShell'
-import { SettingsButton } from '../../components/SettingsButton'
+import { ListRow } from '../../components/ListRow'
+import { SegmentedControl } from '../../components/SegmentedControl'
+import { SettingsHint, SettingsSection, SettingsShell } from '../../components/SettingsShell'
 import { ToggleSwitch } from '../../components/ToggleSwitch'
 import {
   DEFAULT_READ_ALOUD_PREFS,
@@ -41,70 +33,9 @@ interface Props {
   onOpenAiSettings: () => void
 }
 
-const FORMATS: ReadAloudAudioFormat[] = [
-  'mp3',
-  'opus',
-  'aac',
-  'flac',
-  'wav',
-]
+const FORMATS: ReadAloudAudioFormat[] = ['mp3', 'opus', 'aac', 'flac', 'wav']
 
-type PickerKind =
-  | 'system-voice'
-  | 'provider'
-  | 'protocol'
-  | 'format'
-  | null
-
-function FieldLabel({ children }: { children: React.ReactNode }) {
-  return (
-    <span className="mb-1.5 block font-mono text-label tracking-[0.12em] text-paper-faint">
-      {children}
-    </span>
-  )
-}
-
-function PickerField({
-  label,
-  value,
-  caption,
-  disabled = false,
-  loading = false,
-  onClick,
-}: {
-  label: string
-  value: string
-  caption?: string
-  disabled?: boolean
-  loading?: boolean
-  onClick: () => void
-}) {
-  return (
-    <div>
-      <FieldLabel>{label}</FieldLabel>
-      <button
-        type="button"
-        disabled={disabled}
-        onClick={onClick}
-        className="flex min-h-11 w-full items-center gap-3 rounded-xl border border-haze bg-ink-raised px-3.5 text-left transition-colors hover:border-cinnabar/40 disabled:opacity-45"
-      >
-        <span className="min-w-0 flex-1">
-          <span className="block truncate text-ui text-paper">{value}</span>
-          {caption && (
-            <span className="mt-0.5 block truncate font-mono text-label text-paper-faint">
-              {caption}
-            </span>
-          )}
-        </span>
-        {loading ? (
-          <LoaderCircle size={14} className="shrink-0 animate-spin text-paper-faint" />
-        ) : (
-          <ChevronDown size={15} strokeWidth={1.8} className="shrink-0 text-paper-faint" />
-        )}
-      </button>
-    </div>
-  )
-}
+type PickerKind = 'system-voice' | 'provider' | 'protocol' | 'format' | null
 
 function sameLanguage(left: string, right: string): number {
   const a = left.toLowerCase()
@@ -163,9 +94,7 @@ export function ReadAloudScreen({
   onOpenAiSettings,
 }: Props) {
   const [voices, setVoices] = useState<ReadAloudVoice[]>([])
-  const [voiceState, setVoiceState] = useState<
-    'idle' | 'loading' | 'ready' | 'error'
-  >('idle')
+  const [voiceState, setVoiceState] = useState<'idle' | 'loading' | 'ready' | 'error'>('idle')
   const [voiceMessage, setVoiceMessage] = useState('')
   const [picker, setPicker] = useState<PickerKind>(null)
   const [modelPromptOpen, setModelPromptOpen] = useState(false)
@@ -176,13 +105,10 @@ export function ReadAloudScreen({
     [ai.providers],
   )
   const selectedAiProvider =
-    ttsProviders.find((provider) => provider.id === prefs.ai.providerId) ??
-    ttsProviders[0]
+    ttsProviders.find((provider) => provider.id === prefs.ai.providerId) ?? ttsProviders[0]
 
   const currentLanguage =
-    typeof navigator !== 'undefined' && navigator.language
-      ? navigator.language
-      : 'zh-CN'
+    typeof navigator !== 'undefined' && navigator.language ? navigator.language : 'zh-CN'
 
   const voiceOptions = useMemo(
     () => systemVoiceOptions(voices, currentLanguage),
@@ -192,12 +118,11 @@ export function ReadAloudScreen({
     voiceOptions.find((option) => option.id === prefs.systemVoiceId) ?? voiceOptions[0]
 
   const providerOptions = useMemo<OptionPickerItem[]>(
-    () =>
-      ttsProviders.map((provider) => ({
-        id: provider.id,
-        label: provider.name,
-        description: provider.endpoint || '尚未填写 Base URL',
-      })),
+    () => ttsProviders.map((provider) => ({
+      id: provider.id,
+      label: provider.name,
+      description: provider.endpoint || '尚未填写 Base URL',
+    })),
     [ttsProviders],
   )
 
@@ -217,16 +142,14 @@ export function ReadAloudScreen({
     [],
   )
   const selectedProtocol =
-    protocolOptions.find((option) => option.id === prefs.ai.protocol) ??
-    protocolOptions[0]
+    protocolOptions.find((option) => option.id === prefs.ai.protocol) ?? protocolOptions[0]
 
   const formatOptions = useMemo<OptionPickerItem<ReadAloudAudioFormat>[]>(
-    () =>
-      FORMATS.map((format) => ({
-        id: format,
-        label: format.toUpperCase(),
-        description: formatDescription(format),
-      })),
+    () => FORMATS.map((format) => ({
+      id: format,
+      label: format.toUpperCase(),
+      description: formatDescription(format),
+    })),
     [],
   )
 
@@ -246,232 +169,168 @@ export function ReadAloudScreen({
         if (!alive) return
         setVoices([])
         setVoiceState('error')
-        setVoiceMessage(
-          error instanceof Error ? error.message : '无法读取系统语音',
-        )
+        setVoiceMessage(error instanceof Error ? error.message : '无法读取系统语音')
       })
-    return () => {
-      alive = false
-    }
+    return () => { alive = false }
   }, [ai, prefs.engine])
 
-  const caption =
+  const engineCaption =
     prefs.engine === 'auto'
       ? `自动 · ${Capacitor.getPlatform() === 'android' ? 'Android 系统语音' : 'Web Speech'}`
       : readAloudEngineLabel(prefs.engine)
 
   return (
     <>
-      <SettingsShell title="朗读" meta={caption} onBack={onBack}>
-        <SettingsSection title="朗读引擎">
-          <div className="page-x grid gap-2 sm:grid-cols-3">
-            {(
-              [
-                ['auto', '自动', '按平台选择系统语音'],
-                ['system', '系统语音', '免费 · 优先本地'],
-                ['ai', 'AI 高品质语音', 'BYOK · 需要联网'],
-              ] as const
-            ).map(([id, title, description]) => (
-              <button
-                key={id}
-                type="button"
-                onClick={() => onChange({ ...prefs, engine: id })}
-                className={`rounded-xl border px-3.5 py-3 text-left transition-colors ${
-                  prefs.engine === id
-                    ? 'border-cinnabar/60 bg-cinnabar/10'
-                    : 'border-haze bg-ink hover:bg-ink-raised/55'
-                }`}
-              >
-                <span
-                  className={`block text-ui ${
-                    prefs.engine === id ? 'text-cinnabar-soft' : 'text-paper'
-                  }`}
-                >
-                  {title}
-                </span>
-                <span className="mt-1 block font-mono text-label leading-relaxed text-paper-faint">
-                  {description}
-                </span>
-              </button>
-            ))}
-          </div>
+      <SettingsShell title="朗读" onBack={onBack}>
+        <SettingsSection variant="plain" title="朗读引擎">
+          <Card>
+            <div className="px-4 py-3">
+              <SegmentedControl
+                label="朗读引擎"
+                options={[
+                  { label: '自动', value: 'auto' },
+                  { label: '系统语音', value: 'system' },
+                  { label: 'AI 语音', value: 'ai' },
+                ]}
+                value={prefs.engine}
+                onChange={(engine) => onChange({ ...prefs, engine })}
+              />
+              <p className="mt-2 text-ui text-secondary">
+                {engineCaption}。系统语音免费且优先本地；AI 高品质语音需要联网并使用你自己的 Provider。
+              </p>
+            </div>
+          </Card>
         </SettingsSection>
 
-        <SettingsSection title="播放">
-          <div className="page-x space-y-5 border-y border-haze bg-ink py-4">
-            {prefs.engine === 'ai' &&
-            prefs.ai.protocol === 'chat-completions' ? (
-              <div className="rounded-xl border border-haze bg-ink-raised/70 px-3.5 py-3">
-                <FieldLabel>语速</FieldLabel>
-                <p className="font-body text-label leading-relaxed text-paper-faint">
-                  Chat Completions Audio 不发送 speed 参数，语速由模型或 Provider 决定。
-                </p>
-              </div>
+        <SettingsSection variant="plain" title="播放">
+          <Card>
+            {prefs.engine === 'ai' && prefs.ai.protocol === 'chat-completions' ? (
+              <ListRow
+                title="语速"
+                description="Chat Completions Audio 不发送 speed 参数，语速由模型或 Provider 决定"
+              />
             ) : (
-              <label className="block">
-                <span className="flex items-center justify-between">
-                  <FieldLabel>语速</FieldLabel>
-                  <span className="font-mono text-meta text-cinnabar-soft">
-                    {prefs.rate.toFixed(2)}×
-                  </span>
-                </span>
+              <div className="px-4 py-3">
+                <div className="flex items-center justify-between">
+                  <span className="text-ui text-primary">语速</span>
+                  <span className="text-ui text-secondary">{prefs.rate.toFixed(2)}×</span>
+                </div>
                 <input
                   type="range"
                   min="0.5"
                   max="2.5"
                   step="0.05"
                   value={prefs.rate}
-                  onChange={(event) =>
-                    onChange({
-                      ...prefs,
-                      rate: Number(event.target.value),
-                    })
-                  }
-                  className="w-full accent-[var(--color-cinnabar)]"
+                  aria-label="语速"
+                  onChange={(event) => onChange({ ...prefs, rate: Number(event.target.value) })}
+                  className="mt-2 w-full accent-[var(--accent)]"
                 />
-              </label>
+              </div>
             )}
-
-            {prefs.engine !== 'ai' && (
-              <label className="block">
-                <span className="flex items-center justify-between">
-                  <FieldLabel>音调</FieldLabel>
-                  <span className="font-mono text-meta text-cinnabar-soft">
-                    {prefs.pitch.toFixed(2)}
-                  </span>
-                </span>
+            {prefs.engine !== 'ai' ? (
+              <div className="px-4 py-3">
+                <div className="flex items-center justify-between">
+                  <span className="text-ui text-primary">音调</span>
+                  <span className="text-ui text-secondary">{prefs.pitch.toFixed(2)}</span>
+                </div>
                 <input
                   type="range"
                   min="0.5"
                   max="2"
                   step="0.05"
                   value={prefs.pitch}
-                  onChange={(event) =>
-                    onChange({
-                      ...prefs,
-                      pitch: Number(event.target.value),
-                    })
-                  }
-                  className="w-full accent-[var(--color-cinnabar)]"
+                  aria-label="音调"
+                  onChange={(event) => onChange({ ...prefs, pitch: Number(event.target.value) })}
+                  className="mt-2 w-full accent-[var(--accent)]"
                 />
-              </label>
-            )}
-
-            <div className="flex items-center justify-between gap-4">
-              <span className="min-w-0 flex-1">
-                <span className="block text-ui text-paper">自动连续朗读</span>
-                <span className="mt-0.5 block font-body text-label text-paper-faint">
-                  当前段结束后自动进入下一段
-                </span>
-              </span>
-              <ToggleSwitch
-                checked={prefs.autoContinue}
-                label="自动连续朗读"
-                onChange={() =>
-                  onChange({
-                    ...prefs,
-                    autoContinue: !prefs.autoContinue,
-                  })
-                }
-              />
-            </div>
-          </div>
+              </div>
+            ) : null}
+            <ListRow
+              title="自动连续朗读"
+              description="当前段结束后自动进入下一段"
+              trailing={(
+                <ToggleSwitch
+                  checked={prefs.autoContinue}
+                  label="自动连续朗读"
+                  onChange={() => onChange({ ...prefs, autoContinue: !prefs.autoContinue })}
+                />
+              )}
+            />
+          </Card>
         </SettingsSection>
 
-        {prefs.engine !== 'ai' && (
-          <SettingsSection title="系统语音">
-            <div className="page-x border-y border-haze bg-ink py-4">
-              <PickerField
-                label="声音"
+        {prefs.engine !== 'ai' ? (
+          <SettingsSection variant="plain" title="系统语音">
+            <Card>
+              <ListRow
+                title="声音"
                 value={selectedSystemVoice?.label ?? '跟随系统默认'}
-                caption={selectedSystemVoice?.description}
-                loading={voiceState === 'loading'}
-                disabled={voiceState === 'loading'}
+                description={selectedSystemVoice?.description}
+                trailing={<ChevronRight size={16} strokeWidth={1.7} aria-hidden />}
                 onClick={() => setPicker('system-voice')}
+                disabled={voiceState === 'loading'}
               />
-              {voiceMessage && (
-                <p className="mt-2 text-meta text-cinnabar-soft">
-                  {voiceMessage}
-                </p>
-              )}
-              <p className="mt-3 flex items-start gap-2 font-mono text-label leading-relaxed text-paper-faint">
-                <Volume2 size={13} className="mt-0.5 shrink-0" />
-                Android 使用系统安装的 TTS 引擎；Web 使用浏览器暴露的 SpeechSynthesis 声音。语音列表按当前语言与本地 Voice 优先排序，也可以直接搜索语言或 Voice 名称。
-              </p>
-            </div>
+            </Card>
+            {voiceMessage ? <p className="px-4 pt-2 text-ui text-danger">{voiceMessage}</p> : null}
+            <SettingsHint>
+              Android 使用系统安装的 TTS 引擎；Web 使用浏览器暴露的 SpeechSynthesis 声音。
+              列表按当前语言与本地 Voice 优先排序，也可以直接搜索语言或 Voice 名称。
+            </SettingsHint>
           </SettingsSection>
-        )}
-
-        {prefs.engine === 'ai' && (
-          <SettingsSection title="AI 语音">
-            <div className="page-x space-y-4 border-y border-haze bg-ink py-4">
+        ) : (
+          <SettingsSection variant="plain" title="AI 语音">
+            <Card>
               {ttsProviders.length ? (
                 <>
-                  <PickerField
-                    label="AI Provider"
+                  <ListRow
+                    title="AI Provider"
                     value={selectedAiProvider?.name ?? '未选择'}
-                    caption={selectedAiProvider?.endpoint || '尚未填写 Base URL'}
+                    description={selectedAiProvider?.endpoint || '尚未填写 Base URL'}
                     onClick={() => setPicker('provider')}
                   />
-
-                  <PickerField
-                    label="TTS 接口协议"
+                  <ListRow
+                    title="TTS 接口协议"
                     value={selectedProtocol?.label ?? 'Audio Speech'}
-                    caption={selectedProtocol?.description}
                     onClick={() => setPicker('protocol')}
                   />
-
-                  <PickerField
-                    label="Model"
+                  <ListRow
+                    title="Model"
                     value={prefs.ai.model || '未填写'}
-                    caption="点击输入所选 Provider 的 TTS 模型名"
                     onClick={() => setModelPromptOpen(true)}
                   />
-
-                  <PickerField
-                    label="Voice"
+                  <ListRow
+                    title="Voice"
                     value={prefs.ai.voice || '未填写'}
-                    caption="由用户按 Provider 文档填写 Voice ID，不提供预设值"
                     onClick={() => setCustomVoicePromptOpen(true)}
                   />
-
-                  <PickerField
-                    label="音频格式"
+                  <ListRow
+                    title="音频格式"
                     value={prefs.ai.format.toUpperCase()}
-                    caption={
-                      prefs.ai.protocol === 'chat-completions'
-                        ? 'MiMo V2.5 非流式文档使用 WAV；其它 Provider 请按其文档选择'
-                        : formatDescription(prefs.ai.format)
-                    }
+                    description={prefs.ai.protocol === 'chat-completions'
+                      ? 'MiMo V2.5 非流式文档使用 WAV；其它 Provider 请按其文档选择'
+                      : formatDescription(prefs.ai.format)}
                     onClick={() => setPicker('format')}
+                  />
+                  <ListRow
+                    title="管理 AI 提供商与 TTS 能力"
+                    value="去 AI 服务"
+                    onClick={onOpenAiSettings}
                   />
                 </>
               ) : (
-                <div className="rounded-xl border border-cinnabar/30 bg-cinnabar/10 p-3.5">
-                  <p className="text-meta leading-relaxed text-cinnabar-soft">
-                    还没有 AI Provider 明确启用 TTS 能力。
-                  </p>
-                </div>
+                <ListRow
+                  title="还没有启用 TTS 的 AI 提供商"
+                  description="在 AI 服务中打开对应提供商的「支持 AI TTS」开关"
+                  onClick={onOpenAiSettings}
+                />
               )}
-
-              <SettingsButton
-                icon={<ServerCog size={14} strokeWidth={1.7} />}
-                onClick={onOpenAiSettings}
-              >
-                管理 AI Provider 与 TTS 能力
-              </SettingsButton>
-
-              <p className="flex items-start gap-2 rounded-xl bg-ink-raised/70 p-3 text-label leading-relaxed text-paper-faint">
-                <AudioLines size={14} className="mt-0.5 shrink-0 text-cinnabar-soft" />
-                AI 朗读会把当前朗读段落发送到你选择的第三方 Provider，并可能产生 API 费用；播放的是 AI 生成语音，不是真人录音。
-              </p>
-            </div>
+            </Card>
+            <SettingsHint>
+              AI 朗读会把当前朗读段落发送到你选择的第三方 Provider，并可能产生 API 费用；
+              播放的是 AI 生成语音，不是真人录音。
+            </SettingsHint>
           </SettingsSection>
         )}
-
-        <SettingsHint>
-          Android 后台朗读使用原生前台媒体服务，系统 TTS 与 AI TTS 都由原生播放器托管，支持熄屏、通知栏、锁屏和蓝牙媒体键；Web 端使用 Web Speech / HTML Audio 与浏览器 Media Session，后台能力取决于浏览器和操作系统。
-        </SettingsHint>
       </SettingsShell>
 
       <OptionPickerDialog
@@ -487,7 +346,6 @@ export function ReadAloudScreen({
           setPicker(null)
         }}
       />
-
       <OptionPickerDialog
         open={picker === 'provider'}
         title="AI Provider"
@@ -496,14 +354,10 @@ export function ReadAloudScreen({
         searchPlaceholder="搜索 Provider…"
         onCancel={() => setPicker(null)}
         onChange={(providerId) => {
-          onChange({
-            ...prefs,
-            ai: { ...prefs.ai, providerId },
-          })
+          onChange({ ...prefs, ai: { ...prefs.ai, providerId } })
           setPicker(null)
         }}
       />
-
       <OptionPickerDialog
         open={picker === 'protocol'}
         title="TTS 接口协议"
@@ -511,14 +365,10 @@ export function ReadAloudScreen({
         options={protocolOptions}
         onCancel={() => setPicker(null)}
         onChange={(protocol) => {
-          onChange({
-            ...prefs,
-            ai: { ...prefs.ai, protocol },
-          })
+          onChange({ ...prefs, ai: { ...prefs.ai, protocol } })
           setPicker(null)
         }}
       />
-
       <OptionPickerDialog
         open={picker === 'format'}
         title="AI TTS 音频格式"
@@ -526,14 +376,10 @@ export function ReadAloudScreen({
         options={formatOptions}
         onCancel={() => setPicker(null)}
         onChange={(format) => {
-          onChange({
-            ...prefs,
-            ai: { ...prefs.ai, format },
-          })
+          onChange({ ...prefs, ai: { ...prefs.ai, format } })
           setPicker(null)
         }}
       />
-
       <PromptDialog
         open={modelPromptOpen}
         title="AI TTS Model"
@@ -546,7 +392,6 @@ export function ReadAloudScreen({
           setModelPromptOpen(false)
         }}
       />
-
       <PromptDialog
         open={customVoicePromptOpen}
         title="AI TTS Voice"
@@ -559,7 +404,6 @@ export function ReadAloudScreen({
           setCustomVoicePromptOpen(false)
         }}
       />
-
     </>
   )
 }

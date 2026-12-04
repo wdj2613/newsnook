@@ -15,11 +15,8 @@
 @import './styles/changelog.css';
 @import './styles/accessibility.css';
 @import './styles/settings-paper.css';
+@import './styles/components.css';
 
-/* 不二主题方案随时可被 data-scheme 切换，留在首屏样式里。 */
-@import './styles/buer.css';
-
-@import './styles/themes-extended.css';
 
 /* All theme schemes share editorial layout, density, and accessible interaction. */
 @import './styles/editorial-system.css';

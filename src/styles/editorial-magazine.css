@@ -44,10 +44,10 @@ html .editorial-feed-day > span:first-child {
   flex: none;
   font-family: var(--font-display);
   font-size: 16.0px !important;
-  font-weight: 500;
+  font-weight: 400;
   line-height: 1.35;
   letter-spacing: -0.02em !important;
-  color: var(--tone-paper) !important;
+  color: var(--text-primary) !important;
 }
 
 html .editorial-feed-day > .editorial-day-rule {
@@ -59,14 +59,14 @@ html .editorial-feed-day > .editorial-day-rule {
   background: var(--ui-rule) !important;
 }
 
-/* Desktop contents: a uniform 12-column grid. */
+/* Desktop contents: a uniform grid of independent cards. */
 @media (min-width: 1024px) {
   html .editorial-desktop-card-grid {
     display: grid !important;
     grid-template-columns: repeat(12, minmax(0, 1fr)) !important;
-    column-gap: 23px !important;
-    row-gap: 29px !important;
-    padding-top: 10px !important;
+    column-gap: var(--sp-2) !important;
+    row-gap: var(--sp-3) !important;
+    padding: var(--sp-3) var(--sp-2) !important;
   }
 
   html .editorial-desktop-card-grid > .editorial-article-item {
@@ -76,11 +76,10 @@ html .editorial-feed-day > .editorial-day-rule {
 
   html .editorial-desktop-card-grid > .editorial-article-item[data-variant='card'] > .editorial-story-tile {
     display: flex !important;
-    padding: 14px 0 17px !important;
+    padding: 0 !important;
     border: 0 !important;
-    border-top: 1px solid var(--ui-rule) !important;
-    border-radius: 0 !important;
-    background: transparent !important;
+    border-radius: var(--radius-card) !important;
+    background: var(--surface-raised) !important;
     box-shadow: none !important;
     transform: none !important;
     clip-path: none !important;
@@ -89,14 +88,14 @@ html .editorial-feed-day > .editorial-day-rule {
   html .editorial-desktop-card-grid > .editorial-article-item[data-variant='card'] > .editorial-story-tile:hover,
   html .editorial-desktop-card-grid > .editorial-article-item[data-variant='card'] > .editorial-story-tile:focus-visible {
     box-shadow: none !important;
-    background: transparent !important;
+    background: var(--surface-raised) !important;
   }
 
   html .editorial-desktop-card-grid .editorial-card-media {
-    margin-bottom: 14px !important;
+    margin-bottom: 0 !important;
     border: 0 !important;
-    border-radius: 2px !important;
-    background: var(--tone-ink-deep);
+    border-radius: 0 !important;
+    background: var(--surface-sunken);
   }
 
   html .editorial-desktop-card-grid .editorial-card-media > * {
@@ -106,23 +105,22 @@ html .editorial-feed-day > .editorial-day-rule {
   }
 
   html .editorial-desktop-card-grid .editorial-card-title {
-    font-family: var(--font-display) !important;
-    font-size: 22.0px !important;
-    font-weight: 550 !important;
-    line-height: 1.36 !important;
-    letter-spacing: -0.025em !important;
-    color: var(--tone-paper) !important;
+    font-family: var(--font-body) !important;
+    font-size: 16.0px !important;
+    font-weight: 600 !important;
+    line-height: 1.45 !important;
+    letter-spacing: -0.01em !important;
+    color: var(--text-primary) !important;
   }
 
   html .editorial-desktop-card-grid .editorial-card-summary {
-    margin-top: 9px !important;
-    font-size: 12.0px !important;
-    line-height: 1.67 !important;
-    color: var(--tone-paper-muted) !important;
+    margin-top: var(--sp-2) !important;
+    font-size: 13.0px !important;
+    line-height: 1.6 !important;
+    color: var(--text-secondary) !important;
   }
 
-  /* The image and headline are the entry; the same call-to-action repeated
-     in every tile makes the grid read like an app catalogue, not a magazine. */
+  /* 卡片底栏「点击阅读全文」属于目录化装饰，与设置页同规范后不再出现。 */
   html .editorial-desktop-card-grid .editorial-card-footer {
     display: none !important;
   }
@@ -133,53 +131,45 @@ html .editorial-feed-day > .editorial-day-rule {
    At 320px the ordinary single column is safer and more readable. */
 @media (min-width: 360px) and (max-width: 1023px) {
   html .editorial-mobile-card-grid {
-    row-gap: 15px !important;
-    column-gap: 13px !important;
-    padding-top: 15px !important;
+    row-gap: var(--sp-3) !important;
+    column-gap: var(--sp-2) !important;
+    padding: var(--sp-3) var(--sp-2) 0 !important;
   }
 }
 
 @media (max-width: 1023px) {
   html .editorial-mobile-card-grid > .editorial-article-item > button {
     border: 0 !important;
-    border-top: 1px solid var(--ui-rule) !important;
-    border-radius: 0 !important;
-    background: transparent !important;
+    border-radius: var(--radius-card) !important;
+    background: var(--surface-raised) !important;
     box-shadow: none !important;
     clip-path: none !important;
   }
 
-  html .editorial-mobile-card-grid > .editorial-article-item > button > :first-child {
-    border-radius: 2px !important;
-  }
-
   html .editorial-mobile-card-grid > .editorial-article-item .row-title {
-    font-weight: 560 !important;
-    color: var(--tone-paper) !important;
+    font-weight: 600 !important;
+    color: var(--text-primary) !important;
   }
 
   html .editorial-mobile-card-grid > .editorial-article-item[data-read='true'] .row-title {
-    font-weight: 450 !important;
-    color: var(--tone-paper-muted) !important;
+    font-weight: 400 !important;
+    color: var(--text-secondary) !important;
   }
 
-  html .editorial-mobile-card-grid > .editorial-article-item .font-mono {
-    font-size: 10.5px;
-    letter-spacing: 0.01em;
+  html .editorial-mobile-card-grid > .editorial-article-item .editorial-article-meta {
+    font-size: 11.0px;
+    letter-spacing: 0.02em;
   }
 
   html .editorial-mobile-card-grid > .editorial-article-item .line-clamp-2:not(.row-title) {
-    color: var(--tone-paper-muted) !important;
-    font-size: 12.0px !important;
+    color: var(--text-secondary) !important;
+    font-size: 13.0px !important;
     line-height: 1.55 !important;
   }
 
   html .editorial-feed-timeline .editorial-article-row {
-    border-radius: 0 !important;
+    border-radius: var(--radius-card) !important;
   }
-}
-
-@media (max-width: 359px) {
 }
 
 /* Article detail uses a typographic title block and a quiet photo,
@@ -190,13 +180,13 @@ html .editorial-feed-day > .editorial-day-rule {
 }
 
 .editorial-reader-heading > span:first-child {
-  font-size: 12.0px !important;
+  font-size: 13.0px !important;
   letter-spacing: 0.07em !important;
 }
 
 .editorial-reader-heading .reader-title {
   margin-top: 15px !important;
-  font-weight: 550 !important;
+  font-weight: 400 !important;
   line-height: 1.27 !important;
   letter-spacing: -0.027em !important;
 }

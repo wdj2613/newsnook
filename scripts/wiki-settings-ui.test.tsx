@@ -29,9 +29,9 @@ Object.assign(globalThis, {
 })
 
 const settingsSource = readFileSync('src/lib/settingsNavigation.ts', 'utf8')
-assert.match(settingsSource, /\{\s*name:\s*'wiki'\s*\}/, '划词百科必须是标准设置路由')
+assert.match(settingsSource, /\{\s*name:\s*'translation-wiki'\s*\}/, '划词百科并入翻译与百科设置路由')
 const appSource = readFileSync('src/App.tsx', 'utf8')
-assert.match(appSource, /settingsRoute\.name === 'wiki'/, 'App 必须渲染划词百科二级页')
+assert.match(appSource, /settingsRoute\.name === 'translation-wiki'/, 'App 必须渲染翻译与百科二级页')
 assert.doesNotMatch(appSource, /onOpenWikiSettings=\{\(\) => window\.dispatchEvent/, '设置入口不得再走弹层事件')
 
 const layerSource = readFileSync('src/features/wiki/WikiSelectionLayer.tsx', 'utf8')
@@ -39,11 +39,10 @@ assert.doesNotMatch(layerSource, /view === 'settings'/, '阅读浮层不得再�
 assert.doesNotMatch(layerSource, /wiki-settings-row/, '阅读浮层不得再渲染旧设置行')
 assert.match(layerSource, /newsnook:open-wiki-settings/, '阅读器齿轮改为跳转设置页')
 
-const buttonCss = readFileSync('src/styles/settings-paper.css', 'utf8')
-assert.match(buttonCss, /--settings-btn-height-md:\s*44px;/, '统一按钮基准高度 44px（走 token）')
-assert.match(buttonCss, /\.settings-btn\s*\{[^}]*min-height:\s*var\(--settings-btn-height-md\);/, '按钮高度必须引用基准 token')
-assert.match(buttonCss, /\.settings-btn-row\s*\{[^}]*flex-wrap:\s*wrap;/s, '并排按钮必须可换行')
-assert.match(buttonCss, /\.settings-btn--primary\s*\{[^}]*border-color:\s*rgb\(var\(--tone-cinnabar-rgb\)/s, '主按钮走主题朱砂 token')
+const buttonCss = readFileSync('src/styles/components.css', 'utf8')
+assert.match(buttonCss, /\.ui-btn\s*\{[^}]*min-height:\s*44px/, '统一按钮高度必须 44px')
+assert.match(buttonCss, /\.ui-btn--primary\s*\{[^}]*background:\s*var\(--accent-strong\)/, '主按钮走强调色实底')
+assert.match(buttonCss, /\.ui-btn-row > \.ui-btn\s*\{[^}]*flex:\s*0 1 auto/, '并排按钮按内容收拢')
 
 const { createRoot } = await import('react-dom/client')
 const { haptics } = await import('../src/lib/haptics')

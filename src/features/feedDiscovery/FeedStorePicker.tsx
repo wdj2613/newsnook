@@ -18,10 +18,10 @@ export function FeedStorePicker({ title, value, options, onChange, disabled = fa
       aria-expanded={open}
       disabled={disabled}
       onClick={() => setOpen(true)}
-      className="flex min-h-11 w-full max-w-full items-center justify-between gap-2 rounded-xl border border-haze bg-ink/40 px-3.5 text-left text-ui text-paper outline-none transition-colors hover:border-cinnabar/35 focus-visible:border-cinnabar disabled:opacity-40"
+      className="flex min-h-11 w-full max-w-full items-center justify-between gap-2 rounded-card border border-rule bg-canvas/40 px-3.5 text-left text-ui text-primary outline-none transition-colors hover:border-accent/35 focus-visible:border-accent disabled:opacity-40"
     >
       <span className="truncate">{options.find((item) => item.id === value)?.label ?? '请选择'}</span>
-      <ChevronDown size={15} strokeWidth={1.7} className="shrink-0 text-paper-faint" />
+      <ChevronDown size={15} strokeWidth={1.7} className="shrink-0 text-secondary" />
     </button>
     <OptionPickerDialog open={open} title={title} value={value} options={options} searchPlaceholder={options.length > 12 ? '搜索选项' : undefined} onCancel={() => setOpen(false)} onChange={(next) => { onChange(next); setOpen(false) }} />
   </>

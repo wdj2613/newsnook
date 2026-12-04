@@ -11,8 +11,8 @@ import { setRuntimeRssHubInstances } from '../features/rsshub/fetch'
 import { setRuntimeWifiOnlyAutoLoadMedia } from '../lib/mediaLoadRuntime'
 import { loadPreferences, savePreferences } from '../lib/storage'
 import {
+  applyAccent,
   applyTheme,
-  applyThemeScheme,
   resolveTheme,
   watchSystemTheme,
   type ResolvedTheme,
@@ -57,7 +57,6 @@ export function usePreferences(): PreferencesApi {
   const [resolvedTheme, setResolvedTheme] = useState<ResolvedTheme>(() => resolveTheme(prefs.theme))
   // 首屏主题已由 main.tsx 应用，这里只负责后续变更，避免启动时多一次过渡
   const themeApplied = useRef(false)
-  const schemeApplied = useRef(false)
 
   useEffect(() => {
     // 运行时 prefs 仍带明文，翻译/代理调用方不变；落盘的那份在原生上被净化
@@ -71,12 +70,8 @@ export function usePreferences(): PreferencesApi {
 
 
   useEffect(() => {
-    applyThemeScheme(prefs.scheme, {
-      animate: schemeApplied.current,
-      custom: prefs.customScheme,
-    })
-    schemeApplied.current = true
-  }, [prefs.scheme, prefs.customScheme, resolvedTheme])
+    applyAccent(prefs.accent, { animate: themeApplied.current })
+  }, [prefs.accent, resolvedTheme])
 
   useEffect(() => {
     const sync = () => {

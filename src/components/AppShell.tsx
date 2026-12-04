@@ -8,9 +8,8 @@ interface Props {
  * 移动端优先应用壳：始终占满视口宽度。
  * 顶部 fixed 条涂满 safe-area，补回 Android 边到边后消失的状态栏底色。
  *
- * 状态栏底色恒等于页面画布 --surface-canvas：全 App 只有一块画布，
- * 顶栏、底栏、列表、设置页都在其上，因此状态栏不再随页面切换而变色。
- * 唯一例外是全屏媒体，由 --media-bar 单独声明。
+ * 状态栏与标题栏、卡片同为 --surface-raised：浅色白、深色深灰。
+ * 页面画布仍是 --surface-canvas（浅色灰、深色黑）。状态栏不随页面切换而变色。
  */
 export function AppShell({ children }: Props) {
   return (
@@ -23,7 +22,7 @@ export function AppShell({ children }: Props) {
       <div
         aria-hidden
         className="pointer-events-none fixed inset-x-0 top-0 z-[60] [.is-video-fullscreen_&]:hidden"
-        style={{ height: 'var(--sat)', backgroundColor: 'var(--surface-canvas)' }}
+        style={{ height: 'var(--sat)', backgroundColor: 'var(--surface-raised)' }}
       />
       {children}
     </div>

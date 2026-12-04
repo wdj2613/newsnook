@@ -8,7 +8,7 @@ import React, { act } from 'react'
 import { parseHTML } from 'linkedom'
 import type { Article } from '../src/lib/types'
 
-const { window } = parseHTML('<html data-theme="light" data-scheme="ink"><body><div id="root"></div></body></html>')
+const { window } = parseHTML('<html data-theme="light" data-accent="green"><body><div id="root"></div></body></html>')
 Object.assign(globalThis, {
   window, document: window.document, Node: window.Node, Element: window.Element,
   HTMLElement: window.HTMLElement, MutationObserver: window.MutationObserver,
@@ -111,7 +111,7 @@ try {
   await click('.history-archive-open')
   assert.equal(opened, 'a', '点击条目应打开对应文章')
   await click('.history-entry-more')
-  const sheetButtons = [...window.document.querySelectorAll('.history-archive-sheet-danger')]
+  const sheetButtons = [...window.document.querySelectorAll('.ui-btn--danger')]
   assert.ok(sheetButtons.length > 0, '单条移出需要二次确认')
   assert.ok(window.document.body.textContent?.includes('移出稍后读'), '确认框文案应为「移出稍后读」')
   await act(async () => sheetButtons[0].dispatchEvent(new window.Event('click', { bubbles: true })))
@@ -120,7 +120,7 @@ try {
   // 7. 空态
   await renderScreen([])
   assert.ok(window.document.querySelector('.history-archive-empty'), '没有稍后读内容时展示空态')
-  assert.match(window.document.querySelector('.history-archive-empty')!.textContent!, /暂无稍后读内容/)
+  assert.match(window.document.querySelector('.history-archive-empty')!.textContent!, /暂无稍后读/)
   assert.equal(window.document.querySelector('.history-archive-toolbar'), null, '空表时不显示检索栏')
 
   console.log('later UI: shell, toolbar, search, open, remove, empty OK')

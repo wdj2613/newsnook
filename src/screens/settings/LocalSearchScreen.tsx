@@ -2,6 +2,8 @@ import { useDeferredValue, useEffect, useMemo, useRef, useState } from 'react'
 import { Search, X } from 'lucide-react'
 
 import { ArticleRow } from '../../components/ArticleItem'
+import { EmptyState } from '../../components/EmptyState'
+import { FilterChip } from '../../components/FilterChip'
 import { SettingsShell } from '../../components/SettingsShell'
 import {
   LOCAL_SEARCH_ORIGIN_LABELS,
@@ -76,74 +78,67 @@ export function LocalSearchScreen({
 
   return (
     <SettingsShell
+      className="history-archive-shell"
       title="本地搜索"
       meta={`共 ${corpus.length} 篇`}
       onBack={onBack}
     >
-      <div className="page-x pt-4">
-        <div className="relative flex items-center">
-          <Search size={15} className="pointer-events-none absolute left-3.5 text-paper-faint" />
+      <div className="page-x pt-3">
+        <label className="history-archive-search">
+          <Search size={18} strokeWidth={1.7} aria-hidden />
           <input
             ref={inputRef}
             type="search"
             value={query}
             onChange={(event) => setQuery(event.target.value)}
             placeholder="搜索标题、摘要或来源"
-            className="w-full min-h-12 rounded-xl border border-haze bg-ink-raised/60 py-2.5 pl-10 pr-9 text-body text-paper placeholder:text-paper-faint/75 transition-colors focus:border-cinnabar focus:outline-none"
+            aria-label="搜索标题、摘要或来源"
           />
           {query && (
             <button
               type="button"
               onClick={() => setQuery('')}
               aria-label="清空搜索"
-              className="absolute right-2.5 rounded-full p-1 text-paper-faint transition-colors hover:bg-paper/10 hover:text-paper"
+              className="history-archive-search-clear"
             >
               <X size={14} />
             </button>
           )}
-        </div>
+        </label>
 
-        <div className="mt-3 flex gap-1.5 overflow-x-auto scrollbar-none">
+        <div className="mt-2 flex gap-2 overflow-x-auto scrollbar-none">
           {ORIGIN_FILTERS.map((filter) => {
             const count = filter.id === 'all' ? corpus.length : originCounts[filter.id]
             return (
-              <button
+              <FilterChip
                 key={filter.id}
-                type="button"
+                active={origin === filter.id}
                 onClick={() => setOrigin(filter.id)}
-                aria-pressed={origin === filter.id}
-                className={`shrink-0 min-h-8 rounded-full border px-3 py-1 font-mono text-meta transition-colors ${
-                  origin === filter.id
-                    ? 'border-cinnabar bg-cinnabar/20 text-cinnabar-soft'
-                    : 'border-haze bg-paper/5 text-paper-muted hover:text-paper'
-                }`}
+                ariaLabel={`只看${filter.label}`}
               >
                 {filter.label} {count}
-              </button>
+              </FilterChip>
             )
           })}
         </div>
       </div>
 
       {!trimmed ? (
-        <div className="page-x py-14 text-center">
-          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full border border-haze bg-paper/5 text-paper-faint">
-            <Search size={22} strokeWidth={1.5} />
-          </div>
-          <p className="mt-4 font-display text-heading font-medium text-paper">搜索本地内容</p>
-          <p className="mx-auto mt-1.5 max-w-xs text-meta leading-relaxed text-paper-muted">查找已缓存文章的标题、摘要与来源，无需联网。</p>
-        </div>
+        <EmptyState
+          icon={Search}
+          title="搜索本地内容，查找已缓存文章的标题、摘要与来源。"
+        />
       ) : results.length === 0 ? (
-        <div className="page-x py-14 text-center">
-          <p className="text-ui font-medium text-paper">没有匹配的内容</p>
-          <p className="mt-1.5 text-meta text-paper-muted">试试其他关键词或切换上方范围。</p>
-        </div>
+        <EmptyState
+          icon={Search}
+          title="没有匹配的内容，换个关键词或切换上方范围。"
+        />
       ) : (
         <>
-          <p className="page-x pt-4 pb-1 font-mono text-meta text-paper-muted">
+          <p className="page-x pt-3 pb-2 text-meta text-secondary">
             命中 {results.length} 条
           </p>
-          <ul className="divide-y divide-haze border-y border-haze">
+          <ul className="page-x space-y-3 pb-4">
             {results.map((result) => (
               <ArticleRow
                 key={result.article.id}

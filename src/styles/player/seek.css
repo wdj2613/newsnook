@@ -16,9 +16,9 @@
   height: 14px;
   margin-top: -5.5px;
   border-radius: 999px;
-  border: 2px solid rgb(var(--tone-paper-rgb) / 0.9);
-  background: var(--color-cinnabar);
-  box-shadow: 0 0 0 4px rgb(var(--tone-ink-rgb) / 0.25);
+  border: 2px solid rgb(var(--text-primary-rgb) / 0.9);
+  background: var(--color-accent);
+  box-shadow: 0 0 0 4px rgb(var(--surface-canvas-rgb) / 0.25);
 }
 .ink-seek::-moz-range-track {
   height: 3px;
@@ -29,8 +29,8 @@
   width: 14px;
   height: 14px;
   border-radius: 999px;
-  border: 2px solid rgb(var(--tone-paper-rgb) / 0.9);
-  background: var(--color-cinnabar);
+  border: 2px solid rgb(var(--text-primary-rgb) / 0.9);
+  background: var(--color-accent);
 }
 
 /* V2: quiet at rest, precise and tactile while scrubbing. */

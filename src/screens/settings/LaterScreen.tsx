@@ -1,6 +1,8 @@
 import { useMemo, useState } from 'react'
 import { Bookmark, FileText, MoreHorizontal, Search, X } from 'lucide-react'
 
+import { Button } from '../../components/Button'
+import { EmptyState } from '../../components/EmptyState'
 import { SettingsShell } from '../../components/SettingsShell'
 import { ConfirmDialog } from '../../components/ConfirmDialog'
 import { articleRelativeTime } from '../../lib/time'
@@ -66,20 +68,18 @@ export function LaterScreen({ later, onOpen, onRemoveLater, onBack }: Props) {
     >
       <div className="history-archive-content">
         {later.length === 0 ? (
-          <div className="history-archive-empty">
-            <div className="history-archive-empty-icon"><Bookmark size={34} strokeWidth={1.3} aria-hidden /></div>
-            <h2>暂无稍后读内容</h2>
-            <p>阅读页顶栏点「稍后读」，文章会留在这里并预先缓存正文。</p>
-          </div>
+          <EmptyState
+            className="history-archive-empty"
+            icon={Bookmark}
+            title="暂无稍后读，阅读页点「稍后读」会连正文一起预存。"
+          />
         ) : current.length === 0 ? (
-          <div className="history-archive-empty">
-            <div className="history-archive-empty-icon"><Search size={30} strokeWidth={1.3} aria-hidden /></div>
-            <h2>没有找到相关文章</h2>
-            <p>试试其他关键词。</p>
-            <button type="button" onClick={() => setQuery('')}>
-              清除搜索
-            </button>
-          </div>
+          <EmptyState
+            className="history-archive-empty"
+            icon={Search}
+            title="没有找到相关文章。"
+            action={<Button variant="primary" onClick={() => setQuery('')}>清除搜索</Button>}
+          />
         ) : (
           <div className="history-archive-list" role="list">
             {current.map((article) => {

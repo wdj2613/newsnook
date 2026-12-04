@@ -150,7 +150,7 @@ export function BrowserPlacesPanel({
     }}>
     <BrowserPageHeader title={title} onBack={onBack} onTitleActivate={!isHistory && privateMode ? unlockPrivate : undefined}>
       {entries.length > 0 && <button type="button" aria-label={isHistory ? '清空浏览历史' : '清空书签'}
-        disabled={pending} onClick={onClear} className="browser-text-button">清空</button>}
+        disabled={pending} onClick={onClear} className="browser-text-button browser-text-danger">清空</button>}
     </BrowserPageHeader>
     <div className="browser-places-filter">
       {privateMode && isHistory && <p className="browser-results-count browser-recording-notice">已暂停记录新的浏览历史</p>}
@@ -177,17 +177,17 @@ export function BrowserPlacesPanel({
           : <BrowserEmptyState icon={isHistory ? Clock3 : Bookmark}
             title={hasQuery ? '没有找到相关记录' : isHistory ? '暂无浏览历史' : '暂无书签'}
             description={hasQuery ? '试试其他标题或网址。' : isHistory ? privateMode ? '已暂停记录新的浏览历史。' : '访问过的网页会显示在这里。' : '在网页菜单中添加书签。'}/>}
-        {showPrivate && <section aria-label="隐私书签" className="mt-5 border-t border-haze pt-4">
+        {showPrivate && <section aria-label="隐私书签" className="mt-5 border-t border-rule pt-4">
           <div className="mb-2 flex items-center justify-between gap-3">
-            <h3 className="flex items-center gap-2 text-ui font-semibold text-paper">
+            <h3 className="flex items-center gap-2 text-ui font-semibold text-primary">
               <ShieldCheck size={17} strokeWidth={1.8} aria-hidden="true"/>隐私书签
             </h3>
-            {privateEntries.length > 0 && onPrivateClear && <button type="button" aria-label="清空隐私书签" className="browser-text-button"
+            {privateEntries.length > 0 && onPrivateClear && <button type="button" aria-label="清空隐私书签" className="browser-text-button browser-text-danger"
               disabled={pending} onClick={onPrivateClear}>清空</button>}
           </div>
           {privateGroups.length ? <PlaceGroups groups={privateGroups} isHistory={false} isPrivate privateMode
             pending={pending} onOpen={onOpen} onRemove={url => onPrivateRemove?.(url)}
-            onHistoryOptions={onHistoryOptions}/> : <p className="py-5 text-center text-ui text-paper-muted">
+            onHistoryOptions={onHistoryOptions}/> : <p className="py-5 text-center text-ui text-secondary">
               {hasQuery ? '没有找到隐私书签' : '暂无隐私书签'}
             </p>}
         </section>}

@@ -1,8 +1,10 @@
 import { useMemo } from 'react'
 import { RotateCcw } from 'lucide-react'
 
-import { SettingsButton } from '../../components/SettingsButton'
-import { SettingsHint, SettingsShell } from '../../components/SettingsShell'
+import { Button } from '../../components/Button'
+import { Card } from '../../components/Card'
+import { ListRow } from '../../components/ListRow'
+import { SettingsHint, SettingsSection, SettingsShell } from '../../components/SettingsShell'
 import { SourcePicker } from '../../components/SourcePicker'
 import type { CategoryId } from '../../sources/categories'
 import {
@@ -60,11 +62,12 @@ export function CategorySourcesScreen({
   }
 
   return (
-    <SettingsShell
-      title={category.label}
-      meta={`已选 ${selected.length} 个信源`}
-      onBack={onBack}
-    >
+    <SettingsShell title={category.label} onBack={onBack}>
+      <SettingsSection variant="plain">
+        <Card>
+          <ListRow title="已选信源" value={`${selected.length} 个`} />
+        </Card>
+      </SettingsSection>
       <div className="pt-2">
         <SourcePicker
           sources={allSources}
@@ -78,12 +81,12 @@ export function CategorySourcesScreen({
 
       {customized && (
         <div className="page-x pt-3">
-          <SettingsButton
-            icon={<RotateCcw size={13} strokeWidth={1.8} aria-hidden />}
+          <Button
+            icon={<RotateCcw size={18} strokeWidth={1.7} aria-hidden />}
             onClick={() => onReset(categoryId)}
           >
             恢复默认
-          </SettingsButton>
+          </Button>
         </div>
       )}
 

@@ -28,7 +28,7 @@ assert.deepEqual(
   [],
   '每个 lazyScreen 都要进 navigationScreens：右上角提醒与「我的 → 划词百科」曾漏在列表外',
 )
-for (const entry of ['SourceWatchScreen', 'WikiSettingsScreen']) {
+for (const entry of ['SourceWatchScreen', 'TranslationWikiScreen']) {
   assert.ok(warmed.has(entry), `${entry} 是首页/设置常驻入口，必须预热`)
 }
 
@@ -44,7 +44,7 @@ const markup = renderToStaticMarkup(React.createElement(
 assert.match(markup, /role="status"/, '加载面需要可被读屏播报')
 assert.match(markup, /absolute inset-0/, '加载面必须覆盖内容区，而不是占据文档流')
 assert.match(markup, /z-30/, '加载面层级要和 SettingsShell 的 z-30 一致，避免露出下层首页')
-assert.match(markup, /bg-ink/, '不透明底色：切换瞬间不应看到首页透出来')
+assert.match(markup, /bg-canvas/, '不透明底色：切换瞬间不应看到首页透出来')
 assert.doesNotMatch(markup, /page-x|py-4/, '加载面不得使用文档流内边距，那会把它推到屏幕下方')
 assert.match(shell, /正在打开设置…/, '保留中文提示文案')
 console.log('Settings entrance: warmed entry screens and overlay fallback passed')

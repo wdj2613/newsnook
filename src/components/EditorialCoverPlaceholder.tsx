@@ -31,7 +31,7 @@ export const EditorialCoverPlaceholder = memo(function EditorialCoverPlaceholder
 
   return (
     <span
-      className={`editorial-cover-root ${hasExplicitPosition ? '' : 'relative '}block w-full select-none overflow-hidden bg-ink-deep/30 transition-[opacity,filter] duration-300 ${
+      className={`editorial-cover-root ${hasExplicitPosition ? '' : 'relative '}block w-full select-none overflow-hidden bg-sunken/30 transition-[opacity,filter] duration-300 ${
         read ? 'opacity-[0.76] saturate-[0.72] contrast-[0.96]' : 'opacity-[0.98]'
       } ${className}`}
       aria-hidden="true"
@@ -39,7 +39,7 @@ export const EditorialCoverPlaceholder = memo(function EditorialCoverPlaceholder
       <EditorialVectorScene config={config} />
 
       {/* 封面微型排印层：右上角期刊号 */}
-      <span className="editorial-cover-tag pointer-events-none absolute right-2.5 top-2 z-10 font-mono text-label font-medium tracking-[0.14em] opacity-60">
+      <span className="editorial-cover-tag pointer-events-none absolute right-2.5 top-2 z-10 font-mono text-label font-normal tracking-[0.14em] opacity-60">
         {config.issueTag}
       </span>
 

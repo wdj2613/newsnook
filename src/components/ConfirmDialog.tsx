@@ -4,14 +4,7 @@ import { Check, Search } from 'lucide-react'
 
 import { lockBodyScroll } from '../lib/bodyScrollLock'
 import { useHardwareBackLayer } from '../hooks/useHardwareBackLayer'
-
-/** 弹窗次要操作：描边取消钮 */
-const DIALOG_CANCEL_CLASS =
-  'rounded-full border border-haze bg-transparent px-4 py-1.5 font-mono text-meta text-paper-muted transition-colors hover:text-paper'
-
-/** 弹窗主操作：朱砂描边 + 浅底，明暗主题下字色都用 cinnabar-soft 保证对比度 */
-const DIALOG_CONFIRM_CLASS =
-  'rounded-full border border-cinnabar/70 bg-cinnabar/15 px-4 py-1.5 font-mono text-meta font-medium text-cinnabar-soft transition-colors hover:bg-cinnabar/25 disabled:opacity-35'
+import { Button } from './Button'
 
 export interface OptionPickerItem<T extends string = string> {
   id: T
@@ -75,7 +68,7 @@ export function OptionPickerDialog<T extends string>({
 
   return createPortal(
     <div
-      className="fixed inset-0 z-[60] flex items-center justify-center bg-canvas/60 p-4 backdrop-blur-sm"
+      className="fixed inset-0 z-[60] flex items-center justify-center bg-scrim p-4"
       style={{
         paddingTop: 'max(var(--sat, 0px) + 12px, 16px)',
         paddingBottom: 'max(var(--sab, 0px) + 12px, 16px)',
@@ -87,30 +80,30 @@ export function OptionPickerDialog<T extends string>({
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
-        className="flex max-h-full w-full max-w-sm flex-col overflow-hidden rounded-2xl border border-haze bg-ink-raised shadow-[var(--shadow-lift)]"
+        className="flex max-h-full w-full max-w-sm flex-col overflow-hidden rounded-dialog bg-raised"
         onClick={(event) => event.stopPropagation()}
       >
         <h3
           id={titleId}
-          className="shrink-0 border-b border-haze/50 px-5 pt-3 pb-3 font-display text-heading font-medium text-paper"
+          className="shrink-0 border-b border-rule/50 px-5 pt-3 pb-3 font-display text-heading font-normal text-primary"
         >
           {title}
         </h3>
         {searchPlaceholder && (
-          <div className="shrink-0 border-b border-haze/50 px-4 py-3">
-            <label className="flex min-h-10 items-center gap-2 rounded-xl border border-haze bg-ink px-3 focus-within:border-cinnabar/50">
-              <Search size={14} strokeWidth={1.8} className="shrink-0 text-paper-faint" aria-hidden />
+          <div className="shrink-0 border-b border-rule/50 px-4 py-3">
+            <label className="flex min-h-10 items-center gap-2 rounded-control border border-rule bg-canvas px-3 focus-within:border-accent">
+              <Search size={14} strokeWidth={1.8} className="shrink-0 text-secondary" aria-hidden />
               <input
                 value={query}
                 onChange={(event) => setQuery(event.target.value)}
                 placeholder={searchPlaceholder}
-                className="min-w-0 flex-1 bg-transparent text-ui text-paper outline-none placeholder:text-paper-faint/55"
+                className="min-w-0 flex-1 bg-transparent text-ui text-primary outline-none placeholder:text-secondary/55"
                 autoComplete="off"
               />
             </label>
           </div>
         )}
-        <ul className="scroll-hidden min-h-0 flex-1 divide-y divide-haze overflow-y-auto overscroll-contain" role="listbox">
+        <ul className="scroll-hidden min-h-0 flex-1 divide-y divide-rule overflow-y-auto overscroll-contain" role="listbox">
           {filteredOptions.map((option) => {
             const checked = option.id === value
             return (
@@ -120,27 +113,27 @@ export function OptionPickerDialog<T extends string>({
                   role="option"
                   aria-selected={checked}
                   onClick={() => onChange(option.id)}
-                  className="flex w-full items-center gap-3 px-5 py-3.5 text-left transition-colors hover:bg-paper/5"
+                  className="flex w-full items-center gap-3 px-5 py-3.5 text-left transition-colors hover:bg-primary/5"
                 >
                   <span className="min-w-0 flex-1">
-                    <span className="block truncate text-ui text-paper">{option.label}</span>
+                    <span className="block truncate text-ui text-primary">{option.label}</span>
                     {option.description && (
-                      <span className="mt-0.5 block truncate font-mono text-label text-paper-faint">
+                      <span className="mt-0.5 block truncate font-mono text-label text-secondary">
                         {option.description}
                       </span>
                     )}
                   </span>
                   {checked ? (
-                    <Check size={16} strokeWidth={2.2} className="shrink-0 text-cinnabar" />
+                    <Check size={16} strokeWidth={2.2} className="shrink-0 text-accent" />
                   ) : (
-                    <span className="h-4 w-4 shrink-0 rounded-full border border-haze" aria-hidden />
+                    <span className="h-4 w-4 shrink-0 rounded-full border border-rule" aria-hidden />
                   )}
                 </button>
               </li>
             )
           })}
           {filteredOptions.length === 0 && (
-            <li className="px-5 py-8 text-center font-mono text-label text-paper-faint">
+            <li className="px-5 py-8 text-center font-mono text-label text-secondary">
               {emptyLabel}
             </li>
           )}
@@ -206,7 +199,7 @@ export function AlertDialog({
 
   return (
     <div
-      className="fixed inset-0 z-[60] flex items-center justify-center bg-canvas/60 p-4 backdrop-blur-sm"
+      className="fixed inset-0 z-[60] flex items-center justify-center bg-scrim p-4"
       style={{
         paddingTop: 'max(var(--sat, 0px) + 12px, 16px)',
         paddingBottom: 'max(var(--sab, 0px) + 12px, 16px)',
@@ -218,19 +211,17 @@ export function AlertDialog({
         role="alertdialog"
         aria-modal="true"
         aria-labelledby={titleId}
-        className="flex max-h-full w-full max-w-sm flex-col overflow-hidden rounded-2xl border border-haze bg-ink-raised p-5 shadow-[var(--shadow-lift)]"
+        className="flex max-h-full w-full max-w-sm flex-col overflow-hidden rounded-dialog bg-raised p-5"
         onClick={(event) => event.stopPropagation()}
       >
-        <h3 id={titleId} className="shrink-0 font-display text-heading font-medium text-paper">
+        <h3 id={titleId} className="shrink-0 font-display text-heading font-normal text-primary">
           {title}
         </h3>
-        <div className="mt-2 min-h-0 flex-1 overflow-y-auto overscroll-contain text-meta leading-relaxed text-paper-muted">
+        <div className="mt-2 min-h-0 flex-1 overflow-y-auto overscroll-contain text-meta leading-relaxed text-secondary">
           {message}
         </div>
         <div className="mt-5 flex shrink-0 items-center justify-end">
-          <button type="button" onClick={onClose} className={DIALOG_CONFIRM_CLASS}>
-            {confirmLabel}
-          </button>
+          <Button variant="primary" onClick={onClose}>{confirmLabel}</Button>
         </div>
       </div>
     </div>
@@ -267,7 +258,7 @@ export function ConfirmDialog({
 
   return (
     <div
-      className="fixed inset-0 z-[60] flex items-center justify-center bg-canvas/60 p-4 backdrop-blur-sm"
+      className="fixed inset-0 z-[60] flex items-center justify-center bg-scrim p-4"
       style={{
         // 安全区（刘海 / 手势条）之外再留 16px，卡片永远落在可点范围内。
         paddingTop: 'max(var(--sat, 0px) + 12px, 16px)',
@@ -283,26 +274,18 @@ export function ConfirmDialog({
         // 卡片自己钳制在遮罩内容区高度内：标题与按钮固定，长文案在中间滚动。
         // 旧写法没有 max-height，标题就是整句文章标题时（阅读历史/收藏）卡片
         // 会被 items-center 顶出屏幕上下，确认钮点不到。
-        className="flex max-h-full w-full max-w-sm flex-col overflow-hidden rounded-2xl border border-haze bg-ink-raised p-5 shadow-[var(--shadow-lift)]"
+        className="flex max-h-full w-full max-w-sm flex-col overflow-hidden rounded-dialog bg-raised p-5"
         onClick={(event) => event.stopPropagation()}
       >
-        <h3 id="ink-confirm-title" className="shrink-0 font-display text-heading font-medium text-paper">
+        <h3 id="ink-confirm-title" className="shrink-0 font-display text-heading font-normal text-primary">
           {title}
         </h3>
-        <div className="mt-2 min-h-0 flex-1 overflow-y-auto overscroll-contain text-meta leading-relaxed text-paper-muted">
+        <div className="mt-2 min-h-0 flex-1 overflow-y-auto overscroll-contain text-meta leading-relaxed text-secondary">
           {message}
         </div>
         <div className="mt-5 flex shrink-0 items-center justify-end gap-2.5">
-          <button type="button" onClick={onCancel} className={DIALOG_CANCEL_CLASS}>
-            {cancelLabel}
-          </button>
-          <button
-            type="button"
-            onClick={onConfirm}
-            className={`${DIALOG_CONFIRM_CLASS}${danger ? ' history-archive-sheet-danger' : ''}`}
-          >
-            {confirmLabel}
-          </button>
+          <Button variant="secondary" onClick={onCancel}>{cancelLabel}</Button>
+          <Button variant={danger ? 'danger' : 'primary'} onClick={onConfirm}>{confirmLabel}</Button>
         </div>
       </div>
     </div>
@@ -357,7 +340,7 @@ export function PromptDialog({
 
   return createPortal(
     <div
-      className="fixed inset-0 z-[60] flex items-center justify-center overflow-y-auto bg-canvas/60 px-4 backdrop-blur-sm"
+      className="fixed inset-0 z-[60] flex items-center justify-center overflow-y-auto bg-scrim px-4"
       style={{ zIndex }}
       role="presentation"
       onClick={onCancel}
@@ -366,7 +349,7 @@ export function PromptDialog({
         role="dialog"
         aria-modal="true"
         aria-labelledby="ink-prompt-title"
-        className="flex w-full max-w-sm flex-col overflow-hidden rounded-2xl border border-haze bg-ink-raised shadow-2xl"
+        className="flex w-full max-w-sm flex-col overflow-hidden rounded-dialog bg-raised"
         style={{
           marginTop: 'max(var(--sat, 0px), 16px)',
           marginBottom: 'max(var(--sab, 0px), 16px)',
@@ -377,15 +360,15 @@ export function PromptDialog({
       >
         <h3
           id="ink-prompt-title"
-          className="shrink-0 px-5 pt-5 font-display text-heading font-medium text-paper"
+          className="shrink-0 px-5 pt-5 font-display text-heading font-normal text-primary"
         >
           {title}
         </h3>
         <div className="min-h-0 flex-1 overflow-y-auto px-5">
           {message && (
-            <div className="mt-2 text-meta leading-relaxed text-paper-muted">{message}</div>
+            <div className="mt-2 text-meta leading-relaxed text-secondary">{message}</div>
           )}
-          <label htmlFor={inputId} className="mt-4 block font-mono text-label tracking-[0.14em] text-paper-faint">
+          <label htmlFor={inputId} className="mt-4 block text-ui text-secondary">
             {label}
           </label>
           <input
@@ -397,21 +380,14 @@ export function PromptDialog({
               if (event.key === 'Enter' && trimmed) onConfirm(trimmed)
               if (event.key === 'Escape') onCancel()
             }}
-            className="mt-1.5 w-full rounded-xl border border-haze bg-ink px-3 py-2.5 text-ui text-paper outline-none focus:border-cinnabar/50"
+            className="mt-1.5 w-full rounded-control border border-rule bg-canvas px-3 py-2.5 text-ui text-primary outline-none focus:border-accent/50"
           />
         </div>
         <div className="flex shrink-0 items-center justify-end gap-2.5 px-5 pt-4 pb-5">
-          <button type="button" onClick={onCancel} className={DIALOG_CANCEL_CLASS}>
-            {cancelLabel}
-          </button>
-          <button
-            type="button"
-            disabled={!trimmed}
-            onClick={() => onConfirm(trimmed)}
-            className={DIALOG_CONFIRM_CLASS}
-          >
+          <Button variant="secondary" onClick={onCancel}>{cancelLabel}</Button>
+          <Button variant="primary" disabled={!trimmed} onClick={() => onConfirm(trimmed)}>
             {confirmLabel}
-          </button>
+          </Button>
         </div>
       </div>
     </div>,

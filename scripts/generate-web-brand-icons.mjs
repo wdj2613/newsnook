@@ -15,10 +15,11 @@ const markPathFile = path.join(iconDir, 'mark-path.txt')
 const monoPng = path.join(iconDir, 'ic_launcher_monochrome.png')
 
 /**
- * 品牌蓝：单一纯色，不再用渐变。
- * 蓝底 + 白标时对比度约 3.83:1，满足图形 3:1 门槛（见 docs/design-system.md）。
+ * 静态兜底用默认强调色（绿，与 lib/theme.ts 的 DEFAULT_ACCENT 一致）。
+ * 品牌标在 App 内由 BrandLogo 填充 var(--accent)，favicon 运行时换成 data URI（B-4）；
+ * 这里生成的 SVG 只是首屏/浏览器直接取图时的默认值，不再固定品牌蓝。
  */
-const BRAND_BLUE = '#007FFF'
+const DEFAULT_ACCENT = '#0B9E58'
 const wantTrace = process.argv.includes('--trace')
 
 function roundPath(d, digits = 1) {
@@ -80,22 +81,22 @@ function writeSvgs(d) {
   const logoDark = `<?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1080" viewBox="0 0 1080 1080" fill="none">
   <title>Suwen - light mode</title>
-  <desc>Solid ${BRAND_BLUE} paper-wing mark for light UI.</desc>
-  <path fill-rule="evenodd" clip-rule="evenodd" fill="${BRAND_BLUE}" d="${d}"/>
+  <desc>Solid ${DEFAULT_ACCENT} paper-wing mark for light UI.</desc>
+  <path fill-rule="evenodd" clip-rule="evenodd" fill="${DEFAULT_ACCENT}" d="${d}"/>
 </svg>
 `
 
   const favicon = `<?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 1080 1080" fill="none">
   <title>Suwen favicon</title>
-  <desc>Rounded app icon: solid ${BRAND_BLUE} background with enlarged white mark for tab readability.</desc>
+  <desc>Rounded app icon: solid ${DEFAULT_ACCENT} background with enlarged white mark for tab readability.</desc>
   <defs>
     <clipPath id="clip">
       <rect width="1080" height="1080" rx="200" ry="200"/>
     </clipPath>
   </defs>
   <g clip-path="url(#clip)">
-    <rect width="1080" height="1080" fill="${BRAND_BLUE}"/>
+    <rect width="1080" height="1080" fill="${DEFAULT_ACCENT}"/>
     <g transform="translate(540 540) scale(1.18) translate(-540 -540)">
       <path fill-rule="evenodd" clip-rule="evenodd" fill="#FFFFFF" d="${d}"/>
     </g>

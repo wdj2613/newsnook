@@ -1,14 +1,13 @@
 import { App as CapacitorApp } from '@capacitor/app'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 
-import { APP_COMMIT, localVersionLabel } from './channel'
+import { APP_CHANNEL, APP_COMMIT, localVersionLabel } from './channel'
 import { shouldShowUpdateBadge } from './gate'
 import {
   getUpdateTrackPrefs,
   loadAppUpdatePrefsNormalized,
   saveSkippedVersion,
   saveSnooze,
-  saveUpdateTrack,
 } from './prefs'
 import {
   beginUpdate,
@@ -23,7 +22,7 @@ import {
   setManualMessage,
   subscribeAppUpdateUi,
 } from './service'
-import type { LatestReleaseInfo, UpdateTrack } from './types'
+import type { LatestReleaseInfo } from './types'
 
 export type ManualUpdateStatus = 'idle' | 'checking' | 'downloading' | 'latest' | 'error'
 
@@ -46,11 +45,12 @@ export function useAppUpdate({ settingsOpen }: Options) {
   const [manualStatus, setManualStatus] = useState<ManualUpdateStatus>('idle')
   const [manualHint, setManualHint] = useState<string | undefined>()
   const [downloading, setDownloading] = useState(() => getAppUpdateUiState().downloading)
-  const [track, setTrack] = useState<UpdateTrack>(() => loadAppUpdatePrefsNormalized().track)
+  // 渠道以安装包构建为准，不读已冻结的旧 pref。
+  const track = APP_CHANNEL
 
   const [availableVersion, setAvailableVersion] = useState<string | undefined>(() => {
     const prefs = loadAppUpdatePrefsNormalized()
-    const trackPrefs = getUpdateTrackPrefs(prefs, prefs.track)
+    const trackPrefs = getUpdateTrackPrefs(prefs, track)
     if (
       isOfferedVersionRelevant(trackPrefs.availableVersion) &&
       shouldShowUpdateBadge({
@@ -82,9 +82,9 @@ export function useAppUpdate({ settingsOpen }: Options) {
     if (!supported || !availableVersion) return false
     if (!isOfferedVersionRelevant(availableVersion)) return false
     const prefs = loadAppUpdatePrefsNormalized()
-    const trackPrefs = getUpdateTrackPrefs(prefs, prefs.track)
+    const trackPrefs = getUpdateTrackPrefs(prefs, track)
     return shouldShowUpdateBadge({ remoteVersion: availableVersion, prefs: trackPrefs })
-  }, [supported, availableVersion])
+  }, [supported, availableVersion, track])
 
   useEffect(() => {
     if (!supported) return
@@ -136,7 +136,7 @@ export function useAppUpdate({ settingsOpen }: Options) {
 
         if (result.status === 'available') {
           const prefs = loadAppUpdatePrefsNormalized()
-          const trackPrefs = getUpdateTrackPrefs(prefs, prefs.track)
+          const trackPrefs = getUpdateTrackPrefs(prefs, track)
           if (shouldShowUpdateBadge({ remoteVersion: result.release.version, prefs: trackPrefs })) {
             setAvailableVersion(result.release.version)
           } else {
@@ -151,7 +151,7 @@ export function useAppUpdate({ settingsOpen }: Options) {
         return false
       }
     },
-    [supported],
+    [supported, track],
   )
 
   useEffect(() => {
@@ -320,7 +320,7 @@ export function useAppUpdate({ settingsOpen }: Options) {
     }
     setManualStatus('error')
     setManualHint(result.message || '检查失败，点按重试')
-  }, [showRelease])
+  }, [showRelease, track])
 
   const promptManualCheck = useCallback(async () => {
     if (!supported) return
@@ -339,52 +339,7 @@ export function useAppUpdate({ settingsOpen }: Options) {
     if (manualStatus === 'error') return manualHint || '检查失败，点按重试'
     if (hasUpdate && availableVersion) return `发现新版本 v${availableVersion} · 点按更新`
     return `当前 v${localVersionLabel()}`
-  }, [manualStatus, manualHint, downloading, hasUpdate, availableVersion, track])
-
-  /**
-   * 切换更新渠道：立即按新渠道检查一次。
-   * 不弹窗打扰，只更新徽标与「当前版本」文案；用户仍可点「检查更新」主动升级。
-   */
-  const selectTrack = useCallback(
-    (next: UpdateTrack) => {
-      const prefs = loadAppUpdatePrefsNormalized()
-      if (prefs.track === next) return
-      saveUpdateTrack(next)
-      setTrack(next)
-      setAvailableVersion(undefined)
-      setManualStatus('checking')
-      setManualHint(undefined)
-      const generation = ++checkGenerationRef.current
-      void checkForUpdate(next)
-        .then((result) => {
-          if (generation !== checkGenerationRef.current) return
-          if (result.status === 'available') {
-            setManualStatus('idle')
-            setAvailableVersion(result.release.version)
-            return
-          }
-          if (result.status === 'up-to-date') {
-            setManualStatus('latest')
-            if (latestPromptRef.current) window.clearTimeout(latestPromptRef.current)
-            latestPromptRef.current = window.setTimeout(() => setManualStatus('idle'), 2500)
-            return
-          }
-          if (result.status === 'no-asset') {
-            setManualStatus('error')
-            setManualHint('该渠道暂无可安装的更新文件')
-            return
-          }
-          setManualStatus('error')
-          setManualHint(result.message || '检查失败，点按重试')
-        })
-        .catch(() => {
-          if (generation !== checkGenerationRef.current) return
-          setManualStatus('error')
-          setManualHint('检查失败，点按重试')
-        })
-    },
-    [],
-  )
+  }, [manualStatus, manualHint, downloading, hasUpdate, availableVersion])
 
   return {
     supported,
@@ -394,8 +349,6 @@ export function useAppUpdate({ settingsOpen }: Options) {
     localVersion: __APP_VERSION__,
     localVersionLabel: localVersionLabel(),
     localCommit: APP_COMMIT,
-    track,
-    onSelectTrack: selectTrack,
     hasUpdate,
     availableVersion,
     onUpdate,

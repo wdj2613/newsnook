@@ -11,25 +11,17 @@ assert.ok(drawable.includes(`android:pathData="${pathData}"`), 'Android splash p
 assert.match(drawable, /android:fillType="evenOdd"/)
 assert.match(drawable, /android:scaleX="0\.78"/)
 
-// 品牌标 fill 允许两种形态：纯色 #RRGGBB，或引用 linearGradient。drawable 必须与源 SVG 同源。
-const fill = svg.match(/<path\b[^>]*\bfill="([^"]+)"/)?.[1] ?? ''
-const gradientId = fill.match(/^url\(#([^)]+)\)$/)?.[1]
-if (gradientId) {
-  const stops = [...svg.matchAll(/<stop\b[^>]*\bstop-color="([^"]+)"/g)].map((item) => item[1])
-  assert.ok(stops.length >= 2, 'Gradient logo must declare at least two stops')
-  for (const color of stops) {
-    assert.ok(svg.includes(color) && drawable.includes(color), `${color}: preserve original SVG gradient`)
-  }
-  assert.match(drawable, /<gradient\b/, 'Gradient logo must produce a vector gradient')
-} else {
-  assert.match(fill, /^#[0-9a-fA-F]{6}$/, `Source logo fill must be a solid hex or gradient ref, got "${fill}"`)
-  assert.ok(
-    drawable.includes(`android:fillColor="${fill}"`),
-    `Android splash must keep the solid brand fill ${fill}`,
-  )
-  assert.doesNotMatch(drawable, /<gradient\b/, 'Solid brand fill must not emit a gradient')
-  assert.doesNotMatch(drawable, /xmlns:aapt=/, 'Solid brand fill does not need the aapt namespace')
-}
+// B-6：启动图固定中性灰，与强调色无关；轮廓（pathData）仍必须与源 SVG 同源。
+const colors = readFileSync(new URL('../android/app/src/main/res/values/colors.xml', import.meta.url), 'utf8')
+assert.match(colors, /<color name="splash_logo">#6E6E73<\/color>/, 'Splash mark must be the neutral gray color resource')
+assert.match(
+  drawable,
+  /android:fillColor="@color\/splash_logo"/,
+  'Splash vector must reference the neutral color resource instead of the brand accent',
+)
+assert.doesNotMatch(drawable, /<gradient\b/, 'Neutral splash mark must not emit a gradient')
+assert.doesNotMatch(drawable, /xmlns:aapt=/, 'Neutral splash mark does not need the aapt namespace')
+assert.doesNotMatch(drawable, /#0B9E58|#007FFF/i, 'Splash mark must not carry brand accent colors')
 const manifest = readFileSync(new URL('../android/app/src/main/AndroidManifest.xml', import.meta.url), 'utf8')
 assert.match(manifest, /android:theme="@style\/AppTheme\.NoActionBarLaunch"/)
 for (const location of ['values', 'values-night']) {
@@ -49,4 +41,4 @@ assert.ok(shell, 'The WebView document must have a boot placeholder')
 assert.match(shell, /#boot-splash\s*\{[^}]*background: #fff;/s, 'The WebView placeholder should stay white until the real UI paints')
 assert.match(shell, /html\[data-boot='splash'\],[\s\S]*?background: #fff;/)
 assert.match(html, /<meta name="theme-color" content="#FFFFFF" \/>/, 'Initial theme color should match white native splash')
-console.log('Android splash: exact source logo fill and uniform white launch background: OK')
+console.log('Android splash: neutral gray mark, exact source path and uniform white launch background: OK')

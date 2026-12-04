@@ -1,9 +1,13 @@
 .sr-share-root {
-  --red: #c2402a;
-  --amber: #e8b04b;
+  /* B-3：强调色由 buildCardHtml 在根节点内联注入（--sr-accent-strong / --sr-accent-dark），
+     四套版式只引用下面的别名；无注入时的兜底值保持原先的纸张配色。 */
+  --red: var(--sr-accent-strong, #c2402a);
+  --red-rgb: var(--sr-accent-strong-rgb, 194 64 42);
+  --amber: var(--sr-accent-dark, #e8b04b);
+  --amber-rgb: var(--sr-accent-dark-rgb, 232 176 75);
   --ink: #2f2b26;
   --noise: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='0.5'/%3E%3C/svg%3E");
-  --uwave: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 220 14' preserveAspectRatio='none'%3E%3Cpath d='M4 10 C50 4 90 4 130 8 S 190 11 216 5' fill='none' stroke='%23c2402a' stroke-width='5' stroke-linecap='round' opacity='.85'/%3E%3C/svg%3E");
+  --uwave: var(--sr-wave, url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 220 14' preserveAspectRatio='none'%3E%3Cpath d='M4 10 C50 4 90 4 130 8 S 190 11 216 5' fill='none' stroke='%23c2402a' stroke-width='5' stroke-linecap='round' opacity='.85'/%3E%3C/svg%3E"));
   width: 720px;
   font-family: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
   color: var(--ink);
@@ -42,22 +46,21 @@
 .sr-share-root .brand .logo {
   width: 38px;
   height: 38px;
-  border-radius: 11px;
   flex: none;
-  overflow: hidden;
-  box-shadow: 0 4px 12px rgba(31, 95, 224, 0.35);
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
-.sr-share-root .brand .logo img {
+.sr-share-root .brand .logo svg {
   display: block;
   width: 38px;
   height: 38px;
-  border-radius: 11px;
 }
 
 .sr-share-root .brand .bt b {
   display: block;
-  font-size: 15.0px;
+  font-size: 16.0px;
   line-height: 1.25;
   color: #2f2b26;
 }
@@ -65,7 +68,7 @@
 .sr-share-root .brand .bt i {
   display: block;
   font-style: normal;
-  font-size: 12.0px;
+  font-size: 13.0px;
   letter-spacing: 0.08em;
   margin-top: 3px;
   color: #8d8677;
@@ -75,7 +78,7 @@
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  font-size: 12.0px;
+  font-size: 13.0px;
   letter-spacing: 0.18em;
   padding: 7px 15px;
   border-radius: 999px;
@@ -110,7 +113,7 @@
 }
 
 .sr-share-root .from-col .date {
-  font-size: 12.0px;
+  font-size: 13.0px;
   letter-spacing: 0.1em;
   color: #8d8677;
 }
@@ -118,7 +121,7 @@
 .sr-share-root .tag-red {
   background: var(--red);
   color: #fff6ec;
-  font-size: 12.0px;
+  font-size: 13.0px;
   letter-spacing: 0.14em;
   padding: 6px 12px 5px 14px;
   border-radius: 3px;
@@ -171,12 +174,12 @@
   right: 40px;
   width: 80px;
   height: 80px;
-  border: 3px solid rgba(194, 64, 42, 0.85);
+  border: 3px solid rgb(var(--red-rgb) / 0.85);
   border-radius: 12px;
   display: flex;
   align-items: center;
   justify-content: center;
-  box-shadow: inset 0 0 0 2px rgba(194, 64, 42, 0.25);
+  box-shadow: inset 0 0 0 2px rgb(var(--red-rgb) / 0.25);
   transform: rotate(-8deg);
   opacity: 0.92;
 }
@@ -188,9 +191,9 @@
   justify-content: center;
   gap: 1px;
   font-family: "Noto Serif SC", serif;
-  font-weight: 900;
-  font-size: 22.0px;
-  color: rgba(194, 64, 42, 0.9);
+  font-weight: 600;
+  font-size: 20.0px;
+  color: rgb(var(--red-rgb) / 0.9);
   letter-spacing: 0;
   line-height: 1;
 }
@@ -202,8 +205,8 @@
 
 .sr-share-root .v1 h1 {
   font-family: "Noto Serif SC", serif;
-  font-weight: 900;
-  font-size: 22.0px;
+  font-weight: 600;
+  font-size: 20.0px;
   line-height: 1.4;
   margin: 22px 0 14px;
   color: #33261f;
@@ -226,7 +229,7 @@
 }
 
 .sr-share-root .v1 .meta {
-  font-size: 12.0px;
+  font-size: 13.0px;
   color: #9a8f7b;
   letter-spacing: 0.06em;
 }
@@ -260,10 +263,10 @@
 }
 
 .sr-share-root .v1-note h3 {
-  font-size: 12.0px;
+  font-size: 13.0px;
   color: var(--red);
   letter-spacing: 0.4em;
-  font-weight: 700;
+  font-weight: 600;
   display: flex;
   align-items: center;
   gap: 9px;
@@ -303,14 +306,14 @@
 
 .sr-share-root .v1-sec h3 {
   font-family: "Noto Serif SC", serif;
-  font-size: 22.0px;
-  font-weight: 900;
+  font-size: 20.0px;
+  font-weight: 600;
   color: #3a2c22;
   letter-spacing: 0.1em;
 }
 
 .sr-share-root .v1-sec .cnt {
-  font-size: 12.0px;
+  font-size: 13.0px;
   color: #a3947c;
   letter-spacing: 0.25em;
 }
@@ -331,7 +334,7 @@
 .sr-share-root .v1 ul li {
   position: relative;
   padding: 11px 0 11px 26px;
-  font-size: 15.0px;
+  font-size: 16.0px;
   line-height: 1.85;
   color: #45403a;
   border-bottom: 1px dashed #eee2c9;
@@ -366,7 +369,7 @@
 
 .sr-share-root .v1 mark {
   background: linear-gradient(180deg, transparent 58%, rgba(240, 196, 120, 0.8) 58%);
-  font-weight: 700;
+  font-weight: 600;
   padding: 0 1px;
 }
 
@@ -404,9 +407,9 @@
 }
 
 .sr-share-root .v2-mast .k {
-  font-size: 12.0px;
+  font-size: 13.0px;
   letter-spacing: 0.16em;
-  font-weight: 700;
+  font-weight: 600;
   color: #211e19;
   display: inline-flex;
   align-items: center;
@@ -420,15 +423,15 @@
 }
 
 .sr-share-root .v2-mast .d {
-  font-size: 12.0px;
+  font-size: 13.0px;
   letter-spacing: 0.2em;
   color: #9a958b;
 }
 
 .sr-share-root .v2 h1 {
   font-family: "Noto Serif SC", serif;
-  font-size: 22.0px;
-  font-weight: 900;
+  font-size: 20.0px;
+  font-weight: 600;
   line-height: 1.45;
   margin: 32px 0 15px;
   color: #1d1b17;
@@ -439,7 +442,7 @@
 }
 
 .sr-share-root .v2 .meta {
-  font-size: 12.0px;
+  font-size: 13.0px;
   color: #98928a;
   letter-spacing: 0.1em;
   padding-bottom: 26px;
@@ -453,16 +456,16 @@
 }
 
 .sr-share-root .v2-quote .lab {
-  font-size: 12.0px;
+  font-size: 13.0px;
   letter-spacing: 0.42em;
   color: var(--red);
-  font-weight: 700;
+  font-weight: 600;
   margin-bottom: 12px;
 }
 
 .sr-share-root .v2-quote p {
   font-family: "Noto Serif SC", serif;
-  font-size: 22.0px;
+  font-size: 20.0px;
   line-height: 2.05;
   color: #2c2a25;
   font-weight: 600;
@@ -481,19 +484,19 @@
 
 .sr-share-root .v2-h .no {
   font-family: "Noto Serif SC", serif;
-  font-size: 14.0px;
+  font-size: 13.0px;
   color: #c6c1b6;
 }
 
 .sr-share-root .v2-h h3 {
   font-size: 16.0px;
-  font-weight: 800;
+  font-weight: 600;
   letter-spacing: 0.26em;
   color: #1d1b17;
 }
 
 .sr-share-root .v2-h .en {
-  font-size: 10.5px;
+  font-size: 11.0px;
   letter-spacing: 0.3em;
   color: #b5b0a5;
   text-transform: uppercase;
@@ -524,7 +527,7 @@
 .sr-share-root .v2 ol .n {
   font-family: "Noto Serif SC", serif;
   font-style: italic;
-  font-size: 22.0px;
+  font-size: 20.0px;
   color: #cfc9bc;
   min-width: 36px;
   line-height: 1.55;
@@ -532,14 +535,14 @@
 
 .sr-share-root .v2 ol p {
   flex: 1;
-  font-size: 15.0px;
+  font-size: 16.0px;
   line-height: 1.9;
   color: #3b3833;
 }
 
 .sr-share-root .v2 ol p b {
   color: #1d1b17;
-  border-bottom: 2px solid rgba(194, 64, 42, 0.4);
+  border-bottom: 2px solid rgb(var(--red-rgb) / 0.4);
 }
 
 .sr-share-root .v2 ol.wrn .n {
@@ -595,9 +598,9 @@
 }
 
 .sr-share-root .v3 .pill {
-  border: 1px solid rgba(232, 176, 75, 0.55);
+  border: 1px solid rgb(var(--amber-rgb) / 0.55);
   color: var(--amber);
-  font-size: 12.0px;
+  font-size: 13.0px;
   letter-spacing: 0.14em;
   padding: 7px 15px 6px 18px;
   border-radius: 999px;
@@ -612,14 +615,14 @@
 
 .sr-share-root .v3 .date-top {
   color: #7d838e;
-  font-size: 12.0px;
+  font-size: 13.0px;
   letter-spacing: 0.18em;
 }
 
 .sr-share-root .v3 h1 {
   font-family: "Noto Serif SC", serif;
-  font-size: 22.0px;
-  font-weight: 900;
+  font-size: 20.0px;
+  font-weight: 600;
   line-height: 1.45;
   margin: 26px 0 14px;
   color: #f4eedd;
@@ -630,7 +633,7 @@
 }
 
 .sr-share-root .v3 .meta {
-  font-size: 12.0px;
+  font-size: 13.0px;
   color: #6f7683;
   letter-spacing: 0.1em;
   display: flex;
@@ -641,15 +644,15 @@
 .sr-share-root .v3 .meta .ln {
   flex: 1;
   height: 1px;
-  background: linear-gradient(90deg, rgba(232, 176, 75, 0.4), transparent);
+  background: linear-gradient(90deg, rgb(var(--amber-rgb) / 0.4), transparent);
 }
 
 .sr-share-root .v3-quote {
   position: relative;
   margin: 34px 0 6px;
   padding: 28px 28px 24px;
-  background: rgba(232, 176, 75, 0.06);
-  border: 1px solid rgba(232, 176, 75, 0.2);
+  background: rgb(var(--amber-rgb) / 0.06);
+  border: 1px solid rgb(var(--amber-rgb) / 0.2);
   border-radius: 14px;
 }
 
@@ -658,9 +661,9 @@
   top: -12px;
   left: 22px;
   background: #1a1f29;
-  border: 1px solid rgba(232, 176, 75, 0.45);
+  border: 1px solid rgb(var(--amber-rgb) / 0.45);
   color: var(--amber);
-  font-size: 12.0px;
+  font-size: 13.0px;
   letter-spacing: 0.32em;
   padding: 4px 13px 3px 16px;
   border-radius: 999px;
@@ -696,13 +699,13 @@
 .sr-share-root .v3-h h3 {
   font-family: "Noto Serif SC", serif;
   font-size: 16.0px;
-  font-weight: 700;
+  font-weight: 600;
   letter-spacing: 0.16em;
   color: #efe9d9;
 }
 
 .sr-share-root .v3-h .cnt {
-  font-size: 12.0px;
+  font-size: 13.0px;
   color: #6f7683;
   letter-spacing: 0.28em;
 }
@@ -714,7 +717,7 @@
 .sr-share-root .v3 ul.key li {
   position: relative;
   padding: 14px 0 14px 36px;
-  font-size: 15.0px;
+  font-size: 16.0px;
   line-height: 1.9;
   color: #b7bcc4;
   border-bottom: 1px solid rgba(255, 255, 255, 0.06);
@@ -725,14 +728,14 @@
   left: 0;
   top: 17px;
   font-family: "Noto Serif SC", serif;
-  font-size: 12.0px;
+  font-size: 13.0px;
   color: var(--amber);
 }
 
 .sr-share-root .v3 ul.wrn li {
   position: relative;
   padding: 13px 0 13px 26px;
-  font-size: 15.0px;
+  font-size: 16.0px;
   line-height: 1.9;
   color: #b7bcc4;
   border-bottom: 1px solid rgba(255, 255, 255, 0.06);
@@ -746,7 +749,7 @@
   width: 5px;
   height: 5px;
   border-radius: 50%;
-  background: rgba(232, 176, 75, 0.75);
+  background: rgb(var(--amber-rgb) / 0.75);
 }
 
 .sr-share-root .v3 ul li:last-child {
@@ -756,7 +759,7 @@
 .sr-share-root .v3 b {
   color: var(--amber);
   font-weight: 600;
-  border-bottom: 1px solid rgba(232, 176, 75, 0.35);
+  border-bottom: 1px solid rgb(var(--amber-rgb) / 0.35);
 }
 
 .sr-share-root .v3 .foot {
@@ -818,13 +821,13 @@
 
 .sr-share-root .v4 .tag-red {
   border-radius: 999px;
-  font-size: 12.0px;
+  font-size: 13.0px;
   letter-spacing: 0.12em;
 }
 
 .sr-share-root .v4 .tag-ghost {
   border-radius: 999px;
-  font-size: 12.0px;
+  font-size: 13.0px;
   background: #fff;
   border: 1px solid #d9cdb4;
   color: #8a7e66;
@@ -839,8 +842,8 @@
 
 .sr-share-root .v4 h1 {
   font-family: "LXGW WenKai Screen", "Kaiti SC", "KaiTi", "STKaiti", serif;
-  font-size: 22.0px;
-  font-weight: 700;
+  font-size: 20.0px;
+  font-weight: 600;
   line-height: 1.45;
   margin: 16px 0 10px;
   color: #3a2c1c;
@@ -851,7 +854,7 @@
 }
 
 .sr-share-root .v4 .meta {
-  font-size: 12.0px;
+  font-size: 13.0px;
   color: #9a8d74;
   letter-spacing: 0.05em;
 }
@@ -884,10 +887,10 @@
 .sr-share-root .v4-note .lab {
   display: inline-block;
   font-family: "LXGW WenKai Screen", "Kaiti SC", "KaiTi", "STKaiti", serif;
-  font-weight: 700;
-  font-size: 15.0px;
-  color: #b8422a;
-  border-bottom: 2px solid rgba(217, 79, 48, 0.7);
+  font-weight: 600;
+  font-size: 16.0px;
+  color: var(--red);
+  border-bottom: 2px solid rgb(var(--red-rgb) / 0.7);
   padding-bottom: 2px;
   margin-bottom: 10px;
 }
@@ -897,12 +900,12 @@
   font-size: 16.0px;
   line-height: 1.95;
   color: #4c3d12;
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .sr-share-root .v4-note mark {
   background: rgba(255, 255, 255, 0.55);
-  font-weight: 700;
+  font-weight: 600;
   border-radius: 2px;
   padding: 0 2px;
 }
@@ -922,7 +925,7 @@
 
 .sr-share-root .v4-points .lab {
   font-family: "LXGW WenKai Screen", "Kaiti SC", "KaiTi", "STKaiti", serif;
-  font-weight: 700;
+  font-weight: 600;
   font-size: 16.0px;
   color: #3a2c1c;
   display: flex;
@@ -933,7 +936,7 @@
 
 .sr-share-root .v4-points .lab::after {
   content: attr(data-count);
-  font-size: 12.0px;
+  font-size: 13.0px;
   color: #b3a888;
   letter-spacing: 0.2em;
   font-family: "Noto Sans SC";
@@ -954,7 +957,7 @@
   display: flex;
   gap: 13px;
   padding: 6px 0;
-  font-size: 14.0px;
+  font-size: 13.0px;
   line-height: 1.9;
   color: #4a4034;
 }
@@ -968,14 +971,14 @@
   background: #e2543a;
   color: #fff;
   font-family: "Noto Serif SC", serif;
-  font-size: 12.0px;
+  font-size: 13.0px;
   display: grid;
   place-items: center;
 }
 
 .sr-share-root .v4-points mark {
   background: linear-gradient(180deg, transparent 55%, #ffd66e 55%);
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .sr-share-root .v4-warn {
@@ -1005,7 +1008,7 @@
 
 .sr-share-root .v4-warn .lab {
   font-family: "LXGW WenKai Screen", "Kaiti SC", "KaiTi", "STKaiti", serif;
-  font-weight: 700;
+  font-weight: 600;
   font-size: 16.0px;
   color: #31567a;
   display: flex;
@@ -1029,7 +1032,7 @@
 .sr-share-root .v4-warn ul li {
   position: relative;
   padding: 6px 0 6px 20px;
-  font-size: 14.0px;
+  font-size: 13.0px;
   line-height: 1.9;
   color: #3d4a58;
 }
@@ -1048,7 +1051,7 @@
 
 .sr-share-root .v4-warn mark {
   background: rgba(255, 255, 255, 0.65);
-  font-weight: 700;
+  font-weight: 600;
   border-radius: 2px;
   padding: 0 2px;
 }
@@ -1070,14 +1073,14 @@
 .sr-share-root .v4 .stamp {
   width: 62px;
   height: 62px;
-  border: 3px solid rgba(217, 79, 48, 0.8);
+  border: 3px solid rgb(var(--red-rgb) / 0.8);
   border-radius: 50%;
   display: flex;
   align-items: center;
   justify-content: center;
-  color: rgba(217, 79, 48, 0.85);
+  color: rgb(var(--red-rgb) / 0.85);
   font-family: "Noto Serif SC", serif;
-  font-weight: 900;
+  font-weight: 600;
   transform: rotate(-10deg);
   opacity: 0.9;
   flex: none;
@@ -1090,7 +1093,7 @@
   align-items: center;
   justify-content: center;
   gap: 0;
-  font-size: 14.0px;
+  font-size: 13.0px;
   letter-spacing: 0;
   line-height: 1.05;
 }
@@ -1100,7 +1103,7 @@
 }
 
 .sr-share-root .v4 .m4 {
-  font-size: 12.0px;
+  font-size: 13.0px;
   color: #8d8064;
   letter-spacing: 0.08em;
   text-align: right;
@@ -1108,7 +1111,7 @@
 }
 
 .sr-share-root .v4 .m4 b {
-  color: #b8422a;
+  color: var(--red);
 }
 
 /* ---------- 三评带（有所闻X之后） ---------- */
@@ -1127,14 +1130,14 @@
 }
 
 .sr-share-root .triad-lab {
-  font-size: 12.0px;
-  font-weight: 700;
+  font-size: 13.0px;
+  font-weight: 600;
   letter-spacing: 0.18em;
   padding-top: 4px;
 }
 
 .sr-share-root .triad-row p {
-  font-size: 15.0px;
+  font-size: 16.0px;
   line-height: 1.75;
 }
 
@@ -1162,7 +1165,7 @@
 
 .sr-share-root .v4 .triad-lab {
   font-family: "LXGW WenKai Screen", "Kaiti SC", "KaiTi", "STKaiti", serif;
-  color: #b8422a;
+  color: var(--red);
 }
 .sr-share-root .v4 .triad-row p {
   font-family: "LXGW WenKai Screen", "Kaiti SC", "KaiTi", "STKaiti", serif;
