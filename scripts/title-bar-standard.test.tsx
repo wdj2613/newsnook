@@ -284,73 +284,61 @@ for (const { page, Component, props, facts } of renderedPages) {
 const feedSource = read('src/screens/FeedScreen.tsx')
 const meSource = read('src/screens/MeScreen.tsx')
 
-// 速闻：顶栏收敛成两栏 —— ① 分类轨（右侧「⋯」）② 信源筛选条。
-// 这一条是本轮「去掉第二栏」的契约：移动端不再有独立的大字标题行，
-// 原 TitleBar 那一栏（分组名 + 「N 篇」+ 三点）整段删除，分组身份由选中 tab 表达。
+// 速闻：顶栏收敛成一行 —— 频道轨（历史 / 全部 / 收藏 / 分组 / 未分组订阅源 + 右侧「≡」）。
+// 这一条是「两行合并成一行」的契约：第二行信源筛选条整段并入频道轨，
+// 原独立的大字标题行（含「N 篇」）也不存在，频道身份由选中 tab 表达。
+const railSource = read('src/components/ChannelRail.tsx')
 const railAt = feedSource.indexOf('data-tour="category-rail"')
-const chipsAt = feedSource.indexOf('<SourceFilterChips')
 const refreshAt = feedSource.indexOf('refreshProgress && phase')
-assert.ok(railAt > 0, '速闻顶栏第一行必须是分类轨')
-assert.ok(railAt < chipsAt && chipsAt < refreshAt,
-  '速闻顶栏顺序必须是「分类轨 → 信源筛选条 → 刷新进度」，中间不得再夹一栏标题')
+assert.ok(railAt > 0, '速闻顶栏第一行必须是频道轨')
+assert.ok(railAt < refreshAt, '速闻顶栏顺序必须是「频道轨 → 刷新进度」')
+// 第二行（信源筛选条）只在桌面保留：手机端已并入频道轨，桌面用侧栏分组、没有频道轨，
+// 仍需要自己的信源入口。
+assert.match(feedSource, /<SourceFilterChips/,
+  '桌面必须保留独立信源筛选条（手机端已并入频道轨）')
+assert.match(feedSource, /className="mt-1 hidden lg:block lg:mt-1\.5"/,
+  '桌面信源筛选条必须显式只在 lg+ 出现')
 
-// 移动端第一行（到桌面分支为止）内只有分类轨，没有大字标题。
+// 移动端第一行（到桌面分支为止）内只有频道轨，没有大字标题。
 const desktopAt = feedSource.indexOf('className="hidden lg:block"')
-assert.ok(desktopAt > railAt && desktopAt < chipsAt, '桌面标题栏必须夹在分类轨与筛选条之间')
+assert.ok(desktopAt > railAt, '桌面标题栏必须排在频道轨之后')
 const railBranch = feedSource.slice(railAt, desktopAt)
-assert.match(railBranch, /<CategoryRail\b/, '分类轨行必须是共享 CategoryRail')
+assert.match(railBranch, /<ChannelRail\b/, '移动端第一行必须是共享 ChannelRail')
 assert.match(railBranch, /onOpenLocalSearch=\{onOpenLocalSearch\}/,
-  '分类轨右侧「⋯」的搜索入口必须由 FeedScreen 传入')
+  '频道轨右侧「≡」面板的搜索入口必须由 FeedScreen 传入')
+assert.match(railBranch, /channels=\{channels/,
+  '频道轨必须拿到完整频道表（轨道过滤隐藏、面板用它恢复）')
 assert.doesNotMatch(railBranch, /<TitleBar\b/,
-  '分类轨这一行不得再夹一个 TitleBar（那就是三栏回潮）')
+  '频道轨这一行不得再夹一个 TitleBar（那就是两行回潮）')
 assert.doesNotMatch(railBranch, /displayTitle|篇`/,
-  '移动端第一行不得再现大字标题与「N 篇」小字：分组身份由选中 tab 表达')
+  '移动端第一行不得再现大字标题与「N 篇」小字：频道身份由选中 tab 表达')
+assert.doesNotMatch(railBranch, /<SourceFilterChips/,
+  '手机端不得再渲染第二行信源筛选条（已并入频道轨）')
 
-// 共享 TitleBar 在速闻只剩两种合法形态，都不是「速闻页的第二栏」：
-// 桌面（lg+）分类交给侧栏后由标题栏承担「分组名 + 篇数 + 搜索」，以及无分类轨的单源聚焦页。
-assert.equal((feedSource.match(/<TitleBar\b/g) ?? []).length, 2,
-  '速闻只允许两处共享 TitleBar：桌面分支与单源聚焦分支')
-assert.match(feedSource, /className="hidden lg:block"/, '桌面标题栏必须显式只在 lg+ 出现')
-assert.match(feedSource, /className="lg:hidden"\s+data-tour="category-rail"/,
-  '移动端分类轨必须与原桌面标题栏互斥（lg:hidden / hidden lg:block）')
+// 频道模型：历史 / 全部 / 收藏 / 分组 / 未分组订阅源；分组代表其成员，
+// 组内信源不再摊开成独立频道。
+const channelsSource = read('src/sources/feedChannels.ts')
+assert.match(channelsSource, /railSourceEntries\(prefs\)/, '未分组订阅源必须来自 railSourceEntries')
+assert.match(channelsSource, /fixed: true/, '历史 / 全部 / 收藏必须是固定频道')
+assert.doesNotMatch(channelsSource, /categorySourceIds/,
+  '频道模型不得再摊开分组内部信源：分组已经代表其成员')
 
-// 取 <TitleBar 到自闭合 " />" 之间的整段；内部的 back={...} 里也有 ">"，
-// 所以按行首缩进 + "/>" 收尾定位，避免切到返回按钮中途。
-const feedTitleBarStart = feedSource.indexOf('<TitleBar')
-const feedTitleBarEnd = feedSource.indexOf('\n        />', feedTitleBarStart)
-assert.ok(feedTitleBarEnd > feedTitleBarStart, '速闻 TitleBar 必须是自闭合标签')
-const feedTitleBar = feedSource.slice(feedTitleBarStart, feedTitleBarEnd)
-assert.match(feedTitleBar, /title=\{displayTitle\}/, '桌面标题栏大字必须是当前分组名')
-assert.match(feedTitleBar, /meta=\{`\$\{articles\.length\} 篇`\}/, '桌面标题栏同行小字必须是「N 篇」')
-assert.match(feedTitleBar, /more=\{/, '桌面标题栏右侧只放三点菜单')
-assert.doesNotMatch(feedTitleBar, /^\s*action=/m, '桌面标题栏不得再放第二个右侧元素')
-assert.doesNotMatch(feedTitleBar, /\bcaption=/, '桌面标题栏不得再有下行副标题')
+// 三点按钮改成三条横线：触发器仍是共享 44×44 命中区，但打开的是内嵌「我的频道」面板，
+// 不再是右上角锚定的二级菜单。
+const panelSource = read('src/components/ChannelPanel.tsx')
+assert.match(panelSource, /className="titlebar-more-trigger"/, '≡ 必须复用共享触发器命中区几何')
+assert.match(panelSource, /aria-label="我的频道"/, '≡ 必须声明 aria-label「我的频道」')
+assert.match(panelSource, /aria-expanded=\{open\}/, '≡ 必须暴露 aria-expanded')
+assert.match(panelSource, /<Menu size=\{20\}/, '≡ 必须是三条横向细线（lucide Menu），不是三点')
+assert.doesNotMatch(panelSource, /MoreHorizontal/, '≡ 不得再退回三点图标')
+assert.match(railSource, /<ChannelPanel\b/, '≡ 展开的必须是内嵌「我的频道」面板')
+assert.doesNotMatch(railSource, /titlebar-more-menu/,
+  '频道轨不得回退成三点下拉菜单：排序入口在「我的频道」面板里')
 
-// 三点菜单只有一项，文案恰为「搜索」：与设置页标题栏同一个 .titlebar-more-menu，
-// 所以是右上角锚定的二级菜单，不是居中对话框、也不是底部 sheet。
-const railSource = read('src/components/CategoryRail.tsx')
-assert.match(railSource, /className="titlebar-more flex-none"/,
-  '分类轨三点按钮必须复用共享 .titlebar-more 结构')
-assert.match(railSource, /aria-label="更多操作"/, '三点按钮必须有 aria-label「更多操作」')
-assert.match(railSource, /aria-haspopup="menu"/, '三点按钮必须声明 aria-haspopup="menu"')
-assert.match(railSource, /aria-expanded=\{moreOpen\}/, '三点按钮必须暴露 aria-expanded')
-assert.match(railSource, /className="titlebar-more-menu"/,
-  '菜单必须复用共享 .titlebar-more-menu 卡片（与设置页同一套形态）')
-assert.doesNotMatch(railSource, /justify-end|rounded-t-\[|inset-0/,
-  '速闻三点菜单不得退回底部 sheet 或全屏浮层')
-const railMenuStart = railSource.indexOf('className="titlebar-more-menu"')
-const railMenu = railSource.slice(railMenuStart, railSource.indexOf('</div>', railMenuStart))
-assert.equal((railMenu.match(/role="menuitem"/g) ?? []).length, 1, '速闻三点菜单只能有一项')
-assert.match(railMenu, />\s*搜索\s*</, '三点菜单文案必须是「搜索」两字')
-assert.match(railMenu, /onClick=\{onOpenLocalSearch\}/, '点「搜索」必须走 onOpenLocalSearch（本地离线搜索）')
-
-// 未读数：信源芯片小字的语义是「还有多少没看」，0 时整块不渲染。
-const chipsSource = read('src/components/SourceFilterChips.tsx')
-assert.match(chipsSource, /const hasUnread = typeof count === 'number' && count > 0/,
-  '信源芯片小字必须按「未读 > 0」才渲染')
-assert.match(chipsSource, /unreadTotal/, '「全部」胶囊必须有未读合计')
-assert.doesNotMatch(chipsSource, /sources\.length \?\?/,
-  '「全部」胶囊不得再显示信源个数冒充未读')
+// 未读数：频道小字的语义是「还有多少没看」，0 时整块不渲染。
+assert.match(railSource, /\(counts\?\.total \?\? 0\) > 0/, '「全部」频道必须按未读合计 > 0 才渲染小字')
+assert.match(railSource, /\(counts\?\.bySource\[channel\.id\] \?\? 0\) > 0/,
+  '订阅源频道必须按未读 > 0 才渲染小字')
 
 // 速闻顶栏不得再出现品牌行、标语或布局切换器（入口已移到 设置 → 外观）。
 for (const banned of ['BrandLogo', 'FeedLayoutSwitcher', '更大的世界，更好的判断']) {
@@ -425,14 +413,14 @@ for (const selector of ['.titlebar-back-button', '.titlebar-more-trigger']) {
 assert.match(editorialCss, /\.titlebar-more-trigger \{[^}]*margin-block: -2px/,
   '44×44 与 40px 行的 4px 差必须用负外边距吸收，不得缩触控区')
 
-// 分类轨字号只来自共享档位：不得再有 15.0px 私有覆盖，标签取 text-title。
+// 频道轨字号只来自共享档位：不得再有 15.0px 私有覆盖，标签取 text-title。
 assert.doesNotMatch(
   editorialCss,
-  /html \.editorial-category-rail[^{]*\{[^}]*font-size:/,
-  '分类轨不得再有私有字号，字号只来自共享档位',
+  /html \.editorial-channel-rail[^{]*\{[^}]*font-size:/,
+  '频道轨不得再有私有字号，字号只来自共享档位',
 )
-assert.doesNotMatch(railSource, /text-body/, '分类轨标签不得再取 text-body，须与标题栏同为 text-title')
-assert.match(railSource, /font-display text-title/, '分类轨标签字号必须是共享档位 text-title')
+assert.doesNotMatch(railSource, /text-body/, '频道轨标签不得取 text-body，须与标题栏同为 text-title')
+assert.match(railSource, /font-display text-title/, '频道轨标签字号必须是共享档位 text-title')
 
 /* ---- 4b. 反向锁：除 .titlebar-title 外不许再有第二份「大字标题」取值 ---- */
 

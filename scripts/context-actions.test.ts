@@ -76,12 +76,14 @@ assert.deepEqual(
   '底部空间不足时菜单应翻到触点上方且留出安全边距',
 )
 
-const categoryRailSource = readFileSync(new URL('../src/components/CategoryRail.tsx', import.meta.url), 'utf8')
+const channelRailSource = readFileSync(new URL('../src/components/ChannelRail.tsx', import.meta.url), 'utf8')
+const channelPanelSource = readFileSync(new URL('../src/components/ChannelPanel.tsx', import.meta.url), 'utf8')
 const sourceFilterSource = readFileSync(new URL('../src/components/SourceFilterChips.tsx', import.meta.url), 'utf8')
 const indexCss = readAppStyles()
 
-assert.match(categoryRailSource, /custom-long-press-target/, '分类长按目标必须禁止系统文本选择')
-assert.match(sourceFilterSource, /custom-long-press-target/, '信源长按目标必须禁止系统文本选择')
+assert.match(channelRailSource, /custom-long-press-target/, '频道与订阅源长按目标必须禁止系统文本选择')
+assert.match(channelPanelSource, /WebkitUserSelect: 'none'/, '频道面板拖动必须禁止系统文本选择')
+assert.match(sourceFilterSource, /custom-long-press-target/, '桌面信源条长按目标必须禁止系统文本选择')
 assert.match(indexCss, /\.custom-long-press-target,[\s\S]*-webkit-user-select:\s*none;[\s\S]*user-select:\s*none;[\s\S]*-webkit-touch-callout:\s*none;/, '长按交互的移动端选择抑制样式必须完整保留')
 
 console.log('context actions: ok')

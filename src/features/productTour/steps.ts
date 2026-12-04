@@ -27,12 +27,12 @@ export const PRODUCT_TOUR_STEPS: ProductTourStepDefinition[] = [
     selector: tourSelector('category-rail'),
     title: '分类频道',
     description:
-      '点选分类或左右横滑列表即可切换。在「我的 → 分组管理」调整信源，也能关闭「推荐」栏；它在积累阅读后出现，只在本机重排已订阅内容。',
+      '点选频道或左右横滑列表即可切换。右侧「≡」打开「我的频道」：可以点击进入频道、编辑隐藏、长按调整顺序。分组代表它的成员信源，在「我的 → 分组管理」调整归属。',
     side: 'bottom',
     desktop: {
       selector: tourSelector('desktop-category-rail'),
       description:
-        '点左侧频道分类切换信息流。在「偏好与设置 → 分组管理」调整信源，也能关闭「推荐」栏；它只在本机重排已订阅内容。',
+        '点左侧频道分类切换信息流；桌面端保留独立的信源筛选条。在「偏好与设置 → 分组管理」调整信源与分组顺序。',
       side: 'right',
     },
   },

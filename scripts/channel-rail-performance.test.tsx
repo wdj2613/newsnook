@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict'
 import React, { act, createRef } from 'react'
 import { parseHTML } from 'linkedom'
-import { CategoryRail, type CategoryRailGestureHandle } from '../src/components/CategoryRail'
-import type { NewsCategory } from '../src/sources/categories'
+import { ChannelRail, type ChannelRailGestureHandle } from '../src/components/ChannelRail'
+import { feedChannelKey, type FeedChannel } from '../src/sources/feedChannels'
 
 const { window } = parseHTML('<!doctype html><html><body><div id="root"></div></body></html>')
 Object.assign(globalThis, {
@@ -19,12 +19,24 @@ Object.defineProperty(prototype, 'clientWidth', { configurable: true, get() { re
 Object.defineProperty(prototype, 'scrollWidth', { configurable: true, get() { return 580 } })
 const { createRoot } = await import('react-dom/client')
 const root = createRoot(document.querySelector('#root')!)
-const ref = createRef<CategoryRailGestureHandle>()
-const categories: NewsCategory[] = Array.from({ length: 5 }, (_, i) => ({
-  id: `category-${i}`, label: `分类${i}`, short: `分类${i}`, caption: `频道${i}`,
+const ref = createRef<ChannelRailGestureHandle>()
+const channels: FeedChannel[] = Array.from({ length: 5 }, (_, i) => ({
+  key: feedChannelKey('category', `category-${i}`),
+  kind: 'category' as const,
+  id: `category-${i}`,
+  label: `分类${i}`,
+  fixed: false,
+  hidden: false,
 }))
 let commits = 0
-await act(async () => root.render(<CategoryRail ref={ref} categories={categories} activeId={categories[0].id} onChange={() => { commits++ }} />))
+await act(async () => root.render(
+  <ChannelRail
+    ref={ref}
+    channels={channels}
+    activeCategoryId={channels[0].id}
+    onCategoryChange={() => { commits++ }}
+  />,
+))
 const scroller = document.querySelector('[role="tablist"]') as HTMLElement
 const indicator = scroller.querySelector('.will-change-transform') as HTMLElement
 assert.ok(indicator, 'a live visual indicator exists')
@@ -46,4 +58,4 @@ ref.current!.followSwipe(0, 360, 240)
 assert.equal(tab(0).style.opacity, '1', 'settling restores active tab opacity')
 assert.equal(commits, 0, 'dragging the indicator alone must never navigate')
 await act(async () => root.unmount())
-console.log('category-rail-performance: fixed-width elastic indicator, focused label fades and bounded scrolling OK')
+console.log('channel-rail-performance: fixed-width elastic indicator, focused label fades and bounded scrolling OK')

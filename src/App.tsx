@@ -87,6 +87,11 @@ import {
 } from './sources/categories'
 import { applySnapshotToPrefs } from './sources/presets'
 import {
+  feedChannels,
+  type FeedChannel,
+  type FeedChannelKind,
+} from './sources/feedChannels'
+import {
   FOLLOWS_ENABLED_SOURCES,
   isAggregateCategoryId,
   FONT_FAMILY_OPTIONS,
@@ -102,13 +107,15 @@ import {
   deleteCustomSource,
   deleteCustomSources,
   renameCategory,
+  categorySourceIds as categorySourceIdsFor,
+  moveSourceBetweenCategories,
   removeCategorySource,
+  reorderCategories,
+  reorderRailSources,
   resetCategoryLayout,
   resetCategorySources,
   resetTypography,
   setCategoryOrder,
-  moveCategory,
-  moveSourceBetweenCategories,
   moveSourcesToCategory,
   setHomeFeedLayout,
   setPrestoreEnabled,
@@ -122,6 +129,7 @@ import {
   toggleCategorySource,
   toggleFavoriteSource,
   toggleCategoryVisible,
+  toggleRailSourceVisible,
   updateCustomCategory,
   updateCustomSource,
   renameSource,
@@ -645,6 +653,13 @@ export default function App() {
   )
 
   /**
+   * 首页频道轨：一行容纳 历史 / 全部 / 收藏 / 各分组 / 未分组订阅源。
+   * 归入分组的源由分组代表，只有未分组源才作为独立频道出现；
+   * 这里给的是完整表（含已隐藏项）：轨道自己过滤隐藏，面板用它做恢复。
+   */
+  const channels = useMemo(() => feedChannels(prefs), [prefs])
+
+  /**
    * 批量忽略：只登记「未读且未忽略」的 id，一次提交。
    * 已读文章不因滚动被移出信息流——忽略的意思只是「没看、也不打算现在看」。
    * 同时记下归档时间，历史分组据此把新归档的条目排在最前（已登记时间的条目不变）。
@@ -700,11 +715,12 @@ export default function App() {
     [categoryId, prefs, enabledIds],
   )
 
+  /** 桌面（lg+）独立信源筛选条：当前分组下可供筛选的信源 */
   const availableCategorySources = useMemo(
     () =>
       categorySourceIds
         .map((id) => allRegisteredSources(prefs).find((source) => source.id === id))
-        .filter((s): s is NonNullable<ReturnType<typeof findSource>> => Boolean(s)),
+        .filter((source): source is NonNullable<ReturnType<typeof findSource>> => Boolean(source)),
     [categorySourceIds, prefs],
   )
 
@@ -941,6 +957,30 @@ export default function App() {
     setCategoryFilterSourceId(null)
   }, [])
 
+  /** 「我的频道」面板：隐藏 / 恢复一个频道。分组走既有显隐，未分组源只动轨道显示。 */
+  const handleToggleChannelHidden = useCallback(
+    (channel: FeedChannel) => {
+      update((prev) =>
+        channel.kind === 'category'
+          ? toggleCategoryVisible(prev, channel.id)
+          : toggleRailSourceVisible(prev, channel.id),
+      )
+    },
+    [update],
+  )
+
+  /** 「我的频道」面板：段内换位。分组沿用分类顺序，未分组源写在轨道顺序里。 */
+  const handleReorderChannel = useCallback(
+    (kind: FeedChannelKind, fromId: string, toId: string) => {
+      update((prev) =>
+        kind === 'category'
+          ? reorderCategories(prev, fromId, toId)
+          : reorderRailSources(prev, fromId, toId),
+      )
+    },
+    [update],
+  )
+
   const handleToggleFavoriteSource = useCallback(
     (sourceId: string) => update((prev) => toggleFavoriteSource(prev, sourceId)),
     [update],
@@ -959,17 +999,23 @@ export default function App() {
     [categoryId, update],
   )
 
+  /**
+   * 「移动到分类」同时服务两处入口，语义按当前视图分流：
+   * · 桌面信源条 + 当前普通分组：调整当前分组与目标分组的归属，保留其它分组关系；
+   * · 手机频道轨上的未分组源、以及「全部 / 历史」这类聚合视图：直接加入目标分组
+   *   （加入后由分组代表，会从轨道上消失）。
+   */
   const handleMoveSourceToCategory = useCallback(
     (sourceId: string, targetCategoryId: CategoryId) => {
-      if (categoryId === FAVORITES_CATEGORY_ID) return
-      if (categoryId === FOLLOWS_ENABLED_SOURCES) {
-        // Moving out of 综合 means removing the source from the enabled-channel
-        // aggregate and assigning it to the chosen ordinary category.
-        update((prev) => addSourcesToCategory(prev, [sourceId], targetCategoryId))
-        setEnabledIds((prev) => prev.filter((id) => id !== sourceId))
-      } else {
-        update((prev) => moveSourceBetweenCategories(prev, sourceId, categoryId, targetCategoryId))
-      }
+      update((prev) => {
+        const fromCurrent =
+          categoryId !== FOLLOWS_ENABLED_SOURCES &&
+          categoryId !== IGNORED_CATEGORY_ID &&
+          categorySourceIdsFor(categoryId, prev).includes(sourceId)
+        return fromCurrent
+          ? moveSourceBetweenCategories(prev, sourceId, categoryId, targetCategoryId)
+          : addSourcesToCategory(prev, [sourceId], targetCategoryId)
+      })
       setCategoryFilterSourceId((prev) => (prev === sourceId ? null : prev))
     },
     [categoryId, update],
@@ -980,8 +1026,21 @@ export default function App() {
     [update],
   )
 
+  /**
+   * 频道的「向前 / 向后移动」只在**自建分组段**内换位：
+   * 历史 / 全部 / 收藏 钉在段首（与「我的频道」面板的拖动口径一致），
+   * 因此不能沿用按分类注册顺序移动的旧逻辑。
+   */
   const handleMoveCategory = useCallback(
-    (id: CategoryId, direction: -1 | 1) => update((prev) => moveCategory(prev, id, direction)),
+    (id: CategoryId, direction: -1 | 1) =>
+      update((prev) => {
+        const movable = feedChannels(prev).filter(
+          (channel) => channel.kind === 'category' && !channel.fixed && !channel.hidden,
+        )
+        const index = movable.findIndex((channel) => channel.id === id)
+        const target = movable[index + direction]
+        return target ? reorderCategories(prev, id, target.id) : prev
+      }),
     [update],
   )
 
@@ -1836,29 +1895,24 @@ export default function App() {
         ignoredIds={ignoredIds}
         onIgnoreArticles={ignoreArticles}
         historyStamps={historyStamps}
-        availableSources={availableCategorySources}
+        channels={channels}
+        onToggleChannelHidden={handleToggleChannelHidden}
+        onReorderChannel={handleReorderChannel}
         selectedSourceId={categoryFilterSourceId}
         onSelectSource={setCategoryFilterSourceId}
         favoriteSourceIds={prefs.favoriteSourceIds}
         onToggleFavoriteSource={handleToggleFavoriteSource}
         onRenameSource={handleRenameSource}
+        availableSources={availableCategorySources}
         onRemoveSource={
           categoryId === FAVORITES_CATEGORY_ID || categoryId === IGNORED_CATEGORY_ID
             ? undefined
             : handleRemoveCategorySource
         }
-        moveTargetCategories={
-          categoryId === FAVORITES_CATEGORY_ID
-            ? []
-            : regularCategories.filter(
-                (category) => category.id !== categoryId && !isAggregateCategoryId(category.id),
-              )
-        }
-        onMoveSourceToCategory={
-          categoryId === FAVORITES_CATEGORY_ID || categoryId === IGNORED_CATEGORY_ID
-            ? undefined
-            : handleMoveSourceToCategory
-        }
+        moveTargetCategories={regularCategories.filter(
+          (category) => !isAggregateCategoryId(category.id),
+        )}
+        onMoveSourceToCategory={handleMoveSourceToCategory}
         onRemoveCategory={handleRemoveCategory}
         onRenameCategory={handleRenameCategory}
         onMoveCategory={handleMoveCategory}

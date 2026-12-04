@@ -296,6 +296,98 @@ export function setCategoryOrder(prefs: Preferences, order: CategoryId[]): Prefe
   return { ...prefs, categoryOrder: cleaned }
 }
 
+// —— 首页频道轨上的「未分组订阅源」 ——
+//
+// 轨道一行收敛后：历史 / 全部 / 收藏 / 各分组 / 未归入任何分组的订阅源。
+// 归入分组的源由分组代表，不再单独占位；因此这里只维护「未分组源」的顺序与隐藏。
+
+/** 被任意非聚合分类收编的信源：这些源在轨道上由分组代表。隐藏分组同样算收编。 */
+function groupedSourceIds(prefs: Preferences): Set<string> {
+  const grouped = new Set<string>()
+  allRegisteredCategories(prefs).forEach((category) => {
+    if (isAggregateCategoryId(category.id)) return
+    categorySourceIds(category.id, prefs).forEach((sourceId) => grouped.add(sourceId))
+  })
+  return grouped
+}
+
+export interface RailSourceEntry {
+  source: NewsSource
+  /** 在轨道上被用户隐藏；仍可在「我的频道」编辑态恢复，内容照常参与「全部」聚合 */
+  hidden: boolean
+}
+
+/**
+ * 频道轨上的未分组订阅源，已按 railSourceOrder 排序（未列出的按注册顺序追加）。
+ * 返回项带 hidden 标记而不是直接过滤：面板编辑态要能把隐藏项显示成可恢复的置灰态。
+ */
+export function railSourceEntries(prefs: Preferences): RailSourceEntry[] {
+  const grouped = groupedSourceIds(prefs)
+  const known = allRegisteredSources(prefs).filter((source) => !grouped.has(source.id))
+  const byId = new Map(known.map((source) => [source.id, source]))
+  const ordered: NewsSource[] = []
+  const seen = new Set<string>()
+
+  const savedOrder = prefs.railSourceOrder ?? []
+  savedOrder.forEach((id) => {
+    const source = byId.get(id)
+    if (source && !seen.has(id)) {
+      ordered.push(source)
+      seen.add(id)
+    }
+  })
+  known.forEach((source) => {
+    if (!seen.has(source.id)) {
+      ordered.push(source)
+      seen.add(source.id)
+    }
+  })
+
+  const hidden = new Set(prefs.railHiddenSourceIds ?? [])
+  return ordered.map((source) => ({ source, hidden: hidden.has(source.id) }))
+}
+
+/** 只在轨道上可见的未分组源，供首行渲染。 */
+export function visibleRailSources(prefs: Preferences): NewsSource[] {
+  return railSourceEntries(prefs)
+    .filter((entry) => !entry.hidden)
+    .map((entry) => entry.source)
+}
+
+/** 轨道顺序：抽出 fromId 插入 toId 的位置；只在未分组源之间换位。 */
+export function reorderRailSources(
+  prefs: Preferences,
+  fromId: string,
+  toId: string,
+): Preferences {
+  if (fromId === toId) return prefs
+  const order = railSourceEntries(prefs).map((entry) => entry.source.id)
+  const from = order.indexOf(fromId)
+  const to = order.indexOf(toId)
+  if (from < 0 || to < 0) return prefs
+  const next = [...order]
+  next.splice(from, 1)
+  next.splice(to, 0, fromId)
+  return { ...prefs, railSourceOrder: next }
+}
+
+export function setRailSourceOrder(prefs: Preferences, order: string[]): Preferences {
+  const known = new Set(railSourceEntries(prefs).map((entry) => entry.source.id))
+  const cleaned = [...new Set(order.filter((id) => known.has(id)))]
+  railSourceEntries(prefs).forEach((entry) => {
+    if (!cleaned.includes(entry.source.id)) cleaned.push(entry.source.id)
+  })
+  return { ...prefs, railSourceOrder: cleaned }
+}
+
+/** 隐藏 / 恢复轨道上的某个未分组订阅源；只动显示层，不动订阅归属。 */
+export function toggleRailSourceVisible(prefs: Preferences, sourceId: string): Preferences {
+  const hidden = prefs.railHiddenSourceIds ?? []
+  return hidden.includes(sourceId)
+    ? { ...prefs, railHiddenSourceIds: hidden.filter((id) => id !== sourceId) }
+    : { ...prefs, railHiddenSourceIds: [...hidden, sourceId] }
+}
+
 export function toggleCategoryVisible(prefs: Preferences, categoryId: CategoryId): Preferences {
   const all = allRegisteredCategories(prefs)
   const hidden = prefs.hiddenCategoryIds

@@ -244,6 +244,10 @@ export function normalizePreferences(raw: unknown): Preferences {
     categorySources,
     categoryNames,
     favoriteSourceIds: uniqueValidSourceIds(input.favoriteSourceIds, knownSourceIds),
+    // 轨道上的未分组源顺序与隐藏表：旧数据缺键按空数组，不写迁移。
+    // 已归入分组的源由分组代表，这里按分组归属过滤，避免换组后残留脏序。
+    railSourceOrder: uniqueValidSourceIds(input.railSourceOrder, knownSourceIds),
+    railHiddenSourceIds: uniqueValidSourceIds(input.railHiddenSourceIds, knownSourceIds),
     customCategories,
     customSources,
     sourceNames: Object.fromEntries(Object.entries(input.sourceNames ?? {}).filter(([id, name]) =>

@@ -46,7 +46,7 @@ export const SYNC_SCOPE_LABELS: Record<SyncScope, string> = {
 }
 
 export const SYNC_SCOPE_HINTS: Record<SyncScope, string> = {
-  subscriptions: '自建订阅源、自建分类、分类顺序与显隐、启用状态',
+  subscriptions: '自建订阅源、自建分类、分类顺序与显隐、首页频道轨顺序与隐藏、启用状态',
   settings: '外观、排版、翻译、朗读、网络代理、RSSHub 实例等跨设备设置',
   presets: '场景预设及其启用的信源组合',
   favorites: '收藏列表（只同步条目元数据，不同步正文）',
@@ -68,6 +68,8 @@ export const SUBSCRIPTION_PREF_KEYS = [
   'categorySources',
   'categoryNames',
   'favoriteSourceIds',
+  'railSourceOrder',
+  'railHiddenSourceIds',
   'customCategories',
   'customSources',
   'sourceNames',

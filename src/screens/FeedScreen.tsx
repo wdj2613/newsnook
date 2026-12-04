@@ -4,10 +4,10 @@ import { Archive, ArrowLeft, Loader2, Search, X } from 'lucide-react'
 import { ArticleRow } from '../components/ArticleItem'
 import { ConfirmDialog } from '../components/ConfirmDialog'
 import { ViewportArticleRow } from '../components/ViewportArticleRow'
-import { CategoryRail, type CategoryRailGestureHandle } from '../components/CategoryRail'
+import { ChannelRail, type ChannelRailGestureHandle } from '../components/ChannelRail'
+import { SourceFilterChips } from '../components/SourceFilterChips'
 import { FeedSkeleton } from '../components/FeedSkeleton'
 import { PullIndicator } from '../components/PullIndicator'
-import { SourceFilterChips } from '../components/SourceFilterChips'
 import { TitleBar } from '../components/TitleBar'
 import { useIsDesktop } from '../hooks/useMediaQuery'
 import { usePullToRefresh } from '../hooks/usePullToRefresh'
@@ -34,6 +34,7 @@ import { catalogProfileFor } from '../features/siteCatalog/profile'
 import { catalogSearchRequest } from '../features/siteCatalog/requests'
 import { IGNORED_CATEGORY_ID, type CategoryId, type NewsCategory } from '../sources/categories'
 import type { HomeFeedLayout } from '../sources/preferences'
+import type { FeedChannel, FeedChannelKind } from '../sources/feedChannels'
 import { findSource, type NewsSource } from '../sources/registry'
 
 const EMPTY_ARTICLE_IDS: ReadonlySet<string> = new Set()
@@ -67,9 +68,15 @@ interface Props {
   categories?: NewsCategory[]
   categoryId?: CategoryId
   onCategoryChange?: (id: CategoryId) => void
-  /** 当前分类下可供筛选的信源列表 */
+  /** 频道轨上的全部频道（含已隐藏项）：历史 / 全部 / 收藏 / 分组 / 未分组订阅源 */
+  channels?: FeedChannel[]
+  onToggleChannelHidden?: (channel: FeedChannel) => void
+  onReorderChannel?: (kind: FeedChannelKind, fromId: string, toId: string) => void
+  /** 桌面（lg+）独立信源筛选条用的信源列表；手机端不再渲染这一行 */
   availableSources?: NewsSource[]
-  /** 当前分类可移动到的普通分类（不含聚合分类与当前分类） */
+  /** 桌面信源条「从当前分类移出」 */
+  onRemoveSource?: (sourceId: string) => void
+  /** 当前分类可移动到的普通分类（不含聚合分类） */
   moveTargetCategories?: NewsCategory[]
   onMoveSourceToCategory?: (sourceId: string, targetCategoryId: CategoryId) => void
   /** 已离开信息流（已读或已忽略）的条目 id；普通分组会剔除，'ignored'（界面名「历史」）分组只保留 */
@@ -88,7 +95,6 @@ interface Props {
   favoriteSourceIds?: readonly string[]
   onToggleFavoriteSource?: (sourceId: string) => void
   onRenameSource?: (sourceId: string, name: string) => void
-  onRemoveSource?: (sourceId: string) => void
   onRemoveCategory?: (categoryId: CategoryId) => void
   onRenameCategory?: (categoryId: CategoryId, name: string) => void
   onMoveCategory?: (categoryId: CategoryId, direction: -1 | 1) => void
@@ -236,7 +242,11 @@ export const FeedScreen = memo(function FeedScreen({
   categories,
   categoryId,
   onCategoryChange,
+  channels,
+  onToggleChannelHidden,
+  onReorderChannel,
   availableSources,
+  onRemoveSource,
   moveTargetCategories,
   onMoveSourceToCategory,
   ignoredIds = EMPTY_ARTICLE_IDS,
@@ -247,7 +257,6 @@ export const FeedScreen = memo(function FeedScreen({
   favoriteSourceIds,
   onToggleFavoriteSource,
   onRenameSource,
-  onRemoveSource,
   onRemoveCategory,
   onRenameCategory,
   onMoveCategory,
@@ -268,9 +277,9 @@ export const FeedScreen = memo(function FeedScreen({
   const useCompactCards = !isDesktop && homeFeedLayout === 'cards'
   const listRef = useRef<HTMLDivElement>(null)
   const trackRef = useRef<HTMLDivElement>(null)
-  const categoryRailGestureRef = useRef<CategoryRailGestureHandle>(null)
+  const channelRailGestureRef = useRef<ChannelRailGestureHandle>(null)
   const followSwipe = useCallback((offset: number, width: number, animationMs: number) => {
-    categoryRailGestureRef.current?.followSwipe(offset, width, animationMs)
+    channelRailGestureRef.current?.followSwipe(offset, width, animationMs)
   }, [])
   /** 各分类独立记住滚动位置，避免共用滚动容器时互相串位 */
   const scrollByCategory = useRef<Partial<Record<CategoryId, number>>>({})
@@ -367,11 +376,29 @@ export const FeedScreen = memo(function FeedScreen({
     triggerPullRefresh()
   }, [pullRefreshSeq, triggerPullRefresh, refreshing])
 
-  const swipeCategories = categories ?? []
+  /**
+   * 横滑只在分组之间切换，顺序必须与频道轨**完全一致**（历史 → 全部 → 收藏 → 各分组），
+   * 否则指示器会滑向另一个 tab、邻页预览也会错位。频道轨因此是唯一顺序来源；
+   * 没拿到频道表时（理论上只有测试路径）退回分类注册顺序。
+   */
+  const swipeCategories = useMemo(
+    () =>
+      channels?.length
+        ? channels
+            .filter((channel) => channel.kind === 'category' && !channel.hidden)
+            .map((channel) => ({ id: channel.id }))
+        : (categories ?? []).map((category) => ({ id: category.id })),
+    [categories, channels],
+  )
   const activeIndex = categoryId
     ? swipeCategories.findIndex((item) => item.id === categoryId)
     : -1
-  const swipeEnabled = Boolean(onCategoryChange) && activeIndex >= 0 && swipeCategories.length > 1
+  // 只看单个订阅源时不横滑：横滑只服务分组切换，避免指示器在「源」与「分组」之间跳。
+  const swipeEnabled =
+    Boolean(onCategoryChange) &&
+    !selectedSourceId &&
+    activeIndex >= 0 &&
+    swipeCategories.length > 1
 
   const neighbourOf = (direction: SwipeDirection) => {
     if (activeIndex < 0) return undefined
@@ -1097,31 +1124,42 @@ export const FeedScreen = memo(function FeedScreen({
   return (
     <section className="editorial-feed-shell relative flex min-h-0 flex-1 flex-col">
       {/*
-        速闻页顶栏只剩两段（见 docs/design-system.md「标题栏」）：
-        ① 分类轨第一行 —— 分类 tab 横滑 + 右侧「⋯」（菜单里只有「搜索」）；
-        ② 信源筛选条 —— 小字是未读数，为 0 时不渲染。
+        速闻页顶栏只剩一行（见 docs/design-system.md「标题栏」）：
+        频道轨 —— 历史 / 全部 / 收藏 / 分组 / 未分组订阅源 + 右侧「≡」（打开「我的频道」）。
+        手机端原第二行信源筛选条已并入这一行（小字是未读数，为 0 时不渲染）；
+        桌面端（lg+）没有频道轨，仍保留那一行独立信源条，见下方 hidden lg:block 分支。
         原先夹在中间的共享 TitleBar（大字标题 + 同行「N 篇」）整段删除：
         分组身份已由选中 tab 表达，再写一遍标题就是第二块画布。
-        两处例外仍是共享 TitleBar 的合法用法，不是速闻页的第二栏：
+        两处例外仍是共享 TitleBar 的合法用法，不是速闻页的第二行：
         · 桌面（lg+）分类轨交给侧栏，这一行换成标题栏的「分组名 + 篇数 + ⋯/搜索」；
         · 单源聚焦页（无分类轨）用标题栏给出返回与信源名。
       */}
       <div className="editorial-feed-header relative z-20 shrink-0">
         {categoryId && categories && categories.length > 0 && onCategoryChange ? (
           <div className="lg:hidden" data-tour="category-rail">
-            <CategoryRail
-              ref={categoryRailGestureRef}
-              categories={categories}
-              activeId={categoryId}
-              onChange={onCategoryChange}
+            <ChannelRail
+              ref={channelRailGestureRef}
+              channels={channels ?? []}
+              activeCategoryId={categoryId}
+              onCategoryChange={onCategoryChange}
+              selectedSourceId={selectedSourceId ?? null}
+              onSelectSource={onSelectSource}
+              counts={unreadCounts}
+              favoriteSourceIds={favoriteSourceIds}
+              onToggleFavoriteSource={onToggleFavoriteSource}
+              onRenameSource={onRenameSource}
+              moveTargetCategories={moveTargetCategories}
+              onMoveSourceToCategory={onMoveSourceToCategory}
+              onRemoveCategory={onRemoveCategory}
+              onRenameCategory={onRenameCategory}
+              onMoveCategory={onMoveCategory}
+              onToggleChannelHidden={onToggleChannelHidden}
+              onReorderChannel={onReorderChannel}
+              onOpenLocalSearch={onOpenLocalSearch}
               dragX={dragX}
               containerWidth={containerWidth}
               transitionMs={transitionMs}
               reduced={reduced}
-              onRemoveCategory={onRemoveCategory}
-              onRenameCategory={onRenameCategory}
-              onMoveCategory={onMoveCategory}
-              onOpenLocalSearch={onOpenLocalSearch}
             />
           </div>
         ) : null}
@@ -1156,8 +1194,12 @@ export const FeedScreen = memo(function FeedScreen({
           />
         )}
 
+        {/*
+          桌面（lg+）保留独立信源筛选条：手机端这一行已并入频道轨的第一行，
+          桌面用侧栏分组、没有频道轨，因此信源筛选仍需要自己的入口。
+        */}
         {availableSources && availableSources.length > 0 && onSelectSource && (
-          <div className="mt-1 lg:mt-1.5">
+          <div className="mt-1 hidden lg:block lg:mt-1.5">
             <SourceFilterChips
               sources={availableSources}
               selectedSourceId={selectedSourceId ?? null}

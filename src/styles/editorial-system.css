@@ -48,53 +48,70 @@ html .editorial-feed-header {
   border-bottom: 1px solid var(--rule) !important;
 }
 
-/* 分类轨一行的留白都在轨上，不在 .editorial-feed-header 上：
+/* 频道轨一行的留白都在轨上，不在 .editorial-feed-header 上：
    · 垂直 4+4：单源聚焦页（header 里只有标题栏）才能保持精确的 57px；
-   · 右侧内缩与 .page-x / .titlebar-row 完全同档，右侧「⋯」因此与标题栏的
+   · 右侧内缩与 .page-x / .titlebar-row 完全同档，右侧「≡」因此与标题栏的
      「⋯」落在同一条右基线（按钮 44×44 + 自身 -8px 外边距，见 .titlebar-more-trigger）；
    · 左侧内缩由滚动区自己的 .page-x 给（mask 渐隐要落在标签之外）。 */
-html .editorial-category-rail {
+html .editorial-channel-rail {
   padding-block: 4px;
   padding-inline-end: var(--gr-3);
 }
 
 @media (min-width: 640px) {
-  html .editorial-category-rail { padding-inline-end: var(--gr-4); }
+  html .editorial-channel-rail { padding-inline-end: var(--gr-4); }
 }
 
 @media (min-width: 768px) {
-  html .editorial-category-rail { padding-inline-end: var(--gr-4); }
+  html .editorial-channel-rail { padding-inline-end: var(--gr-4); }
 }
 
 @media (min-width: 1024px) {
-  html .editorial-category-rail { padding-inline-end: var(--gr-5); }
+  html .editorial-channel-rail { padding-inline-end: var(--gr-5); }
 }
 
 @media (min-width: 1280px) {
-  html .editorial-category-rail { padding-inline-end: var(--gr-5); }
+  html .editorial-channel-rail { padding-inline-end: var(--gr-5); }
 }
 
-/* 分类文字字号只来自共享档位（CategoryRail 的 text-title = 22px），
+/* 频道文字字号只来自共享档位（ChannelRail 的 text-title = 22px），
    与设置页、阅读页的 .titlebar-title 同一档；这里不再写私有 font-size，
    行高与 .titlebar-title 取同一个 1.3，避免两套标题各写一套行高。 */
-html .editorial-category-rail [role='tab'] > span:first-child {
+html .editorial-channel-rail [role='tab'] > span:first-child {
   line-height: 1.3;
 }
 
-html .editorial-category-rail [role='tab'][aria-selected='true'] > span:first-child {
+html .editorial-channel-rail [role='tab'][aria-selected='true'] > span:first-child {
   font-weight: 650;
 }
 
+/* 分组段与订阅源段之间的细分隔线：只做视觉分段，不参与滚动宽度计算之外的事。 */
+html .editorial-channel-divider {
+  flex: none;
+  align-self: center;
+  width: 1px;
+  height: 16px;
+  margin-inline: var(--gr-1);
+  background: var(--rule-strong);
+}
+
+/* 桌面（lg+）保留独立的信源筛选条：手机端这一行已并入频道轨，桌面用侧栏分组，
+   这里继续用原来的芯片几何（28px 最小高度、12px 字与紧字距）。 */
 html .editorial-source-filters > .horizontal-scroll-rail {
   padding-top: 6px;
   padding-bottom: 7px;
 }
 
-/* 芯片字号：`text-meta` 已经是 12px，这条 12.0px 只是把同一档再写一遍，
-   所以去掉 !important，保留几何（28px 最小高度）与字距。 */
 html .editorial-source-filters button {
   min-height: 28px;
   letter-spacing: 0.01em;
+}
+
+/* 过滤控件的默认态退后，只突出当前选中的信源。 */
+html[data-theme='light'] .editorial-source-filters button[aria-pressed='false'] {
+  background: transparent !important;
+  border-color: var(--ui-rule) !important;
+  color: var(--tone-paper-muted) !important;
 }
 
 /* 未读数槽位：`text-label` 就是 10.5px，与共享令牌同值，故不再写私有字号。 */
@@ -340,13 +357,6 @@ html .editorial-article-cover {
   .editorial-reader-heading {
     padding-top: 22px !important;
   }
-}
-
-/* 过滤控件的默认态退后，只突出当前选中的信源。 */
-html[data-theme='light'] .editorial-source-filters button[aria-pressed='false'] {
-  background: transparent !important;
-  border-color: var(--ui-rule) !important;
-  color: var(--tone-paper-muted) !important;
 }
 
 /* 备用卡片布局：同一主题下保持正文信息的可读层级和纸面边界。 */

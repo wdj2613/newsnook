@@ -87,6 +87,16 @@ export interface Preferences {
   categoryNames: Record<CategoryId, CategoryNameOverride>
   /** 当前场景预设收藏的信源；由动态「收藏」分类统一展示 */
   favoriteSourceIds: string[]
+  /**
+   * 首页频道轨上「未归入任何分组」的订阅源顺序；缺省按注册顺序。
+   * 归入分组的源由分组代表，不单独出现在轨道上，因此也不进这张表。
+   */
+  railSourceOrder: string[]
+  /**
+   * 首页频道轨上被隐藏的未分组订阅源；只影响轨道显示与单源入口，
+   * 不改订阅归属、不影响「全部」聚合与抓取。
+   */
+  railHiddenSourceIds: string[]
   /** 用户自建的自定义分类列表 */
   customCategories?: NewsCategory[]
   /** 用户自建或导入的自定义订阅源 */
@@ -137,6 +147,8 @@ export const DEFAULT_PREFERENCES: Preferences = {
   categorySources: { ...DEFAULT_PRESET_CATEGORY_SOURCES },
   categoryNames: {},
   favoriteSourceIds: [],
+  railSourceOrder: [],
+  railHiddenSourceIds: [],
   customCategories: [],
   customSources: [],
   typography: DEFAULT_TYPOGRAPHY,

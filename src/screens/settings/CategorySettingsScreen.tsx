@@ -5,6 +5,7 @@ import { SettingsButton } from '../../components/SettingsButton'
 import { SettingsHint, SettingsShell } from '../../components/SettingsShell'
 import { ToggleSwitch } from '../../components/ToggleSwitch'
 import { useReducedMotion } from '../../hooks/useReducedMotion'
+import { captureItemRects, reorderIds } from '../../lib/gridReorder'
 import { revealItems } from '../../lib/motion'
 import type { CategoryId, NewsCategory } from '../../sources/categories'
 import {
@@ -59,23 +60,11 @@ const REORDER_MS = 190
 const REORDER_EASING = 'cubic-bezier(0.2, 0.8, 0.2, 1)'
 
 function captureCardRects(root: HTMLElement | null): Map<CategoryId, DOMRect> {
-  const rects = new Map<CategoryId, DOMRect>()
-  root?.querySelectorAll<HTMLElement>('[data-category-id]').forEach((card) => {
-    const id = card.dataset.categoryId as CategoryId | undefined
-    if (id) rects.set(id, card.getBoundingClientRect())
-  })
-  return rects
-}
-
-function reorderLocal(order: CategoryId[], fromId: CategoryId, toId: CategoryId): CategoryId[] {
-  if (fromId === toId) return order
-  const from = order.indexOf(fromId)
-  const to = order.indexOf(toId)
-  if (from < 0 || to < 0) return order
-  const next = [...order]
-  next.splice(from, 1)
-  next.splice(to, 0, fromId)
-  return next
+  return captureItemRects<CategoryId>(
+    root,
+    '[data-category-id]',
+    (element) => element.dataset.categoryId as CategoryId | undefined,
+  )
 }
 
 export function CategorySettingsScreen({
@@ -337,7 +326,7 @@ export function CategorySettingsScreen({
 
       if (targetId && targetId !== drag.id) {
         setOverId(targetId)
-        const nextOrder = reorderLocal(drag.order, drag.id, targetId)
+        const nextOrder = reorderIds(drag.order, drag.id, targetId)
         if (nextOrder.join('|') !== drag.order.join('|')) {
           pendingLayoutRects.current = captureCardRects(gridRef.current)
           drag.order = nextOrder
