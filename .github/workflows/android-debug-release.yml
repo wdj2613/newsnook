@@ -193,7 +193,9 @@ jobs:
           fi
           AAPT2="${ANDROID_HOME}/build-tools/36.0.0/aapt2"
           BADGING="$("$AAPT2" dump badging "$APK" | head -n 1)"
-          PACKAGE_NAME="$(printf '%s\n' "$BADGING" | sed -n "s/.*name='\\([^']*\\)'.*/\\1/p" | head -n 1)"
+          # 锚定行首的 package:，不能用贪婪的 .*name='——badging 首行后面还跟着
+          # compileSdkVersionCodename='16'，贪婪匹配会把包名读成 "16"。
+          PACKAGE_NAME="$(printf '%s\n' "$BADGING" | sed -n "s/^package: name='\\([^']*\\)'.*/\\1/p" | head -n 1)"
           APK_VERSION_NAME="$(printf '%s\n' "$BADGING" | sed -n "s/.*versionName='\\([^']*\\)'.*/\\1/p")"
           APK_VERSION_CODE="$(printf '%s\n' "$BADGING" | sed -n "s/.*versionCode='\\([^']*\\)'.*/\\1/p")"
           if [ "$PACKAGE_NAME" != "com.yousuo.newsnook" ]; then
