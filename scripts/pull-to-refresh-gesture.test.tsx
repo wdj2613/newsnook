@@ -26,10 +26,17 @@ const host = document.createElement('div')
 document.body.append(host)
 const root = createRoot(host)
 let refreshes = 0
+/** 每个用例可替换的刷新实现与看守时长（默认一秒内必落定）。 */
+let refreshImpl: () => Promise<void> | void = () => { refreshes++ }
+let fixtureReduced = true
+let fixtureWatchdogMs = 20
 function Fixture() {
   const surfaceRef = useRef<HTMLDivElement>(null)
   const { containerRef, indicatorRef, phase } = usePullToRefresh({
-    onRefresh: () => { refreshes++ }, surfaceRef, reduced: true,
+    onRefresh: () => refreshImpl(),
+    surfaceRef,
+    reduced: fixtureReduced,
+    watchdogMs: fixtureWatchdogMs,
   })
   return <div data-ancestor><div ref={indicatorRef} data-phase={phase} />
     <div ref={containerRef} data-scroller><div ref={surfaceRef} data-content><div data-nested>News</div></div></div>
@@ -50,6 +57,9 @@ async function touch(type: string, y = 0, cancelable = true, target = nested, x 
 async function mount() {
   await act(async () => { root.render(null) })
   refreshes = 0
+  refreshImpl = () => { refreshes++ }
+  fixtureReduced = true
+  fixtureWatchdogMs = 20
   await act(async () => { root.render(<Fixture />) })
   scroller = host.querySelector('[data-scroller]') as HTMLElement
   nested = host.querySelector('[data-nested]') as HTMLElement
@@ -180,6 +190,88 @@ await check('horizontal movement cancels refresh ownership', async () => {
   await touch('touchmove', 200)
   await touch('touchend')
   assert.equal(refreshes, 0)
+})
+const setVisibility = async (state: 'visible' | 'hidden') => {
+  Object.defineProperty(document, 'visibilityState', { value: state, configurable: true })
+  await act(async () => { document.dispatchEvent(new window.Event('visibilitychange')) })
+}
+await check('the blocking listener re-arms after scrolling back to the top', async () => {
+  scroller.scrollTop = 400
+  await act(async () => { scroller.dispatchEvent(new window.Event('scroll')) })
+  assert.equal(await touch('touchmove', 200), false, 'a scrolled list keeps native scrolling')
+  scroller.scrollTop = 0
+  await act(async () => { scroller.dispatchEvent(new window.Event('scroll')) })
+  await touch('touchstart')
+  assert.equal(await touch('touchmove', 200), true, 'back at the top the pull owns the gesture again')
+  flushFrames()
+  await touch('touchend')
+  assert.equal(refreshes, 1)
+})
+await check('backgrounding a pull clears the residual transform that would strand the scroll layer', async () => {
+  fixtureReduced = false
+  await act(async () => { root.render(null) })
+  await act(async () => { root.render(<Fixture />) })
+  scroller = host.querySelector('[data-scroller]') as HTMLElement
+  nested = host.querySelector('[data-nested]') as HTMLElement
+  ancestor = host.querySelector('[data-ancestor]') as HTMLElement
+  for (const node of [nested, scroller, ancestor, document.body, document.documentElement]) node.scrollTop = 0
+  Object.defineProperty(scroller, 'clientTop', { value: 0 })
+
+  await touch('touchstart')
+  await touch('touchmove', 200)
+  flushFrames()
+  assert.ok(content().style.transform, 'the pull translates the content layer')
+  await setVisibility('hidden')
+  assert.ok(!content().style.transform, 'backgrounding must not leave a translated scroll layer behind')
+  assert.ok(!content().style.willChange)
+  assert.equal(phase(), 'idle')
+  await setVisibility('visible')
+  assert.equal(phase(), 'idle')
+  await touch('touchend')
+  assert.equal(refreshes, 0, 'an interrupted pull must not fire a refresh')
+  // 事后仍可正常下拉：残留位移会把 startDistance 抬高，导致每次都从半途开始。
+  await touch('touchstart')
+  assert.equal(await touch('touchmove', 200), true)
+  flushFrames()
+  await touch('touchend')
+  assert.equal(refreshes, 1)
+})
+await check('a refresh that never settles cannot lock the gesture in refreshing', async () => {
+  let calls = 0
+  refreshImpl = () => { calls++; return new Promise<void>(() => { /* 永不落定 */ }) }
+  await touch('touchstart')
+  await touch('touchmove', 200)
+  flushFrames()
+  await touch('touchend')
+  assert.equal(phase(), 'refreshing')
+  await act(async () => { await new Promise((resolve) => setTimeout(resolve, 60)) })
+  assert.equal(phase(), 'idle', 'the watchdog must release the gesture')
+  // 看守复位后必须能再次下拉。
+  refreshImpl = () => { calls++ }
+  await touch('touchstart')
+  await touch('touchmove', 200)
+  flushFrames()
+  await touch('touchend')
+  assert.equal(calls, 2)
+  assert.equal(phase(), 'idle')
+})
+await check('a second pull during an in-flight refresh does not start another round', async () => {
+  let calls = 0
+  let release: () => void = () => {}
+  refreshImpl = () => { calls++; return new Promise<void>((resolve) => { release = resolve }) }
+  await touch('touchstart')
+  await touch('touchmove', 200)
+  flushFrames()
+  await touch('touchend')
+  assert.equal(phase(), 'refreshing')
+  await touch('touchstart')
+  await touch('touchmove', 220)
+  await touch('touchend')
+  assert.equal(calls, 1, 'the in-flight round must be reused, not restarted')
+  assert.equal(phase(), 'refreshing')
+  await act(async () => { release(); await Promise.resolve(); await Promise.resolve() })
+  assert.equal(phase(), 'idle')
+  assert.ok(!content().style.transform)
 })
 const stripHeight = (indicator = host.querySelector<HTMLElement>('[data-phase]')) => {
   const raw = indicator?.style.getPropertyValue('--pull-height') ?? ''

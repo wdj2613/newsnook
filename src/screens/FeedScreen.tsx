@@ -38,6 +38,12 @@ import { findSource, type NewsSource } from '../sources/registry'
 
 const EMPTY_ARTICLE_IDS: ReadonlySet<string> = new Set()
 
+/**
+ * 归档测量的视口下界余量：折叠线以下的条目对「滑出上方」判定无用，
+ * 留这一段只是为了让锚点行与整行成组的分组边界不被截断。
+ */
+const ARCHIVE_MEASURE_MARGIN_PX = 480
+
 interface Props {
   /** 页面标题；主速闻流传品牌名用于 `isBrandedHome` 判定，大字标题改用当前分组名。 */
   title: string
@@ -490,6 +496,7 @@ export const FeedScreen = memo(function FeedScreen({
   useEffect(
     () => () => {
       if (archiveTimerRef.current) window.clearInterval(archiveTimerRef.current)
+      if (scanFrameRef.current) window.cancelAnimationFrame(scanFrameRef.current)
     },
     [],
   )
@@ -520,6 +527,9 @@ export const FeedScreen = memo(function FeedScreen({
    */
   const archiveOutSinceRef = useRef(new Map<string, number>())
   const archiveTimerRef = useRef(0)
+  /** scroll 触发的归档测量合并到每帧一次 */
+  const scanFrameRef = useRef(0)
+  const scanTargetRef = useRef<HTMLDivElement | null>(null)
   /** 移除后要保住的锚点：让用户正在看的那一条停在原来的屏幕位置 */
   const ignoreAnchorRef = useRef<{ id: string; screenY: number } | null>(null)
 
@@ -528,10 +538,18 @@ export const FeedScreen = memo(function FeedScreen({
     const domRows = scroller.querySelectorAll<HTMLElement>('[data-article-id]')
     const positions = new Map<string, { top: number; bottom: number }>()
     const containerTop = scroller.getBoundingClientRect().top
+    // 归档只关心「已经在视口上方」的行；视口下方的行量了也用不上。
+    // 往下多留一段余量保证锚点行与整行成组判定不丢，再往下就整批跳过，
+    // 避免每次滚动都为一个长列表做几十次强制布局读取。
+    const foldTop = containerTop + scroller.clientHeight + ARCHIVE_MEASURE_MARGIN_PX
+    let belowFold = 0
     for (const row of domRows) {
       const id = row.dataset.articleId
       if (!id) continue
+      // 视口下方连着的行都量不到也用不上：整批停手，别为一个长列表逐行强制布局。
+      if (belowFold >= 2) break
       const rect = row.getBoundingClientRect()
+      if (rect.top > foldTop) belowFold += 1
       positions.set(id, { top: rect.top - containerTop, bottom: rect.bottom - containerTop })
     }
     const measured: ArchiveMeasurement[] = rest.map((item) => {
@@ -584,6 +602,9 @@ export const FeedScreen = memo(function FeedScreen({
   /** 滚动时只更新计时，不立刻提交；离开屏幕满 1 秒后才归档。 */
   const scheduleIgnoreScan = useCallback((scroller: HTMLElement | null) => {
     if (!scroller || !onIgnoreArticles || ignoreDisabled) return
+    // 在顶部时不可能有「已滑出屏幕上方的条目」：省掉一次同步布局读取。
+    // 这条分支在回弹、下拉刷新与每次回到列表头部时都会命中。
+    if (scroller.scrollTop <= 0) return
     const measurements = measureList(scroller)
     if (!measurements.length) return
     archiveOutSinceRef.current = updateOutSince(
@@ -634,7 +655,16 @@ export const FeedScreen = memo(function FeedScreen({
     const top = target.scrollTop
     scrollTopRef.current = top
     if (categoryId) scrollByCategory.current[categoryId] = top
-    scheduleIgnoreScan(target)
+    // 归档测量要读几何，会把脏样式同步刷一遍。scroll 事件可能高于屏幕刷新率，
+    // 每帧最多测一次，避免和用户滑动抢主线程时间片。
+    scanTargetRef.current = target
+    if (scanFrameRef.current) return
+    scanFrameRef.current = window.requestAnimationFrame(() => {
+      scanFrameRef.current = 0
+      const el = scanTargetRef.current
+      scanTargetRef.current = null
+      scheduleIgnoreScan(el)
+    })
   }
 
   /**

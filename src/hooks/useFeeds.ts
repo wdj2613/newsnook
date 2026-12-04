@@ -354,6 +354,8 @@ export function useFeeds(
   const loadMoreControllerRef = useRef<AbortController | null>(null)
   const loadMoreInFlightRef = useRef(false)
   const refreshInFlightRef = useRef(false)
+  /** 当前在飞的那一轮刷新；重复下拉时交回同一个 Promise。 */
+  const refreshTaskRef = useRef<Promise<void> | null>(null)
   const refreshContextRef = useRef(refreshContextKey)
 
   const cancelActiveRefresh = useCallback(() => {
@@ -361,6 +363,9 @@ export function useFeeds(
     refreshControllerRef.current = null
     controller?.abort()
     refreshInFlightRef.current = false
+    // 旧轮次已被中止，别再让它的 Promise 挡住下一次下拉；它自己收尾时会因为
+    // refreshControllerRef 已换人而跳过所有状态写入。
+    refreshTaskRef.current = null
     setRefreshing(false)
     setRefreshProgress(null)
     setStatuses((prev) => {
@@ -563,12 +568,8 @@ export function useFeeds(
     stopLoadMore()
   }, [automaticFetchKey, cancelActiveRefresh, stopLoadMore])
 
-  /** Pull-to-refresh updates the head and preserves previously loaded history. */
-  const refresh = useCallback(async (sourceIds?: string[]) => {
-    if (refreshInFlightRef.current) return
-    const scope = sourceIds?.length ? sourceIds : enabledIdsRef.current
-    const ids = [...new Set(scope)].filter((id) => Boolean(getSource(id)))
-    if (!ids.length) return
+  /** 一轮刷新：取数、落库、收尾。由 {@link refresh} 串行化调用，自身不判在飞。 */
+  const runRefreshCycle = useCallback(async (ids: string[]) => {
     refreshInFlightRef.current = true
     stopLoadMore()
     prefetchControllerRef.current?.abort()
@@ -675,6 +676,27 @@ export function useFeeds(
       if (anySucceeded) onCacheChange?.()
     }
   }, [applyHeadPage, getSource, onCacheChange, stopLoadMore])
+
+  /**
+   * Pull-to-refresh updates the head and preserves previously loaded history.
+   *
+   * 已有一轮在飞时**返回那一轮的 Promise**，而不是立刻返回 undefined：
+   * 立即返回会让下拉提示条当场收拢，看起来像「下拉了但没反应」。
+   * 交回同一个 Promise 后，指示条会停到本轮真正结束。
+   */
+  const refresh = useCallback((sourceIds?: string[]): Promise<void> => {
+    const inFlight = refreshTaskRef.current
+    if (inFlight) return inFlight
+    const scope = sourceIds?.length ? sourceIds : enabledIdsRef.current
+    const ids = [...new Set(scope)].filter((id) => Boolean(getSource(id)))
+    if (!ids.length) return Promise.resolve()
+    const task = runRefreshCycle(ids).finally(() => {
+      // 只清自己这一轮：abort 后新一轮可能已经接管。
+      if (refreshTaskRef.current === task) refreshTaskRef.current = null
+    })
+    refreshTaskRef.current = task
+    return task
+  }, [getSource, runRefreshCycle])
 
   /** Quietly initialize sources that have no list cache yet. */
   const prefetchMissing = useCallback(
