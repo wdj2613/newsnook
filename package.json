@@ -37,7 +37,7 @@
     "test:category-source-usage": "npx tsx scripts/category-source-usage.test.ts",
     "test:custom-sources": "npx tsx scripts/custom-sources-opml.test.ts && npx tsx scripts/custom-sources-rsshub-ui.test.tsx",
     "test:subscription-management": "npx tsx scripts/subscription-category-management.test.ts && npx tsx scripts/subscription-management-ui.test.tsx && npx tsx scripts/feed-channel-source-menu.test.tsx && npx tsx scripts/source-filter-chips-management.test.tsx",
-    "test:feed-channels": "npx tsx scripts/rail-channel-prefs.test.ts && npx tsx scripts/feed-channel-rail.test.tsx && npx tsx scripts/feed-channel-source-menu.test.tsx",
+    "test:feed-channels": "npx tsx scripts/rail-channel-prefs.test.ts && npx tsx scripts/feed-channel-rail.test.tsx && npx tsx scripts/feed-channel-swipe.test.tsx && npx tsx scripts/feed-channel-source-menu.test.tsx",
     "test:feed-discovery": "npx tsx scripts/feed-discovery.test.ts && npx tsx scripts/feed-discovery-runtime.test.ts && npx tsx scripts/feed-discovery-online.test.ts && npx tsx scripts/content-link-discovery.test.ts && npx tsx scripts/rsshub.test.ts && npx tsx scripts/rsshub-auto-probe.test.ts",
     "test:rsshub": "npx tsx scripts/rsshub.test.ts && npx tsx scripts/rsshub-auto-probe.test.ts",
     "test:framework-detect": "npx tsx scripts/framework-detect.test.ts",

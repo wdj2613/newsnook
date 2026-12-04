@@ -13,7 +13,7 @@ import {
   setRailSourceOrder,
   toggleRailSourceVisible,
 } from '../src/sources/preferences'
-import { feedChannels } from '../src/sources/feedChannels'
+import { channelViewState, feedChannels } from '../src/sources/feedChannels'
 import { pickPreferenceKeys } from '../src/features/webdav/scopes'
 import type { NewsSource } from '../src/sources/registry'
 
@@ -140,4 +140,21 @@ assert.ok('railSourceOrder' in subscriptionPart, '轨道顺序必须随订阅分
 assert.ok('railHiddenSourceIds' in subscriptionPart, '轨道隐藏必须随订阅分区同步')
 assert.ok(!('railSourceOrder' in settingsPart), '轨道顺序不得混进设置分区')
 
-console.log('rail channel prefs: ungrouped sources, order/hidden toggles and sync scope OK')
+// 6. 频道视图作用域：分组 = 该分组；订阅源 = 全局单源视图（作用域落在「全部」）
+assert.deepEqual(
+  channelViewState({ kind: 'category', id: 'c-tech' }),
+  { categoryId: 'c-tech', sourceId: null },
+  '分组频道必须切到该分组并清掉单源筛选',
+)
+assert.deepEqual(
+  channelViewState({ kind: 'source', id: 's-1' }),
+  { categoryId: 'mix', sourceId: 's-1' },
+  '订阅源频道必须落到「全部 + 该源」，保证从任何分组滑过来都有内容',
+)
+assert.deepEqual(
+  channelViewState({ kind: 'category', id: 'ignored' }),
+  { categoryId: 'ignored', sourceId: null },
+  '历史频道同样是纯分组视图',
+)
+
+console.log('rail channel prefs: ungrouped sources, order/hidden toggles, view scope and sync scope OK')

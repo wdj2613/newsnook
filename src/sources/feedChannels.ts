@@ -14,6 +14,7 @@ import {
   IGNORED_CATEGORY,
   IGNORED_CATEGORY_ID,
   FAVORITES_CATEGORY_ID,
+  type CategoryId,
 } from './categories'
 import {
   FOLLOWS_ENABLED_SOURCES,
@@ -101,4 +102,26 @@ export function feedChannels(prefs: Preferences): FeedChannel[] {
   })
 
   return channels
+}
+
+export interface ChannelViewState {
+  categoryId: CategoryId
+  sourceId: string | null
+}
+
+/**
+ * 频道的视图作用域（点击与横滑共用同一套口径）：
+ *
+ * - 分组频道 = 该分组的全部条目；
+ * - 订阅源频道 = 全局单源视图，作用域落在「全部」上。
+ *   轨道上的源都是**未分组源**，不属于任何分组；若沿用「当前分组 + 该源」的旧口径，
+ *   从分组滑到源会落在空列表上（源不在该分组里，现有守卫还会把筛选直接清掉）。
+ *   落到「全部」之上才能保证「滑到哪都有内容」。
+ */
+export function channelViewState(
+  channel: Pick<FeedChannel, 'kind' | 'id'>,
+): ChannelViewState {
+  return channel.kind === 'source'
+    ? { categoryId: FOLLOWS_ENABLED_SOURCES, sourceId: channel.id }
+    : { categoryId: channel.id, sourceId: null }
 }

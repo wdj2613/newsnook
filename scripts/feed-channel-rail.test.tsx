@@ -85,9 +85,11 @@ function Harness() {
         setCategoryId(id)
         setSourceId(null)
       }}
-      onSelectSource={(id) => {
-        selectedSources.push(id)
-        setSourceId(id)
+      onSelectChannel={(channel) => {
+        // 频道的全局单源视图：作用域落到「全部」+ 该源（与 App 的 handleSelectChannel 同口径）
+        selectedSources.push(channel.id)
+        setCategoryId('mix')
+        setSourceId(channel.id)
       }}
       counts={{ bySource: { 's-1': 3, 's-2': 0 }, total: 3 }}
       onToggleChannelHidden={(channel: FeedChannel) => hiddenToggles.push(channel.id)}
@@ -114,12 +116,18 @@ try {
   assert.match(tabLabels[4], /订阅源一\s*3/, '订阅源频道必须带自己的未读数')
   assert.equal(tabLabels[3], '分组乙', '分组不渲染未读小字')
 
-  // 2. 点订阅源：只看该源；再点一次取消，回到分组全部
+  // 2. 点订阅源：只看该源（全局单源视图）；再点一次取消，回到「全部」
   const sourceTab = byText('[role="tab"]', '订阅源一')!
   await click(sourceTab)
+  assert.deepEqual(selectedSources, ['s-1'], '点订阅源必须进入单源视图')
+  assert.equal(
+    document.querySelector('[role="tab"][aria-selected="true"]')?.textContent?.trim(),
+    '订阅源一3',
+    '选中订阅源后指示器落在源上',
+  )
   await click(byText('[role="tab"]', '订阅源一')!)
-  assert.deepEqual(selectedSources, ['s-1', null], '点订阅源看单源，再点一次取消筛选')
-  assert.deepEqual(selectedCategories, [], '点订阅源不得切换分组')
+  assert.deepEqual(selectedCategories, ['mix'], '再点一次取消：回到「全部」')
+  assert.deepEqual(selectedSources, ['s-1'], '取消不重新选择源')
   assert.equal(
     document.querySelector('[role="tab"][aria-selected="true"]')?.textContent?.trim(),
     '全部3',
@@ -128,7 +136,7 @@ try {
 
   // 3. 点分组：切换分组
   await click(byText('[role="tab"]', '分组甲')!)
-  assert.deepEqual(selectedCategories, ['c-a'])
+  assert.deepEqual(selectedCategories, ['mix', 'c-a'])
 
   // 4. ≡ 打开「我的频道」面板：点频道即进入并收起
   const trigger = document.querySelector('[aria-label="我的频道"]') as HTMLElement
@@ -144,7 +152,7 @@ try {
   assert.ok(byText('span', '点击进入频道'), '浏览态提示必须是「点击进入频道」')
   assert.ok(!byText('[data-channel-key]', '订阅源二'), '浏览态不显示已隐藏频道')
   await click(byText('[data-channel-key]', '分组乙')!)
-  assert.deepEqual(selectedCategories, ['c-a', 'c-b'], '面板里点分组必须切换分组')
+  assert.deepEqual(selectedCategories, ['mix', 'c-a', 'c-b'], '面板里点分组必须切换分组')
   assert.ok(!byText('h2', '我的频道'), '进入频道后面板必须收起')
 
   // 5. 编辑态：可隐藏 / 可恢复，固定频道只读

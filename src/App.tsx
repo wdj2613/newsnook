@@ -87,6 +87,7 @@ import {
 } from './sources/categories'
 import { applySnapshotToPrefs } from './sources/presets'
 import {
+  channelViewState,
   feedChannels,
   type FeedChannel,
   type FeedChannelKind,
@@ -956,6 +957,27 @@ export default function App() {
     setCategoryId(newId)
     setCategoryFilterSourceId(null)
   }, [])
+
+  /**
+   * 频道轨的统一入口（点击与横滑共用）：分组 = 该分组全部；订阅源 = 全局单源视图。
+   * 一次性批处理设置分组与筛选，不留「先清筛选再设回」的中间态。
+   */
+  const handleSelectChannel = useCallback((channel: FeedChannel) => {
+    const view = channelViewState(channel)
+    setCategoryId(view.categoryId)
+    setCategoryFilterSourceId(view.sourceId)
+  }, [])
+
+  /** 邻页预览：分组走分类取数，订阅源取该源未归档的条目（与正式列表同一套过滤）。 */
+  const articlesForChannel = useCallback(
+    (channel: FeedChannel) =>
+      channel.kind === 'source'
+        ? availableArticles.filter(
+            (item) => item.sourceId === channel.id && !historyIds.has(item.id),
+          )
+        : articlesForCategory(channel.id),
+    [articlesForCategory, availableArticles, historyIds],
+  )
 
   /** 「我的频道」面板：隐藏 / 恢复一个频道。分组走既有显隐，未分组源只动轨道显示。 */
   const handleToggleChannelHidden = useCallback(
@@ -1899,6 +1921,7 @@ export default function App() {
         onToggleChannelHidden={handleToggleChannelHidden}
         onReorderChannel={handleReorderChannel}
         selectedSourceId={categoryFilterSourceId}
+        onSelectChannel={handleSelectChannel}
         onSelectSource={setCategoryFilterSourceId}
         favoriteSourceIds={prefs.favoriteSourceIds}
         onToggleFavoriteSource={handleToggleFavoriteSource}
@@ -1917,6 +1940,7 @@ export default function App() {
         onRenameCategory={handleRenameCategory}
         onMoveCategory={handleMoveCategory}
         articlesForCategory={articlesForCategory}
+        articlesForChannel={articlesForChannel}
         translationPrefs={prefs.translation}
         customSources={prefs.customSources}
         onRefresh={runRefresh}

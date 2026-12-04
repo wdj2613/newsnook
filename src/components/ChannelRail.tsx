@@ -1,4 +1,12 @@
-import { forwardRef, useEffect, useImperativeHandle, useLayoutEffect, useRef, useState } from 'react'
+import {
+  Fragment,
+  forwardRef,
+  useEffect,
+  useImperativeHandle,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from 'react'
 import {
   ArrowLeft,
   ArrowRight,
@@ -32,7 +40,11 @@ interface Props {
   onCategoryChange: (id: CategoryId) => void
   /** 当前只看某个订阅源（null 为分组全部） */
   selectedSourceId?: string | null
-  onSelectSource?: (sourceId: string | null) => void
+  /**
+   * 频道统一入口：分组 = 该分组全部，订阅源 = 全局单源视图。
+   * 点击与横滑共用；再点一次已选中的源走 onCategoryChange（回到「全部」）。
+   */
+  onSelectChannel?: (channel: FeedChannel) => void
   /** 未读数：按信源 id 与「全部」合计；0 不渲染 */
   counts?: { bySource: Record<string, number>; total: number }
   favoriteSourceIds?: readonly string[]
@@ -75,7 +87,7 @@ export const ChannelRail = forwardRef<ChannelRailGestureHandle, Props>(function 
   activeCategoryId,
   onCategoryChange,
   selectedSourceId = null,
-  onSelectSource,
+  onSelectChannel,
   counts,
   favoriteSourceIds = [],
   onToggleFavoriteSource,
@@ -126,7 +138,8 @@ export const ChannelRail = forwardRef<ChannelRailGestureHandle, Props>(function 
   const activeKey = selectedSourceId
     ? feedChannelKey('source', selectedSourceId)
     : feedChannelKey('category', activeCategoryId)
-  const activeIndex = categoryChannels.findIndex((channel) => channel.id === activeCategoryId)
+  const activeIndex = trackChannels.findIndex((channel) => channel.key === activeKey)
+  const firstSourceIndex = trackChannels.findIndex((channel) => channel.kind === 'source')
   const actionChannel = actionMenu
     ? channels.find((channel) => channel.key === actionMenu.key)
     : undefined
@@ -252,13 +265,12 @@ export const ChannelRail = forwardRef<ChannelRailGestureHandle, Props>(function 
       const indicator = indicatorRef.current
       const scroller = scrollerRef.current
       if (!indicator || !scroller || activeIndex < 0 || viewportWidth <= 0) return
-      const activeTabKey = feedChannelKey('category', activeCategoryId)
-      const base = getTabCenter(activeTabKey)
+      const base = getTabCenter(activeKey)
       const targetIndex = offset < 0
-        ? Math.min(activeIndex + 1, categoryChannels.length - 1)
+        ? Math.min(activeIndex + 1, trackChannels.length - 1)
         : Math.max(activeIndex - 1, 0)
       const progress = Math.min(1, Math.abs(offset) / viewportWidth)
-      const target = getTabCenter(categoryChannels[targetIndex].key)
+      const target = getTabCenter(trackChannels[targetIndex].key)
       const center = base + (target - base) * progress
       const stretch = targetIndex === activeIndex ? 0 : Math.sin(progress * Math.PI) * 5
       const width = BASE_INDICATOR_WIDTH + stretch
@@ -277,12 +289,12 @@ export const ChannelRail = forwardRef<ChannelRailGestureHandle, Props>(function 
         if (el.style.transition !== tabTransition) el.style.transition = tabTransition
         el.style.opacity = String(opacity)
       }
-      const targetKey = categoryChannels[targetIndex].key
+      const targetKey = trackChannels[targetIndex].key
       const lastTargetKey = lastSwipeTargetRef.current
-      if (lastTargetKey && lastTargetKey !== targetKey && lastTargetKey !== activeTabKey) {
+      if (lastTargetKey && lastTargetKey !== targetKey && lastTargetKey !== activeKey) {
         setOpacity(lastTargetKey, 0.68)
       }
-      setOpacity(activeTabKey, 1 - 0.32 * progress)
+      setOpacity(activeKey, 1 - 0.32 * progress)
       if (targetIndex !== activeIndex) setOpacity(targetKey, 0.68 + 0.32 * progress)
       lastSwipeTargetRef.current = targetKey
 
@@ -306,7 +318,7 @@ export const ChannelRail = forwardRef<ChannelRailGestureHandle, Props>(function 
         scroller.scrollLeft = targetScroll
       }
     },
-  }), [activeCategoryId, activeIndex, categoryChannels])
+  }), [activeIndex, activeKey, trackChannels])
 
   // 算出滑动进度与指示器位置
   const width =
@@ -323,17 +335,17 @@ export const ChannelRail = forwardRef<ChannelRailGestureHandle, Props>(function 
   let targetIndex = activeIndex
   let ratio = 0 // 0..1 目标进度
 
-  // 横滑只在分组频道之间联动；选中单个订阅源时调用方会关闭横滑，此时指示器停在源上。
+  // 横滑在整串频道之间联动：上边轨道里有的（分组与订阅源）都能滑到。
   if (activeIndex >= 0 && progress !== 0) {
-    const baseCenter = getTabCenter(feedChannelKey('category', activeCategoryId))
+    const baseCenter = getTabCenter(activeKey)
     currentCenter = baseCenter
 
     if (progress > 0) {
-      // 往左滑列表 -> 看下一个分组
-      targetIndex = Math.min(activeIndex + 1, categoryChannels.length - 1)
+      // 往左滑列表 -> 看下一个频道（分组或订阅源）
+      targetIndex = Math.min(activeIndex + 1, trackChannels.length - 1)
       ratio = Math.min(1, Math.max(0, progress))
       if (targetIndex !== activeIndex) {
-        const nextCenter = getTabCenter(categoryChannels[targetIndex].key)
+        const nextCenter = getTabCenter(trackChannels[targetIndex].key)
         if (nextCenter > 0 && baseCenter > 0) {
           currentCenter = baseCenter + (nextCenter - baseCenter) * ratio
           stretch = Math.sin(ratio * Math.PI) * 5
@@ -343,11 +355,11 @@ export const ChannelRail = forwardRef<ChannelRailGestureHandle, Props>(function 
         currentCenter = baseCenter - progress * 10
       }
     } else {
-      // 往右滑列表 -> 看上一个分组
+      // 往右滑列表 -> 看上一个频道（分组或订阅源）
       targetIndex = Math.max(activeIndex - 1, 0)
       ratio = Math.min(1, Math.max(0, -progress))
       if (targetIndex !== activeIndex) {
-        const prevCenter = getTabCenter(categoryChannels[targetIndex].key)
+        const prevCenter = getTabCenter(trackChannels[targetIndex].key)
         if (prevCenter > 0 && baseCenter > 0) {
           currentCenter = baseCenter + (prevCenter - baseCenter) * ratio
           stretch = Math.sin(ratio * Math.PI) * 5
@@ -408,7 +420,12 @@ export const ChannelRail = forwardRef<ChannelRailGestureHandle, Props>(function 
 
   const selectChannel = (channel: FeedChannel) => {
     if (channel.kind === 'source') {
-      onSelectSource?.(channel.id === selectedSourceId ? null : channel.id)
+      // 再点一次已选中的源 = 取消单源视图，回到「全部」
+      if (channel.id === selectedSourceId) {
+        onCategoryChange(FOLLOWS_ENABLED_SOURCES)
+        return
+      }
+      onSelectChannel?.(channel)
       return
     }
     onCategoryChange(channel.id)
@@ -445,17 +462,16 @@ export const ChannelRail = forwardRef<ChannelRailGestureHandle, Props>(function 
           role="tablist"
           aria-label="新闻频道"
         >
-          {categoryChannels.map((channel, index) => {
-            const isActiveTab = channel.key === activeKey
-            // 计算字体的渐变权重 (0 ~ 1)
+          {trackChannels.map((channel, index) => {
+            const channelActive = channel.key === activeKey
+            // 跟手渐变权重：拖动/提交动画期间在「当前频道」与「目标频道」之间线性过渡
             let weight = 0
             if (isDragging || transitionMs > 0) {
               if (index === activeIndex) weight = 1 - ratio
               else if (index === targetIndex) weight = ratio
-            } else if (isActiveTab) {
+            } else if (channelActive) {
               weight = 1
             }
-            const opacity = 0.68 + 0.32 * weight
             const fontTransition = reduced
               ? 'none'
               : isDragging
@@ -463,102 +479,58 @@ export const ChannelRail = forwardRef<ChannelRailGestureHandle, Props>(function 
                 : transitionMs > 0
                   ? `opacity ${transitionMs}ms var(--ease-ink)`
                   : 'opacity 260ms var(--ease-ink)'
-            const canManage = !isFixedCategory(channel)
+            const canManage =
+              channel.kind === 'source' ? true : !isFixedCategory(channel)
             return (
-              <button
-                key={channel.key}
-                ref={(el) => {
-                  if (el) tabRefs.current.set(channel.key, el)
-                  else tabRefs.current.delete(channel.key)
-                }}
-                type="button"
-                role="tab"
-                aria-selected={weight >= 0.5}
-                aria-haspopup={canManage ? 'menu' : undefined}
-                aria-label={`${channel.label}${canManage ? '，长按管理' : ''}`}
-                onClick={() => {
-                  if (longPress.consumeClick(channel.key)) return
-                  selectChannel(channel)
-                }}
-                onPointerDown={canManage ? (event) => longPress.start(channel.key, event) : undefined}
-                onPointerMove={canManage ? longPress.move : undefined}
-                onPointerUp={canManage ? longPress.cancel : undefined}
-                onPointerCancel={canManage ? longPress.cancel : undefined}
-                onPointerLeave={canManage ? longPress.cancel : undefined}
-                onContextMenu={
-                  canManage
-                    ? (event) => {
-                        event.preventDefault()
-                        setActionMenu({
-                          key: channel.key,
-                          anchor: { x: event.clientX, y: event.clientY },
-                        })
-                      }
-                    : undefined
-                }
-                style={{
-                  opacity,
-                  transition: fontTransition,
-                  WebkitTouchCallout: 'none',
-                  touchAction: 'pan-x',
-                }}
-                className={TAB_CLASS}
-              >
-                {/* 字号只取共享档位 text-title（22px），与设置页、阅读页的 .titlebar-title 同一档。 */}
-                {renderLabel(channel, weight)}
-                {/* 占位间距，保持高度与垂直居中一致 */}
-                <span className="mx-auto mt-1.5 block h-px w-4 opacity-0" aria-hidden />
-              </button>
-            )
-          })}
-
-          {sourceChannels.length > 0 && (
-            <span className="editorial-channel-divider" aria-hidden />
-          )}
-
-          {sourceChannels.map((channel) => {
-            const isActiveTab = channel.key === activeKey
-            const weight = isActiveTab ? 1 : 0
-            const fontTransition = reduced ? 'none' : 'opacity 260ms var(--ease-ink)'
-            return (
-              <button
-                key={channel.key}
-                ref={(el) => {
-                  if (el) tabRefs.current.set(channel.key, el)
-                  else tabRefs.current.delete(channel.key)
-                }}
-                type="button"
-                role="tab"
-                aria-selected={isActiveTab}
-                aria-haspopup="menu"
-                aria-label={`${channel.label}，长按管理`}
-                onClick={() => {
-                  if (longPress.consumeClick(channel.key)) return
-                  selectChannel(channel)
-                }}
-                onPointerDown={(event) => longPress.start(channel.key, event)}
-                onPointerMove={longPress.move}
-                onPointerUp={longPress.cancel}
-                onPointerCancel={longPress.cancel}
-                onPointerLeave={longPress.cancel}
-                onContextMenu={(event) => {
-                  event.preventDefault()
-                  setActionMenu({
-                    key: channel.key,
-                    anchor: { x: event.clientX, y: event.clientY },
-                  })
-                }}
-                style={{
-                  opacity: 0.68 + 0.32 * weight,
-                  transition: fontTransition,
-                  WebkitTouchCallout: 'none',
-                  touchAction: 'pan-x',
-                }}
-                className={TAB_CLASS}
-              >
-                {renderLabel(channel, weight)}
-                <span className="mx-auto mt-1.5 block h-px w-4 opacity-0" aria-hidden />
-              </button>
+              <Fragment key={channel.key}>
+                {/* 分组段与订阅源段之间一条细线：两段都参与横滑，只做视觉分段 */}
+                {index === firstSourceIndex && firstSourceIndex > 0 && (
+                  <span className="editorial-channel-divider" aria-hidden />
+                )}
+                <button
+                  ref={(el) => {
+                    if (el) tabRefs.current.set(channel.key, el)
+                    else tabRefs.current.delete(channel.key)
+                  }}
+                  type="button"
+                  role="tab"
+                  aria-selected={weight >= 0.5}
+                  aria-haspopup={canManage ? 'menu' : undefined}
+                  aria-label={`${channel.label}${canManage ? '，长按管理' : ''}`}
+                  onClick={() => {
+                    if (longPress.consumeClick(channel.key)) return
+                    selectChannel(channel)
+                  }}
+                  onPointerDown={canManage ? (event) => longPress.start(channel.key, event) : undefined}
+                  onPointerMove={canManage ? longPress.move : undefined}
+                  onPointerUp={canManage ? longPress.cancel : undefined}
+                  onPointerCancel={canManage ? longPress.cancel : undefined}
+                  onPointerLeave={canManage ? longPress.cancel : undefined}
+                  onContextMenu={
+                    canManage
+                      ? (event) => {
+                          event.preventDefault()
+                          setActionMenu({
+                            key: channel.key,
+                            anchor: { x: event.clientX, y: event.clientY },
+                          })
+                        }
+                      : undefined
+                  }
+                  style={{
+                    opacity: 0.68 + 0.32 * weight,
+                    transition: fontTransition,
+                    WebkitTouchCallout: 'none',
+                    touchAction: 'pan-x',
+                  }}
+                  className={TAB_CLASS}
+                >
+                  {/* 字号只取共享档位 text-title（22px），与设置页、阅读页的 .titlebar-title 同一档。 */}
+                  {renderLabel(channel, weight)}
+                  {/* 占位间距，保持高度与垂直居中一致 */}
+                  <span className="mx-auto mt-1.5 block h-px w-4 opacity-0" aria-hidden />
+                </button>
+              </Fragment>
             )
           })}
 

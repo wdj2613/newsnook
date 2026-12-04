@@ -34,7 +34,7 @@ import { catalogProfileFor } from '../features/siteCatalog/profile'
 import { catalogSearchRequest } from '../features/siteCatalog/requests'
 import { IGNORED_CATEGORY_ID, type CategoryId, type NewsCategory } from '../sources/categories'
 import type { HomeFeedLayout } from '../sources/preferences'
-import type { FeedChannel, FeedChannelKind } from '../sources/feedChannels'
+import { feedChannelKey, type FeedChannel, type FeedChannelKind } from '../sources/feedChannels'
 import { findSource, type NewsSource } from '../sources/registry'
 
 const EMPTY_ARTICLE_IDS: ReadonlySet<string> = new Set()
@@ -72,6 +72,11 @@ interface Props {
   channels?: FeedChannel[]
   onToggleChannelHidden?: (channel: FeedChannel) => void
   onReorderChannel?: (kind: FeedChannelKind, fromId: string, toId: string) => void
+  /**
+   * 频道轨的统一入口（点击与横滑共用）：分组 = 该分组全部，订阅源 = 全局单源视图。
+   * 与桌面信源条的 onSelectSource（只看当前分组内的某个源）不是同一件事。
+   */
+  onSelectChannel?: (channel: FeedChannel) => void
   /** 桌面（lg+）独立信源筛选条用的信源列表；手机端不再渲染这一行 */
   availableSources?: NewsSource[]
   /** 桌面信源条「从当前分类移出」 */
@@ -100,6 +105,8 @@ interface Props {
   onMoveCategory?: (categoryId: CategoryId, direction: -1 | 1) => void
   /** 预览邻页用：按分类取已缓存的文章，横滑时并排露出 */
   articlesForCategory?: (id: CategoryId) => Article[]
+  /** 预览邻页用：按频道取已缓存的文章（分组走分类，订阅源取该源未归档条目） */
+  articlesForChannel?: (channel: FeedChannel) => Article[]
   translationPrefs?: TranslationPrefs
   /** 自定义源，用于刷新进度显示名称 */
   customSources?: NewsSource[]
@@ -115,13 +122,14 @@ interface Props {
 }
 
 /**
- * 邻页预览：排版与正式列表对齐，并恢复该分类上次滚动位置，避免滑入时先顶后跳。
+ * 邻页预览：排版与正式列表对齐，并恢复该频道上次滚动位置，避免滑入时先顶后跳。
+ * 频道既可能是分组，也可能是订阅源（邻页由调用方按频道取数）。
  *
  * 日期标题必须与正式列表同款类名与同款分桶：预览层只带 `font-mono text-meta`
  * 而正页的 `editorial-feed-day` 会被编辑式排版放大到 18px，横向滑入时就会出现
  * 「今天 / 昨天」由小突然变大的跳变。
  */
-const CategoryPeek = memo(function CategoryPeek({
+const ChannelPeek = memo(function ChannelPeek({
   articles,
   readIds,
   laterIds,
@@ -245,6 +253,7 @@ export const FeedScreen = memo(function FeedScreen({
   channels,
   onToggleChannelHidden,
   onReorderChannel,
+  onSelectChannel,
   availableSources,
   onRemoveSource,
   moveTargetCategories,
@@ -261,6 +270,7 @@ export const FeedScreen = memo(function FeedScreen({
   onRenameCategory,
   onMoveCategory,
   articlesForCategory,
+  articlesForChannel,
   translationPrefs,
   customSources,
   onRefresh,
@@ -281,9 +291,9 @@ export const FeedScreen = memo(function FeedScreen({
   const followSwipe = useCallback((offset: number, width: number, animationMs: number) => {
     channelRailGestureRef.current?.followSwipe(offset, width, animationMs)
   }, [])
-  /** 各分类独立记住滚动位置，避免共用滚动容器时互相串位 */
-  const scrollByCategory = useRef<Partial<Record<CategoryId, number>>>({})
-  const activeCategoryRef = useRef(categoryId)
+  /** 每个频道独立记住滚动位置，避免共用滚动容器时互相串位（订阅源也有自己的位置） */
+  const scrollByChannel = useRef<Record<string, number>>({})
+  const activeChannelRef = useRef('')
   const scrollTopRef = useRef(0)
   const onLoadMoreRef = useRef(onLoadMore)
   onLoadMoreRef.current = onLoadMore
@@ -377,56 +387,75 @@ export const FeedScreen = memo(function FeedScreen({
   }, [pullRefreshSeq, triggerPullRefresh, refreshing])
 
   /**
-   * 横滑只在分组之间切换，顺序必须与频道轨**完全一致**（历史 → 全部 → 收藏 → 各分组），
-   * 否则指示器会滑向另一个 tab、邻页预览也会错位。频道轨因此是唯一顺序来源；
-   * 没拿到频道表时（理论上只有测试路径）退回分类注册顺序。
+   * 横滑沿轨道**整串频道**逐个切换（历史 → 全部 → 收藏 → 各分组 → 各订阅源），
+   * 顺序必须与频道轨完全一致，否则指示器会滑向另一个 tab、邻页预览也会错位。
+   * 频道轨因此是唯一顺序来源；没拿到频道表时（理论上只有测试路径）退回分类顺序。
    */
-  const swipeCategories = useMemo(
+  const swipeChannels = useMemo<FeedChannel[]>(
     () =>
       channels?.length
-        ? channels
-            .filter((channel) => channel.kind === 'category' && !channel.hidden)
-            .map((channel) => ({ id: channel.id }))
-        : (categories ?? []).map((category) => ({ id: category.id })),
+        ? channels.filter((channel) => !channel.hidden)
+        : (categories ?? []).map((category) => ({
+            key: feedChannelKey('category', category.id),
+            kind: 'category' as const,
+            id: category.id,
+            label: category.label,
+            fixed: false,
+            hidden: false,
+          })),
     [categories, channels],
   )
-  const activeIndex = categoryId
-    ? swipeCategories.findIndex((item) => item.id === categoryId)
-    : -1
-  // 只看单个订阅源时不横滑：横滑只服务分组切换，避免指示器在「源」与「分组」之间跳。
+  /** 当前落在轨道上的频道 key：选中单个订阅源时是源，否则是分组 */
+  const activeChannelKey = selectedSourceId
+    ? feedChannelKey('source', selectedSourceId)
+    : categoryId
+      ? feedChannelKey('category', categoryId)
+      : ''
+  const activeIndex = swipeChannels.findIndex((channel) => channel.key === activeChannelKey)
   const swipeEnabled =
-    Boolean(onCategoryChange) &&
-    !selectedSourceId &&
-    activeIndex >= 0 &&
-    swipeCategories.length > 1
+    Boolean(onCategoryChange) && activeIndex >= 0 && swipeChannels.length > 1
 
   const neighbourOf = (direction: SwipeDirection) => {
     if (activeIndex < 0) return undefined
-    return swipeCategories[direction === 'next' ? activeIndex + 1 : activeIndex - 1]
+    return swipeChannels[direction === 'next' ? activeIndex + 1 : activeIndex - 1]
   }
 
-  const prevCategory = neighbourOf('prev')
-  const nextCategory = neighbourOf('next')
+  const prevChannel = neighbourOf('prev')
+  const nextChannel = neighbourOf('next')
+  const isHistoryChannel = (channel: FeedChannel) =>
+    channel.kind === 'category' && channel.id === IGNORED_CATEGORY_ID
 
+  const neighbourArticles = useCallback(
+    (channel: FeedChannel | undefined) => {
+      if (!channel) return []
+      if (articlesForChannel) return articlesForChannel(channel)
+      return channel.kind === 'category' && articlesForCategory
+        ? articlesForCategory(channel.id)
+        : []
+    },
+    [articlesForCategory, articlesForChannel],
+  )
   const prevArticles = useMemo(
-    () => (prevCategory && articlesForCategory ? articlesForCategory(prevCategory.id) : []),
-    [prevCategory, articlesForCategory],
+    () => neighbourArticles(prevChannel),
+    [neighbourArticles, prevChannel],
   )
   const nextArticles = useMemo(
-    () => (nextCategory && articlesForCategory ? articlesForCategory(nextCategory.id) : []),
-    [nextCategory, articlesForCategory],
+    () => neighbourArticles(nextChannel),
+    [neighbourArticles, nextChannel],
   )
 
   const { dragX, transitionMs, containerWidth } = useSwipeCategory({
     containerRef: trackRef,
-    activeKey: categoryId ?? undefined,
+    activeKey: activeChannelKey,
     disabled: !swipeEnabled,
     reduced,
     canGo: (direction) => Boolean(neighbourOf(direction)),
     onCommit: (direction) => {
       const target = neighbourOf(direction)
       if (!target) return
-      onCategoryChange?.(target.id)
+      // 订阅源走统一入口（全局单源视图），分组直接切分组。
+      if (target.kind === 'source') onSelectChannel?.(target)
+      else onCategoryChange?.(target.id)
     },
     onHorizontalLock: cancelPull,
     onDragFrame: followSwipe,
@@ -473,19 +502,19 @@ export const FeedScreen = memo(function FeedScreen({
     revealItems(listRef.current, reduced)
   }, [categoryId, articles, reduced])
 
-  // 分类切换时，恢复该分类上次记住的滚动位置（若初次访问则平滑归零）
+  // 切换频道时，恢复该频道上次记住的滚动位置（若初次访问则平滑归零）
   useLayoutEffect(() => {
-    const prevCat = activeCategoryRef.current
-    activeCategoryRef.current = categoryId
+    const previous = activeChannelRef.current
+    activeChannelRef.current = activeChannelKey
     const container = containerRef.current
-    if (!container) return
+    if (!container || !activeChannelKey) return
 
-    const savedTop = (categoryId ? scrollByCategory.current[categoryId] : undefined) ?? 0
-    if (prevCat !== categoryId) {
+    const savedTop = scrollByChannel.current[activeChannelKey] ?? 0
+    if (previous !== activeChannelKey) {
       container.scrollTop = savedTop
       scrollTopRef.current = savedTop
     }
-  }, [categoryId, containerRef])
+  }, [activeChannelKey, containerRef])
 
   useEffect(() => {
     loadRequestedForRef.current = ''
@@ -673,15 +702,15 @@ export const FeedScreen = memo(function FeedScreen({
     const nextTop = Math.max(0, scroller.scrollTop + (offset - anchor.screenY))
     scroller.scrollTop = nextTop
     scrollTopRef.current = nextTop
-    if (categoryId) scrollByCategory.current[categoryId] = nextTop
-  }, [articles, categoryId, containerRef])
+    if (activeChannelKey) scrollByChannel.current[activeChannelKey] = nextTop
+  }, [activeChannelKey, articles, containerRef])
 
   // 下拉回弹只作用在纵向；切勿和横滑共用同一个 transition，否则松手归零会再播一遍水平滑入
   const onListScroll = (event: React.UIEvent<HTMLDivElement>) => {
     const target = event.currentTarget
     const top = target.scrollTop
     scrollTopRef.current = top
-    if (categoryId) scrollByCategory.current[categoryId] = top
+    if (activeChannelKey) scrollByChannel.current[activeChannelKey] = top
     // 归档测量要读几何，会把脏样式同步刷一遍。scroll 事件可能高于屏幕刷新率，
     // 每帧最多测一次，避免和用户滑动抢主线程时间片。
     scanTargetRef.current = target
@@ -739,8 +768,8 @@ export const FeedScreen = memo(function FeedScreen({
     const scroller = containerRef.current
     if (scroller) scroller.scrollTop = 0
     scrollTopRef.current = 0
-    if (categoryId) scrollByCategory.current[categoryId] = 0
-  }, [categoryId, containerRef, listIds, onIgnoreArticles])
+    if (activeChannelKey) scrollByChannel.current[activeChannelKey] = 0
+  }, [activeChannelKey, containerRef, listIds, onIgnoreArticles])
   // 有新内容回到列表时把「刚清空」的空态复位，下次空列表仍用通用文案。
   useEffect(() => {
     if (articles.length > 0) setJustArchivedAll(false)
@@ -1143,7 +1172,7 @@ export const FeedScreen = memo(function FeedScreen({
               activeCategoryId={categoryId}
               onCategoryChange={onCategoryChange}
               selectedSourceId={selectedSourceId ?? null}
-              onSelectSource={onSelectSource}
+              onSelectChannel={onSelectChannel}
               counts={unreadCounts}
               favoriteSourceIds={favoriteSourceIds}
               onToggleFavoriteSource={onToggleFavoriteSource}
@@ -1253,7 +1282,7 @@ export const FeedScreen = memo(function FeedScreen({
           style={{ touchAction: swipeEnabled ? 'pan-y' : undefined }}
         >
           {/* 预先准备两侧各 8 条邻页预览。拖动期间只更新合成层，不再挂载 React 子树。 */}
-          {swipeEnabled && prevCategory && (
+          {swipeEnabled && prevChannel && (
             <div
               data-swipe-layer="prev"
               className="pointer-events-none absolute inset-0 overflow-hidden bg-ink"
@@ -1265,14 +1294,14 @@ export const FeedScreen = memo(function FeedScreen({
               }}
               aria-hidden
             >
-              <CategoryPeek
+              <ChannelPeek
                 articles={prevArticles}
                 readIds={readIds}
                 laterIds={laterIds}
                 prestoredIds={prestoredIds}
                 homeFeedLayout={homeFeedLayout}
-                scrollTop={scrollByCategory.current[prevCategory.id] ?? 0}
-                historyGroup={prevCategory.id === IGNORED_CATEGORY_ID}
+                scrollTop={scrollByChannel.current[prevChannel.key] ?? 0}
+                historyGroup={isHistoryChannel(prevChannel)}
                 historyStamps={historyStamps}
                 onOpen={onOpen}
               />
@@ -1301,7 +1330,7 @@ export const FeedScreen = memo(function FeedScreen({
             listScroller
           )}
 
-          {swipeEnabled && nextCategory && (
+          {swipeEnabled && nextChannel && (
             <div
               data-swipe-layer="next"
               className="pointer-events-none absolute inset-0 overflow-hidden bg-ink"
@@ -1313,14 +1342,14 @@ export const FeedScreen = memo(function FeedScreen({
               }}
               aria-hidden
             >
-              <CategoryPeek
+              <ChannelPeek
                 articles={nextArticles}
                 readIds={readIds}
                 laterIds={laterIds}
                 prestoredIds={prestoredIds}
                 homeFeedLayout={homeFeedLayout}
-                scrollTop={scrollByCategory.current[nextCategory.id] ?? 0}
-                historyGroup={nextCategory.id === IGNORED_CATEGORY_ID}
+                scrollTop={scrollByChannel.current[nextChannel.key] ?? 0}
+                historyGroup={isHistoryChannel(nextChannel)}
                 historyStamps={historyStamps}
                 onOpen={onOpen}
               />

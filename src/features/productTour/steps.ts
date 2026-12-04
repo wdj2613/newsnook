@@ -27,7 +27,7 @@ export const PRODUCT_TOUR_STEPS: ProductTourStepDefinition[] = [
     selector: tourSelector('category-rail'),
     title: '分类频道',
     description:
-      '点选频道或左右横滑列表即可切换。右侧「≡」打开「我的频道」：可以点击进入频道、编辑隐藏、长按调整顺序。分组代表它的成员信源，在「我的 → 分组管理」调整归属。',
+      '点选频道，或左右横滑列表逐个切换：分组与订阅源都在这一串频道里，滑都能滑到。右侧「≡」打开「我的频道」：可以点击进入频道、编辑隐藏、长按调整顺序。分组代表它的成员信源，在「我的 → 分组管理」调整归属。',
     side: 'bottom',
     desktop: {
       selector: tourSelector('desktop-category-rail'),
