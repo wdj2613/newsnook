@@ -1780,7 +1780,6 @@ export default function App() {
           onOpenFavorites={() => setSettingsRoute({ name: 'favorites' })}
           onOpenLater={() => setSettingsRoute({ name: 'later' })}
           onOpenHistory={() => setSettingsRoute({ name: 'history' })}
-          onOpenLocalSearch={() => setSettingsRoute({ name: 'local-search' })}
           watchSummary={watchSummary}
           onOpenSourceWatch={() => setSettingsRoute({ name: 'source-watch' })}
           onOpenCustomSources={() => setSettingsRoute({ name: 'custom-sources' })}

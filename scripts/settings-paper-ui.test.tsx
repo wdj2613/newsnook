@@ -33,7 +33,6 @@ const html = renderToStaticMarkup(createElement(MeScreen, {
   onOpenFavorites: noop,
   onOpenLater: noop,
   onOpenHistory: noop,
-  onOpenLocalSearch: noop,
   onOpenSourceWatch: noop,
   onOpenCustomSources: noop,
   onOpenCategories: noop,
@@ -49,17 +48,17 @@ const { document } = parseHTML(html)
 const root = document.querySelector('.paper-settings-root')
 assert.ok(root, '实际设置页必须使用隔离样式根')
 
-// 标题栏：一个大字标题「我的」+ 右上搜索（唯一动作）。
+// 标题栏：一个大字标题「我的」，无右侧动作；标题起点与二级设置页一致。
 const headings = [...document.querySelectorAll('h1')]
 assert.equal(headings.length, 1, '「我的」页只有一个 h1')
 assert.equal(headings[0].textContent, '我的', '标题与底栏一致，叫「我的」')
 assert.match(headings[0].className, /titlebar-title/, '标题必须复用共享 .titlebar-title 字级')
 const header = headings[0].closest('header')
 assert.ok(header, '标题必须位于标题栏容器内')
+assert.ok(header!.querySelector('.titlebar-row.me-titlebar-row'), '「我的」标题行必须复用共享 .titlebar-row')
+assert.ok(header!.querySelector('.me-titlebar-spacer'), '无返回时用 44px 占位对齐设置页标题起点')
 const headerButtons = [...header!.querySelectorAll('button')]
-assert.equal(headerButtons.length, 1, '「我的」标题栏只保留搜索一个动作按钮')
-assert.equal(headerButtons[0].getAttribute('aria-label'), '本地搜索', '右上角是本地搜索')
-assert.equal(headerButtons[0].querySelectorAll('button').length, 0, '按钮不能嵌套')
+assert.equal(headerButtons.length, 0, '「我的」标题栏不再放搜索按钮')
 
 // 3 个快捷入口
 const shortcuts = [...document.querySelectorAll('.me-shortcut')]
@@ -100,7 +99,7 @@ for (const key of ['me-reading', 'me-custom-sources', 'me-translation', 'me-abou
 
 // 入口必须连接真实回调。
 for (const handler of [
-  'onOpenFavorites', 'onOpenLater', 'onOpenHistory', 'onOpenLocalSearch',
+  'onOpenFavorites', 'onOpenLater', 'onOpenHistory',
   'onOpenCustomSources', 'onOpenCategories', 'onOpenSourceWatch', 'onOpenReadingAppearance',
   'onOpenTranslationWiki', 'onOpenReadAloud', 'onOpenAi', 'onOpenProxy', 'onOpenDataSync',
   'onOpenAbout',

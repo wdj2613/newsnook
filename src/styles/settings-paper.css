@@ -29,6 +29,33 @@
   margin-inline: auto;
   padding-inline: 16px;
 }
+
+/* 「我的」标题行复用 .titlebar-row 的高度、间距与字号，只改列宽与左右内缩：
+   16px（宽屏 24px）边距 + 44px 返回位 + 4px gap = 标题起点 64px（宽屏 72px），
+   与二级设置页的标题栏完全一致。无返回时用 44px 占位补齐返回位。 */
+html .paper-settings-root .me-titlebar-row {
+  max-width: 960px;
+  padding-inline: var(--sp-4);
+}
+@media (min-width: 640px) {
+  html .paper-settings-root .me-titlebar-row { padding-inline: var(--sp-5); }
+}
+.me-titlebar-spacer {
+  display: block;
+  flex: none;
+  width: 44px;
+  height: 44px;
+}
+
+/* 「我的」页卡片与文章页同边距：外层容器不再叠加 16px。 */
+html .paper-settings-root .paper-settings-grid {
+  padding-inline: 0;
+}
+
+/* 设置页卡片侧边距统一到文章页的 8px：section 已给 8px，plain 卡片不再重复。 */
+html .paper-settings-section--plain .ui-card {
+  margin-inline: 0;
+}
 /* 「我的」页主滚动区：内容超过一屏时必须可滚动到末行（360×640 实测）。 */
 .paper-settings-scroller {
   min-height: 0;

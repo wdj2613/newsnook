@@ -67,7 +67,7 @@ export const PRODUCT_TOUR_STEPS: ProductTourStepDefinition[] = [
     selector: tourSelector('me-reading'),
     title: '收藏、稍后读与足迹',
     description:
-      '点阅读页顶栏「收藏」会永久保存文章，不受缓存清理影响；「稍后读」会自动缓存正文，离线也能读。阅读历史与不联网的本地搜索也都在这里。',
+      '点阅读页顶栏「收藏」会永久保存文章，不受缓存清理影响；「稍后读」会自动缓存正文，离线也能读。收藏、稍后读与阅读历史也都在这里。',
     side: 'bottom',
   },
   {

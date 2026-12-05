@@ -107,10 +107,11 @@ try {
   )
   await act(async () => sourceView.ref.current.followSwipe(0, 360, 0))
 
-  // 3. 两段之间那条分隔线只在两段都存在时渲染
-  assert.ok(
+  // 3. 频道轨不再用竖线分隔分组段与订阅源段
+  assert.equal(
     sourceView.root.querySelector('.editorial-channel-divider'),
-    '分组段与订阅源段之间必须有细分隔线',
+    null,
+    '频道轨不再渲染分组/订阅源分隔线',
   )
 } finally {
   while (mounted.length) await mounted.pop()!()

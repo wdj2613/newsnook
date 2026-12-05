@@ -1,7 +1,7 @@
 /**
  * 全 App 标题栏唯一规范（docs/design-system.md「标题栏」）。
  *
- * 契约：第一行 52px，标题 20px / 600 / 无衬线 / 左对齐，右侧至多一个元素；
+ * 契约：第一行 48px，标题 20px / 600 / 无衬线 / 左对齐，右侧至多一个元素；
  * 有返回时标题距左 52px，无返回时距左 16px。禁止品牌行、标语、解释性副标题。
  *
  * 两个断言层次：
@@ -312,7 +312,9 @@ assert.doesNotMatch(meSource, /更大的世界，更好的判断/, '「我的」
 const meHeader = meSource.slice(meSource.indexOf('<header className="flex-none'), meSource.indexOf('</header>', meSource.indexOf('<header className="flex-none')))
 assert.ok(meHeader.length > 0, '「我的」页必须保留标题栏 header')
 assert.match(meHeader, /titlebar-back-button/, '返回阅读按钮必须复用共享 .titlebar-back-button')
-assert.match(meHeader, /aria-label="本地搜索"/, '「我的」标题栏右上角必须是本地搜索')
+assert.match(meHeader, /className="titlebar-row me-titlebar-row"/, '「我的」标题行必须复用共享 .titlebar-row')
+assert.match(meHeader, /me-titlebar-spacer/, '无返回时用 44px 占位保持「我的」与设置页标题同一起点')
+assert.doesNotMatch(meHeader, /本地搜索/, '「我的」标题栏不再放搜索按钮')
 assert.doesNotMatch(meHeader, /paper-settings-group-title/, '标题栏不得再夹分组标题')
 
 /* 共享组件唯一性 */
@@ -333,10 +335,10 @@ assert.match(withMeta, /<p class="titlebar-meta">共 3 篇<\/p>/, 'TitleBar 的 
 const editorialCss = read('src/styles/editorial-system.css')
 const readerSurfaceCss = read('src/styles/reader/surface.css')
 
-assert.match(editorialCss, /\.titlebar \{[^}]*padding:\s*0;/, '.titlebar 不得再写上下 padding，高度由行高 52px 决定')
+assert.match(editorialCss, /\.titlebar \{[^}]*padding:\s*0;/, '.titlebar 不得再写上下 padding，高度由行高 48px 决定')
 const titlebarRow = /\.titlebar-row \{[^}]*min-height:\s*(\d+)px/.exec(editorialCss)
 assert.ok(titlebarRow, '.titlebar-row 必须给出唯一的行高')
-assert.equal(Number(titlebarRow![1]), 52, `标题栏总高必须是 52px（当前 ${titlebarRow![1]}）`)
+assert.equal(Number(titlebarRow![1]), 48, `标题栏总高必须是 48px（当前 ${titlebarRow![1]}）`)
 assert.match(editorialCss, /\.titlebar-row \{[^}]*padding-inline:\s*var\(--sp-1\)/, '标题栏两侧距边必须 4px')
 assert.match(editorialCss, /\.titlebar-main \{[^}]*padding-inline-start:\s*var\(--sp-3\)/, '无返回时标题必须距左 16px')
 assert.match(editorialCss, /\.titlebar-back \+ \.titlebar-main \{[^}]*padding-inline-start:\s*0/, '有返回时标题必须从 52px 起')
@@ -352,7 +354,7 @@ for (const selector of ['.titlebar-back-button', '.titlebar-more-trigger']) {
   assert.match(block![0], /width:\s*44px/, `${selector} 命中区宽度必须是 44px`)
   assert.match(block![0], /height:\s*44px/, `${selector} 命中区高度必须是 44px`)
 }
-assert.doesNotMatch(editorialCss, /\.titlebar-more-trigger \{[^}]*margin-block:\s*-2px/, '52px 行不再需要负外边距压缩')
+assert.doesNotMatch(editorialCss, /\.titlebar-more-trigger \{[^}]*margin-block:\s*-2px/, '48px 行不再需要负外边距压缩')
 
 /* 反向锁：不得保留旧标题版式（22px / 650 / -0.024em） */
 
@@ -420,5 +422,5 @@ assert.doesNotMatch(railSource, /text-body/, '频道轨标签不得取 text-body
 assert.match(railSource, /text-title/, '频道轨标签字号必须是共享档位 text-title')
 
 console.log(
-  `title bar standard: ${renderedPages.length} rendered pages + 速闻/我的 源码契约 + 52px/20px 唯一来源 OK`,
+  `title bar standard: ${renderedPages.length} rendered pages + 速闻/我的 源码契约 + 48px/20px 唯一来源 OK`,
 )

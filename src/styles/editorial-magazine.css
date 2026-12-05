@@ -65,7 +65,7 @@ html .editorial-feed-day > .editorial-day-rule {
     display: grid !important;
     grid-template-columns: repeat(12, minmax(0, 1fr)) !important;
     column-gap: var(--sp-2) !important;
-    row-gap: var(--sp-3) !important;
+    row-gap: var(--sp-2) !important;
     padding: var(--sp-3) var(--sp-2) !important;
   }
 
@@ -131,7 +131,7 @@ html .editorial-feed-day > .editorial-day-rule {
    At 320px the ordinary single column is safer and more readable. */
 @media (min-width: 360px) and (max-width: 1023px) {
   html .editorial-mobile-card-grid {
-    row-gap: var(--sp-3) !important;
+    row-gap: var(--sp-2) !important;
     column-gap: var(--sp-2) !important;
     padding: var(--sp-3) var(--sp-2) 0 !important;
   }

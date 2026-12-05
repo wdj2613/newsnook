@@ -12,12 +12,10 @@ import {
   Languages,
   LayoutGrid,
   Rss,
-  Search,
   SunMoon,
   Volume2,
 } from 'lucide-react'
 
-import { Button } from '../components/Button'
 import { Card } from '../components/Card'
 import { ListRow } from '../components/ListRow'
 import { formatVersionString } from '../features/appUpdate/channel'
@@ -45,7 +43,6 @@ interface Props {
   onOpenFavorites: () => void
   onOpenLater: () => void
   onOpenHistory: () => void
-  onOpenLocalSearch: () => void
   onOpenSourceWatch: () => void
   onOpenCustomSources: () => void
   onOpenCategories: () => void
@@ -102,7 +99,6 @@ export function MeScreen({
   onOpenFavorites,
   onOpenLater,
   onOpenHistory,
-  onOpenLocalSearch,
   onOpenSourceWatch,
   onOpenCustomSources,
   onOpenCategories,
@@ -121,18 +117,20 @@ export function MeScreen({
 
   return <section className="paper-settings-root flex min-h-0 flex-1 flex-col">
     <header className="flex-none">
-      <div className="paper-settings-container flex min-h-[52px] items-center gap-1 md:pl-9!">
-        {onBackToReading && (
-          <button type="button" onClick={onBackToReading} aria-label="返回阅读" className="titlebar-back-button">
-            <ArrowLeft size={20} aria-hidden />
-          </button>
+      {/* 与二级设置页同一行结构：返回位（无返回时 44px 占位）+ 大字标题。 */}
+      <div className="titlebar-row me-titlebar-row">
+        {onBackToReading ? (
+          <div className="titlebar-back">
+            <button type="button" onClick={onBackToReading} aria-label="返回阅读" className="titlebar-back-button">
+              <ArrowLeft size={20} aria-hidden />
+            </button>
+          </div>
+        ) : (
+          <div className="titlebar-back" aria-hidden>
+            <span className="me-titlebar-spacer" />
+          </div>
         )}
         <h1 className="titlebar-title">我的</h1>
-        <div className="ml-auto">
-          <Button variant="icon" aria-label="本地搜索" onClick={onOpenLocalSearch}>
-            <Search size={20} strokeWidth={1.7} aria-hidden />
-          </Button>
-        </div>
       </div>
     </header>
 

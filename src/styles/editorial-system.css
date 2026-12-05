@@ -49,12 +49,12 @@ html .editorial-feed-header {
 }
 
 /* 频道轨一行的留白都在轨上，不在 .editorial-feed-header 上：
-   · 垂直 4+4：单源聚焦页（header 里只有标题栏）才能保持精确的 57px；
+   · 高度与全局标题栏同档（48px），单源聚焦页（header 里只有标题栏）也不会更高；
    · 右侧内缩与 .page-x / .titlebar-row 完全同档，右侧「≡」因此与标题栏的
      「⋯」落在同一条右基线（按钮 44×44 + 自身 -8px 外边距，见 .titlebar-more-trigger）；
    · 左侧内缩由滚动区自己的 .page-x 给（mask 渐隐要落在标签之外）。 */
 html .editorial-channel-rail {
-  min-height: 52px;
+  min-height: 48px;
   padding-block: 0;
   padding-inline-end: var(--sp-4);
 }
@@ -84,16 +84,6 @@ html .editorial-channel-rail [role='tab'] > span:first-child {
 html .editorial-channel-rail [role='tab'][aria-selected='true'] > span:first-child {
   font-weight: 600;
   color: var(--text-primary);
-}
-
-/* 分组段与订阅源段之间的细分隔线：只做视觉分段，不参与滚动宽度计算之外的事。 */
-html .editorial-channel-divider {
-  flex: none;
-  align-self: center;
-  width: 1px;
-  height: 16px;
-  margin-inline: var(--sp-2);
-  background: var(--rule-strong);
 }
 
 /* 桌面（lg+）保留独立的信源筛选条：手机端这一行已并入频道轨，桌面用侧栏分组，
@@ -253,7 +243,7 @@ html .editorial-article-cover {
 }
 
 /* 阅读器工具条只保留底色与分隔线；高度不再私有——统一由 .titlebar 的
-   8 + 40 + 9 = 57px 决定，阅读页与速闻、设置页同高（原先这里写 7px 会压成 54px）。 */
+   48px 行高决定，阅读页与速闻、设置页同高。 */
 .editorial-reader-toolbar {
   background: var(--surface-raised) !important;
   border-bottom: 1px solid var(--rule) !important;
@@ -452,7 +442,7 @@ html [data-surface='tabbar'] button[aria-current='page'] {
  * ---------------------------------------------------------------------- */
 .titlebar {
   flex: none;
-  /* 高度只有一份：52px（不含状态栏安全区）。页面不得再写 68px 顶栏或私有 py。 */
+  /* 高度只有一份：48px（不含状态栏安全区）。页面不得再写 68px 顶栏或私有 py。 */
   padding: 0;
   border-bottom: 1px solid var(--rule);
   background: var(--surface-raised);
@@ -464,7 +454,7 @@ html [data-surface='tabbar'] button[aria-current='page'] {
   gap: var(--sp-1);
   width: 100%;
   max-width: 800px;
-  min-height: 52px;
+  min-height: 48px;
   margin-inline: auto;
   padding-inline: var(--sp-1);
 }

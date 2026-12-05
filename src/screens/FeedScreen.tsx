@@ -193,7 +193,7 @@ const ChannelPeek = memo(function ChannelPeek({
       {/* 用位移模拟该分类上次的 scrollTop，松手进页后与真实列表对齐 */}
       <div style={{ transform: scrollTop ? `translateY(-${scrollTop}px)` : undefined }}>
         {homeFeedLayout === 'cards' ? (
-          <ul className="editorial-mobile-card-grid grid grid-cols-1 items-start gap-x-2 gap-y-3 px-2 pb-2 min-[360px]:grid-cols-2">
+          <ul className="editorial-mobile-card-grid grid grid-cols-1 items-start gap-x-2 gap-y-2 px-2 pb-2 min-[360px]:grid-cols-2">
             {rest.map((article) => (
               <ArticleRow
                 key={article.id}
@@ -214,7 +214,7 @@ const ChannelPeek = memo(function ChannelPeek({
                 <span className="text-meta font-normal text-secondary">{bucket}</span>
                 <span className="h-px w-8 bg-rule" aria-hidden />
               </div>
-              <ul className="editorial-feed-rows page-x space-y-3 pb-2">
+              <ul className="editorial-feed-rows page-x space-y-2 pb-2">
                 {items.map((article) => (
                   <ArticleRow
                     key={article.id}
@@ -917,7 +917,7 @@ export const FeedScreen = memo(function FeedScreen({
 
           {useCompactCards ? (
             /* 手机双列卡片：保留双列高密度，首条变为跨列编辑特写以建立阅读节奏。 */
-            <ul className="editorial-mobile-card-grid grid grid-cols-1 items-start gap-x-2 gap-y-3 px-2 pb-2 min-[360px]:grid-cols-2">
+            <ul className="editorial-mobile-card-grid grid grid-cols-1 items-start gap-x-2 gap-y-2 px-2 pb-2 min-[360px]:grid-cols-2">
               {rest.map((article) => (
                 <ViewportArticleRow
                   key={article.id}
@@ -942,7 +942,7 @@ export const FeedScreen = memo(function FeedScreen({
                   <span className="text-meta font-normal text-secondary">{bucket}</span>
                   <span className="h-px w-8 bg-rule" aria-hidden />
                 </div>
-                <ul className="editorial-feed-rows page-x space-y-3 pb-2">
+                <ul className="editorial-feed-rows page-x space-y-2 pb-2">
                   {items.map((article) => (
                     <ViewportArticleRow
                       key={article.id}
@@ -970,7 +970,7 @@ export const FeedScreen = memo(function FeedScreen({
                     <span className="text-meta font-normal text-secondary">{bucket}</span>
                     <span className="h-px w-8 bg-rule" aria-hidden />
                   </div>
-                  <ul className="editorial-feed-rows page-x space-y-3 pb-2">
+                  <ul className="editorial-feed-rows page-x space-y-2 pb-2">
                     {items.map((article) => (
                       <ArticleRow
                         key={article.id}
@@ -992,7 +992,7 @@ export const FeedScreen = memo(function FeedScreen({
             </div>
           ) : (
             /* 桌面端规则多列网格：双栏/多栏卡片杂志流 */
-            <ul className="editorial-desktop-card-grid grid grid-cols-2 gap-x-2 gap-y-3 px-2 py-3 xl:grid-cols-3 2xl:grid-cols-4 min-[2100px]:grid-cols-5">
+            <ul className="editorial-desktop-card-grid grid grid-cols-2 gap-x-2 gap-y-2 px-2 py-3 xl:grid-cols-3 2xl:grid-cols-4 min-[2100px]:grid-cols-5">
               {rest.map((article) => (
                 <ArticleRow
                   key={article.id}
@@ -1124,7 +1124,6 @@ export const FeedScreen = memo(function FeedScreen({
               onCategoryChange={onCategoryChange}
               selectedSourceId={selectedSourceId ?? null}
               onSelectChannel={onSelectChannel}
-              counts={unreadCounts}
               favoriteSourceIds={favoriteSourceIds}
               onToggleFavoriteSource={onToggleFavoriteSource}
               onRenameSource={onRenameSource}

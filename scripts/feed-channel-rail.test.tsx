@@ -91,7 +91,6 @@ function Harness() {
         setCategoryId('mix')
         setSourceId(channel.id)
       }}
-      counts={{ bySource: { 's-1': 3, 's-2': 0 }, total: 3 }}
       onToggleChannelHidden={(channel: FeedChannel) => hiddenToggles.push(channel.id)}
       onReorderChannel={(kind, fromId, toId) => reorders.push({ kind, fromId, toId })}
     />
@@ -111,10 +110,10 @@ try {
   assert.match(tabLabels[4], /^订阅源一/)
   assert.ok(!tabLabels.some((label) => label.includes('订阅源二')), '已隐藏的订阅源不得出现在轨道上')
 
-  // 未读小字：> 0 才渲染
-  assert.match(tabLabels[1], /全部\s*3/, '「全部」必须带未读合计')
-  assert.match(tabLabels[4], /订阅源一\s*3/, '订阅源频道必须带自己的未读数')
-  assert.equal(tabLabels[3], '分组乙', '分组不渲染未读小字')
+  // 标签只显示频道名：未读小字已移除
+  assert.equal(tabLabels[1], '全部', '「全部」不再带未读数字')
+  assert.equal(tabLabels[4], '订阅源一', '订阅源频道不再带未读数字')
+  assert.equal(tabLabels[3], '分组乙', '分组标签只显示名称')
 
   // 2. 点订阅源：只看该源（全局单源视图）；再点一次取消，回到「全部」
   const sourceTab = byText('[role="tab"]', '订阅源一')!
@@ -122,7 +121,7 @@ try {
   assert.deepEqual(selectedSources, ['s-1'], '点订阅源必须进入单源视图')
   assert.equal(
     document.querySelector('[role="tab"][aria-selected="true"]')?.textContent?.trim(),
-    '订阅源一3',
+    '订阅源一',
     '选中订阅源后指示器落在源上',
   )
   await click(byText('[role="tab"]', '订阅源一')!)
@@ -130,7 +129,7 @@ try {
   assert.deepEqual(selectedSources, ['s-1'], '取消不重新选择源')
   assert.equal(
     document.querySelector('[role="tab"][aria-selected="true"]')?.textContent?.trim(),
-    '全部3',
+    '全部',
     '选中源并取消后，选中态回到当前分组',
   )
 
