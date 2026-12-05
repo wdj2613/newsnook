@@ -2,11 +2,12 @@ export const PULL_THRESHOLD_PX = 72
 export const MAX_PULL_PX = 132
 export const PULL_RESISTANCE_PX = 152
 
-/** 松手后的保持高度：内容层让出的空间，也是提示条停留的高度。 */
-export const REFRESH_HOLD_PX = 72
-
-/** 提示文案完全显现所需的位移；更小时按比例淡出。 */
-const CONTENT_FADE_PX = 40
+/** 下拉提示圆圈的直径（浮层，不占列表布局）。 */
+export const PULL_CIRCLE_SIZE_PX = 32
+/** 圆圈内进度环的半径；与 PullIndicator 的 SVG viewBox 同源。 */
+export const PULL_CIRCLE_RADIUS_PX = 9
+/** 进度环周长：`strokeDashoffset` 从整圈（未填充）收敛到 0（填满）。 */
+export const PULL_CIRCLE_CIRCUMFERENCE = 2 * Math.PI * PULL_CIRCLE_RADIUS_PX
 
 /**
  * Rubber-band resistance: responsive at the start, progressively firmer near
@@ -20,29 +21,40 @@ export function resistedPullDistance(rawDistance: number): number {
   )
 }
 
-export interface PullStripFrame {
-  /** 内容层向下位移，也是提示条可占用的全部空间。 */
-  offset: number
-  /** 提示条高度：恒等于 offset。 */
-  height: number
-  /** 提示文案不透明度。 */
-  contentOpacity: number
+/**
+ * 下拉进度：0 表示未拉动，1 表示达到松手刷新阈值。
+ *
+ * 列表本身不再位移，圆圈是唯一的下拉反馈，所以进度必须单调、可夹取：
+ * NaN 归零，超过阈值的继续下拉保持在满圈，松手过程也不会出现负数。
+ */
+export function pullProgress(distance: number): number {
+  const raw = Number.isNaN(distance) ? 0 : distance
+  return Math.min(1, Math.max(0, raw / PULL_THRESHOLD_PX))
+}
+
+export interface PullCircleFrame {
+  /** 0–1：进度环填充比例，也是圆圈淡入/缩放的驱动量。 */
+  progress: number
+  /** 进度环 `strokeDashoffset`：整圈表示空环，0 表示填满。 */
+  ringOffset: number
+  /** 圆圈不透明度：刚下拉时很淡，拉满时完全显现。 */
+  opacity: number
+  /** 圆圈缩放：从 0.72 长到 1，避免突然出现。 */
+  scale: number
 }
 
 /**
- * 下拉提示条的几何：位移与高度同源。
+ * 下拉圆圈的视觉状态。
  *
- * 高度必须恒等于位移——提示条只占据内容层让出的那段空间，
- * 任何一帧（含刷新保持、松手收拢的过渡帧）都不会越过内容顶部，
- * 「正在取回」等文案因此不可能压在文章上。
+ * 与旧的「内容层位移 + 提示条」模型不同：这里只产出浮层圆圈的样式量，
+ * 文章列表的几何在任何一帧都不参与，因此下拉时列表不会跟着动。
  */
-export function pullStripFrame(distance: number): PullStripFrame {
-  // NaN 会污染 Math.min/Math.max（结果仍是 NaN），先挡掉；±Infinity 交给夹取处理。
-  const raw = Number.isNaN(distance) ? 0 : distance
-  const offset = Math.min(MAX_PULL_PX, Math.max(0, raw))
+export function pullCircleFrame(distance: number): PullCircleFrame {
+  const progress = pullProgress(distance)
   return {
-    offset,
-    height: offset,
-    contentOpacity: Math.min(1, offset / CONTENT_FADE_PX),
+    progress,
+    ringOffset: PULL_CIRCLE_CIRCUMFERENCE * (1 - progress),
+    opacity: 0.25 + progress * 0.75,
+    scale: 0.72 + progress * 0.28,
   }
 }

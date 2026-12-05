@@ -27,7 +27,7 @@ import {
 } from '../lib/feedArchive'
 import { SCROLL_SURFACE_ATTR } from '../lib/gestureStyles'
 import type { PaginationViewState } from '../lib/feedPagination'
-import { articleGroupBucket, chineseDate, relativeTime } from '../lib/time'
+import { chineseDate, relativeTime } from '../lib/time'
 import type { Article, RefreshProgress, SourceStatus } from '../lib/types'
 import { DEFAULT_TRANSLATION_PREFS } from '../features/translation/config'
 import { useFeedTranslation } from '../features/translation/useFeedTranslation'
@@ -128,9 +128,8 @@ interface Props {
  * 邻页预览：排版与正式列表对齐，并恢复该频道上次滚动位置，避免滑入时先顶后跳。
  * 频道既可能是分组，也可能是订阅源（邻页由调用方按频道取数）。
  *
- * 日期标题必须与正式列表同款类名与同款分桶：预览层只带 `font-mono text-meta`
- * 而正页的 `editorial-feed-day` 会被编辑式排版放大到 18px，横向滑入时就会出现
- * 「今天 / 昨天」由小突然变大的跳变。
+ * 速闻列表已去掉「今天 / 昨天 / 更早」日期行，预览层也保持同样的平铺结构：
+ * 两侧结构不一致会在横滑落位时出现列表高度与滚动位置的跳动。
  */
 const ChannelPeek = memo(function ChannelPeek({
   articles,
@@ -139,8 +138,6 @@ const ChannelPeek = memo(function ChannelPeek({
   prestoredIds,
   homeFeedLayout,
   scrollTop = 0,
-  historyGroup = false,
-  historyStamps,
   onOpen,
 }: {
   articles: Article[]
@@ -149,28 +146,10 @@ const ChannelPeek = memo(function ChannelPeek({
   prestoredIds: ReadonlySet<string>
   homeFeedLayout: HomeFeedLayout
   scrollTop?: number
-  /** 该邻页是不是「历史」分组：决定分桶用归档时间还是发布时间 */
-  historyGroup?: boolean
-  historyStamps?: Readonly<Record<string, number | undefined>>
   onOpen: (article: Article) => void
 }) {
   // 邻页预览只取前 8 篇，既满足横滑露出的视觉效果，又避免在横滑拖拽时三页 DOM 爆炸引发严重掉帧
-  const previewArticles = useMemo(() => articles.slice(0, 8), [articles])
-  const rest = previewArticles
-  const stampOf = useCallback(
-    (article: Article) => (historyGroup ? historyStamps?.[article.id] : undefined),
-    [historyGroup, historyStamps],
-  )
-  const grouped = useMemo(() => {
-    const map = new Map<string, Article[]>()
-    rest.forEach((article) => {
-      const key = articleGroupBucket(article, stampOf(article))
-      const list = map.get(key)
-      if (list) list.push(article)
-      else map.set(key, [article])
-    })
-    return [...map.entries()]
-  }, [rest, stampOf])
+  const rest = useMemo(() => articles.slice(0, 8), [articles])
 
   if (articles.length === 0) {
     return (
@@ -208,28 +187,20 @@ const ChannelPeek = memo(function ChannelPeek({
             ))}
           </ul>
         ) : (
-          grouped.map(([bucket, items]) => (
-            <div key={bucket} className="editorial-feed-day-group">
-              <div className="editorial-feed-day page-x flex items-center gap-2 pb-1 lg:px-6 xl:px-8 2xl:px-10">
-                <span className="text-meta font-normal text-secondary">{bucket}</span>
-                <span className="h-px w-8 bg-rule" aria-hidden />
-              </div>
-              <ul className="editorial-feed-rows page-x space-y-2 pb-2">
-                {items.map((article) => (
-                  <ArticleRow
-                    key={article.id}
-                    article={article}
-                    read={readIds.has(article.id)}
-                    saved={laterIds.has(article.id)}
-                    prestored={prestoredIds.has(article.id)}
-                    onOpen={onOpen}
-                    revealed
-                    variant="row"
-                  />
-                ))}
-              </ul>
-            </div>
-          ))
+          <ul className="editorial-feed-rows page-x space-y-2 pt-3 pb-2">
+            {rest.map((article) => (
+              <ArticleRow
+                key={article.id}
+                article={article}
+                read={readIds.has(article.id)}
+                saved={laterIds.has(article.id)}
+                prestored={prestoredIds.has(article.id)}
+                onOpen={onOpen}
+                revealed
+                variant="row"
+              />
+            ))}
+          </ul>
         )}
       </div>
     </div>
@@ -357,12 +328,14 @@ export const FeedScreen = memo(function FeedScreen({
   const loadMoreSentinelRef = useRef<HTMLDivElement>(null)
   const loadRequestedForRef = useRef('')
   /**
-   * 上一次已经播过入场动画的分类。切换分组（点击分类或横滑）时整页内容已经
-   * 换过一遍，再让前 8 行从 opacity:0 淡入就会先空一屏，所以只在「同一分组
-   * 内列表内容更新」（刷新、分页、已读变化）时保留错落入场。
+   * 上一次已经播过入场动画的频道 key。切换分组或订阅源（点击或横滑）时整页
+   * 内容已经换过一遍，再让前 8 行从 opacity:0 淡入就会先空一屏；订阅源频道
+   * 共用 `mix` 分组，只看 categoryId 会把「源 → 源」的横滑误判成同页更新，
+   * 因此必须按频道 key 判断。只有同一频道内的列表内容更新（刷新、分页、
+   * 已读变化）才保留错落入场。
    */
-  const entranceCategoryRef = useRef<CategoryId | undefined>(undefined)
-  /** 首次提交只负责记录分类，是否播入场交给下一帧的 listRef 可用性判断 */
+  const entranceChannelRef = useRef<string | undefined>(undefined)
+  /** 首次提交只负责记录频道，是否播入场交给下一帧的 listRef 可用性判断 */
   const entranceSeededRef = useRef(false)
 
   const activeTranslationPrefs = translationPrefs ?? DEFAULT_TRANSLATION_PREFS
@@ -425,8 +398,6 @@ export const FeedScreen = memo(function FeedScreen({
 
   const prevChannel = neighbourOf('prev')
   const nextChannel = neighbourOf('next')
-  const isHistoryChannel = (channel: FeedChannel) =>
-    channel.kind === 'category' && channel.id === IGNORED_CATEGORY_ID
 
   const neighbourArticles = useCallback(
     (channel: FeedChannel | undefined) => {
@@ -468,42 +439,32 @@ export const FeedScreen = memo(function FeedScreen({
   const rest = articles
 
   /**
-   * 历史分组按归档时间分桶：否则会出现「今天」组里躺着一条上个月发布的文章，
-   * 与按归档时间排好的顺序互相矛盾。没有归档时间的条目回落到发布时间。
+   * 历史分组行内时间用归档时间：用户在这个分组里关心的是「什么时候加进来的」；
+   * 没有归档时间的条目回落到发布时间。列表不再渲染日期分组标题。
    */
   const inHistory = categoryId === IGNORED_CATEGORY_ID
   const groupStampOf = useCallback(
     (article: Article) => (inHistory ? historyStamps?.[article.id] : undefined),
     [historyStamps, inHistory],
   )
-  const grouped = useMemo(() => {
-    const map = new Map<string, Article[]>()
-    rest.forEach((article) => {
-      const key = articleGroupBucket(article, groupStampOf(article))
-      const list = map.get(key)
-      if (list) list.push(article)
-      else map.set(key, [article])
-    })
-    return Array.from(map.entries())
-  }, [groupStampOf, rest])
 
-  // 同一分组内列表内容更新（刷新/分页/已读）时执行优雅入场交错；
-  // 首次挂载（含从「我的」切回「速闻」重新挂载）与切换分组时内容已整页换新，
+  // 同一频道内列表内容更新（刷新/分页/已读）时执行优雅入场交错；
+  // 首次挂载（含从「我的」切回「速闻」重新挂载）与切换频道时内容已整页换新，
   // 播入场只会先空一屏或重播一段由下往上的动画，改为就地就绪。
   useLayoutEffect(() => {
     const mode = feedEntranceMode(
       entranceSeededRef.current,
-      entranceCategoryRef.current !== categoryId,
+      entranceChannelRef.current !== activeChannelKey,
     )
     entranceSeededRef.current = true
-    entranceCategoryRef.current = categoryId
+    entranceChannelRef.current = activeChannelKey
     if (!listRef.current) return
     if (mode === 'instant') {
       markRevealedAll(listRef.current)
       return
     }
     revealItems(listRef.current, reduced)
-  }, [categoryId, articles, reduced])
+  }, [activeChannelKey, articles, reduced])
 
   // 切换频道时，恢复该频道上次记住的滚动位置（若初次访问则平滑归零）
   useLayoutEffect(() => {
@@ -935,60 +896,44 @@ export const FeedScreen = memo(function FeedScreen({
               ))}
             </ul>
           ) : !isDesktop ? (
-            /* 移动端经典单列时间线：按今天/昨天/更早分组 */
-            grouped.map(([bucket, items]) => (
-              <div key={bucket} className="editorial-feed-day-group">
-                <div className="editorial-feed-day page-x flex items-center gap-2 pb-1 lg:px-6 xl:px-8 2xl:px-10">
-                  <span className="text-meta font-normal text-secondary">{bucket}</span>
-                  <span className="h-px w-8 bg-rule" aria-hidden />
-                </div>
-                <ul className="editorial-feed-rows page-x space-y-2 pb-2">
-                  {items.map((article) => (
-                    <ViewportArticleRow
-                      key={article.id}
-                      article={article}
-                      read={readIds.has(article.id)}
-                      saved={laterIds.has(article.id)}
-                      prestored={prestoredIds.has(article.id)}
-                      translated={translations.get(article.id)}
-                      displayMode={activeTranslationPrefs.displayMode}
-                      archivedAt={groupStampOf(article)}
-                      onOpen={onOpen}
-                      onSourceClick={onSelectSource}
-                      variant="row"
-                    />
-                  ))}
-                </ul>
-              </div>
-            ))
-          ) : homeFeedLayout === 'classic' ? (
-            /* 桌面端经典单列时间线：居中舒适宽度，保持与移动端一致的经典阅读节奏 */
-            <div className="editorial-feed-timeline mx-auto w-full max-w-4xl px-2 py-2">
-              {grouped.map(([bucket, items]) => (
-                <div key={bucket} className="editorial-feed-day-group">
-                  <div className="editorial-feed-day flex items-center gap-2 pb-1">
-                    <span className="text-meta font-normal text-secondary">{bucket}</span>
-                    <span className="h-px w-8 bg-rule" aria-hidden />
-                  </div>
-                  <ul className="editorial-feed-rows page-x space-y-2 pb-2">
-                    {items.map((article) => (
-                      <ArticleRow
-                        key={article.id}
-                        article={article}
-                        read={readIds.has(article.id)}
-                        saved={laterIds.has(article.id)}
-                        prestored={prestoredIds.has(article.id)}
-                        translated={translations.get(article.id)}
-                        displayMode={activeTranslationPrefs.displayMode}
-                        archivedAt={groupStampOf(article)}
-                        onOpen={onOpen}
-                        onSourceClick={onSelectSource}
-                        variant="row"
-                      />
-                    ))}
-                  </ul>
-                </div>
+            /* 移动端经典单列：连续卡片流，不再渲染「今天 / 昨天 / 更早」日期行 */
+            <ul className="editorial-feed-rows page-x space-y-2 pt-3 pb-2">
+              {rest.map((article) => (
+                <ViewportArticleRow
+                  key={article.id}
+                  article={article}
+                  read={readIds.has(article.id)}
+                  saved={laterIds.has(article.id)}
+                  prestored={prestoredIds.has(article.id)}
+                  translated={translations.get(article.id)}
+                  displayMode={activeTranslationPrefs.displayMode}
+                  archivedAt={groupStampOf(article)}
+                  onOpen={onOpen}
+                  onSourceClick={onSelectSource}
+                  variant="row"
+                />
               ))}
+            </ul>
+          ) : homeFeedLayout === 'classic' ? (
+            /* 桌面端经典单列：居中舒适宽度，与移动端一致不显示日期行 */
+            <div className="editorial-feed-timeline mx-auto w-full max-w-4xl px-2 py-2">
+              <ul className="editorial-feed-rows page-x space-y-2 pt-3 pb-2">
+                {rest.map((article) => (
+                  <ArticleRow
+                    key={article.id}
+                    article={article}
+                    read={readIds.has(article.id)}
+                    saved={laterIds.has(article.id)}
+                    prestored={prestoredIds.has(article.id)}
+                    translated={translations.get(article.id)}
+                    displayMode={activeTranslationPrefs.displayMode}
+                    archivedAt={groupStampOf(article)}
+                    onOpen={onOpen}
+                    onSourceClick={onSelectSource}
+                    variant="row"
+                  />
+                ))}
+              </ul>
             </div>
           ) : (
             /* 桌面端规则多列网格：双栏/多栏卡片杂志流 */
@@ -1219,12 +1164,7 @@ export const FeedScreen = memo(function FeedScreen({
       </div>
 
       <div className="relative min-h-0 flex-1 overflow-hidden" data-tour="feed-list">
-        <PullIndicator
-          indicatorRef={indicatorRef}
-          phase={phase}
-          progress={refreshProgress}
-          customSources={customSources}
-        />
+        <PullIndicator indicatorRef={indicatorRef} phase={phase} reduced={reduced} />
 
         <div
           ref={trackRef}
@@ -1251,8 +1191,6 @@ export const FeedScreen = memo(function FeedScreen({
                 prestoredIds={prestoredIds}
                 homeFeedLayout={homeFeedLayout}
                 scrollTop={scrollByChannel.current[prevChannel.key] ?? 0}
-                historyGroup={isHistoryChannel(prevChannel)}
-                historyStamps={historyStamps}
                 onOpen={onOpen}
               />
             </div>
@@ -1299,8 +1237,6 @@ export const FeedScreen = memo(function FeedScreen({
                 prestoredIds={prestoredIds}
                 homeFeedLayout={homeFeedLayout}
                 scrollTop={scrollByChannel.current[nextChannel.key] ?? 0}
-                historyGroup={isHistoryChannel(nextChannel)}
-                historyStamps={historyStamps}
                 onOpen={onOpen}
               />
             </div>

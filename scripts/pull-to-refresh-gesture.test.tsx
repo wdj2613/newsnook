@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import React, { act, useRef } from 'react'
 import { parseHTML } from 'linkedom'
 import { usePullToRefresh } from '../src/hooks/usePullToRefresh'
+import { PULL_CIRCLE_CIRCUMFERENCE } from '../src/lib/pullToRefresh'
 
 const { window } = parseHTML('<!doctype html><html><body></body></html>')
 Object.assign(globalThis, {
@@ -12,15 +13,10 @@ const frames = new Map<number, FrameRequestCallback>()
 let frameId = 0
 window.requestAnimationFrame = (cb) => { frames.set(++frameId, cb); return frameId }
 window.cancelAnimationFrame = (id) => { frames.delete(id) }
-const translateY = (node: HTMLElement) => Number(node.style.transform?.match(/translate3d\(0, ([\d.-]+)px, 0\)/)?.[1] ?? 0)
+// 下拉不再位移列表，顶边判定只需内容层自己的顶边（可通过 dataset 模拟已滚出视口）。
 window.HTMLElement.prototype.getBoundingClientRect = function () {
-  return { top: Number(this.dataset.contentTop ?? 0) + translateY(this) } as DOMRect
+  return { top: Number(this.dataset.contentTop ?? 0) } as DOMRect
 }
-window.getComputedStyle = ((node: HTMLElement) => ({ transform: `matrix(1, 0, 0, 1, 0, ${translateY(node)})` })) as any
-Object.assign(globalThis, { DOMMatrixReadOnly: class {
-  m42: number
-  constructor(value: string) { this.m42 = Number(value.slice(7, -1).split(',')[5]) }
-} })
 const { createRoot } = await import('react-dom/client')
 const host = document.createElement('div')
 document.body.append(host)
@@ -95,7 +91,7 @@ await check('browser-owned noncancelable movement cannot become a refresh', asyn
   await touch('touchmove', 200, false)
   flushFrames()
   assert.equal(phase(), 'idle')
-  assert.ok(!content().style.transform)
+  assert.equal(content().style.transform, '')
   await touch('touchend')
   assert.equal(refreshes, 0)
 })
@@ -123,8 +119,8 @@ await check('losing the top after ready clears phase and pending paint before th
   assert.equal(await touch('touchmove', 220), false)
   flushFrames()
   assert.equal(phase(), 'idle')
-  assert.ok(!content().style.transform)
-  assert.ok(!host.querySelector<HTMLElement>('[data-phase]')!.style.getPropertyValue('--pull-height'))
+  assert.equal(content().style.transform, '')
+  assert.equal(host.querySelector<HTMLElement>('[data-phase]')!.style.getPropertyValue('--pull-progress'), '')
   await touch('touchend')
   scroller.scrollTop = 0
   await touch('touchstart')
@@ -167,19 +163,19 @@ await check('a legitimate pull at the top refreshes exactly once and resets', as
   await touch('touchstart')
   assert.equal(await touch('touchmove', 200), true)
   flushFrames()
-  assert.ok(content().style.transform)
+  assert.equal(content().style.transform, '', 'the article list must not move with the pull')
   assert.ok(!scroller.style.transform, 'the scroll viewport must stay stationary')
   await touch('touchend')
   await touch('touchend')
   assert.equal(refreshes, 1)
   assert.equal(phase(), 'idle')
-  assert.ok(!content().style.transform)
+  assert.equal(content().style.transform, '')
 })
-await check('a pull transform must not conceal an underlying content offset on release', async () => {
+await check('a pull must not conceal an underlying content offset on release', async () => {
   await touch('touchstart')
   await touch('touchmove', 200)
   flushFrames()
-  content().dataset.contentTop = '-80' // Pull translation still makes the visual top positive.
+  content().dataset.contentTop = '-80' // The list no longer moves, so this stays above the viewport.
   await touch('touchend')
   assert.equal(refreshes, 0)
   assert.equal(phase(), 'idle')
@@ -207,7 +203,7 @@ await check('the blocking listener re-arms after scrolling back to the top', asy
   await touch('touchend')
   assert.equal(refreshes, 1)
 })
-await check('backgrounding a pull clears the residual transform that would strand the scroll layer', async () => {
+await check('backgrounding a pull clears the circle without stranding any list transform', async () => {
   fixtureReduced = false
   await act(async () => { root.render(null) })
   await act(async () => { root.render(<Fixture />) })
@@ -217,19 +213,22 @@ await check('backgrounding a pull clears the residual transform that would stran
   for (const node of [nested, scroller, ancestor, document.body, document.documentElement]) node.scrollTop = 0
   Object.defineProperty(scroller, 'clientTop', { value: 0 })
 
+  const indicator = host.querySelector<HTMLElement>('[data-phase]')!
   await touch('touchstart')
-  await touch('touchmove', 200)
+  await touch('touchmove', 40)
   flushFrames()
-  assert.ok(content().style.transform, 'the pull translates the content layer')
+  assert.equal(content().style.transform, '', 'the pull must never translate the content layer')
+  assert.ok(Number.parseFloat(indicator.style.getPropertyValue('--pull-progress')) > 0)
   await setVisibility('hidden')
-  assert.ok(!content().style.transform, 'backgrounding must not leave a translated scroll layer behind')
-  assert.ok(!content().style.willChange)
+  assert.equal(content().style.transform, '')
+  assert.equal(content().style.willChange, '')
   assert.equal(phase(), 'idle')
+  assert.equal(indicator.style.getPropertyValue('--pull-progress'), '')
   await setVisibility('visible')
   assert.equal(phase(), 'idle')
   await touch('touchend')
   assert.equal(refreshes, 0, 'an interrupted pull must not fire a refresh')
-  // 事后仍可正常下拉：残留位移会把 startDistance 抬高，导致每次都从半途开始。
+  // 事后仍可正常下拉：列表从未有位移，下次下拉从零开始。
   await touch('touchstart')
   assert.equal(await touch('touchmove', 200), true)
   flushFrames()
@@ -271,36 +270,34 @@ await check('a second pull during an in-flight refresh does not start another ro
   assert.equal(phase(), 'refreshing')
   await act(async () => { release(); await Promise.resolve(); await Promise.resolve() })
   assert.equal(phase(), 'idle')
-  assert.ok(!content().style.transform)
+  assert.equal(content().style.transform, '')
 })
-const stripHeight = (indicator = host.querySelector<HTMLElement>('[data-phase]')) => {
-  const raw = indicator?.style.getPropertyValue('--pull-height') ?? ''
+const circleVar = (name: string, indicator = host.querySelector<HTMLElement>('[data-phase]')) => {
+  const raw = indicator?.style.getPropertyValue(name) ?? ''
   return raw ? Number.parseFloat(raw) : 0
 }
-/**
- * 提示条高度不能超过内容层位移——否则「正在取回」等文案会越过内容顶部压在文章上。
- * 这条不变式要在每一帧成立，而不只是松手瞬间。
- */
-function assertStripWithinContentOffset(label: string, surface: HTMLElement, indicator?: HTMLElement) {
-  const offset = translateY(surface)
-  const height = stripHeight(indicator)
-  assert.ok(
-    height <= offset + 0.01,
-    `${label}: indicator height ${height} must not exceed content offset ${offset}`,
-  )
-}
-await check('the indicator never grows beyond the content offset it pushes down', async () => {
+await check('the circle fills while the article list stays still', async () => {
   const indicator = host.querySelector<HTMLElement>('[data-phase]')!
   await touch('touchstart')
-  await touch('touchmove', 200)
+  await touch('touchmove', 40)
   flushFrames()
-  assert.ok(stripHeight(indicator) > 0, 'a ready pull must show the indicator')
-  assertStripWithinContentOffset('ready', content(), indicator)
+  assert.equal(content().style.transform, '', 'the article list must stay still')
+  const progress = circleVar('--pull-progress', indicator)
+  assert.ok(progress > 0 && progress < 1, 'a partial pull must partially fill the ring')
+  const ringOffset = circleVar('--pull-ring-offset', indicator)
+  assert.ok(
+    ringOffset > 0 && ringOffset < PULL_CIRCLE_CIRCUMFERENCE,
+    'the ring must be partially drawn, not full or empty',
+  )
+  await touch('touchmove', 400)
+  flushFrames()
+  assert.equal(circleVar('--pull-progress', indicator), 1, 'pulling past the threshold fills the ring')
+  assert.equal(circleVar('--pull-ring-offset', indicator), 0)
+  assert.equal(content().style.transform, '')
   await touch('touchend')
   assert.equal(refreshes, 1)
   assert.equal(phase(), 'idle')
-  assert.equal(stripHeight(indicator), 0, 'the indicator collapses with the content on release')
-  assert.equal(translateY(content()), 0)
+  assert.equal(indicator.style.getPropertyValue('--pull-progress'), '', 'the circle collapses on release')
 })
 // Exercise the news screen's actual wiring too: removing its surfaceRef must fail this check.
 window.matchMedia = ((query: string) => ({ matches: query.includes('reduced-motion'), addEventListener() {}, removeEventListener() {} })) as any
@@ -318,16 +315,19 @@ assert.ok(scroller)
 scroller.scrollTop = 0
 Object.defineProperty(scroller, 'clientTop', { value: 0 })
 const listBody = scroller.firstElementChild as HTMLElement
-const feedIndicator = host.querySelector<HTMLElement>('[data-phase]')!
+const feedIndicator = host.querySelector<HTMLElement>('[role="status"]')!
+assert.ok(feedIndicator, 'FeedScreen must render the pull indicator')
+assert.equal(feedIndicator.textContent, '', 'the pull indicator must not render visible text')
 await touch('touchstart', 0, true, listBody)
 await touch('touchmove', 200, true, listBody)
 flushFrames()
-assert.ok(!scroller.style.transform, 'FeedScreen must not translate its native scroll viewport')
-assert.ok(listBody.style.transform, 'FeedScreen must translate the content layer')
-assertStripWithinContentOffset('while pulling', listBody, feedIndicator)
+assert.equal(scroller.style.transform, '', 'FeedScreen must keep its native scroll viewport stationary')
+assert.equal(listBody.style.transform, '', 'FeedScreen must not translate the content layer')
+assert.equal(circleVar('--pull-progress', feedIndicator), 1)
+assert.equal(circleVar('--pull-ring-offset', feedIndicator), 0)
 await touch('touchend', 200, true, listBody)
 assert.equal(refreshes, 1)
-console.log('ok: FeedScreen refresh translates content while keeping the native viewport stationary')
+console.log('ok: FeedScreen keeps the list still and fills the floating circle over the pull')
 await act(async () => { root.unmount() })
 
 console.log('pull-to-refresh-gesture: ok')

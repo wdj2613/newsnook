@@ -4,11 +4,9 @@ import type { RefObject } from 'react'
 import {
   MAX_PULL_PX,
   PULL_THRESHOLD_PX,
-  REFRESH_HOLD_PX,
-  pullStripFrame,
+  pullCircleFrame,
   resistedPullDistance,
 } from '../lib/pullToRefresh'
-import { clearGestureCompositorStyles } from '../lib/gestureStyles'
 import { haptics } from '../lib/haptics'
 import { log } from '../lib/logger'
 
@@ -18,7 +16,7 @@ export type PullPhase = 'idle' | 'pulling' | 'ready' | 'refreshing'
  * 刷新看守上限：`onRefresh` 必须在这个时间内落定。
  *
  * 刷新本身有网络层超时，但那只覆盖「取数」；一旦某次刷新因为中断、
- * 异常分支或宿主环境没能返回，指示条会永远停在「正在取回」，
+ * 异常分支或宿主环境没能返回，圆圈会永远停在刷新态，
  * 而且 `begin()` 在 refreshing 阶段直接早退，下拉手势会永久失效。
  * 这里给出一条兜底的收尾路径：到点无论结果如何都把手势链条复位。
  */
@@ -26,9 +24,8 @@ export const REFRESH_WATCHDOG_MS = 30_000
 
 const DIRECTION_LOCK_PX = 6
 const DIRECTION_BIAS = 1.08
-const SETTLE_MS = 240
-const HOLD_MS = 180
-const PULL_EASING = 'cubic-bezier(0.25, 0.8, 0.25, 1)'
+/** 松手后圆圈的淡出时长，与 PullIndicator 的 opacity 过渡对齐。 */
+const FADE_OUT_MS = 220
 
 interface Options {
   onRefresh: () => Promise<void> | void
@@ -36,7 +33,7 @@ interface Options {
   reduced?: boolean
   /** 可选：监听既有滚动容器，而不是让 hook 自己持有 scroller ref。 */
   containerRef?: RefObject<HTMLDivElement | null>
-  /** 可选：下拉时只位移内容层，滚动容器本身保持原位，便于外部指示器露出。 */
+  /** 可选：内容层，仅用于「是否仍在顶部」的几何判定；列表本身不再位移。 */
   surfaceRef?: RefObject<HTMLElement | null>
   /** 可选：覆盖刷新看守时长（测试用）。默认 {@link REFRESH_WATCHDOG_MS}。 */
   watchdogMs?: number
@@ -50,19 +47,11 @@ interface Gesture {
   scrollPath: Element[]
 }
 
-function currentTranslateY(element: HTMLElement): number {
-  const transform = window.getComputedStyle(element).transform
-  if (!transform || transform === 'none') return 0
-  try {
-    return new DOMMatrixReadOnly(transform).m42
-  } catch {
-    return 0
-  }
-}
-
 /**
  * Pull-to-refresh keeps native list scrolling and only takes over a downward
- * gesture at scrollTop=0. Drag frames are painted directly on a compositor layer;
+ * gesture at scrollTop=0. The article list itself never moves: the only visual
+ * feedback is a floating circle whose ring fills with the pull progress. Drag
+ * frames are painted by mutating CSS variables on that single indicator;
  * React only updates when the semantic phase changes.
  */
 export function usePullToRefresh({
@@ -139,21 +128,17 @@ export function usePullToRefresh({
       settleTimer = 0
     }
 
+    /**
+     * 只更新浮层圆圈的 CSS 变量，绝不触碰列表的几何或合成层：
+     * 下拉时文章列表必须原地不动。
+     */
     const render = (value: number) => {
       distance = value
-      const progress = Math.min(1, value / PULL_THRESHOLD_PX)
-      // 位移与条高来自同一个函数：条只占内容让出的那段空间，绝不越过内容顶部。
-      const strip = pullStripFrame(value)
-
-      surface.style.transform = strip.offset
-        ? `translate3d(0, ${strip.offset}px, 0)`
-        : 'translate3d(0, 0, 0)'
-      indicator.style.setProperty('--pull-height', `${strip.height}px`)
-      indicator.style.setProperty('--pull-content-opacity', String(strip.contentOpacity))
-      indicator.style.setProperty('--pull-glow-opacity', String(progress * 0.9))
-      indicator.style.setProperty('--pull-glow-scale', String((0.4 + progress * 0.6) * 1.6))
-      indicator.style.setProperty('--pull-dot-scale', String(0.4 + progress * 0.6))
-      indicator.style.setProperty('--pull-dot-opacity', String(0.35 + progress * 0.65))
+      const circle = pullCircleFrame(value)
+      indicator.style.setProperty('--pull-progress', String(circle.progress))
+      indicator.style.setProperty('--pull-ring-offset', String(circle.ringOffset))
+      indicator.style.setProperty('--pull-circle-opacity', String(circle.opacity))
+      indicator.style.setProperty('--pull-circle-scale', String(circle.scale))
     }
 
     const flushFrame = () => {
@@ -173,15 +158,6 @@ export function usePullToRefresh({
       frame = 0
     }
 
-    const transitionTo = (value: number, duration: number) => {
-      cancelFrame()
-      clearTimer()
-      render(distance)
-      surface.style.transition = duration ? `transform ${duration}ms ${PULL_EASING}` : 'none'
-      indicator.style.transition = duration ? `height ${duration}ms ${PULL_EASING}` : 'none'
-      render(value)
-    }
-
     const clearGesture = () => {
       gesture = null
       if (activePointer !== null && element.hasPointerCapture(activePointer)) {
@@ -195,38 +171,39 @@ export function usePullToRefresh({
       clearTimer()
       distance = 0
       pendingDistance = 0
-      clearGestureCompositorStyles(surface)
-      indicator.style.transition = ''
-      indicator.style.removeProperty('--pull-height')
-      indicator.style.removeProperty('--pull-content-opacity')
-      indicator.style.removeProperty('--pull-glow-opacity')
-      indicator.style.removeProperty('--pull-glow-scale')
-      indicator.style.removeProperty('--pull-dot-scale')
-      indicator.style.removeProperty('--pull-dot-opacity')
+      indicator.style.removeProperty('--pull-progress')
+      indicator.style.removeProperty('--pull-ring-offset')
+      indicator.style.removeProperty('--pull-circle-opacity')
+      indicator.style.removeProperty('--pull-circle-scale')
     }
 
     const settle = (immediate = false) => {
       clearGesture()
+      clearTimer()
       if (distance <= 0 || immediate || reduced) {
         clearVisual()
         setPhaseSafe('idle')
         syncBlockingTouchMove()
         return
       }
-      transitionTo(0, SETTLE_MS)
+      // 圆圈由 PullIndicator 的 opacity 过渡淡出；淡出期间保留当前进度变量，
+      // 结束后再清掉。相位立刻回到 idle，下一次触摸不会继承半途进度。
+      setPhaseSafe('idle')
+      distance = 0
+      pendingDistance = 0
       settleTimer = window.setTimeout(() => {
         clearVisual()
-        setPhaseSafe('idle')
-        // 收尾后才回到 idle，此刻才知道要不要重新挂上顶部的非被动监听。
         syncBlockingTouchMove()
-      }, SETTLE_MS + 30)
+      }, FADE_OUT_MS)
     }
 
     const runRefreshing = async () => {
       if (phaseRef.current === 'refreshing') return
       clearGesture()
+      clearTimer()
       setPhaseSafe('refreshing')
-      transitionTo(REFRESH_HOLD_PX, reduced ? 0 : HOLD_MS)
+      // 刷新态固定满圈；不再有内容层让位或保持高度。
+      render(PULL_THRESHOLD_PX)
       // 看守到点必须收尾：刷新即使永不落定，也不能把下拉手势锁死在 refreshing。
       let watchdog = 0
       const timeout = new Promise<void>((resolve) => {
@@ -254,7 +231,8 @@ export function usePullToRefresh({
     const isAtTop = (scrollPath: Element[]) => {
       if (scrollPath.some((node) => node.scrollTop > 0)) return false
       if (surface === element) return true
-      const contentTop = surface.getBoundingClientRect().top - currentTranslateY(surface)
+      // 内容层不再有下拉位移，直接比较顶边与滚动容器顶边即可。
+      const contentTop = surface.getBoundingClientRect().top
       const viewportTop = element.getBoundingClientRect().top + element.clientTop
       return contentTop >= viewportTop - 0.5
     }
@@ -283,33 +261,27 @@ export function usePullToRefresh({
         settle(true)
         return
       }
-      const visualDistance = Math.max(0, currentTranslateY(surface))
+      // 正常情况下上一次松手已经把进度清零；中断后残留的进度只用于继续本次下拉，
+      // 不再从内容层的 transform 反推（列表已没有下拉位移）。
+      const visualDistance = Math.max(0, distance)
       clearTimer()
-      // 零位时不要预先写 translate3d(0,0,0)：方向尚未确定，原生滚动
-      // 可能马上接管；Android WebView 偶尔会因此留下失效的合成滚动层。
-      if (visualDistance > 0) {
-        surface.style.transition = 'none'
-        indicator.style.transition = 'none'
-        render(visualDistance)
-      }
       gesture = {
         startX: x,
         startY: y,
         startDistance: visualDistance,
         scrollPath,
-        lock: visualDistance > 0 ? 'vertical' : 'none',
+        lock: 'none',
       }
       if (visualDistance > 0) {
-        surface.style.willChange = 'transform'
         setPhaseSafe(visualDistance >= PULL_THRESHOLD_PX ? 'ready' : 'pulling')
       }
     }
 
     const move = (x: number, y: number, prevent: () => void) => {
       if (!gesture || phaseRef.current === 'refreshing') return
-      // Geometry and computed transform are established at touchstart, then verified
-      // again on release. Reading layout on each touchmove can synchronously block
-      // WebView's scrolling frame; only check the current scroll owners while moving.
+      // Geometry is established at touchstart, then verified again on release.
+      // Reading layout on each touchmove can synchronously block WebView's
+      // scrolling frame; only check the current scroll owners while moving.
       if (gesture.scrollPath.some((node) => node.scrollTop > 0)) {
         // Drop the whole sequence, including a queued paint and a previous ready phase.
         settle(true)
@@ -324,16 +296,12 @@ export function usePullToRefresh({
         if (absX < DIRECTION_LOCK_PX && absY < DIRECTION_LOCK_PX) return
         if (dy <= 0 || absX >= absY * DIRECTION_BIAS) {
           if (distance > 0 || gesture.startDistance > 0) settle()
-          else {
-            clearGesture()
-            clearGestureCompositorStyles(surface)
-          }
+          else clearGesture()
           return
         }
         if (absY < absX * DIRECTION_BIAS) return
 
         gesture.lock = 'vertical'
-        surface.style.willChange = 'transform'
         setPhaseSafe('pulling')
       }
 
@@ -410,43 +378,24 @@ export function usePullToRefresh({
     }
 
     const resetInterruptedGesture = () => {
-      if (phaseRef.current === 'refreshing') {
-        // 刷新仍在进行：只撤手势，但位移与合成层必须一起撤掉，
-        // 否则 Android WebView 会把这个常驻 translate3d 的滚动层晾成「收不到后续手势」。
-        // 回到前台后再按保持位重绘，指示条不会莫名消失。
-        clearGesture()
-        clearVisual()
-        return
-      }
-      settle(true)
+      clearGesture()
+      // 刷新仍在进行：指示器只是纯浮层，没有需要回滚的滚动层位移，
+      // 保留刷新态即可，回到前台后再按满圈重绘。
+      if (phaseRef.current !== 'refreshing') settle(true)
     }
-
-    /** 中断后是否还留着只服务于拖动的内联样式。 */
-    const surfaceHasResidual = () =>
-      Boolean(surface.style.transform || surface.style.willChange || surface.style.transition)
 
     /**
      * 回到前台/重新获得焦点：恢复被中断的手势现场。
      *
-     * 这是「概率性无法下拉刷新、无法正常滑动列表」的自愈入口：
-     * 后台被节流的收尾定时器、异常的 visibility 切换都可能把 transform 留在内容层上，
-     * 而 `begin()` 会从残留位移里读出一个非零 startDistance，从此每次下拉都从半途开始。
+     * 旧实现会清掉内容层上残留的 translate3d；现在列表从不位移，
+     * 这里只负责把中断的下拉进度收干，刷新态则重绘一次满圈。
      */
     const resumeFromInterruption = () => {
       if (disposed || gesture) return
       if (phaseRef.current === 'refreshing') {
-        cancelFrame()
-        clearTimer()
-        surface.style.transition = 'none'
-        indicator.style.transition = 'none'
-        render(REFRESH_HOLD_PX)
-        syncBlockingTouchMove()
-        return
-      }
-      if (surfaceHasResidual()) {
-        log.feed.warn('恢复列表滚动层：清理中断手势遗留的位移')
-        clearVisual()
-        setPhaseSafe('idle')
+        render(PULL_THRESHOLD_PX)
+      } else if (phaseRef.current !== 'idle') {
+        settle(true)
       }
       syncBlockingTouchMove()
     }

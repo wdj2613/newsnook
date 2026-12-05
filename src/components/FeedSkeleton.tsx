@@ -13,12 +13,7 @@ export function FeedSkeleton({ rows = 6, layout = 'classic' }: Props) {
 
   return (
     <div aria-hidden>
-      {/* 分组日期条 */}
-      <div className="page-x flex items-center gap-2 pb-1 pt-3 lg:px-6 xl:px-8 2xl:px-10">
-        <div className="ink-shimmer h-2 w-16 rounded-full" />
-        <span className="h-px w-8 bg-rule" />
-      </div>
-
+      {/* 列表已去掉「今天 / 昨天 / 更早」日期行，骨架不再保留日期条占位。 */}
       {/* 手机骨架严格跟随所选布局，切换时不出现结构跳变。 */}
       {!isDesktop ? (
         layout === 'cards' ? (
@@ -43,7 +38,7 @@ export function FeedSkeleton({ rows = 6, layout = 'classic' }: Props) {
             ))}
           </ul>
         ) : (
-          <ul className="page-x space-y-3 pb-2">
+          <ul className="page-x space-y-3 pt-3 pb-2">
             {Array.from({ length: rows }, (_, index) => (
               <li
                 key={index}

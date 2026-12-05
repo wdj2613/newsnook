@@ -13,15 +13,16 @@ function markRevealed(item: HTMLElement) {
 /**
  * 列表入场档位。
  *
- * - `instant`：整页内容刚换过一遍（首次挂载、切 Tab、点分类、横滑换页），
+ * - `instant`：整页内容刚换过一遍（首次挂载、切 Tab、点频道、横滑换页），
  *   直接标为已露出。再从 opacity:0 淡入就会先空一屏，而且从「我的」回到
- *   「速闻」是重新挂载，每次都会重播那段由下往上的入场动画。
- * - `stagger`：同一分组内列表内容更新（刷新、分页、已读变化）才保留错落入场。
+ *   「速闻」是重新挂载，每次都会重播那段由下往上的入场动画。订阅源频道
+ *   共用 `mix` 分组，所以调用方必须传入「频道是否变化」而不是分类是否变化。
+ * - `stagger`：同一频道内列表内容更新（刷新、分页、已读变化）才保留错落入场。
  */
 export type FeedEntranceMode = 'instant' | 'stagger'
 
-export function feedEntranceMode(seeded: boolean, categoryChanged: boolean): FeedEntranceMode {
-  return seeded && !categoryChanged ? 'stagger' : 'instant'
+export function feedEntranceMode(seeded: boolean, viewChanged: boolean): FeedEntranceMode {
+  return seeded && !viewChanged ? 'stagger' : 'instant'
 }
 
 /** 横滑切分类后立即标为已露出，避免重复执行入场动画 */

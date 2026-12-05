@@ -1,92 +1,103 @@
 import type { RefObject } from 'react'
 
 import type { PullPhase } from '../hooks/usePullToRefresh'
-import type { RefreshProgress } from '../lib/types'
-import { findSource, type NewsSource } from '../sources/registry'
+import {
+  PULL_CIRCLE_CIRCUMFERENCE,
+  PULL_CIRCLE_RADIUS_PX,
+  PULL_CIRCLE_SIZE_PX,
+} from '../lib/pullToRefresh'
 
 interface Props {
   phase: PullPhase
   indicatorRef: RefObject<HTMLDivElement | null>
-  progress?: RefreshProgress | null
-  customSources?: NewsSource[]
+  /** 降低动态效果时不做旋转，只保留静态满圈。 */
+  reduced?: boolean
 }
 
-const LABEL: Record<PullPhase, string> = {
+/** 仅用于无障碍播报，视觉上不渲染任何文字。 */
+const STATUS_LABEL: Record<PullPhase, string> = {
   idle: '',
   pulling: '下拉刷新',
   ready: '松开刷新',
-  refreshing: '正在取回',
+  refreshing: '正在刷新',
 }
 
-/** 墨点：下拉时晕开，刷新时缓慢转动，并呈现真实的信源同步进度。 */
-export function PullIndicator({ phase, indicatorRef, progress, customSources }: Props) {
-  const currentSource = progress?.pendingSourceIds
-    .map((id) => findSource(id, customSources))
-    .find((source) => Boolean(source))
-  const pendingCount = progress?.pendingSourceIds.length ?? 0
-  const progressPercent = progress?.total
-    ? Math.round((progress.completed / progress.total) * 100)
-    : 0
-  const sourceLabel = currentSource
-    ? `${currentSource.name}${pendingCount > 1 ? ` · 另 ${pendingCount - 1} 个` : ''}`
-    : '本轮信源已处理'
+const RING_VIEWBOX = 22
+const RING_SIZE_PX = 22
+
+/**
+ * 下拉刷新指示：列表保持不动，只在列表顶部浮出一个小圆圈。
+ *
+ * 下拉时圆环随进度逐渐填满（`--pull-ring-offset` 由 hook 逐帧写入），
+ * 松手达到阈值后留出缺口旋转表示刷新中；全程不显示文字，
+ * 也不占布局高度，因此不会把文章列表推下去。
+ */
+export function PullIndicator({ phase, indicatorRef, reduced = false }: Props) {
+  const visible = phase !== 'idle'
+  const spinning = phase === 'refreshing' && !reduced
+  // 刷新中保留约 72% 的圆弧并旋转，整圈旋转看起来会像静止。
+  const refreshingRingOffset = PULL_CIRCLE_CIRCUMFERENCE * 0.28
 
   return (
     <div
       ref={indicatorRef}
-      className="pointer-events-none absolute inset-x-0 top-0 z-10 flex flex-col items-center justify-end overflow-hidden border-b border-rule/40 bg-canvas"
-      style={{ height: 'var(--pull-height, 0px)' }}
-      aria-hidden={phase === 'idle'}
-      aria-live="polite"
+      className="pointer-events-none absolute inset-x-0 top-0 z-20 flex justify-center pt-1.5"
       role="status"
+      aria-live="polite"
+      aria-hidden={!visible}
+      aria-label={visible ? STATUS_LABEL[phase] : undefined}
     >
-      <div
-        className="flex w-[min(82vw,320px)] flex-col items-center gap-1.5 pb-2.5"
-        style={{ opacity: 'var(--pull-content-opacity, 0)' }}
+      <span
+        className="flex items-center justify-center rounded-full border border-rule/70 bg-raised transition-[opacity,transform] duration-200 ease-out"
+        style={{
+          width: PULL_CIRCLE_SIZE_PX,
+          height: PULL_CIRCLE_SIZE_PX,
+          opacity: visible ? 'var(--pull-circle-opacity, 0.25)' : 0,
+          transform: 'scale(var(--pull-circle-scale, 0.72))',
+        }}
       >
-        <div className="flex h-6 items-center justify-center gap-2">
-          <span className="relative flex h-6 w-6 items-center justify-center">
-            <span
-              className="absolute inset-0 rounded-full bg-accent/25 blur-[6px]"
+        <span
+          className={`flex items-center justify-center ${
+            spinning ? 'animate-spin motion-reduce:animate-none' : ''
+          }`}
+          style={{ width: RING_SIZE_PX, height: RING_SIZE_PX }}
+        >
+          <svg
+            viewBox={`0 0 ${RING_VIEWBOX} ${RING_VIEWBOX}`}
+            width={RING_SIZE_PX}
+            height={RING_SIZE_PX}
+            aria-hidden
+          >
+            <circle
+              cx={RING_VIEWBOX / 2}
+              cy={RING_VIEWBOX / 2}
+              r={PULL_CIRCLE_RADIUS_PX}
+              fill="none"
+              stroke="var(--rule)"
+              strokeWidth={2.4}
+            />
+            <circle
+              cx={RING_VIEWBOX / 2}
+              cy={RING_VIEWBOX / 2}
+              r={PULL_CIRCLE_RADIUS_PX}
+              fill="none"
+              stroke="var(--accent)"
+              strokeWidth={2.4}
+              strokeLinecap="round"
+              strokeDasharray={PULL_CIRCLE_CIRCUMFERENCE}
+              strokeDashoffset={
+                phase === 'refreshing'
+                  ? refreshingRingOffset
+                  : `var(--pull-ring-offset, ${PULL_CIRCLE_CIRCUMFERENCE})`
+              }
+              transform={`rotate(-90 ${RING_VIEWBOX / 2} ${RING_VIEWBOX / 2})`}
               style={{
-                opacity: 'var(--pull-glow-opacity, 0)',
-                transform: 'scale(var(--pull-glow-scale, 0.64))',
+                transition: phase === 'refreshing' ? 'stroke-dashoffset 180ms var(--ease-ink)' : 'none',
               }}
             />
-            <span
-              className={`block rounded-full bg-accent ${
-                phase === 'refreshing' ? 'animate-ping' : ''
-              }`}
-              style={{
-                width: 8,
-                height: 8,
-                transform: 'scale(var(--pull-dot-scale, 0.4))',
-                opacity: 'var(--pull-dot-opacity, 0.35)',
-              }}
-            />
-          </span>
-          <span className="font-mono text-label tracking-[0.2em] text-secondary">
-            {LABEL[phase]}
-          </span>
-        </div>
-
-        {phase === 'refreshing' && progress && (
-          <div className="w-full" key={currentSource?.id ?? 'complete'}>
-            <div className="flex min-w-0 items-center justify-between gap-3 font-mono text-label leading-none">
-              <span className="min-w-0 truncate text-secondary">{sourceLabel}</span>
-              <span className="shrink-0 tabular-nums text-primary">
-                已同步 {progress.synced} / {progress.total}
-              </span>
-            </div>
-            <div className="mt-2 h-px overflow-hidden bg-rule" aria-hidden>
-              <span
-                className="block h-full origin-left bg-gradient-to-r from-accent/80 to-accent-strong/45 transition-[width] duration-300 ease-ink"
-                style={{ width: `${progressPercent}%` }}
-              />
-            </div>
-          </div>
-        )}
-      </div>
+          </svg>
+        </span>
+      </span>
     </div>
   )
 }
