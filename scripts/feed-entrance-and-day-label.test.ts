@@ -15,6 +15,7 @@ import { resolve } from 'node:path'
 import { feedEntranceMode } from '../src/lib/motion'
 
 const feedSource = readFileSync(resolve('src/screens/FeedScreen.tsx'), 'utf8')
+const appSource = readFileSync(resolve('src/App.tsx'), 'utf8')
 const watchSource = readFileSync(resolve('src/features/sourceWatch/WatchArticleFeed.tsx'), 'utf8')
 const magazineCss = readFileSync(resolve('src/styles/editorial-magazine.css'), 'utf8')
 
@@ -53,6 +54,38 @@ assert.doesNotMatch(
   peekSource,
   /translateY\(-\$\{scrollTop\}/,
   '预览不得再按 scrollTop 整体上移：只有 8 条内容时深层滚动会露出空白页',
+)
+
+// —— 1b. 日期口径：预览与正式列表必须都用归档时间 ——
+
+assert.match(
+  peekSource,
+  /archivedAt=\{archivedStamps\?\.\[article\.id\]\}/,
+  '邻页预览必须把归档时间传给行内日期，否则从「全部」滑到「历史」落位时日期会变',
+)
+assert.match(
+  feedSource,
+  /archivedStamps=\{archivedStampsFor\(prevChannel\)\}/,
+  '左侧预览必须按频道传入归档时间表',
+)
+assert.match(
+  feedSource,
+  /archivedStamps=\{archivedStampsFor\(nextChannel\)\}/,
+  '右侧预览必须按频道传入归档时间表',
+)
+assert.ok(
+  feedSource.includes('onPrepareHistory'),
+  '历史频道成为邻页时必须提前补齐归档时间（预览先看到的就是最终日期）',
+)
+assert.match(
+  appSource,
+  /onPrepareHistory=\{ensureHistoryStamps\}/,
+  'App 必须把归档时间补齐入口交给 FeedScreen',
+)
+assert.match(
+  appSource,
+  /const ensureHistoryStamps = useCallback\(\(\) => \{[\s\S]*?backfillHistoryStamps\(/,
+  '归档时间补齐必须收敛到 ensureHistoryStamps，由历史页与邻页预览共用',
 )
 assert.ok(
   feedSource.includes('groupStampOf('),

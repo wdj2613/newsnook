@@ -607,11 +607,13 @@ export default function App() {
 
   /**
    * 升级回填：老版本只有 read / ignored 集合、没有归档时间。
-   * 首次进历史分组时用「最近阅读」里真实的 readAt 补一次，之后不再重复。
-   * 只在真正需要时跑，避免冷启动就去读整张阅读历史表。
+   * 首次需要历史时间时用「最近阅读」里真实的 readAt 补一次，之后不再重复。
+   *
+   * 除了进历史分组，历史频道作为邻页预览时也要提前补齐（FeedScreen 的
+   * `onPrepareHistory`）：预览与正式列表必须用同一套时间口径，否则从「全部」
+   * 滑到「历史」时，落位瞬间日期会从发布时间跳成归档时间。
    */
-  useEffect(() => {
-    if (categoryId !== IGNORED_CATEGORY_ID) return
+  const ensureHistoryStamps = useCallback(() => {
     if (historyStampsBackfilledRef.current) return
     historyStampsBackfilledRef.current = true
     const backfilled = backfillHistoryStamps(
@@ -620,7 +622,13 @@ export default function App() {
         .map((entry) => ({ id: entry.article.id, readAt: entry.readAt })),
     )
     if (backfilled) setHistoryStamps(backfilled)
-  }, [categoryId])
+  }, [])
+
+  // 布局阶段补齐：首次进历史分组时，日期在首帧就是归档时间，不会画完再改。
+  useLayoutEffect(() => {
+    if (categoryId !== IGNORED_CATEGORY_ID) return
+    ensureHistoryStamps()
+  }, [categoryId, ensureHistoryStamps])
 
   const regularCategories = useMemo(() => visibleCategories(prefs), [prefs])
 
@@ -1867,6 +1875,7 @@ export default function App() {
         onCategoryChange={handleCategoryChange}
         ignoredIds={ignoredIds}
         onIgnoreArticles={ignoreArticles}
+        onPrepareHistory={ensureHistoryStamps}
         historyStamps={historyStamps}
         channels={channels}
         onToggleChannelHidden={handleToggleChannelHidden}

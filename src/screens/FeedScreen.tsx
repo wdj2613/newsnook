@@ -92,6 +92,8 @@ interface Props {
   ignoredIds?: ReadonlySet<string>
   /** 把滚动离开上方且未读的条目归档进「历史」 */
   onIgnoreArticles?: (ids: readonly string[]) => void
+  /** 历史频道成为邻页时提前补齐归档时间，保证预览与正式列表的日期口径一致 */
+  onPrepareHistory?: () => void
   /**
    * 历史分组的归档时间表 `{ [articleId]: 归档时间 }`。
    * 传入后该分组的日期分桶与条目时间都改用「加入历史的时间」，与分组排序自洽。
@@ -151,6 +153,7 @@ const ChannelPeek = memo(function ChannelPeek({
   prestoredIds,
   homeFeedLayout,
   bookmark,
+  archivedStamps,
   onOpen,
 }: {
   articles: Article[]
@@ -159,6 +162,8 @@ const ChannelPeek = memo(function ChannelPeek({
   prestoredIds: ReadonlySet<string>
   homeFeedLayout: HomeFeedLayout
   bookmark?: ChannelBookmark
+  /** 历史频道的归档时间表；预览必须与正式列表同口径，否则落位时日期会变 */
+  archivedStamps?: Readonly<Record<string, number | undefined>>
   onOpen: (article: Article) => void
 }) {
   // 邻页预览只取 8 篇，既满足横滑露出的视觉效果，又避免在横滑拖拽时三页 DOM
@@ -204,6 +209,7 @@ const ChannelPeek = memo(function ChannelPeek({
                 read={readIds.has(article.id)}
                 saved={laterIds.has(article.id)}
                 prestored={prestoredIds.has(article.id)}
+                archivedAt={archivedStamps?.[article.id]}
                 onOpen={onOpen}
                 revealed
                 variant="compact-card"
@@ -219,6 +225,7 @@ const ChannelPeek = memo(function ChannelPeek({
                 read={readIds.has(article.id)}
                 saved={laterIds.has(article.id)}
                 prestored={prestoredIds.has(article.id)}
+                archivedAt={archivedStamps?.[article.id]}
                 onOpen={onOpen}
                 revealed
                 variant="row"
@@ -258,6 +265,7 @@ export const FeedScreen = memo(function FeedScreen({
   onMoveSourceToCategory,
   ignoredIds = EMPTY_ARTICLE_IDS,
   onIgnoreArticles,
+  onPrepareHistory,
   historyStamps,
   selectedSourceId,
   onSelectSource,
@@ -427,6 +435,20 @@ export const FeedScreen = memo(function FeedScreen({
 
   const prevChannel = neighbourOf('prev')
   const nextChannel = neighbourOf('next')
+
+  /** 预览与正式列表的行内时间口径：历史频道用归档时间，其余用发布时间。 */
+  const archivedStampsFor = (channel: FeedChannel | undefined) =>
+    channel?.kind === 'category' && channel.id === IGNORED_CATEGORY_ID ? historyStamps : undefined
+  const historyIsNeighbour =
+    (prevChannel?.kind === 'category' && prevChannel.id === IGNORED_CATEGORY_ID) ||
+    (nextChannel?.kind === 'category' && nextChannel.id === IGNORED_CATEGORY_ID)
+
+  // 切到历史之前，右侧/左侧预览已经会露出历史条目：先把归档时间补齐，
+  // 否则预览显示发布时间、落位后才换成归档时间——日期会在眼前变一次。
+  useEffect(() => {
+    if (!historyIsNeighbour) return
+    onPrepareHistory?.()
+  }, [historyIsNeighbour, onPrepareHistory])
 
   const neighbourArticles = useCallback(
     (channel: FeedChannel | undefined) => {
@@ -1292,6 +1314,7 @@ export const FeedScreen = memo(function FeedScreen({
                 prestoredIds={prestoredIds}
                 homeFeedLayout={homeFeedLayout}
                 bookmark={scrollByChannel.current[prevChannel.key]}
+                archivedStamps={archivedStampsFor(prevChannel)}
                 onOpen={onOpen}
               />
             </div>
@@ -1338,6 +1361,7 @@ export const FeedScreen = memo(function FeedScreen({
                 prestoredIds={prestoredIds}
                 homeFeedLayout={homeFeedLayout}
                 bookmark={scrollByChannel.current[nextChannel.key]}
+                archivedStamps={archivedStampsFor(nextChannel)}
                 onOpen={onOpen}
               />
             </div>
