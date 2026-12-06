@@ -18,6 +18,7 @@ import {
 } from 'lucide-react'
 
 import { useHardwareBackLayer } from '../hooks/useHardwareBackLayer'
+import { railStretch } from '../lib/swipeDamping'
 import { useLongPressAction } from '../hooks/useLongPressAction'
 import type { Point } from '../lib/contextActions'
 import {
@@ -70,7 +71,7 @@ const TAB_CLASS =
   'custom-long-press-target relative inline-flex h-12 shrink-0 items-center px-2.5 text-primary hover:opacity-90 first:pl-0'
 
 export interface ChannelRailGestureHandle {
-  followSwipe: (offset: number, width: number, transitionMs?: number) => void
+  followSwipe: (offset: number, width: number, transitionMs?: number, velocity?: number) => void
 }
 
 /**
@@ -256,7 +257,7 @@ export const ChannelRail = forwardRef<ChannelRailGestureHandle, Props>(function 
   }
 
   useImperativeHandle(gestureRef, () => ({
-    followSwipe: (offset, viewportWidth, animationMs = 0) => {
+    followSwipe: (offset, viewportWidth, animationMs = 0, velocity = 0) => {
       const indicator = indicatorRef.current
       const scroller = scrollerRef.current
       if (!indicator || !scroller || activeIndex < 0 || viewportWidth <= 0) return
@@ -267,7 +268,7 @@ export const ChannelRail = forwardRef<ChannelRailGestureHandle, Props>(function 
       const progress = Math.min(1, Math.abs(offset) / viewportWidth)
       const target = getTabCenter(trackChannels[targetIndex].key)
       const center = base + (target - base) * progress
-      const stretch = targetIndex === activeIndex ? 0 : Math.sin(progress * Math.PI) * 5
+      const stretch = targetIndex === activeIndex ? 0 : railStretch(progress, velocity)
       const width = BASE_INDICATOR_WIDTH + stretch
       // Keep the indicator's layout width constant: changing width every
       // pointer frame invalidates the entire old WebView 69 category rail.
@@ -343,7 +344,7 @@ export const ChannelRail = forwardRef<ChannelRailGestureHandle, Props>(function 
         const nextCenter = getTabCenter(trackChannels[targetIndex].key)
         if (nextCenter > 0 && baseCenter > 0) {
           currentCenter = baseCenter + (nextCenter - baseCenter) * ratio
-          stretch = Math.sin(ratio * Math.PI) * 5
+          stretch = railStretch(ratio)
         }
       } else if (baseCenter > 0) {
         // 右端橡皮筋阻尼轻推
@@ -357,7 +358,7 @@ export const ChannelRail = forwardRef<ChannelRailGestureHandle, Props>(function 
         const prevCenter = getTabCenter(trackChannels[targetIndex].key)
         if (prevCenter > 0 && baseCenter > 0) {
           currentCenter = baseCenter + (prevCenter - baseCenter) * ratio
-          stretch = Math.sin(ratio * Math.PI) * 5
+          stretch = railStretch(ratio)
         }
       } else if (baseCenter > 0) {
         // 左端橡皮筋阻尼轻推

@@ -13,16 +13,34 @@ function markRevealed(item: HTMLElement) {
 /**
  * 列表入场档位。
  *
- * - `instant`：整页内容刚换过一遍（首次挂载、切 Tab、点频道、横滑换页），
- *   直接标为已露出。再从 opacity:0 淡入就会先空一屏，而且从「我的」回到
- *   「速闻」是重新挂载，每次都会重播那段由下往上的入场动画。订阅源频道
- *   共用 `mix` 分组，所以调用方必须传入「频道是否变化」而不是分类是否变化。
- * - `stagger`：同一频道内列表内容更新（刷新、分页、已读变化）才保留错落入场。
+ * - `instant`：整页内容刚换过一遍（首次挂载、切 Tab、点频道、横滑换页、
+ *   切到尚未加载的频道后数据才到达），直接标为已露出。此时再播
+ *   `translateY(16px) + opacity:0` 的入场，用户看到的就是「文章从下方
+ *   滑上来」——横滑切换必须只有水平位移，所以这里一律直接就绪。
+ * - `stagger`：同一频道内、且上一次已经有内容（刷新、分页、已读变化）才
+ *   保留错落入场；空列表被第一次填满不算「同页更新」，否则切到冷门分组
+ *   时又会重播纵向入场。
+ *
+ * 频道 key 必须由调用方按频道（分组或订阅源）给出：订阅源共用 `mix`
+ * 分组，只看分类 id 会把源间横滑误判成同页更新。
  */
 export type FeedEntranceMode = 'instant' | 'stagger'
 
-export function feedEntranceMode(seeded: boolean, viewChanged: boolean): FeedEntranceMode {
-  return seeded && !viewChanged ? 'stagger' : 'instant'
+export interface FeedEntranceState {
+  /** 当前频道 key（分组或订阅源）。 */
+  channelKey: string
+  /** 当前列表条数；空列表被首次填充不播入场。 */
+  count: number
+}
+
+export function feedEntranceMode(
+  previous: FeedEntranceState | null,
+  next: FeedEntranceState,
+): FeedEntranceMode {
+  if (!previous) return 'instant'
+  if (previous.channelKey !== next.channelKey) return 'instant'
+  if (previous.count === 0) return 'instant'
+  return 'stagger'
 }
 
 /** 横滑切分类后立即标为已露出，避免重复执行入场动画 */
@@ -31,8 +49,18 @@ export function markRevealedAll(root: HTMLElement | null, selector = '[data-reve
   root.querySelectorAll<HTMLElement>(selector).forEach(markRevealed)
 }
 
-/** 列表入场：自上而下的墨迹渗开感。只处理尚未露出的节点，避免重复动画把已显示项打回透明。 */
-export function revealItems(root: HTMLElement | null, reduced: boolean, selector = '[data-reveal]') {
+/**
+ * 列表入场：自上而下的墨迹渗开感。只处理尚未露出的节点，避免重复动画把已显示项打回透明。
+ *
+ * `options.lift === false` 时只淡入、不做 16px 上移。速闻列表用这个模式：
+ * 横滑切换必须只有水平位移，任何纵向入场（包括刷新/分页时的错落入场）都不能出现。
+ */
+export function revealItems(
+  root: HTMLElement | null,
+  reduced: boolean,
+  selector = '[data-reveal]',
+  options: { lift?: boolean } = {},
+) {
   if (!root) return
   const items = [...root.querySelectorAll<HTMLElement>(selector)].filter(
     (item) => item.dataset.revealed !== '1',
@@ -56,7 +84,7 @@ export function revealItems(root: HTMLElement | null, reduced: boolean, selector
 
   animate(animatedItems, {
     opacity: [0, 1],
-    translateY: [16, 0],
+    ...(options.lift === false ? {} : { translateY: [16, 0] }),
     duration: 620,
     delay: stagger(30),
     ease: 'out(3)',

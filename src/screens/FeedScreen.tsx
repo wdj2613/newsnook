@@ -15,8 +15,8 @@ import { TitleBar } from '../components/TitleBar'
 import { useIsDesktop } from '../hooks/useMediaQuery'
 import { usePullToRefresh } from '../hooks/usePullToRefresh'
 import { useReducedMotion } from '../hooks/useReducedMotion'
-import { useSwipeCategory, type SwipeDirection } from '../hooks/useSwipeCategory'
-import { feedEntranceMode, markRevealedAll, revealItems } from '../lib/motion'
+import { useSwipeCategory, type SwipeDirection, type SwipePhase } from '../hooks/useSwipeCategory'
+import { feedEntranceMode, markRevealedAll, revealItems, type FeedEntranceState } from '../lib/motion'
 import { haptics } from '../lib/haptics'
 import {
   ARCHIVE_RECHECK_MS,
@@ -126,8 +126,20 @@ interface Props {
 }
 
 /**
- * 邻页预览：排版与正式列表对齐，并恢复该频道上次滚动位置，避免滑入时先顶后跳。
- * 频道既可能是分组，也可能是订阅源（邻页由调用方按频道取数）。
+ * 每个频道记住的滚动位置：`top` 用于真实列表归位，`anchorId` / `anchorOffset`
+ * 用于邻页预览。预览只有 8 条，若只按 `top` 整体上移，深层滚动过的频道在
+ * 横滑时整页会空白，落位瞬间又突然出现内容——存下首条可见条目，预览从它
+ * 开始渲染，滑入与落位才对得上。
+ */
+interface ChannelBookmark {
+  top: number
+  anchorId?: string
+  anchorOffset?: number
+}
+
+/**
+ * 邻页预览：排版与正式列表对齐，并从该频道上次停住的那一条开始，避免滑入时
+ * 先顶后跳。频道既可能是分组，也可能是订阅源（邻页由调用方按频道取数）。
  *
  * 速闻列表已去掉「今天 / 昨天 / 更早」日期行，预览层也保持同样的平铺结构：
  * 两侧结构不一致会在横滑落位时出现列表高度与滚动位置的跳动。
@@ -138,7 +150,7 @@ const ChannelPeek = memo(function ChannelPeek({
   laterIds,
   prestoredIds,
   homeFeedLayout,
-  scrollTop = 0,
+  bookmark,
   onOpen,
 }: {
   articles: Article[]
@@ -146,11 +158,22 @@ const ChannelPeek = memo(function ChannelPeek({
   laterIds: Set<string>
   prestoredIds: ReadonlySet<string>
   homeFeedLayout: HomeFeedLayout
-  scrollTop?: number
+  bookmark?: ChannelBookmark
   onOpen: (article: Article) => void
 }) {
-  // 邻页预览只取前 8 篇，既满足横滑露出的视觉效果，又避免在横滑拖拽时三页 DOM 爆炸引发严重掉帧
-  const rest = useMemo(() => articles.slice(0, 8), [articles])
+  // 邻页预览只取 8 篇，既满足横滑露出的视觉效果，又避免在横滑拖拽时三页 DOM
+  // 爆炸引发掉帧；起点取锚点条，深层滚动的位置也能看到正确内容。
+  const { startIndex, offset } = useMemo(() => {
+    const anchorId = bookmark?.anchorId
+    if (!anchorId) return { startIndex: 0, offset: 0 }
+    const index = articles.findIndex((article) => article.id === anchorId)
+    if (index < 0) return { startIndex: 0, offset: 0 }
+    return { startIndex: index, offset: bookmark?.anchorOffset ?? 0 }
+  }, [articles, bookmark?.anchorId, bookmark?.anchorOffset])
+  const rest = useMemo(
+    () => articles.slice(startIndex, startIndex + 8),
+    [articles, startIndex],
+  )
 
   if (articles.length === 0) {
     return (
@@ -170,8 +193,8 @@ const ChannelPeek = memo(function ChannelPeek({
 
   return (
     <div className="h-full overflow-hidden bg-canvas">
-      {/* 用位移模拟该分类上次的 scrollTop，松手进页后与真实列表对齐 */}
-      <div style={{ transform: scrollTop ? `translateY(-${scrollTop}px)` : undefined }}>
+      {/* 锚点条从视口顶部开始渲染，并用不足一行高的静态偏移还原被裁掉的部分 */}
+      <div style={{ transform: offset ? `translateY(${offset}px)` : undefined }}>
         {homeFeedLayout === 'cards' ? (
           <ul className="editorial-mobile-card-grid grid grid-cols-1 items-start gap-x-2 gap-y-2 px-2 pb-2 min-[360px]:grid-cols-2">
             {rest.map((article) => (
@@ -263,13 +286,18 @@ export const FeedScreen = memo(function FeedScreen({
   const listRef = useRef<HTMLDivElement>(null)
   const trackRef = useRef<HTMLDivElement>(null)
   const channelRailGestureRef = useRef<ChannelRailGestureHandle>(null)
-  const followSwipe = useCallback((offset: number, width: number, animationMs: number) => {
-    channelRailGestureRef.current?.followSwipe(offset, width, animationMs)
-  }, [])
-  /** 每个频道独立记住滚动位置，避免共用滚动容器时互相串位（订阅源也有自己的位置） */
-  const scrollByChannel = useRef<Record<string, number>>({})
+  const followSwipe = useCallback(
+    (offset: number, width: number, animationMs: number, velocity = 0) => {
+      channelRailGestureRef.current?.followSwipe(offset, width, animationMs, velocity)
+    },
+    [],
+  )
+  /** 每个频道独立记住滚动位置与锚点，避免共用滚动容器时互相串位（订阅源也有自己的位置） */
+  const scrollByChannel = useRef<Record<string, ChannelBookmark>>({})
   const activeChannelRef = useRef('')
   const scrollTopRef = useRef(0)
+  /** 锚点命中测试最多每 120ms 一次，不让滚动帧里做频繁的 elementFromPoint。 */
+  const lastBookmarkAtRef = useRef(0)
   const onLoadMoreRef = useRef(onLoadMore)
   onLoadMoreRef.current = onLoadMore
 
@@ -329,15 +357,15 @@ export const FeedScreen = memo(function FeedScreen({
   const loadMoreSentinelRef = useRef<HTMLDivElement>(null)
   const loadRequestedForRef = useRef('')
   /**
-   * 上一次已经播过入场动画的频道 key。切换分组或订阅源（点击或横滑）时整页
-   * 内容已经换过一遍，再让前 8 行从 opacity:0 淡入就会先空一屏；订阅源频道
-   * 共用 `mix` 分组，只看 categoryId 会把「源 → 源」的横滑误判成同页更新，
-   * 因此必须按频道 key 判断。只有同一频道内的列表内容更新（刷新、分页、
-   * 已读变化）才保留错落入场。
+   * 上一次列表属于哪个频道、当时有多少条。切换分组或订阅源（点击或横滑）时
+   * 整页内容已经换过一遍，再让前 8 行从 opacity:0 淡入就会先空一屏；切到尚未
+   * 加载的频道时数据往往晚一拍才到，如果只按「频道 key 是否变化」判断，那次
+   * 到达会被误判成同页更新，列表就会从下方 16px 滑上来——横滑必须只有水平
+   * 位移，所以空列表被第一次填满同样算 `instant`。
    */
-  const entranceChannelRef = useRef<string | undefined>(undefined)
-  /** 首次提交只负责记录频道，是否播入场交给下一帧的 listRef 可用性判断 */
-  const entranceSeededRef = useRef(false)
+  const entranceStateRef = useRef<FeedEntranceState | null>(null)
+  /** 横滑手势阶段：拖动/收尾/提交期间禁止任何纵向入场动画。 */
+  const swipePhaseRef = useRef<SwipePhase>('idle')
 
   const activeTranslationPrefs = translationPrefs ?? DEFAULT_TRANSLATION_PREFS
   /** 「历史」分组本身不参与归档；刷新中列表在重建，也不归档 */
@@ -419,8 +447,58 @@ export const FeedScreen = memo(function FeedScreen({
     [neighbourArticles, nextChannel],
   )
 
+  /**
+   * 把当前频道的滚动位置连同「首条可见条目」一起记下来：
+   * 预览层只有 8 条，仅按 scrollTop 整体上移会在深层滚动时露出空白页。
+   */
+  const captureBookmark = useCallback((scroller: HTMLElement | null = containerRef.current) => {
+    if (!scroller || !activeChannelKey) return
+    const top = scroller.scrollTop
+    const entry: ChannelBookmark = { top }
+    if (top > 0) {
+      const containerRect = scroller.getBoundingClientRect()
+      // 先用命中测试取 O(1) 快路径（视口顶部附近探三处，避开行间距），
+      // 取不到才退回逐行扫描，避免深层滚动时在锁定那一帧量几百个矩形。
+      let row: HTMLElement | null = null
+      for (const probe of [24, 48, 72]) {
+        const hit = document
+          .elementFromPoint?.(containerRect.left + 24, containerRect.top + probe)
+          ?.closest<HTMLElement>('[data-article-id]')
+        if (hit) {
+          row = hit
+          break
+        }
+      }
+      if (!row) {
+        for (const candidate of scroller.querySelectorAll<HTMLElement>('[data-article-id]')) {
+          if (candidate.getBoundingClientRect().bottom > containerRect.top + 1) {
+            row = candidate
+            break
+          }
+        }
+      }
+      const id = row?.dataset.articleId
+      if (row && id) {
+        entry.anchorId = id
+        entry.anchorOffset = row.getBoundingClientRect().top - containerRect.top
+      }
+    }
+    // 引用只在内容变化时更新：邻页预览按对象身份 memo，避免滚动时反复渲染。
+    const previous = scrollByChannel.current[activeChannelKey]
+    if (
+      previous
+      && previous.top === entry.top
+      && previous.anchorId === entry.anchorId
+      && previous.anchorOffset === entry.anchorOffset
+    ) {
+      return
+    }
+    scrollByChannel.current[activeChannelKey] = entry
+  }, [activeChannelKey, containerRef])
+
   const { dragX, transitionMs, containerWidth } = useSwipeCategory({
     containerRef: trackRef,
+    scrollRef: containerRef,
     activeKey: activeChannelKey,
     disabled: !swipeEnabled,
     reduced,
@@ -432,8 +510,14 @@ export const FeedScreen = memo(function FeedScreen({
       if (target.kind === 'source') onSelectChannel?.(target)
       else onCategoryChange?.(target.id)
     },
-    onHorizontalLock: cancelPull,
+    onHorizontalLock: () => {
+      cancelPull()
+      captureBookmark()
+    },
     onDragFrame: followSwipe,
+    onPhaseChange: (phase) => {
+      swipePhaseRef.current = phase
+    },
   })
 
   // 头条大卡已移除：所有条目统一走卡片/列表渲染，归档后版式不会因「谁被提拔成头条」而跳动
@@ -450,21 +534,21 @@ export const FeedScreen = memo(function FeedScreen({
   )
 
   // 同一频道内列表内容更新（刷新/分页/已读）时执行优雅入场交错；
-  // 首次挂载（含从「我的」切回「速闻」重新挂载）与切换频道时内容已整页换新，
-  // 播入场只会先空一屏或重播一段由下往上的动画，改为就地就绪。
+  // 首次挂载、切换频道、切到冷门分组后数据才到达，以及横滑手势进行中的任何
+  // 列表变化，都改为就地就绪：横滑切换只允许出现水平位移。
   useLayoutEffect(() => {
-    const mode = feedEntranceMode(
-      entranceSeededRef.current,
-      entranceChannelRef.current !== activeChannelKey,
-    )
-    entranceSeededRef.current = true
-    entranceChannelRef.current = activeChannelKey
+    const next: FeedEntranceState = { channelKey: activeChannelKey, count: articles.length }
+    const mode = swipePhaseRef.current === 'idle'
+      ? feedEntranceMode(entranceStateRef.current, next)
+      : 'instant'
+    entranceStateRef.current = next
     if (!listRef.current) return
     if (mode === 'instant') {
       markRevealedAll(listRef.current)
       return
     }
-    revealItems(listRef.current, reduced)
+    // 速闻列表只允许左右滑动：入场只淡入，不做 16px 上移。
+    revealItems(listRef.current, reduced, '[data-reveal]', { lift: false })
   }, [activeChannelKey, articles, reduced])
 
   // 切换频道时，恢复该频道上次记住的滚动位置（若初次访问则平滑归零）
@@ -474,7 +558,7 @@ export const FeedScreen = memo(function FeedScreen({
     const container = containerRef.current
     if (!container || !activeChannelKey) return
 
-    const savedTop = scrollByChannel.current[activeChannelKey] ?? 0
+    const savedTop = scrollByChannel.current[activeChannelKey]?.top ?? 0
     if (previous !== activeChannelKey) {
       container.scrollTop = savedTop
       scrollTopRef.current = savedTop
@@ -623,6 +707,8 @@ export const FeedScreen = memo(function FeedScreen({
   /** 滚动时只更新计时，不立刻提交；离开屏幕满 1 秒后才归档。 */
   const scheduleIgnoreScan = useCallback((scroller: HTMLElement | null) => {
     if (!scroller || !onIgnoreArticles || ignoreDisabled) return
+    // 横滑手势期间不归档：删行会让列表内容在手上变化，破坏「只做水平位移」。
+    if (swipePhaseRef.current !== 'idle') return
     // 在顶部时不可能有「已滑出屏幕上方的条目」：省掉一次同步布局读取。
     // 这条分支在回弹、下拉刷新与每次回到列表头部时都会命中。
     if (scroller.scrollTop <= 0) return
@@ -643,6 +729,8 @@ export const FeedScreen = memo(function FeedScreen({
         archiveTimerRef.current = 0
         return
       }
+      // 横滑期间只跳过本次复查，不拆定时器：手势结束后归档继续。
+      if (swipePhaseRef.current !== 'idle') return
       const next = measureList(el)
       archiveOutSinceRef.current = updateOutSince(archiveOutSinceRef.current, next, Date.now())
       commitArchivable(el)
@@ -667,15 +755,27 @@ export const FeedScreen = memo(function FeedScreen({
     const nextTop = Math.max(0, scroller.scrollTop + (offset - anchor.screenY))
     scroller.scrollTop = nextTop
     scrollTopRef.current = nextTop
-    if (activeChannelKey) scrollByChannel.current[activeChannelKey] = nextTop
+    if (activeChannelKey) scrollByChannel.current[activeChannelKey] = { top: nextTop }
   }, [activeChannelKey, articles, containerRef])
 
   // 下拉回弹只作用在纵向；切勿和横滑共用同一个 transition，否则松手归零会再播一遍水平滑入
   const onListScroll = (event: React.UIEvent<HTMLDivElement>) => {
+    // 横滑期间写入书签会把原生滚动的残余漂移记进去，提交后新旧位置就对不上了。
+    if (swipePhaseRef.current !== 'idle') return
     const target = event.currentTarget
     const top = target.scrollTop
     scrollTopRef.current = top
-    if (activeChannelKey) scrollByChannel.current[activeChannelKey] = top
+    if (activeChannelKey) {
+      // 保留已记录的锚点，滚动位置实时更新；锚点命中测试按 120ms 节流。
+      const entry = scrollByChannel.current[activeChannelKey] ?? { top }
+      entry.top = top
+      scrollByChannel.current[activeChannelKey] = entry
+      const now = performance.now()
+      if (now - lastBookmarkAtRef.current >= 120) {
+        lastBookmarkAtRef.current = now
+        captureBookmark(target)
+      }
+    }
     // 归档测量要读几何，会把脏样式同步刷一遍。scroll 事件可能高于屏幕刷新率，
     // 每帧最多测一次，避免和用户滑动抢主线程时间片。
     scanTargetRef.current = target
@@ -733,7 +833,7 @@ export const FeedScreen = memo(function FeedScreen({
     const scroller = containerRef.current
     if (scroller) scroller.scrollTop = 0
     scrollTopRef.current = 0
-    if (activeChannelKey) scrollByChannel.current[activeChannelKey] = 0
+    if (activeChannelKey) scrollByChannel.current[activeChannelKey] = { top: 0 }
   }, [activeChannelKey, containerRef, listIds, onIgnoreArticles])
   // 有新内容回到列表时把「刚清空」的空态复位，下次空列表仍用通用文案。
   useEffect(() => {
@@ -1191,7 +1291,7 @@ export const FeedScreen = memo(function FeedScreen({
                 laterIds={laterIds}
                 prestoredIds={prestoredIds}
                 homeFeedLayout={homeFeedLayout}
-                scrollTop={scrollByChannel.current[prevChannel.key] ?? 0}
+                bookmark={scrollByChannel.current[prevChannel.key]}
                 onOpen={onOpen}
               />
             </div>
@@ -1237,7 +1337,7 @@ export const FeedScreen = memo(function FeedScreen({
                 laterIds={laterIds}
                 prestoredIds={prestoredIds}
                 homeFeedLayout={homeFeedLayout}
-                scrollTop={scrollByChannel.current[nextChannel.key] ?? 0}
+                bookmark={scrollByChannel.current[nextChannel.key]}
                 onOpen={onOpen}
               />
             </div>

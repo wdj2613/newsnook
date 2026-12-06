@@ -42,8 +42,17 @@ assert.ok(feedSource.includes('editorial-feed-rows'), '正页应继续复用统�
 assert.ok(peekSource.includes('editorial-feed-rows'), '邻页预览必须与正页共用同一套卡片行容器')
 assert.match(
   peekSource,
-  /articles\.slice\(0, 8\)/,
-  '邻页预览仍只渲染前 8 条，避免横滑拖拽时三页 DOM 爆炸',
+  /articles\.slice\(startIndex, startIndex \+ 8\)/,
+  '邻页预览仍只渲染 8 条，起点改为书签锚点，避免深层滚动时预览空白',
+)
+assert.ok(
+  peekSource.includes('bookmark'),
+  '邻页预览必须接收频道书签（滚动位置 + 锚点），否则切回深层滚动过的频道会先闪空白',
+)
+assert.doesNotMatch(
+  peekSource,
+  /translateY\(-\$\{scrollTop\}/,
+  '预览不得再按 scrollTop 整体上移：只有 8 条内容时深层滚动会露出空白页',
 )
 assert.ok(
   feedSource.includes('groupStampOf('),
@@ -60,9 +69,26 @@ assert.match(
 
 // —— 2. 列表入场：切频道直接就绪，不重播下滑动画 ——
 
-assert.equal(feedEntranceMode(false, false), 'instant', '首次挂载（含从「我的」切回）必须直接就绪')
-assert.equal(feedEntranceMode(true, true), 'instant', '切换频道时整页换新，必须直接就绪')
-assert.equal(feedEntranceMode(true, false), 'stagger', '同一频道内内容更新才保留错落入场')
+assert.equal(
+  feedEntranceMode(null, { channelKey: 'a', count: 3 }),
+  'instant',
+  '首次挂载（含从「我的」切回）必须直接就绪',
+)
+assert.equal(
+  feedEntranceMode({ channelKey: 'a', count: 3 }, { channelKey: 'b', count: 3 }),
+  'instant',
+  '切换频道时整页换新，必须直接就绪',
+)
+assert.equal(
+  feedEntranceMode({ channelKey: 'a', count: 0 }, { channelKey: 'a', count: 5 }),
+  'instant',
+  '空列表被第一次填满不播入场：切到冷门分组后数据晚到，列表不能从下方滑上来',
+)
+assert.equal(
+  feedEntranceMode({ channelKey: 'a', count: 3 }, { channelKey: 'a', count: 6 }),
+  'stagger',
+  '同一频道且已有内容时才保留错落入场（刷新 / 分页 / 已读）',
+)
 
 assert.ok(
   feedSource.includes('feedEntranceMode('),
@@ -70,12 +96,21 @@ assert.ok(
 )
 assert.match(
   feedSource,
-  /feedEntranceMode\(\s*entranceSeededRef\.current,\s*entranceChannelRef\.current !== activeChannelKey,/,
-  '入场必须按频道 key 判断：订阅源共用 mix 分组，按 categoryId 会把源间横滑误判成同页更新',
+  /feedEntranceMode\(entranceStateRef\.current, next\)/,
+  '入场必须按「频道 key + 上一次是否已有内容」判断：只看频道 key 会把数据晚到误判成同页更新',
+)
+assert.ok(
+  feedSource.includes('swipePhaseRef'),
+  '横滑手势期间必须禁止纵向入场，列表只做水平位移',
+)
+assert.match(
+  feedSource,
+  /revealItems\(listRef\.current, reduced, '\[data-reveal\]', \{ lift: false \}\)/,
+  '速闻列表入场只淡入、不做 16px 上移：文章列表只允许左右滑动',
 )
 assert.ok(
   !feedSource.includes('entranceCategoryRef'),
   '不得再按 categoryId 判断入场，否则订阅源之间横滑会重播下滑动画',
 )
 
-console.log('feed-entrance-and-day-label: 日期行已移除，横滑切频道不再重播入场动画')
+console.log('feed-entrance-and-day-label: 日期行已移除，切频道与数据晚到都不再重播纵向入场')
