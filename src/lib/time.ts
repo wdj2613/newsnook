@@ -6,6 +6,21 @@ function pad(value: number): string {
   return value.toString().padStart(2, '0')
 }
 
+/**
+ * 相对时间文案的最小刷新粒度是「分钟」，把时间戳向下取整到整分钟。
+ * 页面切换、重渲染都读同一个整分钟值，文案才不会在切换那一刻「先旧后新」。
+ */
+export function minuteStamp(timestamp = Date.now()): number {
+  const remainder = ((timestamp % MINUTE) + MINUTE) % MINUTE
+  return timestamp - remainder
+}
+
+/** 距下一个整分钟还有多少毫秒：共享时钟据此对齐续排，长驻也不会累积漂移。 */
+export function nextMinuteDelay(timestamp = Date.now()): number {
+  const delay = MINUTE - (((timestamp % MINUTE) + MINUTE) % MINUTE)
+  return delay > 0 ? delay : MINUTE
+}
+
 export function relativeTime(timestamp: number, now = Date.now()): string {
   const delta = now - timestamp
   const date = new Date(timestamp)

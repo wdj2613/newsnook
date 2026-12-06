@@ -7,7 +7,7 @@ import { EditorialCoverPlaceholder } from './EditorialCoverPlaceholder'
 import { feedDisplayTitle } from '../lib/articleTitle'
 import { cleanSummaryText } from '../lib/cleanSummary'
 import type { Article } from '../lib/types'
-import { articleArchivedLabel, articleRelativeTime } from '../lib/time'
+import { ArticleTime } from './RelativeTime'
 
 interface RowProps {
   /** The legacy feed window observes the actual LI without adding layout wrappers. */
@@ -75,9 +75,6 @@ export const ArticleRow = memo(function ArticleRow({
   )
   const originalDisplayTitle = feedDisplayTitle(article.title, article.summary)
   const displaySummary = cleanSummaryText(activeSummary, activeTitle)
-  const timeLabel = archivedAt
-    ? articleArchivedLabel(article, archivedAt)
-    : articleRelativeTime(article)
   const { cover, hasOriginal, onFailed } = useArticleCover(article, {
     recoverMissing: recoverMissingCover,
     onResolved: onCoverResolved,
@@ -127,7 +124,9 @@ export const ArticleRow = memo(function ArticleRow({
         {article.sourceLabel}
       </span>
       <span aria-hidden className="shrink-0 text-secondary/50">·</span>
-      <span className="shrink-0 tabular-nums">{timeLabel}</span>
+      <span className="shrink-0 tabular-nums">
+        <ArticleTime article={article} archivedAt={archivedAt} />
+      </span>
       {saved && <BookmarkCheck size={12} strokeWidth={1.8} className="shrink-0 text-accent" aria-label="已收藏" />}
       {prestored && (
         <Cloud

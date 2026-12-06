@@ -12,7 +12,7 @@ import { Button } from '../../components/Button'
 import { EmptyState } from '../../components/EmptyState'
 import { SettingsShell } from '../../components/SettingsShell'
 import { ConfirmDialog } from '../../components/ConfirmDialog'
-import { relativeTime } from '../../lib/time'
+import { TimeAgo } from '../../components/RelativeTime'
 import { hasCachedBody } from '../../lib/bodyCache'
 import { haptics } from '../../lib/haptics'
 import type { FavoriteEntry } from '../../features/favorites/store'
@@ -161,11 +161,8 @@ export function FavoritesScreen({
                   >
                     <span className="history-archive-entry-meta">
                       <span className="history-archive-entry-source">{article.sourceLabel || article.sourceName}</span>
-                      <time
-                        dateTime={new Date(entry.addedAt).toISOString()}
-                        title={`收藏于${relativeTime(entry.addedAt)}`}
-                      >
-                        {relativeTime(entry.addedAt)}
+                      <time dateTime={new Date(entry.addedAt).toISOString()}>
+                        <TimeAgo timestamp={entry.addedAt} titlePrefix="收藏于" />
                       </time>
                     </span>
                     <span className="history-archive-entry-body">

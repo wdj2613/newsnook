@@ -64,7 +64,7 @@ import { resolveArticleBody, pageUserAgentForArticle, type BodySource } from '..
 import { articleCoverUrl } from '../lib/articleAudio'
 import { isExcerptUpgrade, shouldRecheckCachedExcerpt, shouldReplaceCachedBody } from '../lib/feedBodyEvidence'
 import { shouldRenderStandaloneCover } from '../lib/articlePreview'
-import { articleRelativeTime } from '../lib/time'
+import { ArticleTime } from '../components/RelativeTime'
 import { extractEmbeddedVideoPageUrl } from '../lib/videoArticle'
 import type { Article } from '../lib/types'
 import type { TypographyPrefs } from '../sources/preferences'
@@ -1507,7 +1507,7 @@ export function ReaderScreen({
             <div className="editorial-reader-heading px-3 pt-3">
               <span className="flex items-center gap-2 text-label text-secondary">
                 <span className="h-px w-5 bg-accent" aria-hidden />
-                {articleRelativeTime(article)}
+                <ArticleTime article={article} />
               </span>
               <h1 className="reader-title mt-3 text-primary">{displayedTitle}</h1>
               {comparing && translated && translated.title && translated.title !== article.title && (

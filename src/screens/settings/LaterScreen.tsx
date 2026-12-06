@@ -5,7 +5,7 @@ import { Button } from '../../components/Button'
 import { EmptyState } from '../../components/EmptyState'
 import { SettingsShell } from '../../components/SettingsShell'
 import { ConfirmDialog } from '../../components/ConfirmDialog'
-import { articleRelativeTime } from '../../lib/time'
+import { ArticleTime } from '../../components/RelativeTime'
 import { hasCachedBody } from '../../lib/bodyCache'
 import type { Article } from '../../lib/types'
 
@@ -95,7 +95,7 @@ export function LaterScreen({ later, onOpen, onRemoveLater, onBack }: Props) {
                     <span className="history-archive-entry-meta">
                       <span className="history-archive-entry-source">{article.sourceLabel || article.sourceName}</span>
                       <time dateTime={new Date(article.publishedAt).toISOString()}>
-                        {articleRelativeTime(article)}
+                        <ArticleTime article={article} />
                       </time>
                     </span>
                     <span className="history-archive-entry-body">

@@ -12,7 +12,7 @@ import { Button } from '../../components/Button'
 import { EmptyState } from '../../components/EmptyState'
 import { SettingsShell } from '../../components/SettingsShell'
 import { ConfirmDialog } from '../../components/ConfirmDialog'
-import { relativeTime } from '../../lib/time'
+import { TimeAgo } from '../../components/RelativeTime'
 import { hasCachedBody } from '../../lib/bodyCache'
 import { haptics } from '../../lib/haptics'
 import type { ReadingHistoryEntry } from '../../features/readingHistory/store'
@@ -169,11 +169,8 @@ export function HistoryScreen({
                   >
                     <span className="history-archive-entry-meta">
                       <span className="history-archive-entry-source">{entry.sourceLabel}</span>
-                      <time
-                        dateTime={new Date(entry.readAt).toISOString()}
-                        title={relativeTime(entry.readAt)}
-                      >
-                        {relativeTime(entry.readAt)}
+                      <time dateTime={new Date(entry.readAt).toISOString()}>
+                        <TimeAgo timestamp={entry.readAt} />
                       </time>
                     </span>
                     <span className="history-archive-entry-body">

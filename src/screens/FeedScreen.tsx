@@ -27,7 +27,8 @@ import {
 } from '../lib/feedArchive'
 import { SCROLL_SURFACE_ATTR } from '../lib/gestureStyles'
 import type { PaginationViewState } from '../lib/feedPagination'
-import { chineseDate, relativeTime } from '../lib/time'
+import { chineseDate } from '../lib/time'
+import { TimeAgo } from '../components/RelativeTime'
 import type { Article, RefreshProgress, SourceStatus } from '../lib/types'
 import { DEFAULT_TRANSLATION_PREFS } from '../features/translation/config'
 import { useFeedTranslation } from '../features/translation/useFeedTranslation'
@@ -986,13 +987,13 @@ export const FeedScreen = memo(function FeedScreen({
         {offline && !refreshing ? (
           <>
             <span className="text-secondary">
-              离线内容 · 缓存于 {lastUpdated ? relativeTime(lastUpdated) : '较早'}
+              离线内容 · 缓存于 {lastUpdated ? <TimeAgo timestamp={lastUpdated} /> : '较早'}
             </span>
             <br />
           </>
         ) : (
           <>
-            {lastUpdated ? `更新于 ${relativeTime(lastUpdated)}` : '尚未更新'}
+            {lastUpdated ? <>更新于 <TimeAgo timestamp={lastUpdated} /></> : '尚未更新'}
             <br />
           </>
         )}
