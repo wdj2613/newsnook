@@ -92,13 +92,8 @@ interface Props {
   ignoredIds?: ReadonlySet<string>
   /** 把滚动离开上方且未读的条目归档进「历史」 */
   onIgnoreArticles?: (ids: readonly string[]) => void
-  /** 历史频道成为邻页时提前补齐归档时间，保证预览与正式列表的日期口径一致 */
+  /** 历史频道成为邻页时提前补齐归档时间，保证预览与正式列表的排序一致（历史按归档时间倒序） */
   onPrepareHistory?: () => void
-  /**
-   * 历史分组的归档时间表 `{ [articleId]: 归档时间 }`。
-   * 传入后该分组的日期分桶与条目时间都改用「加入历史的时间」，与分组排序自洽。
-   */
-  historyStamps?: Readonly<Record<string, number | undefined>>
   /** 当前分类下选中的单个信源 ID（null 为全部） */
   selectedSourceId?: string | null
   /** 切换选中的单个信源 */
@@ -153,7 +148,6 @@ const ChannelPeek = memo(function ChannelPeek({
   prestoredIds,
   homeFeedLayout,
   bookmark,
-  archivedStamps,
   onOpen,
 }: {
   articles: Article[]
@@ -162,8 +156,6 @@ const ChannelPeek = memo(function ChannelPeek({
   prestoredIds: ReadonlySet<string>
   homeFeedLayout: HomeFeedLayout
   bookmark?: ChannelBookmark
-  /** 历史频道的归档时间表；预览必须与正式列表同口径，否则落位时日期会变 */
-  archivedStamps?: Readonly<Record<string, number | undefined>>
   onOpen: (article: Article) => void
 }) {
   // 邻页预览只取 8 篇，既满足横滑露出的视觉效果，又避免在横滑拖拽时三页 DOM
@@ -209,7 +201,6 @@ const ChannelPeek = memo(function ChannelPeek({
                 read={readIds.has(article.id)}
                 saved={laterIds.has(article.id)}
                 prestored={prestoredIds.has(article.id)}
-                archivedAt={archivedStamps?.[article.id]}
                 onOpen={onOpen}
                 revealed
                 variant="compact-card"
@@ -225,7 +216,6 @@ const ChannelPeek = memo(function ChannelPeek({
                 read={readIds.has(article.id)}
                 saved={laterIds.has(article.id)}
                 prestored={prestoredIds.has(article.id)}
-                archivedAt={archivedStamps?.[article.id]}
                 onOpen={onOpen}
                 revealed
                 variant="row"
@@ -266,7 +256,6 @@ export const FeedScreen = memo(function FeedScreen({
   ignoredIds = EMPTY_ARTICLE_IDS,
   onIgnoreArticles,
   onPrepareHistory,
-  historyStamps,
   selectedSourceId,
   onSelectSource,
   favoriteSourceIds,
@@ -436,15 +425,12 @@ export const FeedScreen = memo(function FeedScreen({
   const prevChannel = neighbourOf('prev')
   const nextChannel = neighbourOf('next')
 
-  /** 预览与正式列表的行内时间口径：历史频道用归档时间，其余用发布时间。 */
-  const archivedStampsFor = (channel: FeedChannel | undefined) =>
-    channel?.kind === 'category' && channel.id === IGNORED_CATEGORY_ID ? historyStamps : undefined
   const historyIsNeighbour =
     (prevChannel?.kind === 'category' && prevChannel.id === IGNORED_CATEGORY_ID) ||
     (nextChannel?.kind === 'category' && nextChannel.id === IGNORED_CATEGORY_ID)
 
-  // 切到历史之前，右侧/左侧预览已经会露出历史条目：先把归档时间补齐，
-  // 否则预览显示发布时间、落位后才换成归档时间——日期会在眼前变一次。
+  // 历史按归档时间倒序：预览和正式列表都读同一份排序，先把缺的归档时间补齐，
+  // 避免预览顺序与落位后的顺序不一致（旧数据缺时间时才会跑）。
   useEffect(() => {
     if (!historyIsNeighbour) return
     onPrepareHistory?.()
@@ -546,14 +532,10 @@ export const FeedScreen = memo(function FeedScreen({
   const rest = articles
 
   /**
-   * 历史分组行内时间用归档时间：用户在这个分组里关心的是「什么时候加进来的」；
-   * 没有归档时间的条目回落到发布时间。列表不再渲染日期分组标题。
+   * 历史分组只改变排序（按归档时间倒序），行内日期与普通分组一致显示原文发布时间。
+   * 列表不再渲染日期分组标题。
    */
   const inHistory = categoryId === IGNORED_CATEGORY_ID
-  const groupStampOf = useCallback(
-    (article: Article) => (inHistory ? historyStamps?.[article.id] : undefined),
-    [historyStamps, inHistory],
-  )
 
   // 同一频道内列表内容更新（刷新/分页/已读）时执行优雅入场交错；
   // 首次挂载、切换频道、切到冷门分组后数据才到达，以及横滑手势进行中的任何
@@ -1011,7 +993,6 @@ export const FeedScreen = memo(function FeedScreen({
                   prestored={prestoredIds.has(article.id)}
                   translated={translations.get(article.id)}
                   displayMode={activeTranslationPrefs.displayMode}
-                  archivedAt={groupStampOf(article)}
                   onOpen={onOpen}
                   onSourceClick={onSelectSource}
                   variant="compact-card"
@@ -1030,7 +1011,6 @@ export const FeedScreen = memo(function FeedScreen({
                   prestored={prestoredIds.has(article.id)}
                   translated={translations.get(article.id)}
                   displayMode={activeTranslationPrefs.displayMode}
-                  archivedAt={groupStampOf(article)}
                   onOpen={onOpen}
                   onSourceClick={onSelectSource}
                   variant="row"
@@ -1050,7 +1030,6 @@ export const FeedScreen = memo(function FeedScreen({
                     prestored={prestoredIds.has(article.id)}
                     translated={translations.get(article.id)}
                     displayMode={activeTranslationPrefs.displayMode}
-                    archivedAt={groupStampOf(article)}
                     onOpen={onOpen}
                     onSourceClick={onSelectSource}
                     variant="row"
@@ -1070,7 +1049,6 @@ export const FeedScreen = memo(function FeedScreen({
                   prestored={prestoredIds.has(article.id)}
                   translated={translations.get(article.id)}
                   displayMode={activeTranslationPrefs.displayMode}
-                  archivedAt={groupStampOf(article)}
                   onOpen={onOpen}
                   onSourceClick={onSelectSource}
                   variant="card"
@@ -1314,7 +1292,6 @@ export const FeedScreen = memo(function FeedScreen({
                 prestoredIds={prestoredIds}
                 homeFeedLayout={homeFeedLayout}
                 bookmark={scrollByChannel.current[prevChannel.key]}
-                archivedStamps={archivedStampsFor(prevChannel)}
                 onOpen={onOpen}
               />
             </div>
@@ -1361,7 +1338,6 @@ export const FeedScreen = memo(function FeedScreen({
                 prestoredIds={prestoredIds}
                 homeFeedLayout={homeFeedLayout}
                 bookmark={scrollByChannel.current[nextChannel.key]}
-                archivedStamps={archivedStampsFor(nextChannel)}
                 onOpen={onOpen}
               />
             </div>

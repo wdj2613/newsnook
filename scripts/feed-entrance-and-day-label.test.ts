@@ -56,26 +56,28 @@ assert.doesNotMatch(
   '预览不得再按 scrollTop 整体上移：只有 8 条内容时深层滚动会露出空白页',
 )
 
-// —— 1b. 日期口径：预览与正式列表必须都用归档时间 ——
+// —— 1b. 行内日期：历史与其它分组一致显示原文发布时间 ——
 
-assert.match(
+assert.ok(
+  !feedSource.includes('groupStampOf'),
+  '历史分组不得再单独用归档时间做行内日期：与其它分组一致显示原文发布时间',
+)
+assert.ok(
+  !feedSource.includes('archivedAt'),
+  '速闻列表（含历史）不得再传 archivedAt，预览与正式列表都显示原文发布时间',
+)
+assert.doesNotMatch(
   peekSource,
-  /archivedAt=\{archivedStamps\?\.\[article\.id\]\}/,
-  '邻页预览必须把归档时间传给行内日期，否则从「全部」滑到「历史」落位时日期会变',
+  /archivedAt=/,
+  '邻页预览不得传 archivedAt，否则历史预览与落位后的日期会不一致',
 )
-assert.match(
-  feedSource,
-  /archivedStamps=\{archivedStampsFor\(prevChannel\)\}/,
-  '左侧预览必须按频道传入归档时间表',
-)
-assert.match(
-  feedSource,
-  /archivedStamps=\{archivedStampsFor\(nextChannel\)\}/,
-  '右侧预览必须按频道传入归档时间表',
+assert.ok(
+  !feedSource.includes('historyStamps'),
+  'FeedScreen 不再需要归档时间表：行内日期统一用发布时间',
 )
 assert.ok(
   feedSource.includes('onPrepareHistory'),
-  '历史频道成为邻页时必须提前补齐归档时间（预览先看到的就是最终日期）',
+  '历史频道成为邻页时仍需提前补齐归档时间：历史按归档时间倒序，预览与落位顺序要一致',
 )
 assert.match(
   appSource,
@@ -86,10 +88,6 @@ assert.match(
   appSource,
   /const ensureHistoryStamps = useCallback\(\(\) => \{[\s\S]*?backfillHistoryStamps\(/,
   '归档时间补齐必须收敛到 ensureHistoryStamps，由历史页与邻页预览共用',
-)
-assert.ok(
-  feedSource.includes('groupStampOf('),
-  '历史分组的行内时间仍应按归档时间显示',
 )
 
 // 关注动态列表本次保留日期行，因此共用样式不能删。

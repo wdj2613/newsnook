@@ -610,8 +610,8 @@ export default function App() {
    * 首次需要历史时间时用「最近阅读」里真实的 readAt 补一次，之后不再重复。
    *
    * 除了进历史分组，历史频道作为邻页预览时也要提前补齐（FeedScreen 的
-   * `onPrepareHistory`）：预览与正式列表必须用同一套时间口径，否则从「全部」
-   * 滑到「历史」时，落位瞬间日期会从发布时间跳成归档时间。
+   * `onPrepareHistory`）：历史按归档时间倒序，预览与落位必须用同一份顺序，
+   * 否则旧数据缺时间时，滑入与落位会看到行序变化。
    */
   const ensureHistoryStamps = useCallback(() => {
     if (historyStampsBackfilledRef.current) return
@@ -1876,7 +1876,6 @@ export default function App() {
         ignoredIds={ignoredIds}
         onIgnoreArticles={ignoreArticles}
         onPrepareHistory={ensureHistoryStamps}
-        historyStamps={historyStamps}
         channels={channels}
         onToggleChannelHidden={handleToggleChannelHidden}
         onReorderChannel={handleReorderChannel}
