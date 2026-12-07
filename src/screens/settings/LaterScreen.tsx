@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { Bookmark, FileText, MoreHorizontal, Search, X } from 'lucide-react'
+import { Coffee, FileText, MoreHorizontal, Search, X } from 'lucide-react'
 
 import { Button } from '../../components/Button'
 import { EmptyState } from '../../components/EmptyState'
@@ -70,7 +70,7 @@ export function LaterScreen({ later, onOpen, onRemoveLater, onBack }: Props) {
         {later.length === 0 ? (
           <EmptyState
             className="history-archive-empty"
-            icon={Bookmark}
+            icon={Coffee}
             title="暂无稍后读，阅读页点「稍后读」会连正文一起预存。"
           />
         ) : current.length === 0 ? (

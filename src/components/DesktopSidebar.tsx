@@ -1,7 +1,7 @@
 import { memo } from 'react'
 import {
-  Bookmark,
   BookmarkCheck,
+  Coffee,
   History,
   Info,
   Moon,
@@ -209,7 +209,7 @@ export const DesktopSidebar = memo(function DesktopSidebar({
                 }`}
               >
                 <div className="flex items-center gap-2.5 min-w-0">
-                  <Bookmark
+                  <Coffee
                     size={16}
                     strokeWidth={isLaterActive ? 2 : 1.6}
                     className={isLaterActive ? 'text-accent' : 'text-secondary group-hover:text-secondary'}

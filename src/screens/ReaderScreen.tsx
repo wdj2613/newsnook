@@ -1,6 +1,6 @@
 import { memo, useCallback, useEffect, useMemo, useRef, useState, type MutableRefObject, type RefObject } from 'react'
 import { Capacitor } from '@capacitor/core'
-import { ArrowLeft, BookmarkCheck, BookmarkPlus, Globe, MessageSquare, MoreHorizontal, RefreshCw, Star, X } from 'lucide-react'
+import { ArrowLeft, BookmarkCheck, BookmarkPlus, Coffee, Globe, MessageSquare, MoreHorizontal, RefreshCw, X } from 'lucide-react'
 
 import { AiSpeedReadPanel } from '../components/AiSpeedReadPanel'
 import { Button } from '../components/Button'
@@ -1442,12 +1442,11 @@ export function ReaderScreen({
                 aria-label={favorited ? '取消收藏' : '收藏文章'}
                 className={`titlebar-icon-button ${favorited ? 'text-accent' : 'text-secondary'}`}
               >
-                <Star
-                  size={20}
-                  strokeWidth={1.7}
-                  fill={favorited ? 'currentColor' : 'none'}
-                  aria-hidden
-                />
+                {favorited ? (
+                  <BookmarkCheck size={20} strokeWidth={1.7} fill="currentColor" aria-hidden />
+                ) : (
+                  <BookmarkPlus size={20} strokeWidth={1.7} aria-hidden />
+                )}
               </button>
               <button
                 type="button"
@@ -1456,11 +1455,7 @@ export function ReaderScreen({
                 aria-label={saved ? '移出稍后读' : '加入稍后读'}
                 className={`titlebar-icon-button ${saved ? 'text-accent' : 'text-secondary'}`}
               >
-                {saved ? (
-                  <BookmarkCheck size={20} strokeWidth={1.7} aria-hidden />
-                ) : (
-                  <BookmarkPlus size={20} strokeWidth={1.7} aria-hidden />
-                )}
+                <Coffee size={20} strokeWidth={1.7} aria-hidden />
               </button>
               <div className="titlebar-more">
                 <button

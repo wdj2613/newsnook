@@ -5,6 +5,7 @@ import {
   Bookmark,
   BookmarkCheck,
   Bot,
+  Coffee,
   Database,
   Globe,
   History,
@@ -146,7 +147,7 @@ export function MeScreen({
               onClick={onOpenFavorites}
             />
             <Shortcut
-              icon={Bookmark}
+              icon={Coffee}
               title="稍后读"
               caption={later.length ? `${later.length} 篇` : '暂无内容'}
               onClick={onOpenLater}
