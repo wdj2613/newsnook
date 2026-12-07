@@ -1,6 +1,6 @@
 import { Capacitor } from '@capacitor/core'
 
-import { APP_CHANNEL, localBuildIdentity } from './channel'
+import { localBuildIdentity } from './channel'
 import { shouldAutoPrompt, shouldFetchForAutoCheck } from './gate'
 import { fetchLatestRelease } from './github'
 import { isDifferentBuild, type BuildIdentity } from './identity'
@@ -15,6 +15,7 @@ import {
   getUpdateTrackPrefs,
   loadAppUpdatePrefsNormalized,
   saveAvailableVersion,
+  subscribedUpdateTrack,
   touchLastCheck,
 } from './prefs'
 import type {
@@ -73,11 +74,12 @@ export function resolvePackageFlavor(): PackageFlavor {
 }
 
 /**
- * 更新渠道由安装包构建决定，设置页已不提供切换；
- * 旧的 track 偏好仅作兼容读取，不影响订阅与同步。
+ * 更新订阅渠道可在「关于 → 更新渠道」切换，缺省跟随安装包构建渠道：
+ * 正式包默认只查正式 Release，调试包默认只查调试渠道。
+ * 切换渠道不会改变安装包本身，只改变后续检查/安装指向哪条发布线。
  */
 export function resolveUpdateTrack(): UpdateTrack {
-  return APP_CHANNEL
+  return subscribedUpdateTrack()
 }
 
 export function getActiveDownloadId(): number | null {
@@ -219,7 +221,7 @@ export async function checkForAutoUpdate(options?: {
   if (!isAppUpdateSupported()) return null
   if (activeDownloadId != null) return null
 
-  const track = APP_CHANNEL
+  const track = resolveUpdateTrack()
   const prefs = loadAppUpdatePrefsNormalized()
   const trackPrefs = getUpdateTrackPrefs(prefs, track)
   if (

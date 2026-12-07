@@ -316,29 +316,32 @@ assert.match(updateDialogSource, /不再提醒此版本/)
 assert.match(updateHookSource, /dialogOrigin !== 'manual'/)
 assert.match(updateHookSource, /origin: 'auto'/)
 assert.match(updateHookSource, /origin: 'manual'/)
-// 应用内更新渠道切换已下线：hook 不再暴露切换回调或写渠道偏好。
-assert.doesNotMatch(updateHookSource, /onSelectTrack/)
-assert.doesNotMatch(updateHookSource, /saveUpdateTrack\(next\)/)
-assert.doesNotMatch(updateHookSource, /RELEASE_TRACK = 'stable'/)
-// 运行时渠道以构建常量为准，不再读冻结的 appUpdate.track 偏好。
-assert.match(updateHookSource, /const track = APP_CHANNEL/)
-assert.doesNotMatch(updateHookSource, /loadAppUpdatePrefsNormalized\(\)\.track/)
+// 更新渠道可切换：hook 暴露切换回调并持久化所选项；缺省订阅渠道跟随安装包构建渠道。
+assert.match(updateHookSource, /onSelectTrack/)
+assert.match(updateHookSource, /saveUpdateTrack\(next\)/)
+assert.match(updateHookSource, /subscribedUpdateTrack\(\)/)
+assert.doesNotMatch(updateHookSource, /const track = APP_CHANNEL/)
 const updateServiceSource = readFileSync(new URL('../src/features/appUpdate/service.ts', import.meta.url), 'utf8')
-assert.match(updateServiceSource, /return APP_CHANNEL/)
+assert.match(updateServiceSource, /return subscribedUpdateTrack\(\)/)
 const updatePrefsSource = readFileSync(new URL('../src/features/appUpdate/prefs.ts', import.meta.url), 'utf8')
-assert.doesNotMatch(updatePrefsSource, /saveUpdateTrack/)
-assert.equal(resolveUpdateTrack(), APP_CHANNEL, '运行时渠道必须来自构建常量')
+assert.match(updatePrefsSource, /export function saveUpdateTrack/)
+assert.match(updatePrefsSource, /record\.track == null \? APP_CHANNEL/)
+assert.equal(resolveUpdateTrack(), APP_CHANNEL, '未选择渠道时运行时订阅渠道必须回落构建渠道')
+assert.equal(normalizeAppUpdatePrefs({}).track, APP_CHANNEL, '缺省订阅渠道必须跟随构建渠道')
+assert.equal(normalizeAppUpdatePrefs({ track: 'debug' }).track, 'debug', '用户选择的渠道必须保留')
+assert.equal(normalizeAppUpdatePrefs({ track: 'beta' }).track, 'stable', '废弃 beta 回落正式版')
 const storedDebug = normalizeAppUpdatePrefs({ track: 'debug', tracks: { debug: { lastCheckAt: 123 } } })
 assert.equal(storedDebug.track, 'debug', '旧字段仍需容错读取，不破坏旧备份')
-assert.equal(getUpdateTrackPrefs(storedDebug), storedDebug.tracks[APP_CHANNEL], '按渠道取偏好时默认用构建渠道')
+assert.equal(getUpdateTrackPrefs(storedDebug), storedDebug.tracks.debug, '按订阅渠道取偏好')
 assert.doesNotMatch(updateHookSource, /resolveSupportedAbis\(target\)/)
 assert.doesNotMatch(updateHookSource, /fetchReleaseApkForFlavor\(/)
 const aboutScreenSource = readFileSync(
   new URL('../src/screens/settings/AboutScreen.tsx', import.meta.url),
   'utf8',
 )
-assert.doesNotMatch(aboutScreenSource, /更新渠道/, '关于页不再暴露更新渠道选择')
-assert.doesNotMatch(aboutScreenSource, /onSelectChannel/, '关于页不再接收渠道切换回调')
+assert.match(aboutScreenSource, /更新渠道/, '关于页必须提供更新渠道入口')
+assert.match(aboutScreenSource, /onSelectChannel/, '关于页接收渠道切换回调')
+assert.match(aboutScreenSource, /本机安装包/, '关于页要标明本机安装包渠道，避免与订阅渠道混淆')
 assert.match(aboutScreenSource, /formatBuildLabel/)
 
 // 调试包的构建契约：与正式版同包名、同签名、同 versionCode。
@@ -583,7 +586,7 @@ if (debugMissingAsset.status === 'no-asset') {
 }
 
 assert.deepEqual(normalizeAppUpdatePrefs(null), {
-  track: 'stable',
+  track: APP_CHANNEL,
   tracks: { stable: {}, debug: {} },
 })
 assert.deepEqual(
@@ -594,7 +597,7 @@ assert.deepEqual(
     availableVersion: '1.8.6',
   }),
   {
-    track: 'stable',
+    track: APP_CHANNEL,
     tracks: {
       stable: {
         skippedVersion: '1.8.5',
@@ -605,7 +608,7 @@ assert.deepEqual(
       debug: {},
     },
   },
-  '旧版扁平偏好必须迁移到 stable，不得让老用户自动加入调试渠道',
+  '旧版扁平偏好没有渠道字段，按安装包构建渠道兜底（正式包即 stable），不会自动加入调试渠道',
 )
 // 废弃的 beta 渠道回落正式版，不丢已有数据。
 assert.deepEqual(

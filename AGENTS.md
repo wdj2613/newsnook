@@ -163,7 +163,7 @@ newsnook/
 | 跟贴 | `features/comments/` |
 | 分享短链 / App 唤起深链 | `lib/shareToken.ts`（token 编解码） · `lib/shareLink.ts` · `lib/appDeepLink.ts` · `functions/lib/shareCard.ts`（爬虫 OG 卡片） · `wrangler.jsonc`（`run_worker_first`） |
 | 主题 / 排版 | `lib/theme.ts`（明暗模式 + 5 色强调色注册表） · `sources/preferences.ts` · `styles/theme.css`（语义令牌 + `data-accent` 强调色块） · `styles/reader/`（阅读排版）；`index.css` 仅维护导入顺序。**颜色与字号只走 [`docs/design-system.md`](./docs/design-system.md)**，校验 `npm run test:design-token` |
-| 应用更新 | `features/appUpdate/`（渠道语义 `types.ts` / `semver.ts` / `channel.ts` / `identity.ts`；关于页只读展示版本，更新渠道选择已下线；调试渠道构建 `scripts/android-debug-channel.mjs`，发布 `.github/workflows/android-debug-release.yml`） |
+| 应用更新 | `features/appUpdate/`（渠道语义 `types.ts` / `semver.ts` / `channel.ts` / `identity.ts`；关于页可切换更新渠道，缺省跟随安装包构建渠道，按渠道隔离选包的规则不因切换放宽；调试渠道构建 `scripts/android-debug-channel.mjs`，发布 `.github/workflows/android-debug-release.yml`） |
 | 日志 / 调试输出 | `lib/logger.ts`（`log.*` 命名空间；禁止 `src/` 直接 `console.*`） |
 | Android 构建 / 签名 | `docs/android-build.md` · `scripts/android-*.mjs` |
 | 产品设计背景 | [`docs/architecture.md`](./docs/architecture.md) · [`docs/fork-customization.md`](./docs/fork-customization.md) |

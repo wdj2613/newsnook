@@ -49,11 +49,12 @@ function parseLegacyStablePrefs(record: Record<string, unknown>): UpdateTrackPre
 
 export function normalizeAppUpdatePrefs(raw: unknown): AppUpdatePrefs {
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) {
-    return { track: 'stable', tracks: { stable: {}, debug: {} } }
+    return { track: APP_CHANNEL, tracks: { stable: {}, debug: {} } }
   }
 
   const record = raw as Record<string, unknown>
-  const track = asTrack(record.track)
+  // 缺省订阅渠道跟随安装包构建渠道：刚装好的调试包不会默认去追正式版。
+  const track = record.track == null ? APP_CHANNEL : asTrack(record.track)
   const tracksRecord =
     record.tracks && typeof record.tracks === 'object' && !Array.isArray(record.tracks)
       ? (record.tracks as Record<string, unknown>)
@@ -72,10 +73,17 @@ export function loadAppUpdatePrefsNormalized(): AppUpdatePrefs {
   return normalizeAppUpdatePrefs(loadAppUpdatePrefs())
 }
 
+/**
+ * 运行时订阅渠道：用户在「关于 → 更新渠道」里选择的渠道。
+ * 未选择过时跟随安装包构建渠道，避免调试包默认订阅正式版。
+ */
+export function subscribedUpdateTrack(): UpdateTrack {
+  return loadAppUpdatePrefsNormalized().track
+}
+
 export function getUpdateTrackPrefs(
   prefs: AppUpdatePrefs,
-  // 运行时真相是安装包构建渠道；旧 prefs.track 仅保留读取容错。
-  track: UpdateTrack = APP_CHANNEL,
+  track: UpdateTrack = prefs.track,
 ): UpdateTrackPrefs {
   return prefs.tracks[track]
 }
@@ -85,37 +93,45 @@ function persist(next: AppUpdatePrefs): AppUpdatePrefs {
   return next
 }
 
-function patchTrack(track: UpdateTrack = APP_CHANNEL, patch: Partial<UpdateTrackPrefs> = {}): AppUpdatePrefs {
+function patchTrack(patch: Partial<UpdateTrackPrefs>, track?: UpdateTrack): AppUpdatePrefs {
   const current = loadAppUpdatePrefsNormalized()
+  const targetTrack = track ?? current.track
   return persist({
     ...current,
     tracks: {
       ...current.tracks,
-      [track]: { ...current.tracks[track], ...patch },
+      [targetTrack]: { ...current.tracks[targetTrack], ...patch },
     },
   })
 }
 
+/** 切换订阅渠道。安装包渠道不变，只改变检查/安装哪条发布线的更新。 */
+export function saveUpdateTrack(track: UpdateTrack): AppUpdatePrefs {
+  const current = loadAppUpdatePrefsNormalized()
+  if (current.track === track) return current
+  return persist({ ...current, track })
+}
+
 export function saveSkippedVersion(version: string, track?: UpdateTrack): AppUpdatePrefs {
-  const targetTrack = track ?? APP_CHANNEL
+  const targetTrack = track ?? loadAppUpdatePrefsNormalized().track
   const safeVersion = releaseTrackForVersion(version) === targetTrack ? version : undefined
-  return patchTrack(targetTrack, { skippedVersion: safeVersion })
+  return patchTrack({ skippedVersion: safeVersion }, targetTrack)
 }
 
 export function saveSnooze(now: number, track?: UpdateTrack): AppUpdatePrefs {
-  return patchTrack(track ?? APP_CHANNEL, { snoozeUntil: now + SNOOZE_MS })
+  return patchTrack({ snoozeUntil: now + SNOOZE_MS }, track)
 }
 
 export function touchLastCheck(now: number, track?: UpdateTrack): AppUpdatePrefs {
-  return patchTrack(track ?? APP_CHANNEL, { lastCheckAt: now })
+  return patchTrack({ lastCheckAt: now }, track)
 }
 
 export function saveAvailableVersion(
   version: string | undefined,
   track?: UpdateTrack,
 ): AppUpdatePrefs {
-  const targetTrack = track ?? APP_CHANNEL
+  const targetTrack = track ?? loadAppUpdatePrefsNormalized().track
   const safeVersion =
     version && releaseTrackForVersion(version) === targetTrack ? version : undefined
-  return patchTrack(targetTrack, { availableVersion: safeVersion })
+  return patchTrack({ availableVersion: safeVersion }, targetTrack)
 }

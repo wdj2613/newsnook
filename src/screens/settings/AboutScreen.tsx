@@ -4,9 +4,11 @@ import { Compass, ExternalLink, RefreshCw, Scale, ScrollText } from 'lucide-reac
 import { openContentLink } from '../../features/browser/browserOpen'
 import { Card } from '../../components/Card'
 import { ListRow } from '../../components/ListRow'
+import { OptionPickerDialog, type OptionPickerItem } from '../../components/ConfirmDialog'
 import { SettingsSection, SettingsShell } from '../../components/SettingsShell'
 import { BrandLogo } from '../../components/BrandLogo'
-import { formatBuildLabel } from '../../features/appUpdate/channel'
+import { channelName, formatBuildLabel } from '../../features/appUpdate/channel'
+import type { UpdateTrack } from '../../features/appUpdate/types'
 import type { ResolvedTheme } from '../../lib/theme'
 
 interface Props {
@@ -21,9 +23,19 @@ interface Props {
   onOpenLicenses?: () => void
   /** 重新播放功能引导（回到「速闻」页开播，不清「看过」标记） */
   onReplayTour?: () => void
+  /** 当前订阅的更新渠道；缺省跟随安装包构建渠道 */
+  channel?: UpdateTrack
+  /** 本机安装包的构建渠道，用于区分「订阅渠道」与「装的是什么」 */
+  buildChannel?: UpdateTrack
+  onSelectChannel?: (track: UpdateTrack) => void
   /** 调试版的 5 位提交 hash；正式版为空 */
   localCommit?: string
 }
+
+const CHANNEL_OPTIONS: OptionPickerItem<UpdateTrack>[] = [
+  { id: 'stable', label: '正式版', description: '跟随最新正式发布' },
+  { id: 'debug', label: '调试版', description: '与正式版同版本号，带 5 位提交，走 GitHub 预发布' },
+]
 
 const ABOUT_CONFIG = {
   appName: '有所闻X',
@@ -65,10 +77,17 @@ export function AboutScreen({
   onOpenChangelog,
   onOpenLicenses,
   onReplayTour,
+  channel,
+  buildChannel,
+  onSelectChannel,
   localCommit,
 }: Props) {
   const [openError, setOpenError] = useState('')
+  const [channelPickerOpen, setChannelPickerOpen] = useState(false)
   const versionLabel = formatBuildLabel(ABOUT_CONFIG.version, localCommit)
+  const buildTrack: UpdateTrack = buildChannel ?? (localCommit ? 'debug' : 'stable')
+  // 订阅渠道可以与本机安装包不同：切到调试版后，本机仍是正式包，直到更新安装完成。
+  const subscriptionTrack: UpdateTrack = channel ?? buildTrack
 
   const openRepo = async () => {
     const opened = openContentLink(ABOUT_CONFIG.repoUrl)
@@ -95,7 +114,7 @@ export function AboutScreen({
               </p>
               <p className="mt-0.5 text-ui text-secondary">{ABOUT_CONFIG.subtitle}</p>
               <p className="mt-1 text-label text-secondary">
-                {`v${versionLabel}`}{localCommit ? ' · 调试版' : ''} · 构建 {ABOUT_CONFIG.build}
+                {`v${versionLabel}`} · {channelName(buildTrack)} · 构建 {ABOUT_CONFIG.build}
               </p>
             </div>
           </div>
@@ -110,6 +129,14 @@ export function AboutScreen({
               title="检查更新"
               value={hasUpdate ? '有新版本' : updateCaption ?? `当前 v${versionLabel}`}
               onClick={() => onCheckUpdate?.()}
+            />
+          ) : null}
+          {updateSupported ? (
+            <ListRow
+              title="更新渠道"
+              description={`本机安装包：${channelName(buildTrack)}`}
+              value={channelName(subscriptionTrack)}
+              onClick={() => setChannelPickerOpen(true)}
             />
           ) : null}
           <ListRow
@@ -161,6 +188,18 @@ export function AboutScreen({
           />
         </Card>
       </SettingsSection>
+
+      <OptionPickerDialog
+        open={channelPickerOpen}
+        title="更新渠道"
+        value={subscriptionTrack}
+        options={CHANNEL_OPTIONS}
+        onChange={(next) => {
+          setChannelPickerOpen(false)
+          if (next !== subscriptionTrack) onSelectChannel?.(next)
+        }}
+        onCancel={() => setChannelPickerOpen(false)}
+      />
     </SettingsShell>
   )
 }

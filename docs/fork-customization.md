@@ -14,11 +14,11 @@
 
 ## 关于页面
 
-`src/screens/settings/AboutScreen.tsx` 展示品牌（有所闻X / News Nook）、版本与构建号、检查更新、更新日志、开源许可与重看引导。仓库按钮指向本仓库。已移除的入口：推广公众号、更新通道、安装包类型切换。
+`src/screens/settings/AboutScreen.tsx` 展示品牌（有所闻X / News Nook）、版本与构建号、检查更新、更新日志、开源许可与重看引导。仓库按钮指向本仓库。已移除的入口：推广公众号、安装包类型切换；更新渠道切换保留（正式版 / 调试版，缺省跟随安装包构建渠道）。
 
 ## 更新链路
 
-应用内「检查更新」与「更新日志」只读取本仓库 GitHub Releases，单一稳定流，不提供更新通道或安装包类型切换。完整规则见 [`release-channels.md`](./release-channels.md)。
+应用内「检查更新」与「更新日志」只读取本仓库 GitHub Releases，不提供安装包类型（变体）切换；更新渠道可选正式版或调试版，默认跟随安装包构建渠道。完整规则见 [`release-channels.md`](./release-channels.md)。
 
 ## 清理项
 

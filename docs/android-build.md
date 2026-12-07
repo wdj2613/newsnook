@@ -125,7 +125,7 @@ npm run android:apk:debug-channel
 ```
 
 - 构建类型是 Gradle 的 `debugChannel`：**可调试但用正式签名**，包名仍是 `com.yousuo.newsnook`，`versionCode` 与同版本正式版相同（`core*1000+999`），因此两个渠道可以双向覆盖安装。
-- 前端以 `NEWSNOOK_CHANNEL=debug` 打包，「设置 → 关于」会显示 `v<版本>+<5 位提交>` 并标注「调试版」；应用内不再提供更新渠道切换。
+- 前端以 `NEWSNOOK_CHANNEL=debug` 打包，「设置 → 关于」会显示 `v<版本>+<5 位提交>` 并标注「调试版」，更新渠道默认即为调试版；用户仍可在「关于 → 更新渠道」手动切回正式版。
 - 产物名 `artifacts/android/newsnook-<version>-debug-<5位提交>.apk`；提交 hash 取 `NEWSNOOK_COMMIT`，未设置时用 `git rev-parse --short=5 HEAD`。
 - 缺正式签名材料时构建直接失败，不会退回 debug 自签名——否则装不上正式版。
 - CI 由 `.github/workflows/android-debug-release.yml` 发布为 GitHub 预发布，tag 形如 `v<当前正式版本>-debug.<5位提交>`；正式发布工作流已排除这类 tag。

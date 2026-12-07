@@ -8,6 +8,8 @@ import {
   loadAppUpdatePrefsNormalized,
   saveSkippedVersion,
   saveSnooze,
+  saveUpdateTrack,
+  subscribedUpdateTrack,
 } from './prefs'
 import {
   beginUpdate,
@@ -22,7 +24,7 @@ import {
   setManualMessage,
   subscribeAppUpdateUi,
 } from './service'
-import type { LatestReleaseInfo } from './types'
+import type { LatestReleaseInfo, UpdateTrack } from './types'
 
 export type ManualUpdateStatus = 'idle' | 'checking' | 'downloading' | 'latest' | 'error'
 
@@ -45,8 +47,8 @@ export function useAppUpdate({ settingsOpen }: Options) {
   const [manualStatus, setManualStatus] = useState<ManualUpdateStatus>('idle')
   const [manualHint, setManualHint] = useState<string | undefined>()
   const [downloading, setDownloading] = useState(() => getAppUpdateUiState().downloading)
-  // 渠道以安装包构建为准，不读已冻结的旧 pref。
-  const track = APP_CHANNEL
+  // 订阅渠道：用户在「关于 → 更新渠道」选择，缺省跟随安装包构建渠道。
+  const [track, setTrack] = useState<UpdateTrack>(() => subscribedUpdateTrack())
 
   const [availableVersion, setAvailableVersion] = useState<string | undefined>(() => {
     const prefs = loadAppUpdatePrefsNormalized()
@@ -288,39 +290,57 @@ export function useAppUpdate({ settingsOpen }: Options) {
     awaitingSettingsReturn.current = false
   }, [])
 
-  const runManualCheck = useCallback(async () => {
-    const generation = ++checkGenerationRef.current
-    if (latestPromptRef.current) {
-      window.clearTimeout(latestPromptRef.current)
-      latestPromptRef.current = null
-    }
-    setManualStatus('checking')
-    setManualHint(undefined)
-    setManualMessage(undefined)
-    const result = await checkForUpdate(track)
-    if (generation !== checkGenerationRef.current) return
+  const runManualCheck = useCallback(
+    async (targetTrack: UpdateTrack = track) => {
+      const generation = ++checkGenerationRef.current
+      if (latestPromptRef.current) {
+        window.clearTimeout(latestPromptRef.current)
+        latestPromptRef.current = null
+      }
+      setManualStatus('checking')
+      setManualHint(undefined)
+      setManualMessage(undefined)
+      const result = await checkForUpdate(targetTrack)
+      if (generation !== checkGenerationRef.current) return
 
-    if (result.status === 'available') {
-      setManualStatus('idle')
-      setAvailableVersion(result.release.version)
-      showRelease(result.release, { force: true, origin: 'manual' })
-      return
-    }
-    if (result.status === 'up-to-date') {
-      setAvailableVersion(undefined)
-      setManualStatus('latest')
-      if (latestPromptRef.current) window.clearTimeout(latestPromptRef.current)
-      latestPromptRef.current = window.setTimeout(() => setManualStatus('idle'), 2500)
-      return
-    }
-    if (result.status === 'no-asset') {
+      if (result.status === 'available') {
+        setManualStatus('idle')
+        setAvailableVersion(result.release.version)
+        showRelease(result.release, { force: true, origin: 'manual' })
+        return
+      }
+      if (result.status === 'up-to-date') {
+        setAvailableVersion(undefined)
+        setManualStatus('latest')
+        if (latestPromptRef.current) window.clearTimeout(latestPromptRef.current)
+        latestPromptRef.current = window.setTimeout(() => setManualStatus('idle'), 2500)
+        return
+      }
+      if (result.status === 'no-asset') {
+        setManualStatus('error')
+        setManualHint('未找到适合当前设备的更新文件')
+        return
+      }
       setManualStatus('error')
-      setManualHint('未找到适合当前设备的更新文件')
-      return
-    }
-    setManualStatus('error')
-    setManualHint(result.message || '检查失败，点按重试')
-  }, [showRelease, track])
+      setManualHint(result.message || '检查失败，点按重试')
+    },
+    [showRelease, track],
+  )
+
+  /** 切换订阅渠道：持久化后立即按新渠道检查一次。安装包本身不变。 */
+  const onSelectTrack = useCallback(
+    (next: UpdateTrack) => {
+      if (next === track) return
+      saveUpdateTrack(next)
+      setTrack(next)
+      setAvailableVersion(undefined)
+      setManualStatus('idle')
+      setManualHint(undefined)
+      setManualMessage(undefined)
+      void runManualCheck(next)
+    },
+    [runManualCheck, track],
+  )
 
   const promptManualCheck = useCallback(async () => {
     if (!supported) return
@@ -343,6 +363,9 @@ export function useAppUpdate({ settingsOpen }: Options) {
 
   return {
     supported,
+    track,
+    buildChannel: APP_CHANNEL,
+    onSelectTrack,
     dialogRelease,
     dialogOpen: dialogRelease != null,
     dialogOrigin,
