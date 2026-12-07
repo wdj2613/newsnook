@@ -635,6 +635,8 @@ public class MainActivity extends BridgeActivity implements BrowserFullscreenHos
             WebView mainWebView = bridge.getWebView();
             if (bindMainWebView(mainWebView)) {
                 DisplayRefreshPolicy.configureWebView(mainWebView);
+                // 应用内不再有任何触觉反馈：主 WebView 的文本长按/选择触觉也一并关闭。
+                mainWebView.setHapticFeedbackEnabled(false);
                 mainWebChromeClient = new NewsNookWebChromeClient(bridge, this);
                 mainWebView.setWebChromeClient(mainWebChromeClient);
             }

@@ -1,4 +1,3 @@
-import {Haptics, ImpactStyle} from '@capacitor/haptics'
 import {useCallback, useEffect, useRef, useState, type PointerEvent, type RefObject} from 'react'
 
 /** The sheet covers the browser chrome, not the Android status bar. */
@@ -28,7 +27,7 @@ export function useAgentSheet(sheetRef:RefObject<HTMLElement|null>){
   const committed=useRef(height)
   const preferred=useRef(height)
   const fullscreenPreferred=useRef(false)
-  const gesture=useRef<{pointerId:number;startY:number;startHeight:number;current:number;fullscreenNotified:boolean}|null>(null)
+  const gesture=useRef<{pointerId:number;startY:number;startHeight:number;current:number}|null>(null)
   const frame=useRef<number|null>(null)
   const pending=useRef<number|null>(null)
   const limits=useCallback(()=>{
@@ -85,7 +84,7 @@ export function useAgentSheet(sheetRef:RefObject<HTMLElement|null>){
     if(event.button!==0||gesture.current)return
     event.preventDefault()
     const startHeight=currentHeight()
-    gesture.current={pointerId:event.pointerId,startY:event.clientY,startHeight,current:startHeight,fullscreenNotified:false}
+    gesture.current={pointerId:event.pointerId,startY:event.clientY,startHeight,current:startHeight}
     event.currentTarget.setPointerCapture(event.pointerId)
     setDragging(true)
   }
@@ -94,11 +93,6 @@ export function useAgentSheet(sheetRef:RefObject<HTMLElement|null>){
     if(!active||active.pointerId!==event.pointerId)return
     const next=constrainAgentSheet(active.startHeight+active.startY-event.clientY,limits())
     active.current=next
-    if(!active.fullscreenNotified&&next>=limits().max-12){
-      active.fullscreenNotified=true
-      void Haptics.impact({style:ImpactStyle.Light}).catch(()=>undefined)
-    }
-    if(next<limits().max-48)active.fullscreenNotified=false
     writeHeight(next)
   }
   const onPointerEnd=(event:PointerEvent<HTMLElement>)=>{

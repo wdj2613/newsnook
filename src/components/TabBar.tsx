@@ -1,7 +1,6 @@
 import { memo, useRef } from 'react'
 import { Bookmark, Newspaper, Radio } from 'lucide-react'
 
-import { haptics } from '../lib/haptics'
 
 const TODAY_DOUBLE_TAP_MS = 360
 
@@ -53,14 +52,10 @@ export const TabBar = memo(function TabBar({
               const now = performance.now()
               if (now - lastTodayTapAt.current < TODAY_DOUBLE_TAP_MS) {
                 lastTodayTapAt.current = 0
-                void haptics.snap()
                 onTodayDoubleTap()
                 return
               }
               lastTodayTapAt.current = now
-            }
-            if (!isActive) {
-              void haptics.selection()
             }
             onChange(key)
           }}

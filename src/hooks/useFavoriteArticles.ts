@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { haptics } from '../lib/haptics'
 import { loadFavoriteItems, saveFavoriteItems, type FavoriteItem, type FavoriteOrigin } from '../lib/storage'
 import type { Article } from '../lib/types'
 
@@ -17,20 +16,17 @@ export function useFavoriteArticles() {
       const next = favoritesRef.current.filter((item) => item.article.id !== article.id)
       favoritesRef.current = next
       setFavorites(next)
-      void haptics.tick()
       return
     }
     const next = [{ article, addedAt: Date.now(), origin }, ...favoritesRef.current]
     favoritesRef.current = next
     setFavorites(next)
-    void haptics.success()
   }, [])
 
   const removeFavorite = useCallback((id: string) => {
     const next = favoritesRef.current.filter((item) => item.article.id !== id)
     favoritesRef.current = next
     setFavorites(next)
-    void haptics.tick()
   }, [])
 
   const removeFavorites = useCallback((ids: Iterable<string>) => {
@@ -39,7 +35,6 @@ export function useFavoriteArticles() {
     const next = favoritesRef.current.filter((item) => !set.has(item.article.id))
     favoritesRef.current = next
     setFavorites(next)
-    void haptics.tick()
   }, [])
 
   /** WebDAV / 备份恢复整表覆盖后由 App 调用，让 React state 跟上落盘值。 */

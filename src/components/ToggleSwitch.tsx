@@ -1,5 +1,3 @@
-import { haptics } from '../lib/haptics'
-
 interface Props {
   checked: boolean
   label: string
@@ -18,7 +16,6 @@ export function ToggleSwitch({ checked, label, disabled, onChange }: Props) {
       disabled={disabled}
       onClick={() => {
         if (!disabled) {
-          void haptics.toggle()
           onChange()
         }
       }}

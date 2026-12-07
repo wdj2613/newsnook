@@ -1,7 +1,6 @@
 import { memo } from 'react'
 import { LayoutGrid, List } from 'lucide-react'
 
-import { haptics } from '../lib/haptics'
 import type { HomeFeedLayout } from '../sources/preferences'
 
 interface Props {
@@ -12,7 +11,7 @@ interface Props {
 
 /**
  * 顶部卡片 / 列表版式优雅切换组件：
- * 采用墨砚胶囊轨道与连续水墨滑块，支持触感振动与无障碍语义。
+ * 采用墨砚胶囊轨道与连续水墨滑块，支持无障碍语义。
  */
 export const FeedLayoutSwitcher = memo(function FeedLayoutSwitcher({
   layout,
@@ -23,7 +22,6 @@ export const FeedLayoutSwitcher = memo(function FeedLayoutSwitcher({
 
   const handleSelect = (next: HomeFeedLayout) => {
     if (next === layout) return
-    void haptics.selection()
     onChange(next)
   }
 

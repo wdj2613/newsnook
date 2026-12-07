@@ -36,7 +36,8 @@ public class SourceWatchPlugin extends Plugin {
     static final String PREFS = "source-watch";
     static final String CONFIG = "config";
     static final String LEGACY_CHANNEL = "newsnook-source-watch";
-    static final String CHANNEL = "newsnook-source-watch-alerts";
+    static final String PREVIOUS_CHANNEL = "newsnook-source-watch-alerts";
+    static final String CHANNEL = "newsnook-source-watch-alerts-v2";
     static final String ACTION_POLL_ALARM = "com.yousuo.newsnook.action.SOURCE_WATCH_POLL";
     static final String KEY_NEXT_ALARM_AT = "nextAlarmAt";
     static final String KEY_ALARM_BOOT_COUNT = "alarmBootCount";
@@ -60,18 +61,23 @@ public class SourceWatchPlugin extends Plugin {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return;
         NotificationManager system = context.getSystemService(NotificationManager.class);
         if (system == null) return;
-        NotificationChannel legacy = system.getNotificationChannel(LEGACY_CHANNEL);
-        boolean legacyDisabled = legacy != null && legacy.getImportance() == NotificationManager.IMPORTANCE_NONE;
+        // 渠道创建后震动行为由系统持有、无法就地改写：升级渠道 ID 以「不震动」的默认值重建，
+        // 继承用户此前对该渠道的关闭状态，最后清掉旧渠道。
+        NotificationChannel previous = system.getNotificationChannel(PREVIOUS_CHANNEL);
+        boolean previousDisabled = previous != null && previous.getImportance() == NotificationManager.IMPORTANCE_NONE;
         if (system.getNotificationChannel(CHANNEL) == null) {
-            int importance = legacyDisabled ? NotificationManager.IMPORTANCE_NONE : NotificationManager.IMPORTANCE_HIGH;
+            int importance = previousDisabled ? NotificationManager.IMPORTANCE_NONE : NotificationManager.IMPORTANCE_HIGH;
             NotificationChannel channel = new NotificationChannel(CHANNEL, "关注信源更新", importance);
             channel.setDescription("主动关注的信源出现新内容时立即提醒");
             channel.setLockscreenVisibility(Notification.VISIBILITY_PUBLIC);
             channel.setShowBadge(true);
-            channel.enableVibration(true);
+            channel.enableVibration(false);
             system.createNotificationChannel(channel);
         }
-        if (legacy != null) {
+        if (previous != null) {
+            system.deleteNotificationChannel(PREVIOUS_CHANNEL);
+        }
+        if (system.getNotificationChannel(LEGACY_CHANNEL) != null) {
             system.deleteNotificationChannel(LEGACY_CHANNEL);
         }
     }
@@ -599,7 +605,8 @@ public class SourceWatchPlugin extends Plugin {
             .setContentIntent(pending).setAutoCancel(true)
             .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
             .setPriority(NotificationCompat.PRIORITY_HIGH)
-            .setDefaults(NotificationCompat.DEFAULT_ALL);
+            // 只保留声音：API 24/25 无渠道，DEFAULT_ALL 会连带默认震动。
+            .setDefaults(NotificationCompat.DEFAULT_SOUND);
         try {
             notifications.notify(0x36000000 | (id.hashCode() & 0x00FFFFFF), builder.build());
             return true;

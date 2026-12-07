@@ -450,14 +450,6 @@ export function CategorySettingsScreen({
 
       setDraggingId(categoryId)
       setHoldingId(null)
-
-      if (typeof navigator !== 'undefined' && 'vibrate' in navigator) {
-        try {
-          navigator.vibrate(20)
-        } catch {
-          // ignore
-        }
-      }
     }
 
     if (immediate) {

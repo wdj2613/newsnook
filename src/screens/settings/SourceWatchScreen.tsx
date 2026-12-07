@@ -13,7 +13,6 @@ import { SettingsShell } from '../../components/SettingsShell'
 import { ToggleSwitch } from '../../components/ToggleSwitch'
 import { OptionPickerDialog } from '../../components/ConfirmDialog'
 import { useHardwareBackLayer } from '../../hooks/useHardwareBackLayer'
-import { haptics } from '../../lib/haptics'
 import type { Article } from '../../lib/types'
 import { checkWatchedSources } from '../../features/sourceWatch/runtime'
 import { WatchArticleFeed } from '../../features/sourceWatch/WatchArticleFeed'
@@ -194,7 +193,6 @@ function WatchSourceSheet({
               key={item.id}
               onClick={() => {
                 onMode(item.id)
-                void haptics.tick()
                 if (item.id === 'instant') {
                   void requestWatchNotificationPermission().then(granted => {
                     setPermissionHint(granted ? '系统通知已开启' : '系统通知未授权，更新仍会保留在收件箱')
@@ -363,7 +361,6 @@ export function SourceWatchScreen({
     delete cursors[sourceId]
     const rules = state.rules.filter(rule => rule.sourceId !== sourceId)
     commit({ ...state, cursors, rules: enabled ? rules : [...rules, { sourceId, enabled: true, mode: 'instant' }] })
-    void haptics.tick()
     if (enabled) setSelectedId(null)
     else {
       setSelectedId(sourceId)
@@ -428,7 +425,6 @@ export function SourceWatchScreen({
     if (tab === next) return
     setTab(next)
     setSelectedId(null)
-    void haptics.tick()
   }
 
   const toolbar = (
@@ -484,7 +480,7 @@ export function SourceWatchScreen({
                       <FilterChip active={!showUnread} onClick={() => { setShowUnread(false); setInboxLimit(40) }}>全部动态</FilterChip>
                       <FilterChip active={showUnread} onClick={() => { setShowUnread(true); setInboxLimit(40) }}>仅未读</FilterChip>
                     </div>
-                    {unread > 0 && <Button variant="secondary" icon={<CheckCheck size={16} aria-hidden="true" />} onClick={() => { commit({ ...state, events: state.events.map(event => ({ ...event, read: true })) }); void haptics.tick() }}>全部已读</Button>}
+                    {unread > 0 && <Button variant="secondary" icon={<CheckCheck size={16} aria-hidden="true" />} onClick={() => { commit({ ...state, events: state.events.map(event => ({ ...event, read: true })) }) }}>全部已读</Button>}
                   </div>
                   {displayedEvents.length === 0 ? (
                     <EmptyState

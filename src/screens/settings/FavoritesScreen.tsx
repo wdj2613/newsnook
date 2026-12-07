@@ -13,7 +13,6 @@ import { SettingsShell } from '../../components/SettingsShell'
 import { ConfirmDialog } from '../../components/ConfirmDialog'
 import { TimeAgo } from '../../components/RelativeTime'
 import { hasCachedBody } from '../../lib/bodyCache'
-import { haptics } from '../../lib/haptics'
 import type { FavoriteEntry } from '../../features/favorites/store'
 
 interface Props {
@@ -71,7 +70,6 @@ export function FavoritesScreen({
   }, [onRestore])
 
   const handleRemoveSingle = useCallback((entry: FavoriteEntry) => {
-    void haptics.tick()
     onRemove(entry.article.id)
     const title = entry.article.title
     showUndo(`已取消收藏「${title.slice(0, 14)}${title.length > 14 ? '…' : ''}」`, [entry], 5000)
@@ -79,7 +77,6 @@ export function FavoritesScreen({
 
   const handleUndo = useCallback(() => {
     if (!undoPrompt || !onRestore) return
-    void haptics.snap()
     onRestore(undoPrompt.entries)
     if (undoTimerRef.current) clearTimeout(undoTimerRef.current)
     setUndoPrompt(null)

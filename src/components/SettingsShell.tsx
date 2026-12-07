@@ -4,7 +4,6 @@ import { ArrowLeft } from 'lucide-react'
 import { TitleBar } from './TitleBar'
 import { useEdgeSwipeBack } from '../hooks/useEdgeSwipeBack'
 import { useReducedMotion } from '../hooks/useReducedMotion'
-import { haptics } from '../lib/haptics'
 
 interface Props {
   title: ReactNode
@@ -45,7 +44,6 @@ export function SettingsShell({
   onBackRef.current = onBack
 
   const handleBack = useCallback(() => {
-    void haptics.tick()
     onBackRef.current()
   }, [])
 

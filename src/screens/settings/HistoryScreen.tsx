@@ -13,7 +13,6 @@ import { SettingsShell } from '../../components/SettingsShell'
 import { ConfirmDialog } from '../../components/ConfirmDialog'
 import { TimeAgo } from '../../components/RelativeTime'
 import { hasCachedBody } from '../../lib/bodyCache'
-import { haptics } from '../../lib/haptics'
 import type { ReadingHistoryEntry } from '../../features/readingHistory/store'
 
 interface Props {
@@ -68,7 +67,6 @@ export function HistoryScreen({
   // 触发单条移除并支持撤销
   const handleRemoveSingle = useCallback(
     (entry: ReadingHistoryEntry) => {
-      void haptics.tick()
       onRemove(entry.key)
 
       if (onRestore) {
@@ -88,7 +86,6 @@ export function HistoryScreen({
 
   const handleUndo = useCallback(() => {
     if (!undoPrompt || !onRestore) return
-    void haptics.snap()
     onRestore(undoPrompt.entries)
     if (undoTimerRef.current) clearTimeout(undoTimerRef.current)
     setUndoPrompt(null)

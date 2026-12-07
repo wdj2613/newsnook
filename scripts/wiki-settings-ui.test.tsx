@@ -45,9 +45,6 @@ assert.match(buttonCss, /\.ui-btn--primary\s*\{[^}]*background:\s*var\(--accent-
 assert.match(buttonCss, /\.ui-btn-row > \.ui-btn\s*\{[^}]*flex:\s*0 1 auto/, '并排按钮按内容收拢')
 
 const { createRoot } = await import('react-dom/client')
-const { haptics } = await import('../src/lib/haptics')
-haptics.tick = async () => {}
-haptics.toggle = async () => {}
 const { registerEncyclopediaProvider } = await import('../src/features/wiki/encyclopedia')
 registerEncyclopediaProvider({
   id: 'test-provider',

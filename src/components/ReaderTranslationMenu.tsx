@@ -2,7 +2,6 @@ import { memo, useEffect } from 'react'
 import { Check, Columns2, FileText, Languages, RefreshCw, Settings, Undo2, X } from 'lucide-react'
 
 import { Button } from './Button'
-import { haptics } from '../lib/haptics'
 import {
   translationLanguageLabel,
   translationProviderLabel,
@@ -54,7 +53,6 @@ export const ReaderTranslationMenu = memo(function ReaderTranslationMenu({
 
   const handleModeChange = (mode: ReaderTranslationMode) => {
     if (mode !== currentMode) {
-      void haptics.selection()
       onSelectMode(mode)
     }
     onClose()

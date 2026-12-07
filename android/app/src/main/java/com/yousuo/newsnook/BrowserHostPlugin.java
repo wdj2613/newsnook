@@ -1947,6 +1947,8 @@ public class BrowserHostPlugin extends Plugin {
             }
         };
         DisplayRefreshPolicy.configureWebView(webView);
+        // 应用内不再有任何触觉反馈：WebView 自身的长按/文本选择触觉也一并关闭。
+        webView.setHapticFeedbackEnabled(false);
         return webView;
     }
 
@@ -2230,7 +2232,6 @@ public class BrowserHostPlugin extends Plugin {
 
     private void showLinkActionSurface(Tab source, WebView view, String target, boolean isImage) {
         dismissLinkActionSurface(null, false);
-        try { view.performHapticFeedback(android.view.HapticFeedbackConstants.LONG_PRESS); } catch (Throwable ignored) {}
 
         boolean isLight = isLightSurface();
 
@@ -2432,7 +2433,6 @@ public class BrowserHostPlugin extends Plugin {
         row.addView(label, new LinearLayout.LayoutParams(0, -2, 1));
 
         row.setOnClickListener(v -> {
-            try { v.performHapticFeedback(android.view.HapticFeedbackConstants.CONTEXT_CLICK); } catch (Throwable ignored) {}
             action.run();
         });
         return row;
@@ -2694,7 +2694,6 @@ public class BrowserHostPlugin extends Plugin {
             @Override public void onAnimationEnd(Animator animation) {
                 if (finished) return;
                 cleanUp();
-                try { view.performHapticFeedback(android.view.HapticFeedbackConstants.CONTEXT_CLICK); } catch (Throwable ignored) {}
             }
 
             @Override public void onAnimationCancel(Animator animation) {

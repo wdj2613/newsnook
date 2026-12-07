@@ -1,7 +1,6 @@
 import { memo } from 'react'
 import { Columns2, FileText, Undo2, X } from 'lucide-react'
 
-import { haptics } from '../lib/haptics'
 import type { ReaderTranslationMode } from './ReaderTranslationMenu'
 
 interface Props {
@@ -23,7 +22,6 @@ export const ReaderTranslationBar = memo(function ReaderTranslationBar({
 }: Props) {
   const handleSelect = (mode: ReaderTranslationMode) => {
     if (mode === currentMode) return
-    void haptics.selection()
     onSelectMode(mode)
   }
 

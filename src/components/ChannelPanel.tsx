@@ -2,7 +2,6 @@ import { useEffect, useRef, useState } from 'react'
 import { ChevronUp, Menu, Plus, Search, X } from 'lucide-react'
 
 import { reorderIds } from '../lib/gridReorder'
-import { haptics } from '../lib/haptics'
 import type { FeedChannel, FeedChannelKind } from '../sources/feedChannels'
 
 /** 静止持按多久进入拖拽；移动超过阈值视为滚动/误触，取消长按。 */
@@ -246,7 +245,6 @@ export function ChannelPanel({
       const current = dragRef.current
       if (!current || current !== state) return
       current.active = true
-      void haptics.snap()
       setRender({ key: channel.key, dx: 0, dy: 0, over: null })
     }, LONG_PRESS_MS)
   }

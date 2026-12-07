@@ -457,7 +457,6 @@ export function ImageLightbox({ src, actionSrc, alt = '', onClose, onPrevious, o
     setStatus(null)
     setAdjustOpen(false)
     setMenuOpen(true)
-    if (navigator.vibrate) navigator.vibrate(12)
   }
 
   const onPointerDown = (event: ReactPointerEvent<HTMLDivElement>) => {

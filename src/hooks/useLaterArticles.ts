@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { setBodyPinned } from '../lib/bodyCache'
-import { haptics } from '../lib/haptics'
 import { loadLaterArticles, saveLaterArticles } from '../lib/storage'
 import type { Article } from '../lib/types'
 
@@ -16,7 +15,6 @@ export function useLaterArticles(notifyCacheChange: () => void) {
       laterRef.current = next
       setLater(next)
       setBodyPinned(article.id, false)
-      void haptics.tick()
       notifyCacheChange()
       return
     }
@@ -26,7 +24,6 @@ export function useLaterArticles(notifyCacheChange: () => void) {
     setLater(next)
     // An explicit save must protect an existing body before idle reconciliation.
     setBodyPinned(article.id, true)
-    void haptics.success()
   }, [notifyCacheChange])
 
   const removeLater = useCallback((id: string) => {
@@ -34,7 +31,6 @@ export function useLaterArticles(notifyCacheChange: () => void) {
     laterRef.current = next
     setLater(next)
     setBodyPinned(id, false)
-    void haptics.tick()
     notifyCacheChange()
   }, [notifyCacheChange])
 

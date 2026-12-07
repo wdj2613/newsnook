@@ -17,7 +17,6 @@ import { usePullToRefresh } from '../hooks/usePullToRefresh'
 import { useReducedMotion } from '../hooks/useReducedMotion'
 import { useSwipeCategory, type SwipeDirection, type SwipePhase } from '../hooks/useSwipeCategory'
 import { feedEntranceMode, markRevealedAll, revealItems, type FeedEntranceState } from '../lib/motion'
-import { haptics } from '../lib/haptics'
 import {
   ARCHIVE_RECHECK_MS,
   groupByVisualRow,
@@ -831,7 +830,6 @@ export const FeedScreen = memo(function FeedScreen({
     if (!listIds.length || !onIgnoreArticles) return
     setIgnoreAllAsking(false)
     setJustArchivedAll(true)
-    void haptics.snap()
     onIgnoreArticles(listIds)
     // 整屏归档后列表会空掉，滚动位置一并归零，切回本分组时从头开始。
     const scroller = containerRef.current

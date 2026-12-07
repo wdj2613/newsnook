@@ -1,5 +1,3 @@
-import { haptics } from '../lib/haptics'
-
 interface Option<T> {
   label: string
   value: T
@@ -30,7 +28,6 @@ export function SegmentedControl<T extends string | number>({
             aria-pressed={active}
             onClick={() => {
               if (!active) {
-                void haptics.tick()
                 onChange(option.value)
               }
             }}
