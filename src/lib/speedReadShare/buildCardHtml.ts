@@ -2,11 +2,9 @@ import { parseSpeedReadMarkdown } from './parse'
 import { displayArticleTitle } from '../displayArticleTitle'
 import { ACCENTS, BRAND_LOGO_PATH, DEFAULT_ACCENT, type AccentId } from '../theme'
 import { speedReadBodyForExport } from '../../features/speedRead/serialize'
-import {
-  SPEED_READ_SECTION_TITLES,
-  type SpeedReadSectionTitles,
-} from '../../features/speedRead/sections'
 import type { ParsedSpeedRead, SpeedReadImageInput, SpeedReadShareStyle } from './types'
+
+const SUMMARY_LABEL = '全文总结'
 
 const PCLIP_SVG =
   '<svg class="pclip" width="30" height="62" viewBox="0 0 30 62" fill="none" aria-hidden="true"><path d="M9 16 V46 a6.5 6.5 0 0 0 13 0 V12 a9.5 9.5 0 0 0 -19 0 V44" stroke="#98a1ac" stroke-width="3.4" stroke-linecap="round" fill="none"/></svg>'
@@ -22,7 +20,7 @@ export interface ShareAccentColors {
  * B-3：速读分享图跟随当前强调色。
  *
  * 四套版式保留各自的纸张 / 墨色与装饰，但「强调」那一类颜色（标签、印章、小节符号、
- * 三评标签、标题下划线与品牌标）全部改成当前强调色，与 App 内 `--accent` 同源。
+ * 标题下划线与品牌标）全部改成当前强调色，与 App 内 `--accent` 同源。
  */
 export function shareAccentColors(accent: AccentId = DEFAULT_ACCENT): ShareAccentColors {
   const meta = ACCENTS.find((item) => item.id === accent) ?? ACCENTS[0]
@@ -105,27 +103,20 @@ function formatDateCn(date = new Date()): string {
   return date.toLocaleDateString('zh-CN', { year: 'numeric', month: 'long', day: 'numeric' })
 }
 
-function commentText(value: string): string {
-  return value.trim() || '—'
-}
-
-function commentsBand(
-  content: ParsedSpeedRead,
-  mode: 'v1' | 'b' | 'mark',
-  sections: SpeedReadSectionTitles,
-): string {
-  const rows: Array<[string, string]> = [
-    [sections.satire, content.satire],
-    [sections.structure, content.structure],
-    [sections.situation, content.situation],
-  ]
-  const items = rows
-    .map(
-      ([label, text]) =>
-        `<div class="triad-row"><span class="triad-lab">${escapeHtml(label)}</span><p>${formatInline(commentText(text), mode)}</p></div>`,
-    )
+/** 首段之外的全部正文：段落与列表按原文顺序渲染 */
+function summaryBodyHtml(content: ParsedSpeedRead, mode: 'v1' | 'b' | 'mark'): string {
+  const blocks = content.blocks
+    .map((block) => {
+      if (block.type === 'list') {
+        const items = block.items
+          .map((item) => `<li>${formatInline(item, mode)}</li>`)
+          .join('')
+        return `<ul>${items}</ul>`
+      }
+      return `<p>${formatInline(block.text, mode)}</p>`
+    })
     .join('')
-  return `<section class="triad" aria-label="三评">${items}</section>`
+  return blocks ? `<div class="sr-summary">${blocks}</div>` : ''
 }
 
 function buildMeta(model: string | undefined, withDate: boolean): string {
@@ -148,10 +139,6 @@ function footerBlock(dateCn: string, fill: string): string {
   return `<footer class="foot">${brandBlock(fill)}<div class="from-col"><span class="from-chip">来自有所闻X</span><span class="date">${dateCn} · AI 速读</span></div></footer>`
 }
 
-function pad2(n: number): string {
-  return String(n).padStart(2, '0')
-}
-
 /** 竖排印章：避免 writing-mode 在 html-to-image / WebView 上排版不一致 */
 function verticalSealHtml(text: string, charClass: string): string {
   return text
@@ -165,16 +152,8 @@ function buildWarmPaper(
   meta: string,
   content: ParsedSpeedRead,
   dateCn: string,
-  sections: SpeedReadSectionTitles,
   accent: ShareAccentColors,
 ): string {
-  const keyItems = content.keyPoints
-    .map((item) => `<li>${formatInline(item, 'v1')}</li>`)
-    .join('')
-  const warnItems = content.warnings
-    .map((item) => `<li>${formatInline(item, 'v1')}</li>`)
-    .join('')
-
   return `<article class="card v1">
     <div class="v1-top"><span class="tag-red">AI 速读</span></div>
     <div class="seal" aria-hidden="true"><span class="seal-stack">${verticalSealHtml('有所闻X', 'seal-char')}</span></div>
@@ -183,14 +162,10 @@ function buildWarmPaper(
     <hr class="v1-rule">
     <section class="v1-note">
       <span class="tape" aria-hidden="true"></span>
-      <h3>${sections.conclusion}</h3>
-      <p>${formatInline(content.conclusion || '—', 'v1')}</p>
+      <h3>${SUMMARY_LABEL}</h3>
+      <p>${formatInline(content.lead || '—', 'v1')}</p>
     </section>
-    ${commentsBand(content, 'v1', sections)}
-    <div class="v1-sec"><span class="sq"></span><h3>${sections.keyPoints}</h3><span class="cnt">${content.keyPoints.length} 条</span><span class="ln"></span></div>
-    <ul class="key">${keyItems || '<li>—</li>'}</ul>
-    <div class="v1-sec amber"><span class="sq"></span><h3>${sections.warnings}</h3><span class="cnt">${content.warnings.length} 条</span><span class="ln"></span></div>
-    <ul class="wrn">${warnItems || '<li>—</li>'}</ul>
+    ${summaryBodyHtml(content, 'v1')}
     ${footerBlock(dateCn, accent.strong)}
   </article>`
 }
@@ -200,29 +175,17 @@ function buildEditorial(
   meta: string,
   content: ParsedSpeedRead,
   dateCn: string,
-  sections: SpeedReadSectionTitles,
   accent: ShareAccentColors,
 ): string {
-  const keyItems = content.keyPoints
-    .map((item, index) => `<li><span class="n">${pad2(index + 1)}</span><p>${formatInline(item, 'b')}</p></li>`)
-    .join('')
-  const warnItems = content.warnings
-    .map((item, index) => `<li><span class="n">${pad2(index + 1)}</span><p>${formatInline(item, 'b')}</p></li>`)
-    .join('')
-
   return `<article class="card v2">
     <div class="v2-mast"><span class="k">AI 速读</span><span class="d">${formatDateDots()}</span></div>
     <h1>${title}</h1>
     <p class="meta">${escapeHtml(meta)}</p>
     <div class="v2-quote">
-      <p class="lab">${sections.conclusion} / SUOWEN</p>
-      <p>${formatInline(content.conclusion || '—', 'b')}</p>
+      <p class="lab">${SUMMARY_LABEL} / SUOWEN</p>
+      <p>${formatInline(content.lead || '—', 'b')}</p>
     </div>
-    ${commentsBand(content, 'b', sections)}
-    <div class="v2-h"><span class="no">02</span><h3>${sections.keyPoints}</h3><span class="en">Key Thread</span><span class="ln"></span></div>
-    <ol>${keyItems || '<li><span class="n">01</span><p>—</p></li>'}</ol>
-    <div class="v2-h"><span class="no">03</span><h3>${sections.warnings}</h3><span class="en">Notes</span><span class="ln"></span></div>
-    <ol class="wrn">${warnItems || '<li><span class="n">01</span><p>—</p></li>'}</ol>
+    ${summaryBodyHtml(content, 'b')}
     ${footerBlock(dateCn, accent.strong)}
   </article>`
 }
@@ -232,29 +195,17 @@ function buildDusk(
   meta: string,
   content: ParsedSpeedRead,
   dateCn: string,
-  sections: SpeedReadSectionTitles,
   accent: ShareAccentColors,
 ): string {
-  const keyItems = content.keyPoints
-    .map((item, index) => `<li><span class="n">${pad2(index + 1)}</span>${formatInline(item, 'b')}</li>`)
-    .join('')
-  const warnItems = content.warnings
-    .map((item) => `<li>${formatInline(item, 'b')}</li>`)
-    .join('')
-
   return `<article class="card v3">
     <div class="v3-top"><span class="pill">AI 速读</span><span class="date-top">${formatDateDots()}</span></div>
     <h1>${title}</h1>
     <p class="meta">${escapeHtml(meta)}<span class="ln"></span></p>
     <div class="v3-quote">
-      <span class="lab">${sections.conclusion}</span>
-      <p>${formatInline(content.conclusion || '—', 'b')}</p>
+      <span class="lab">${SUMMARY_LABEL}</span>
+      <p>${formatInline(content.lead || '—', 'b')}</p>
     </div>
-    ${commentsBand(content, 'b', sections)}
-    <div class="v3-h"><span class="bar"></span><h3>${sections.keyPoints}</h3><span class="cnt">${content.keyPoints.length} 条</span></div>
-    <ul class="key">${keyItems || '<li>—</li>'}</ul>
-    <div class="v3-h"><span class="bar"></span><h3>${sections.warnings}</h3><span class="cnt">${content.warnings.length} 条</span></div>
-    <ul class="wrn">${warnItems || '<li>—</li>'}</ul>
+    ${summaryBodyHtml(content, 'b')}
     ${footerBlock(dateCn, accent.bright)}
   </article>`
 }
@@ -264,16 +215,8 @@ function buildJournal(
   meta: string,
   content: ParsedSpeedRead,
   dateCn: string,
-  sections: SpeedReadSectionTitles,
   accent: ShareAccentColors,
 ): string {
-  const keyItems = content.keyPoints
-    .map((item, index) => `<li><span class="n">${index + 1}</span><p>${formatInline(item, 'mark')}</p></li>`)
-    .join('')
-  const warnItems = content.warnings
-    .map((item) => `<li>${formatInline(item, 'mark')}</li>`)
-    .join('')
-
   return `<article class="card v4">
     <section class="v4-head">
       ${PCLIP_SVG}
@@ -283,19 +226,10 @@ function buildJournal(
     </section>
     <section class="v4-note">
       <span class="tape" aria-hidden="true"></span>
-      <span class="lab">${sections.conclusion} ✎</span>
-      <p>${formatInline(content.conclusion || '—', 'mark')}</p>
+      <span class="lab">${SUMMARY_LABEL} ✎</span>
+      <p>${formatInline(content.lead || '—', 'mark')}</p>
     </section>
-    ${commentsBand(content, 'mark', sections)}
-    <section class="v4-points">
-      <div class="lab" data-count="${content.keyPoints.length} 条"><span class="dot"></span>${sections.keyPoints}</div>
-      <ol>${keyItems || '<li><span class="n">1</span><p>—</p></li>'}</ol>
-    </section>
-    <section class="v4-warn">
-      <span class="tape" aria-hidden="true"></span>
-      <div class="lab"><span class="tri"></span>${sections.warnings}</div>
-      <ul>${warnItems || '<li>—</li>'}</ul>
-    </section>
+    ${summaryBodyHtml(content, 'mark')}
     <div class="strip">
       ${brandBlock(accent.strong)}
       <div class="m4"><b>来自有所闻X</b> · ${dateCn} · AI 速读</div>
@@ -309,7 +243,6 @@ export function buildCardHtml(
   style: SpeedReadShareStyle,
   accentId: AccentId = DEFAULT_ACCENT,
 ): string {
-  const sections = SPEED_READ_SECTION_TITLES
   const content = parseSpeedReadMarkdown(speedReadBodyForExport(input.markdown))
   const title = formatTitleHtml(
     displayArticleTitle(input.articleTitle, {
@@ -325,16 +258,16 @@ export function buildCardHtml(
   let card = ''
   switch (style) {
     case 'warm-paper':
-      card = buildWarmPaper(title, meta, content, dateCn, sections, accent)
+      card = buildWarmPaper(title, meta, content, dateCn, accent)
       break
     case 'editorial':
-      card = buildEditorial(title, meta, content, dateCn, sections, accent)
+      card = buildEditorial(title, meta, content, dateCn, accent)
       break
     case 'dusk':
-      card = buildDusk(title, meta, content, dateCn, sections, accent)
+      card = buildDusk(title, meta, content, dateCn, accent)
       break
     case 'journal':
-      card = buildJournal(title, meta, content, dateCn, sections, accent)
+      card = buildJournal(title, meta, content, dateCn, accent)
       break
   }
 

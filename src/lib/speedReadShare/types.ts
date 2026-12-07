@@ -8,11 +8,12 @@ export interface SpeedReadImageInput {
   markdown: string
 }
 
+export type SummaryBlock =
+  | { type: 'paragraph'; text: string }
+  | { type: 'list'; items: string[] }
+
+/** 速读分享图内容：首段作导语，其余段落与列表按原文顺序排列 */
 export interface ParsedSpeedRead {
-  conclusion: string
-  satire: string
-  structure: string
-  situation: string
-  keyPoints: string[]
-  warnings: string[]
+  lead: string
+  blocks: SummaryBlock[]
 }

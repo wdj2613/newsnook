@@ -18,69 +18,34 @@ const { createSpeedReadPartialStore, EMPTY_SPEED_READ_PARTIAL } = await import(
   '../src/features/speedRead/partialStore'
 )
 const { hasSpeedReadableText, SPEED_READ_MIN_TEXT_CHARS } = await import('../src/features/speedRead/service')
-const {
-  SPEED_READ_SECTION_TITLES,
-  SPEED_READ_COMMENT_KEYS,
-} = await import(
-  '../src/features/speedRead/sections'
-)
 const { parseSpeedReadMarkdown } = await import('../src/lib/speedReadShare/parse')
 
-assert.deepEqual(SPEED_READ_COMMENT_KEYS, ['satire', 'structure', 'situation'])
-assert.equal(SPEED_READ_SECTION_TITLES.satire, '讽世')
-assert.equal(SPEED_READ_SECTION_TITLES.structure, '析世')
-assert.equal(SPEED_READ_SECTION_TITLES.situation, '观世')
+const parsed = parseSpeedReadMarkdown(`## 全文总结
 
-const full = parseSpeedReadMarkdown(`## 有所闻X
-核心判断一句。
-## 讽世
-把「改革」说成给旧家具换桌布。
-## 析世
-钱从补贴口进，风险从居民口袋出。
-## 观世
-饭桌上没人再问明年房租，只问还能否续签。
-## 重点脉络
+第一段概括全文主旨。
+
+第二段补充更多细节。
+
 - 要点一
 - 要点二
-## 值得注意
-- 数字未核实
 `)
-assert.equal(full.conclusion, '核心判断一句。')
-assert.equal(full.satire, '把「改革」说成给旧家具换桌布。')
-assert.equal(full.structure, '钱从补贴口进，风险从居民口袋出。')
-assert.equal(full.situation, '饭桌上没人再问明年房租，只问还能否续签。')
-assert.deepEqual(full.keyPoints, ['要点一', '要点二'])
-assert.deepEqual(full.warnings, ['数字未核实'])
+assert.equal(parsed.lead, '第一段概括全文主旨。')
+assert.deepEqual(parsed.blocks, [
+  { type: 'paragraph', text: '第二段补充更多细节。' },
+  { type: 'list', items: ['要点一', '要点二'] },
+])
 
-const legacy = parseSpeedReadMarkdown(`## 有所闻X
+const parsedInline = parseSpeedReadMarkdown('一段 **加粗** 总结\n\n---\n\n- 一条')
+assert.equal(parsedInline.lead, '一段 **加粗** 总结')
+assert.deepEqual(parsedInline.blocks, [{ type: 'list', items: ['一条'] }])
+
+const legacySections = parseSpeedReadMarkdown(`## 有所闻X
 旧结论
-## 重点脉络
-- 旧要点
-## 值得注意
-暂无额外需要注意的信息
-`)
-assert.equal(legacy.satire, '')
-assert.equal(legacy.structure, '')
-assert.equal(legacy.situation, '')
-assert.equal(legacy.conclusion, '旧结论')
-assert.deepEqual(legacy.keyPoints, ['旧要点'])
-
-const placeholder = parseSpeedReadMarkdown(`## 有所闻X
-结论
 ## 讽世
-暂无额外可评
-## 析世
-暂无额外可评
-## 观世
-暂无额外可评
-## 重点脉络
-- a
-## 值得注意
-- b
+旧评述
 `)
-assert.equal(placeholder.satire, '暂无额外可评')
-assert.equal(placeholder.structure, '暂无额外可评')
-assert.equal(placeholder.situation, '暂无额外可评')
+assert.equal(legacySections.lead, '旧结论')
+assert.deepEqual(legacySections.blocks, [{ type: 'paragraph', text: '旧评述' }])
 
 const {
   buildSpeedReadSystemPrompt,
@@ -90,32 +55,20 @@ const {
 )
 const { SPEED_READ_PROMPT_VERSION } = await import('../src/features/speedRead/cache')
 
-assert.equal(SPEED_READ_PROMPT_VERSION, 'speed-read-v4')
+assert.equal(SPEED_READ_PROMPT_VERSION, 'speed-read-v5')
 
 const system = buildSpeedReadSystemPrompt()
-assert.match(system, /## 有所闻/)
-assert.match(system, /## 讽世/)
-assert.match(system, /## 析世/)
-assert.match(system, /## 观世/)
-assert.match(system, /## 重点脉络/)
-assert.match(system, /## 值得注意/)
-assert.match(system, /Oscar Wilde/)
-assert.match(system, /钱钟书/)
-assert.match(system, /汪曾祺/)
-assert.match(system, /20-40/)
-assert.match(system, /暂无额外可评/)
-assert.match(system, /六个二级标题/)
-assert.match(system, /刀刃上撒糖|剑刃上撒上止痛药/)
-assert.match(system, /生成链/)
-assert.match(system, /新汉语老师/)
-assert.match(system, /拆机器/)
-assert.match(system, /把人放回现场/)
+assert.match(system, /全文/)
+assert.match(system, /不可信数据/)
+assert.match(system, /不编造|不要编造/)
+assert.match(system, /Emoji/)
+assert.doesNotMatch(system, /讽世|析世|观世|重点脉络|值得注意/)
+assert.doesNotMatch(system, /Oscar Wilde|钱钟书|汪曾祺|新汉语老师|拆机器|把人放回现场|生成链|刀刃/)
 
 const chunk = buildSpeedReadChunkSystemPrompt()
-assert.match(chunk, /不要下全文结论/)
-assert.doesNotMatch(chunk, /讽世/)
-assert.doesNotMatch(chunk, /析世/)
-assert.doesNotMatch(chunk, /观世/)
+assert.match(chunk, /不要写总结或评论/)
+assert.match(chunk, /不可信文章数据/)
+assert.doesNotMatch(chunk, /讽世|析世|观世|全文总结/)
 
 assert.deepEqual(chunkArticleText('a\n\nb\n\nc', 4), ['a\n\nb', 'c'])
 const long = 'abcdefghij'

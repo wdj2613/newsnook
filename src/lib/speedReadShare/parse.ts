@@ -1,71 +1,56 @@
-import type { ParsedSpeedRead } from './types'
-import {
-  SPEED_READ_SECTION_TITLES,
-  type SpeedReadSectionTitles,
-} from '../../features/speedRead/sections'
+import type { ParsedSpeedRead, SummaryBlock } from './types'
 
-function classifySection(
-  title: string,
-  sections: SpeedReadSectionTitles,
-): keyof ParsedSpeedRead | 'other' {
-  if (title.includes(sections.satire)) return 'satire'
-  if (title.includes(sections.structure)) return 'structure'
-  if (title.includes(sections.situation)) return 'situation'
-  if (title.includes(sections.conclusion) || title.includes('一句话') || title.includes('结论')) {
-    return 'conclusion'
-  }
-  if (title.includes(sections.keyPoints) || title.includes('关键') || title.includes('要点')) {
-    return 'keyPoints'
-  }
-  if (title.includes(sections.warnings) || title.includes('值得') || title.includes('注意')) {
-    return 'warnings'
-  }
-  return 'other'
-}
+const LIST_ITEM = /^(?:[-*+]|\d{1,2}[.)])\s+(.+)$/
+const HEADING = /^#{1,6}\s+/
+const THEMATIC_BREAK = /^(?:-{3,}|\*{3,}|_{3,})$/
 
-function stripListMarker(line: string): string {
-  return line.replace(/^[-*]\s+/, '').replace(/^\d+\.\s+/, '').trim()
-}
+/** 从速读 Markdown 提取导语与正文块：空行分段、列表聚组、忽略分隔线 */
+export function parseSpeedReadMarkdown(markdown: string): ParsedSpeedRead {
+  const blocks: SummaryBlock[] = []
+  let paragraph: string[] = []
+  let list: string[] = []
 
-function appendText(current: string, next: string): string {
-  return current ? `${current} ${next}` : next
-}
-
-/** 从速读 Markdown 提取结论、三评、要点与注意事项 */
-export function parseSpeedReadMarkdown(
-  markdown: string,
-): ParsedSpeedRead {
-  const sections = SPEED_READ_SECTION_TITLES
-  const result: ParsedSpeedRead = {
-    conclusion: '',
-    satire: '',
-    structure: '',
-    situation: '',
-    keyPoints: [],
-    warnings: [],
+  const flushParagraph = () => {
+    const text = paragraph.join(' ').trim()
+    paragraph = []
+    if (text) blocks.push({ type: 'paragraph', text })
   }
-  let current: keyof ParsedSpeedRead | 'other' = 'other'
+
+  const flushList = () => {
+    if (!list.length) return
+    blocks.push({ type: 'list', items: list })
+    list = []
+  }
 
   for (const line of markdown.split('\n')) {
     const trimmed = line.trim()
-    if (!trimmed) continue
-
-    if (trimmed.startsWith('## ')) {
-      current = classifySection(trimmed.slice(3).trim(), sections)
+    if (!trimmed || THEMATIC_BREAK.test(trimmed)) {
+      flushParagraph()
+      flushList()
       continue
     }
 
-    const text = stripListMarker(trimmed)
-    if (!text || current === 'other') continue
-
-    if (current === 'keyPoints') {
-      result.keyPoints.push(text)
-    } else if (current === 'warnings') {
-      result.warnings.push(text)
-    } else {
-      result[current] = appendText(result[current], text)
+    if (HEADING.test(trimmed)) {
+      flushParagraph()
+      flushList()
+      continue
     }
+
+    const item = trimmed.match(LIST_ITEM)
+    if (item) {
+      flushParagraph()
+      list.push(item[1].trim())
+      continue
+    }
+
+    flushList()
+    paragraph.push(trimmed)
   }
 
-  return result
+  flushParagraph()
+  flushList()
+
+  const [first, ...rest] = blocks
+  if (first?.type === 'paragraph') return { lead: first.text, blocks: rest }
+  return { lead: '', blocks }
 }

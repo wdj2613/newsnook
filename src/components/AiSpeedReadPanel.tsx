@@ -543,7 +543,7 @@ export function AiSpeedReadPanel({
               ) : (
                 <div className="flex items-center gap-2 py-6 text-ui text-secondary">
                   <LoaderCircle size={16} className={state === 'loading' ? 'animate-spin text-accent' : ''} />
-                  {state === 'cancelled' ? '生成已停止' : status || '正在阅读全文并提炼重点…'}
+                  {state === 'cancelled' ? '生成已停止' : status || '正在阅读全文并总结…'}
                 </div>
               )}
 

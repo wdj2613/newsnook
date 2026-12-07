@@ -288,85 +288,6 @@
   font-weight: 600;
 }
 
-.sr-share-root .v1-sec {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  margin: 36px 0 6px;
-}
-
-.sr-share-root .v1-sec .sq {
-  width: 10px;
-  height: 10px;
-  background: var(--red);
-  transform: rotate(45deg);
-  border-radius: 2px;
-  flex: none;
-}
-
-.sr-share-root .v1-sec h3 {
-  font-family: "Noto Serif SC", serif;
-  font-size: 20.0px;
-  font-weight: 600;
-  color: #3a2c22;
-  letter-spacing: 0.1em;
-}
-
-.sr-share-root .v1-sec .cnt {
-  font-size: 13.0px;
-  color: #a3947c;
-  letter-spacing: 0.25em;
-}
-
-.sr-share-root .v1-sec .ln {
-  flex: 1;
-  border-top: 1px dashed #ddcfb2;
-}
-
-.sr-share-root .v1-sec.amber .sq {
-  background: #c98a2b;
-}
-
-.sr-share-root .v1 ul {
-  list-style: none;
-}
-
-.sr-share-root .v1 ul li {
-  position: relative;
-  padding: 11px 0 11px 26px;
-  font-size: 16.0px;
-  line-height: 1.85;
-  color: #45403a;
-  border-bottom: 1px dashed #eee2c9;
-}
-
-.sr-share-root .v1 ul li:last-child {
-  border-bottom: none;
-}
-
-.sr-share-root .v1 ul.key li::before {
-  content: "";
-  position: absolute;
-  left: 5px;
-  top: 21px;
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: var(--red);
-}
-
-.sr-share-root .v1 ul.wrn li::before {
-  content: "";
-  position: absolute;
-  left: 3px;
-  top: 20px;
-  width: 8px;
-  height: 8px;
-  border-radius: 2px;
-  background: #e2ac55;
-  transform: rotate(45deg);
-}
-
 .sr-share-root .v1 mark {
   background: linear-gradient(180deg, transparent 58%, rgba(240, 196, 120, 0.8) 58%);
   font-weight: 600;
@@ -473,84 +394,6 @@
 
 .sr-share-root .v2-quote p b {
   color: var(--red);
-}
-
-.sr-share-root .v2-h {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  margin: 46px 0 10px;
-}
-
-.sr-share-root .v2-h .no {
-  font-family: "Noto Serif SC", serif;
-  font-size: 13.0px;
-  color: #c6c1b6;
-}
-
-.sr-share-root .v2-h h3 {
-  font-size: 16.0px;
-  font-weight: 600;
-  letter-spacing: 0.26em;
-  color: #1d1b17;
-}
-
-.sr-share-root .v2-h .en {
-  font-size: 11.0px;
-  letter-spacing: 0.3em;
-  color: #b5b0a5;
-  text-transform: uppercase;
-}
-
-.sr-share-root .v2-h .ln {
-  flex: 1;
-  height: 1px;
-  background: #e3dfd4;
-}
-
-.sr-share-root .v2 ol {
-  list-style: none;
-  margin-top: 12px;
-}
-
-.sr-share-root .v2 ol li {
-  display: flex;
-  gap: 22px;
-  padding: 17px 0;
-  border-bottom: 1px solid #ece8de;
-}
-
-.sr-share-root .v2 ol li:last-child {
-  border-bottom: none;
-}
-
-.sr-share-root .v2 ol .n {
-  font-family: "Noto Serif SC", serif;
-  font-style: italic;
-  font-size: 20.0px;
-  color: #cfc9bc;
-  min-width: 36px;
-  line-height: 1.55;
-}
-
-.sr-share-root .v2 ol p {
-  flex: 1;
-  font-size: 16.0px;
-  line-height: 1.9;
-  color: #3b3833;
-}
-
-.sr-share-root .v2 ol p b {
-  color: #1d1b17;
-  border-bottom: 2px solid rgb(var(--red-rgb) / 0.4);
-}
-
-.sr-share-root .v2 ol.wrn .n {
-  color: #d8b98a;
-}
-
-.sr-share-root .v2 ol.wrn p b {
-  border-color: rgba(201, 138, 43, 0.55);
 }
 
 .sr-share-root .v2 .foot {
@@ -680,80 +523,6 @@
 
 .sr-share-root .v3-quote p b {
   color: var(--amber);
-}
-
-.sr-share-root .v3-h {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  margin: 38px 0 8px;
-}
-
-.sr-share-root .v3-h .bar {
-  width: 20px;
-  height: 3px;
-  border-radius: 2px;
-  background: var(--amber);
-}
-
-.sr-share-root .v3-h h3 {
-  font-family: "Noto Serif SC", serif;
-  font-size: 16.0px;
-  font-weight: 600;
-  letter-spacing: 0.16em;
-  color: #efe9d9;
-}
-
-.sr-share-root .v3-h .cnt {
-  font-size: 13.0px;
-  color: #6f7683;
-  letter-spacing: 0.28em;
-}
-
-.sr-share-root .v3 ul {
-  list-style: none;
-}
-
-.sr-share-root .v3 ul.key li {
-  position: relative;
-  padding: 14px 0 14px 36px;
-  font-size: 16.0px;
-  line-height: 1.9;
-  color: #b7bcc4;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
-}
-
-.sr-share-root .v3 ul.key li .n {
-  position: absolute;
-  left: 0;
-  top: 17px;
-  font-family: "Noto Serif SC", serif;
-  font-size: 13.0px;
-  color: var(--amber);
-}
-
-.sr-share-root .v3 ul.wrn li {
-  position: relative;
-  padding: 13px 0 13px 26px;
-  font-size: 16.0px;
-  line-height: 1.9;
-  color: #b7bcc4;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
-}
-
-.sr-share-root .v3 ul.wrn li::before {
-  content: "";
-  position: absolute;
-  left: 4px;
-  top: 24px;
-  width: 5px;
-  height: 5px;
-  border-radius: 50%;
-  background: rgb(var(--amber-rgb) / 0.75);
-}
-
-.sr-share-root .v3 ul li:last-child {
-  border-bottom: none;
 }
 
 .sr-share-root .v3 b {
@@ -910,152 +679,6 @@
   padding: 0 2px;
 }
 
-.sr-share-root .v4-points {
-  position: relative;
-  margin-top: 26px;
-  background: #fffef9;
-  border-radius: 6px;
-  box-shadow: 0 10px 22px rgba(90, 70, 40, 0.14);
-  transform: rotate(-0.4deg);
-  padding: 24px 30px 20px 46px;
-  background-image:
-    linear-gradient(90deg, transparent 32px, rgba(226, 110, 90, 0.5) 32px, rgba(226, 110, 90, 0.5) 34px, transparent 34px),
-    repeating-linear-gradient(180deg, transparent 0 32px, #efe5d0 32px 33px);
-}
-
-.sr-share-root .v4-points .lab {
-  font-family: "LXGW WenKai Screen", "Kaiti SC", "KaiTi", "STKaiti", serif;
-  font-weight: 600;
-  font-size: 16.0px;
-  color: #3a2c1c;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  margin-bottom: 8px;
-}
-
-.sr-share-root .v4-points .lab::after {
-  content: attr(data-count);
-  font-size: 13.0px;
-  color: #b3a888;
-  letter-spacing: 0.2em;
-  font-family: "Noto Sans SC";
-}
-
-.sr-share-root .v4-points .lab .dot {
-  width: 11px;
-  height: 11px;
-  border-radius: 50%;
-  background: #e2543a;
-}
-
-.sr-share-root .v4-points ol {
-  list-style: none;
-}
-
-.sr-share-root .v4-points ol li {
-  display: flex;
-  gap: 13px;
-  padding: 6px 0;
-  font-size: 13.0px;
-  line-height: 1.9;
-  color: #4a4034;
-}
-
-.sr-share-root .v4-points .n {
-  flex: none;
-  width: 22px;
-  height: 22px;
-  margin-top: 5px;
-  border-radius: 50%;
-  background: #e2543a;
-  color: #fff;
-  font-family: "Noto Serif SC", serif;
-  font-size: 13.0px;
-  display: grid;
-  place-items: center;
-}
-
-.sr-share-root .v4-points mark {
-  background: linear-gradient(180deg, transparent 55%, #ffd66e 55%);
-  font-weight: 600;
-}
-
-.sr-share-root .v4-warn {
-  position: relative;
-  margin-top: 26px;
-  background: #e0eaf4;
-  border-radius: 6px;
-  padding: 22px 26px 18px;
-  box-shadow: 0 10px 22px rgba(70, 90, 120, 0.15);
-  transform: rotate(0.5deg);
-}
-
-.sr-share-root .v4-warn .tape {
-  position: absolute;
-  top: -13px;
-  right: 34px;
-  transform: rotate(3deg);
-  width: 96px;
-  height: 24px;
-  background: repeating-linear-gradient(
-    45deg,
-    rgba(240, 150, 150, 0.55) 0 7px,
-    rgba(240, 150, 150, 0.32) 7px 14px
-  );
-  clip-path: polygon(2% 0, 98% 5%, 100% 90%, 95% 100%, 4% 96%, 0 8%);
-}
-
-.sr-share-root .v4-warn .lab {
-  font-family: "LXGW WenKai Screen", "Kaiti SC", "KaiTi", "STKaiti", serif;
-  font-weight: 600;
-  font-size: 16.0px;
-  color: #31567a;
-  display: flex;
-  align-items: center;
-  gap: 9px;
-  margin-bottom: 8px;
-}
-
-.sr-share-root .v4-warn .lab .tri {
-  width: 0;
-  height: 0;
-  border-left: 7px solid transparent;
-  border-right: 7px solid transparent;
-  border-bottom: 11px solid #d98b2b;
-}
-
-.sr-share-root .v4-warn ul {
-  list-style: none;
-}
-
-.sr-share-root .v4-warn ul li {
-  position: relative;
-  padding: 6px 0 6px 20px;
-  font-size: 13.0px;
-  line-height: 1.9;
-  color: #3d4a58;
-}
-
-.sr-share-root .v4-warn ul li::before {
-  content: "";
-  position: absolute;
-  left: 2px;
-  top: 16px;
-  width: 8px;
-  height: 8px;
-  border-radius: 2px;
-  background: #d98b2b;
-  transform: rotate(45deg);
-}
-
-.sr-share-root .v4-warn mark {
-  background: rgba(255, 255, 255, 0.65);
-  font-weight: 600;
-  border-radius: 2px;
-  padding: 0 2px;
-}
-
 .sr-share-root .v4 .strip {
   margin-top: 30px;
   background: #fbf7ec;
@@ -1114,60 +737,85 @@
   color: var(--red);
 }
 
-/* ---------- 三评带（有所闻X之后） ---------- */
-.sr-share-root .triad {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  margin: 22px 0 4px;
+/* ---------- 全文总结正文（四套版式共用） ---------- */
+.sr-share-root .sr-summary {
+  margin-top: 20px;
 }
 
-.sr-share-root .triad-row {
-  display: grid;
-  grid-template-columns: 42px 1fr;
-  gap: 12px;
-  align-items: start;
+.sr-share-root .sr-summary p {
+  margin: 0 0 14px;
+  font-size: 16px;
+  line-height: 1.9;
+  color: #45403a;
 }
 
-.sr-share-root .triad-lab {
-  font-size: 13.0px;
+.sr-share-root .sr-summary p:last-child {
+  margin-bottom: 0;
+}
+
+.sr-share-root .sr-summary ul {
+  list-style: none;
+  margin: 0 0 14px;
+}
+
+.sr-share-root .sr-summary ul li {
+  position: relative;
+  padding-left: 20px;
+  margin-bottom: 10px;
+  font-size: 16px;
+  line-height: 1.85;
+  color: #45403a;
+}
+
+.sr-share-root .sr-summary ul li:last-child {
+  margin-bottom: 0;
+}
+
+.sr-share-root .sr-summary ul li::before {
+  content: "";
+  position: absolute;
+  left: 4px;
+  top: 0.78em;
+  width: 7px;
+  height: 7px;
+  border-radius: 2px;
+  background: var(--red);
+}
+
+.sr-share-root .sr-summary b {
   font-weight: 600;
-  letter-spacing: 0.18em;
-  padding-top: 4px;
 }
 
-.sr-share-root .triad-row p {
-  font-size: 16.0px;
-  line-height: 1.75;
+.sr-share-root .v2 .sr-summary p {
+  color: #3b3833;
 }
 
-.sr-share-root .v1 .triad-lab { color: var(--red); }
-.sr-share-root .v1 .triad-row p {
-  font-family: "Noto Serif SC", serif;
-  color: #4a3a2c;
+.sr-share-root .v2 .sr-summary b {
+  border-bottom: 2px solid rgb(var(--red-rgb) / 0.4);
 }
 
-.sr-share-root .v2 .triad {
-  margin-top: 28px;
-  padding-top: 8px;
-}
-.sr-share-root .v2 .triad-lab { color: var(--red); }
-.sr-share-root .v2 .triad-row p {
-  font-family: "Noto Serif SC", serif;
-  color: #2c2a25;
+.sr-share-root .v3 .sr-summary p,
+.sr-share-root .v3 .sr-summary ul li {
+  color: #b7bcc4;
 }
 
-.sr-share-root .v3 .triad-lab { color: var(--amber); }
-.sr-share-root .v3 .triad-row p {
-  font-family: "Noto Serif SC", serif;
-  color: #ded8c8;
+.sr-share-root .v3 .sr-summary ul li::before {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: rgb(var(--amber-rgb) / 0.75);
 }
 
-.sr-share-root .v4 .triad-lab {
+.sr-share-root .v4 .sr-summary p,
+.sr-share-root .v4 .sr-summary ul li {
   font-family: "LXGW WenKai Screen", "Kaiti SC", "KaiTi", "STKaiti", serif;
-  color: var(--red);
+  color: #4a4034;
+  line-height: 1.95;
 }
-.sr-share-root .v4 .triad-row p {
-  font-family: "LXGW WenKai Screen", "Kaiti SC", "KaiTi", "STKaiti", serif;
-  color: #4c3d12;
+
+.sr-share-root .v4 .sr-summary ul li::before {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #e2543a;
 }

@@ -1,20 +1,13 @@
 import assert from 'node:assert/strict'
 
 const { buildCardHtml } = await import('../src/lib/speedReadShare/buildCardHtml')
-const { SPEED_READ_SECTION_TITLES: S } = await import('../src/features/speedRead/sections')
 
-const markdown = `## ${S.conclusion}
-核心判断。
-## ${S.satire}
-把改革说成换桌布。
-## ${S.structure}
-补贴进门，风险出门。
-## ${S.situation}
-续签成了晚饭唯一的正经话题。
-## ${S.keyPoints}
-- 脉络一条
-## ${S.warnings}
-- 注意一条
+const markdown = `第一段概括全文主旨。
+
+第二段补充 **重点** 细节。
+
+- 要点一
+- 要点二
 `
 
 const styles = ['warm-paper', 'editorial', 'dusk', 'journal'] as const
@@ -29,19 +22,17 @@ for (const style of styles) {
     },
     style,
   )
-  const triad = html.indexOf('class="triad"')
-  const satire = html.indexOf(`>${S.satire}<`)
-  const structure = html.indexOf(`>${S.structure}<`)
-  const situation = html.indexOf(`>${S.situation}<`)
-  const keyPoints = html.indexOf(S.keyPoints)
-  assert.notEqual(triad, -1, `${style}: 必须有 triad 带`)
-  assert.ok(satire > triad, `${style}: 讽世在 triad 内`)
-  assert.ok(structure > satire, `${style}: 析世在讽世后`)
-  assert.ok(situation > structure, `${style}: 观世在析世后`)
-  assert.ok(keyPoints > situation, `${style}: 重点脉络在三评后`)
-  assert.match(html, /把改革说成换桌布/)
-  assert.match(html, /补贴进门，风险出门/)
-  assert.match(html, /续签成了晚饭唯一的正经话题/)
+  assert.match(html, /全文总结/, `${style}: 必须显示全文总结标签`)
+  assert.match(html, /第一段概括全文主旨。/, `${style}: 必须包含导语`)
+  assert.match(html, /第二段补充/, `${style}: 必须包含后续段落`)
+  assert.match(html, /要点一/, `${style}: 必须包含列表要点`)
+  assert.match(html, /<div class="sr-summary">/, `${style}: 后续正文必须走 sr-summary`)
+  assert.doesNotMatch(
+    html,
+    /triad|讽世|析世|观世|重点脉络|值得注意/,
+    `${style}: 不得残留六段式结构`,
+  )
+  assert.doesNotMatch(html, /暂无额外可评/, `${style}: 不得出现旧的占位文案`)
 }
 
 const editorial = buildCardHtml(
@@ -52,32 +43,29 @@ const editorial = buildCardHtml(
   },
   'editorial',
 )
-assert.match(editorial, /<span class="no">02<\/span><h3>重点脉络<\/h3>/)
-assert.match(editorial, /<span class="no">03<\/span><h3>值得注意<\/h3>/)
-assert.doesNotMatch(editorial, /<span class="no">02<\/span><h3>讽世<\/h3>/)
+assert.match(editorial, /全文总结 \/ SUOWEN/)
+
+const journal = buildCardHtml(
+  {
+    articleTitle: '测试标题',
+    sourceName: '测试源',
+    markdown,
+  },
+  'journal',
+)
+assert.match(journal, /全文总结 ✎/)
 
 const empty = buildCardHtml(
   {
     articleTitle: '测试标题',
     sourceName: '测试源',
-    markdown: `## ${S.conclusion}\n结论\n## ${S.keyPoints}\n- a\n## ${S.warnings}\n- b\n`,
+    markdown: '',
   },
   'warm-paper',
 )
-assert.match(empty, /class="triad"/)
-assert.equal((empty.match(/>—</g) || []).length >= 3, true, '缺三评时每行占位为 —')
-assert.doesNotMatch(empty, /暂无额外可评/)
-
-const explicit = buildCardHtml(
-  {
-    articleTitle: '测试标题',
-    sourceName: '测试源',
-    markdown: `## ${S.conclusion}\n结论\n## ${S.satire}\n暂无额外可评\n## ${S.structure}\n暂无额外可评\n## ${S.situation}\n暂无额外可评\n## ${S.keyPoints}\n- a\n## ${S.warnings}\n- b\n`,
-  },
-  'warm-paper',
-)
-assert.match(explicit, /暂无额外可评/)
-
+assert.match(empty, /全文总结/)
+assert.match(empty, />—</, '没有正文时导语占位为 —')
+assert.doesNotMatch(empty, /class="sr-summary"/, '没有正文时不渲染空正文区')
 
 // B-3：分享图按当前强调色着色（四套版式 × 五色）
 const { ACCENTS } = await import('../src/lib/theme')
