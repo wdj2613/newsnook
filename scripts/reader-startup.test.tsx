@@ -145,7 +145,7 @@ try {
     'role="menu" 内不得直接塞没有 menuitem* role 的 button',
   )
   const original = Array.from(document.querySelectorAll('[role="menu"] button'))
-    .find(button => button.textContent?.includes('在浏览器核对原文'))
+    .find(button => button.textContent?.includes('核对原文'))
   assert.ok(original)
   await act(async () => { original.dispatchEvent(new window.Event('click', { bubbles: true })) })
   assert.deepEqual(browserRequests.at(-1), { url: 'https://example.org/offline', returnToReader: true }, 'Android opens the original article in NewsNook')

@@ -5,7 +5,6 @@ import {
   MoreHorizontal,
   RotateCcw,
   Search,
-  Trash2,
   X,
 } from 'lucide-react'
 import { Button } from '../../components/Button'
@@ -93,7 +92,6 @@ export function FavoritesScreen({
       role="menuitem"
       onClick={() => setConfirmClear(true)}
     >
-      <Trash2 size={17} strokeWidth={1.7} aria-hidden />
       清空收藏
     </button>
   ) : undefined

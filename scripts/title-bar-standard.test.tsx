@@ -356,6 +356,23 @@ for (const selector of ['.titlebar-back-button', '.titlebar-more-trigger']) {
 }
 assert.doesNotMatch(editorialCss, /\.titlebar-more-trigger \{[^}]*margin-block:\s*-2px/, '48px 行不再需要负外边距压缩')
 
+/* 三点菜单：宽度上限 = 六个字，不得回退成 200px 宽的大卡。 */
+
+const moreMenuRule = /\.titlebar-more-menu \{[^}]*\}/.exec(editorialCss)
+assert.ok(moreMenuRule, '.titlebar-more-menu 必须在 editorial-system.css 定义')
+assert.match(moreMenuRule![0], /width:\s*max-content/, '三点菜单必须按内容收窄')
+assert.match(
+  moreMenuRule![0],
+  /max-width:\s*calc\(6em \+ var\(--sp-3\) \* 2 \+ var\(--sp-1\) \* 2\)/,
+  '三点菜单最宽只能容纳六个字（6em 文本 + 按钮与菜单左右内边距）',
+)
+assert.doesNotMatch(moreMenuRule![0], /min-width:\s*200px/, '三点菜单不得再固定 200px 起')
+assert.match(
+  editorialCss,
+  /\.titlebar-more-menu button\[role='menuitemradio'\]/,
+  '译文三连必须单独去掉左右内边距，否则六字宽里排不下',
+)
+
 /* 反向锁：不得保留旧标题版式（22px / 650 / -0.024em） */
 
 function declaredRules(source: string): { selector: string; body: string }[] {

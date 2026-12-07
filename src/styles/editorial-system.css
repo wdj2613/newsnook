@@ -560,18 +560,26 @@ html [data-surface='tabbar'] button[aria-current='page'] {
   background: var(--hover-surface);
   color: var(--text-primary);
 }
+/*
+ * 三点菜单：最宽只放得下六个字。
+ * 6em = 6 个 16px 汉字，再加按钮左右内边距（12×2）与菜单自身左右内边距（4×2），
+ * 上限 128px；更短的菜单按内容收窄（两个字约 64px），不再固定 200px 起。
+ * 选项文案一律 ≤ 6 字，行内不再放图标。
+ */
 .titlebar-more-menu {
   position: absolute;
   top: 44px;
   right: 0;
   z-index: 30;
-  min-width: 200px;
-  max-width: min(280px, calc(100vw - 24px));
+  width: max-content;
+  min-width: 0;
+  max-width: calc(6em + var(--sp-3) * 2 + var(--sp-1) * 2);
   padding: var(--sp-1);
   border: 0;
   border-radius: var(--radius-dialog);
   background: var(--surface-overlay);
   box-shadow: var(--shadow-lift);
+  font-size: 16.0px;
 }
 .titlebar-more-menu button {
   display: flex;
@@ -593,15 +601,13 @@ html [data-surface='tabbar'] button[aria-current='page'] {
   white-space: nowrap;
   text-overflow: ellipsis;
 }
-.titlebar-more-menu button svg {
-  width: 20px;
-  height: 20px;
-  flex: none;
-  color: var(--text-secondary);
-}
-/* 当前生效的阅读动作（速读打开、正在朗读）仍用强调色，不被行内图标默认色压掉。 */
-.titlebar-more-menu button svg[class*='text-accent'] {
-  color: var(--accent) !important;
+/* 译文显示方式三连：一行三个两字短标签，字号降到 text-ui 档并去掉左右内边距，
+   让三个按钮在 128px 宽度内排得下。 */
+.titlebar-more-menu button[role='menuitemradio'] {
+  justify-content: center;
+  gap: var(--sp-1);
+  padding-inline: 0;
+  font-size: 13.0px;
 }
 .titlebar-more-menu button:active {
   background: var(--surface-sunken);

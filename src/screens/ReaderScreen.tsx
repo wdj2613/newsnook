@@ -1,6 +1,6 @@
 import { memo, useCallback, useEffect, useMemo, useRef, useState, type MutableRefObject, type RefObject } from 'react'
 import { Capacitor } from '@capacitor/core'
-import { ArrowLeft, BookmarkCheck, BookmarkPlus, Globe, LoaderCircle, MessageSquare, MoreHorizontal, RefreshCw, ScrollText, Star, Volume2, X } from 'lucide-react'
+import { ArrowLeft, BookmarkCheck, BookmarkPlus, Globe, MessageSquare, MoreHorizontal, RefreshCw, Star, X } from 'lucide-react'
 
 import { AiSpeedReadPanel } from '../components/AiSpeedReadPanel'
 import { Button } from '../components/Button'
@@ -1814,18 +1814,10 @@ export function ReaderScreen({
                 role="menuitem"
                 className="disabled:cursor-default disabled:opacity-40"
               >
-                {speedReadState === 'loading' ? (
-                  <LoaderCircle size={18} strokeWidth={1.7} className="shrink-0 animate-spin text-accent-strong" aria-hidden />
-                ) : (
-                  <ScrollText
-                    size={18}
-                    strokeWidth={1.65}
-                    className={`shrink-0 ${speedReadOpen ? 'text-accent-strong' : 'text-secondary'}`}
-                    aria-hidden
-                  />
-                )}
-                <span className="min-w-0 flex-1 truncate text-primary">
-                  速读
+                <span
+                  className={`min-w-0 flex-1 truncate ${speedReadOpen || speedReadState === 'loading' ? 'text-accent-strong' : 'text-primary'}`}
+                >
+                  {speedReadState === 'loading' ? '速读中' : speedReadOpen ? '查看速读' : '速读'}
                 </span>
               </button>
             )}
@@ -1854,13 +1846,9 @@ export function ReaderScreen({
               }
               className="disabled:cursor-default disabled:opacity-40"
             >
-              <Volume2
-                size={18}
-                strokeWidth={1.65}
-                aria-hidden
-                className={`shrink-0 ${readAloudBusy ? 'text-accent-strong' : 'text-secondary'}`}
-              />
-              <span className="min-w-0 flex-1 truncate text-primary">
+              <span
+                className={`min-w-0 flex-1 truncate ${readAloudBusy ? 'text-accent-strong' : 'text-primary'}`}
+              >
                 {readAloudBusy ? '暂停朗读' : readAloudCurrent && readAloudState === 'paused' ? '继续朗读' : '朗读'}
               </span>
             </button>

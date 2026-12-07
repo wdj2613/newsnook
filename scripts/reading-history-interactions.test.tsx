@@ -85,6 +85,7 @@ try {
   const menuItems = [...window.document.querySelectorAll('.titlebar-more-menu button')]
   assert.equal(menuItems.length, 1, '菜单只有「清空阅读记录」一项')
   assert.match(menuItems[0].textContent!, /清空阅读记录/)
+  assert.ok(Array.from(menuItems[0].textContent!.trim()).length <= 6, '三点菜单文案不得超过六个字')
   await click('.titlebar-more-menu button')
   assert.ok(window.document.body.textContent?.includes('清空全部阅读记录'), '清空仍需确认')
   await click('.ui-btn--danger')

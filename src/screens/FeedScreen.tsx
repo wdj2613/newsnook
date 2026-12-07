@@ -1196,7 +1196,6 @@ export const FeedScreen = memo(function FeedScreen({
               meta={`${articles.length} 篇`}
               more={onOpenLocalSearch ? (
                 <button type="button" role="menuitem" onClick={onOpenLocalSearch}>
-                  <Search size={15} strokeWidth={1.7} aria-hidden />
                   搜索
                 </button>
               ) : undefined}

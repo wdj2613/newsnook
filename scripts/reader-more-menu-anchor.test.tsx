@@ -2,7 +2,7 @@
  * 阅读页「更多操作」锚定几何 + 键盘导航回归测试。
  *
  * 锁定三件事：
- * 1. 定位契约：卡片挂在 body 上按视口定位，宽度 = min(280, 视口宽 - 24)，右边缘与三点按钮
+ * 1. 定位契约：卡片挂在 body 上按视口定位，宽度 = min(128, 视口宽 - 24)，右边缘与三点按钮
  *    右边缘对齐，永远从按钮下方展开，任何宽度都不溢出视口。
  * 2. 方向键契约：ArrowDown/ArrowUp 循环、Home/End 跳首尾，并且**覆盖全部 menuitem\* 子角色**
  *    （menuitem / menuitemradio / menuitemcheckbox）——朗读行曾因选择器漏掉 menuitemcheckbox
@@ -18,7 +18,8 @@ import { readFileSync } from 'node:fs'
 import React, { act } from 'react'
 import { parseHTML } from 'linkedom'
 
-const MENU_WIDTH_PX = 280
+/** 与 .titlebar-more-menu 同一契约：六个 16px 汉字（96px）＋ 按钮与菜单左右内边距（32px）。 */
+const MENU_WIDTH_PX = 128
 const VIEWPORT_EDGE_PX = 12
 /** 方向键选择器必须与组件同源：前缀匹配覆盖 menuitem / menuitemradio / menuitemcheckbox。 */
 const NAV_ITEM_SELECTOR = '[role^="menuitem"]'
@@ -107,7 +108,7 @@ interface TriggerRect {
 interface RenderOptions {
   /** 模拟 ReaderScreen 接到菜单末尾的速读 / 朗读行（一条 menuitem、一条 menuitemcheckbox）。 */
   withReaderExtras?: boolean
-  /** false 时「导出 Markdown」是 disabled：用来验证方向键跳过禁用项。 */
+  /** false 时「导出正文」是 disabled：用来验证方向键跳过禁用项。 */
   canExportMarkdown?: boolean
   /** true 时朗读行 disabled（正文还没就绪）：用来验证方向键同样跳过它。 */
   readAloudDisabled?: boolean
@@ -202,6 +203,11 @@ const DEFAULT_RECT: TriggerRect = { left: 333, top: 13, right: 377, bottom: 57 }
   )
   const items = Array.from(card.querySelectorAll(NAV_ITEM_SELECTOR))
   assert.ok(items.length >= 8, `菜单项应覆盖全部动作，实际 ${items.length} 项`)
+  // 六字契约：宽度上限 = 六个 16px 汉字 + 内边距，菜单项文案不得超过六字。
+  for (const item of items) {
+    const label = (item.textContent ?? '').trim()
+    assert.ok(Array.from(label).length <= 6, `菜单项文案不得超过六个字：「${label}」`)
+  }
   cleanup()
 }
 
@@ -236,7 +242,7 @@ for (const viewportWidth of [430, 390, 320, 300]) {
   assert.equal(style.visibility, 'visible', `${viewportWidth}px：定位完成后卡片必须可见`)
   assert.ok(
     Math.abs(width - expectedWidth) < 0.5,
-    `${viewportWidth}px：宽度应为 min(280, 视口-24)=${expectedWidth}，实际 ${style.width}`,
+    `${viewportWidth}px：宽度应为 min(128, 视口-24)=${expectedWidth}，实际 ${style.width}`,
   )
   assert.ok(
     Math.abs(left + width - triggerRight) <= 1,
@@ -368,7 +374,7 @@ function press(card: HTMLElement, key: string) {
     expected.includes('朗读'),
     `方向键链路必须包含朗读行（menuitemcheckbox），实际：${expected.join(' / ')}`,
   )
-  assert.deepEqual(disabled, ['导出 Markdown'], '夹具里应恰有一个被禁用、需被跳过的菜单项')
+  assert.deepEqual(disabled, ['导出正文'], '夹具里应恰有一个被禁用、需被跳过的菜单项')
   assert.equal(
     expected.at(-1),
     '朗读',
@@ -396,7 +402,7 @@ function press(card: HTMLElement, key: string) {
   press(card, 'Home')
   assert.equal(focusLabel(), expected[0], 'Home 跳到首项')
 
-  // 逐项走一遍，确认每个可用项都能到达，且从不落到 disabled 的「导出 Markdown」上。
+  // 逐项走一遍，确认每个可用项都能到达，且从不落到 disabled 的「导出正文」上。
   const visited: string[] = [focusLabel()]
   for (let step = 0; step < expected.length; step++) {
     press(card, 'ArrowDown')
@@ -407,7 +413,7 @@ function press(card: HTMLElement, key: string) {
     [...expected, expected[0]],
     'ArrowDown 应逐项经过全部可用项后回到首项',
   )
-  assert.ok(!visited.includes('导出 Markdown'), '方向键不得停在 disabled 的导出项上')
+  assert.ok(!visited.includes('导出正文'), '方向键不得停在 disabled 的导出项上')
 
   // 焦点在卡片本身（还没落到任何项）时按 ArrowUp：有意落末项，与 ContextActionMenu 的
   // 取模算式（落倒数第二）不同；这条断言把该语义固定下来。

@@ -141,6 +141,7 @@ try {
   const clearEntry = [...window.document.querySelectorAll('.titlebar-more-menu button')]
   assert.equal(clearEntry.length, 1, '菜单里只有「清空收藏」一项')
   assert.match(clearEntry[0].textContent!, /清空收藏/)
+  assert.ok(Array.from(clearEntry[0].textContent!.trim()).length <= 6, '三点菜单文案不得超过六个字')
   await click('.titlebar-more-menu button')
   assert.equal(window.document.querySelector('.titlebar-more-menu'), null, '点中菜单项后菜单收起')
   const clearButtons = [...window.document.querySelectorAll('.ui-btn--danger')]

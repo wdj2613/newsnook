@@ -1,6 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type ReactNode, type RefObject } from 'react'
 import { createPortal } from 'react-dom'
-import { Copy, FileDown, Globe, Languages, MessageSquare, RefreshCw, Share2, type LucideIcon } from 'lucide-react'
 
 import { useHardwareBackLayer } from '../hooks/useHardwareBackLayer'
 import { resolveContextMenuPosition } from '../lib/contextActions'
@@ -14,10 +13,11 @@ export interface ReaderMoreMenuTranslation {
 }
 
 /**
- * 卡片宽度：契约要求右上角二级菜单 240–300px。
- * 取 280 是为了「在浏览器核对原文」这类长文案单行放得下，同时窄屏 320px 也不出界。
+ * 卡片宽度：与设置页三点菜单同一条契约——最宽只放得下六个字。
+ * 6 个 16px 汉字（96px）＋ 按钮左右内边距（12×2）＋ 菜单左右内边距（4×2）= 128px。
+ * 选项文案一律 ≤ 6 字，行内不再放图标，窄屏 320px 也只剩贴边收窄。
  */
-const MENU_WIDTH_PX = 280
+const MENU_WIDTH_PX = 128
 /**
  * 与 lib/contextActions 的口径一致：离屏幕边缘至少 12px；
  * 与三点按钮之间留 8px（CONTEXT_MENU_GAP_PX 同一数值，仅用于推算下方剩余高度）。
@@ -50,7 +50,6 @@ interface Props {
 }
 
 export interface ReaderMoreMenuItemProps {
-  icon: LucideIcon
   title: string
   /** 单行菜单不排第二行：补充说明只进 title 属性，指到或长按可读。 */
   hint?: string
@@ -61,14 +60,13 @@ export interface ReaderMoreMenuItemProps {
 }
 
 /**
- * 菜单里的单行动作：图标 + 标题 +（可选）右侧徽标。
+ * 菜单里的单行动作：标题 +（可选）右侧徽标。行内不放图标，把宽度留给文案。
  *
- * 行的骨架（44px 高、10px 内边距、14px 字号、单行省略）由共享
+ * 行的骨架（44px 高、12px 内边距、16px 字号、单行省略）由共享
  * `.titlebar-more-menu button` 提供，因此与速闻分类轨、设置页标题栏的三点菜单
- * 是同一套尺寸与配色；这里只补图标与徽标（速读/朗读由阅读器自己拼同样的行）。
+ * 是同一套尺寸与配色；这里只补徽标（速读/朗读由阅读器自己拼同样的行）。
  */
 function ReaderMoreMenuItem({
-  icon: Icon,
   title,
   hint,
   badge,
@@ -84,7 +82,6 @@ function ReaderMoreMenuItem({
       title={hint}
       className="disabled:cursor-default disabled:opacity-40"
     >
-      <Icon size={18} strokeWidth={1.65} aria-hidden className="shrink-0 text-secondary" />
       <span className="min-w-0 flex-1 truncate">{title}</span>
       {badge != null && badge !== '' ? (
         <span className="shrink-0 font-mono text-meta text-secondary">{badge}</span>
@@ -114,6 +111,7 @@ const TRANSLATION_MODES = ['original', 'compare', 'replace'] as const
  *
  * 顶栏只留返回 / 大字来源 / 收藏 / 稍后读 / 三点；翻译、跟贴、分享、导出、
  * 核对原文、重新抽取、速读、朗读都收进这里，避免小屏顶栏挤到点不准。
+ * 菜单本身是纯文字窄卡（宽度上限六个字，行内无图标），与设置页三点菜单同一契约。
  *
  * 关闭方式三件套：点卡片外面、Esc、Android 返回键。
  * 菜单项一律单行（说明文字进 title 属性），320px 窄屏也不换行。
@@ -165,7 +163,7 @@ export function ReaderMoreMenu({
       if (!viewportWidth || !viewportHeight) return
       const rect = trigger.getBoundingClientRect()
       if (!rect.width && !rect.height) return
-      // 320px 这类窄屏放不下 280px 时收窄到「视口减去两侧贴边」，单行文案再靠省略号截断，
+      // 320px 这类窄屏放不下 128px 时收窄到「视口减去两侧贴边」，单行文案再靠省略号截断，
       // 保证不横向出界，也不会把菜单挤成多行。
       const width = Math.min(MENU_WIDTH_PX, viewportWidth - VIEWPORT_EDGE_PX * 2)
       if (width <= 0) return
@@ -309,14 +307,13 @@ export function ReaderMoreMenu({
       }}
     >
       <ReaderMoreMenuItem
-        icon={Languages}
         title={translation.mode ? '译文显示方式' : '翻译正文'}
         hint={translationHint}
         disabled={!translation.ready}
         onClick={run(onTranslation)}
       />
       {translation.mode && (
-        <div className="flex items-center gap-1 px-1 pb-1" role="group" aria-label="译文显示方式">
+        <div className="flex items-center gap-1 pb-1" role="group" aria-label="译文显示方式">
           {TRANSLATION_MODES.map((mode) => {
             const selected = translation.mode === mode
             return (
@@ -340,7 +337,6 @@ export function ReaderMoreMenu({
       )}
       {canComment && (
         <ReaderMoreMenuItem
-          icon={MessageSquare}
           title="跟贴"
           hint={commentCount != null && commentCount > 0 ? `${commentCount} 条跟贴` : '查看这篇的跟贴与讨论'}
           badge={commentCount != null && commentCount > 0 ? commentCount : undefined}
@@ -348,14 +344,12 @@ export function ReaderMoreMenu({
         />
       )}
       <ReaderMoreMenuItem
-        icon={Share2}
         title="分享文章"
         hint="先看分享卡片，再交给系统分享面板"
         onClick={run(onShare)}
       />
       <ReaderMoreMenuItem
-        icon={FileDown}
-        title="导出 Markdown"
+        title="导出正文"
         hint={
           exportingMarkdown
             ? '正在整理原文正文…'
@@ -367,21 +361,18 @@ export function ReaderMoreMenu({
         onClick={run(onExportMarkdown)}
       />
       <ReaderMoreMenuItem
-        icon={Copy}
         title="复制链接"
         hint={hasOriginUrl ? '复制站内分享链接到剪贴板' : '这篇没有原文地址'}
         disabled={!hasOriginUrl}
         onClick={run(onCopyLink)}
       />
       <ReaderMoreMenuItem
-        icon={Globe}
-        title="在浏览器核对原文"
+        title="核对原文"
         hint={hasOriginUrl ? '查看来源网站上的文章' : '这篇没有原文地址'}
         disabled={!hasOriginUrl}
         onClick={run(onOpenOriginal)}
       />
       <ReaderMoreMenuItem
-        icon={RefreshCw}
         title="重新抽取正文"
         hint="排版异常或内容缺失时再抓一次"
         onClick={run(onReextract)}
