@@ -39,6 +39,9 @@ const selection = {
   removeAllRanges: () => { selectionText = '' },
 }
 Object.assign(window, { getSelection: () => selection })
+// 完整浏览器入口改为系统浏览器（Web 端新开标签页），记录交给 window.open 的地址。
+const openedUrls: string[] = []
+Object.assign(window, { open: (url: string) => { openedUrls.push(url); return null } })
 const { createRoot } = await import('react-dom/client')
 const { WikiSelectionLayer } = await import('../src/features/wiki/WikiSelectionLayer')
 const { haptics } = await import('../src/lib/haptics')
@@ -220,12 +223,10 @@ try {
   const fullSearchSheet = document.querySelector<HTMLElement>('.wiki-sheet-search')!
   mockSheetHeight(fullSearchSheet, 506)
   let promotedUrl = ''
-  const recordFullBrowser = (event: Event) => { promotedUrl = (event as CustomEvent<{url: string}>).detail.url }
-  window.addEventListener('newsnook:open-browser', recordFullBrowser)
   await drag(fullSearchSheet.querySelector('.wiki-sheet-grabber')!, 650, 300)
   assert.equal(snapCount, 3, '搜索半窗使用相同的吸顶触觉反馈')
   await act(async () => { await wait() })
-  window.removeEventListener('newsnook:open-browser', recordFullBrowser)
+  promotedUrl = openedUrls.at(-1) ?? ''
   assert.ok(promotedUrl.startsWith('https://') && promotedUrl.includes(encodeURIComponent('量子纠缠')), '搜索面板触顶后将当前搜索地址交给完整浏览器')
   assert.equal(document.querySelector('.wiki-sheet-search'), null, '进入完整浏览器时退出半屏搜索面板')
 

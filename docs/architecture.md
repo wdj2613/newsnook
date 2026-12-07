@@ -537,6 +537,16 @@ Android 侧由 `BrowserAgentSession`、`BrowserAgentRuntime`、`BrowserAgentInpu
 
 用户启动网页 Agent 时，`BrowserAgentForegroundService` 用前台通知与有时限的 CPU 唤醒锁维持本地任务；`BrowserHostPlugin` 在息屏后台保留 WebView 执行与布局，截图不等待停止窗口的绘制回调。暂停、停止、关闭或渲染进程退出即释放；连续运行一小时后暂停，进程退出不恢复自动操作。服务不改变主阅读、云同步或本地持久化协议。
 
+### 8.12 外部链接出口与内置浏览器定位
+
+网页链接只有一条默认出口：`features/browser/browserOpen.ts` 的 `openContentLink()` / `openSystemBrowser()`。Android 经 `@capacitor/browser` 交给系统浏览器（Chrome Custom Tabs / 手机默认浏览器），Web 新开标签页。阅读页「打开原文」、正文内链接、站点页外链、分享面板、更新日志 / 关于 / 开源许可与划词百科「全文」都走这条出口。
+
+`AndroidManifest.xml` **不再**声明通用 `http/https` 的 VIEW 与 `APP_BROWSER`，App 不会出现在系统「打开方式」候选里，也不能被设为默认浏览器；站内分享深链（`news.aizeek.com/a/*`、`newsnook://a`、`newsnook://auth`）保持不变。
+
+内置浏览器（`features/browser/`）不再是点链接的默认容器，只在系统浏览器打开失败时兜底（`openBrowserWithUrl()` 事件）。`BrowserLauncher` 启动时只消费一次上次异常退出留下的原生恢复会话（读完即清空），不再自动弹出浏览器工作区。
+
+正文抽取（`lib/resolveBody.ts`）始终走 `CapacitorHttp` 或用户代理隧道，与该出口和系统浏览器注册无关：RSS 只给链接的源仍在 App 内自动加载全文并写入 `bodyCache`。
+
 ## 9. HTTP、代理与网络安全
 
 | 环境 | 行为 |

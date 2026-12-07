@@ -91,7 +91,7 @@
 
 **本项目当前基线（精简版）**：品牌名「有所闻X」；当前发版版本见 `package.json`（0.1.x 线），采用三段式 `主.次.补丁`——小版本递增第三位（`0.1.2`），大版本递增第二位（`0.2.0`）。改版本时 `package.json` 与 `package-lock.json` 两处三值必须一致（见 **0.E**），Vite 注入 `__APP_VERSION__`、Android `versionName/versionCode` 自动派生，关于页随之同步。
 
-**精简范围（相对上游）**：只保留手动添加 RSS 订阅源 + 用户自建分组；已移除内置源、内置分类体系、场景预设入口（预设引擎仅供信息流内部依赖）、订阅商店/发现、推荐栏、站点工作区（知乎/Linux.do）、墨水屏模式与品牌彩蛋。首页「全部」聚合所有手动源，下方默认是「速闻 / 我的」两个居中 Tab，「我的」保留全部设置页与其他原有功能（浏览器、AI、翻译、同步等）。改代码前先确认不触碰这些已删除能力的残留引用。
+**精简范围（相对上游）**：只保留手动添加 RSS 订阅源 + 用户自建分组；已移除内置源、内置分类体系、场景预设入口（预设引擎仅供信息流内部依赖）、订阅商店/发现、推荐栏、站点工作区（知乎/Linux.do）、墨水屏模式与品牌彩蛋。首页「全部」聚合所有手动源，下方默认是「速闻 / 我的」两个居中 Tab，「我的」保留全部设置页与其他原有功能（AI、翻译、同步等）。网页链接默认交给手机系统浏览器（`features/browser/browserOpen.ts` 的 `openSystemBrowser`），App 不再注册为系统浏览器；内置浏览器保留为系统浏览器不可用时的兜底，没有独立入口，不要把它接回链接默认路径。改代码前先确认不触碰这些已删除能力的残留引用。
 
 **关注动态（保留，默认关闭）**：功能保留，但底栏入口**默认关闭**——由偏好 `showWatchTab` 控制，默认 `false`，旧偏好与旧备份缺该键时同样按 `false` 处理，不做数据迁移。关闭时底栏仍是「速闻 / 我的」两个 Tab，从「我的 → 关注动态」进入；开关在关注动态页的「提醒设置 → 检测计划」分区（「在底栏显示入口」），打开后底栏为「速闻 / 动态 / 我的」三个 Tab。关闭入口不影响本机已存的关注规则与收件箱，只是不再显示底栏入口。
 
@@ -156,6 +156,7 @@ newsnook/
 | 本地离线搜索 | `lib/localSearch.ts` · `screens/settings/LocalSearchScreen.tsx`（与 `web-catalog` 的联网站内搜索无关） |
 | 功能引导 | `features/productTour/`（steps 纯定义 · Service 封装 driver.js · useProductTour 接 App）；目标元素用 `data-tour` 锚定；重看入口在 `screens/settings/AboutScreen.tsx` |
 | 站内正文 | `lib/resolveBody.ts` · `lib/sanitize.ts` · `lib/bodyCache.ts` · `screens/ReaderScreen.tsx` |
+| 外部链接出口 / 内置浏览器兜底 | `features/browser/browserOpen.ts`（`openContentLink` · `openSystemBrowser`）→ `features/browser/BrowserLauncher.tsx`；系统浏览器注册在 `android/app/src/main/AndroidManifest.xml`（已移除通用 http/https 与 APP_BROWSER），测试 `test:browser-open-external` |
 | 视频悬浮播放 | `features/floatingVideo/`（会话 / 稳定宿主 / 窗口手势） · `components/InkVideoPlayer.tsx` · `BootstrapRoot.tsx`；`test:floating-video`，原生鉴权隔离见 `PlaybackSessionTest` |
 | 翻译 | `features/translation/`（稳定边界：`types.ts`；新增引擎实现 Provider 并注册） |
 | 划词百科 | `features/wiki/encyclopedia.ts`（Provider / 缓存） · `baiduBaike.ts`（网页提取） · `baiduBrowser.ts` → `EncyclopediaPagePlugin`（Android 官方页面加载 / 人工验证）；`test:wiki` |

@@ -9,7 +9,7 @@ import {
 } from './encyclopedia'
 import { WikiSearchBrowserSheet } from './WikiSearchBrowserSheet'
 import { WikiSheetGrabber } from './WikiSheetGrabber'
-import { openBrowserWithUrl, openContentLink } from '../browser/browserOpen'
+import { openContentLink, openSystemBrowser } from '../browser/browserOpen'
 import './wiki.css'
 
 interface SelectionInfo { text: string; x: number; y: number }
@@ -681,7 +681,7 @@ export function WikiSelectionLayer() {
             onClose={dismiss}
             onOpenInFullBrowser={(url) => {
               dismiss()
-              openBrowserWithUrl(url)
+              openSystemBrowser(url)
             }}
             onSwitchToWiki={() => {
               const query = activeTerm || selected?.text

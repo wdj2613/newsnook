@@ -24,28 +24,12 @@
             -->
 
             <!--
-                注册为 Android 系统识别的网页浏览器：
-                1. 声明 DEFAULT + BROWSABLE 处理 http 与 https 链接，以便在外部应用（微信/QQ/邮件/备忘录等）
-                   点击网页链接时，系统弹出「用以下应用打开」候选列表里包含 NewsNook，
-                   且可在 Android 系统设置 -> 应用 -> 默认应用 -> 浏览器应用 中设为默认浏览器。
+                不再注册为系统网页浏览器：此前这里声明了通用 http/https 的
+                VIEW + BROWSABLE 与 APP_BROWSER 两个 intent-filter，使 App 出现在
+                外部应用的「用以下应用打开」候选里，并可被设为系统默认浏览器；
+                选它打开网页会进入内置浏览器。链接现在统一交给系统默认浏览器，
+                App 只保留下方站内分享深链与登录回流，避免再次被当成浏览器接管网页。
             -->
-            <intent-filter>
-                <action android:name="android.intent.action.VIEW" />
-                <category android:name="android.intent.category.DEFAULT" />
-                <category android:name="android.intent.category.BROWSABLE" />
-                <data android:scheme="http" />
-                <data android:scheme="https" />
-            </intent-filter>
-
-            <!--
-                2. 声明 APP_BROWSER 分类，让 Android 10+（API 29+）的 RoleManager 与系统设置
-                   识别为完整的浏览器类别应用。
-            -->
-            <intent-filter>
-                <action android:name="android.intent.action.MAIN" />
-                <category android:name="android.intent.category.APP_BROWSER" />
-                <category android:name="android.intent.category.DEFAULT" />
-            </intent-filter>
 
             <!--
                 分享深链 https://news.aizeek.com/a/<token>：

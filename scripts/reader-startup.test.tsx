@@ -124,7 +124,13 @@ try {
   const platform = mock.method(Capacitor, 'getPlatform', () => 'android')
   const androidClick = new window.Event('click', { bubbles: true, cancelable: true })
   await act(async () => { link.dispatchEvent(androidClick) })
-  assert.deepEqual(browserRequests, [{ url: 'https://example.org/source', returnToReader: true }], 'Android opens the article link in the NewsNook browser')
+  await act(async () => { await new Promise(resolve => setTimeout(resolve, 0)) })
+  assert.equal(
+    externalBrowserOpen.mock.calls.at(-1)?.arguments[0]?.url,
+    'https://example.org/source',
+    'Android 正文链接交给系统浏览器',
+  )
+  assert.deepEqual(browserRequests, [], 'Android 正文链接不再进入内置浏览器')
   assert.equal(androidClick.defaultPrevented, true)
 
   const more = document.querySelector('button[aria-label^="更多操作"]')!
@@ -148,8 +154,13 @@ try {
     .find(button => button.textContent?.includes('核对原文'))
   assert.ok(original)
   await act(async () => { original.dispatchEvent(new window.Event('click', { bubbles: true })) })
-  assert.deepEqual(browserRequests.at(-1), { url: 'https://example.org/offline', returnToReader: true }, 'Android opens the original article in NewsNook')
-  assert.equal(externalBrowserOpen.mock.callCount(), 0)
+  await act(async () => { await new Promise(resolve => setTimeout(resolve, 0)) })
+  assert.equal(
+    externalBrowserOpen.mock.calls.at(-1)?.arguments[0]?.url,
+    'https://example.org/offline',
+    'Android「核对原文」改用系统浏览器',
+  )
+  assert.deepEqual(browserRequests, [], 'Android 链接不再进入内置浏览器')
   platform.mock.restore()
 
   const webOpen = mock.method(window, 'open', () => null)

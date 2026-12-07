@@ -8,30 +8,58 @@ import { openBrowserWithUrl, type BrowserOpenDetail } from '../src/features/brow
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 const rootDir = path.resolve(__dirname, '..')
 
-// 1. AndroidManifest.xml 验证：必须包含浏览器注册所需的 intent-filter
+// 1. AndroidManifest.xml 验证：App 不再注册为系统浏览器
 const manifestPath = path.join(rootDir, 'android/app/src/main/AndroidManifest.xml')
 const manifestXml = fs.readFileSync(manifestPath, 'utf8')
 
-// 验证必须包含 VIEW + DEFAULT + BROWSABLE + http/https
+// 通用 http/https 的 VIEW 处理必须已移除：否则外部应用点网页链接时，
+// 系统仍会把 NewsNook 列进「用以下应用打开」，选它就会进内置浏览器。
 assert.ok(
-  manifestXml.includes('android.intent.action.VIEW') &&
-  manifestXml.includes('android.intent.category.BROWSABLE') &&
-  manifestXml.includes('<data android:scheme="http" />') &&
-  manifestXml.includes('<data android:scheme="https" />'),
-  'AndroidManifest 必须声明处理通用 http/https 的 VIEW + BROWSABLE intent-filter'
+  !manifestXml.includes('<data android:scheme="http" />'),
+  'AndroidManifest 不得再声明通用 http VIEW 处理'
+)
+assert.ok(
+  !manifestXml.includes('<data android:scheme="https" />'),
+  'AndroidManifest 不得再声明通用 https VIEW 处理'
 )
 
-// 验证必须包含 APP_BROWSER 分类
+// APP_BROWSER 分类必须已移除，App 不再出现在系统默认浏览器候选里
 assert.ok(
-  manifestXml.includes('android.intent.category.APP_BROWSER'),
-  'AndroidManifest 必须声明 APP_BROWSER category 以供系统默认应用识别'
+  !manifestXml.includes('android.intent.category.APP_BROWSER'),
+  'AndroidManifest 不得再声明 APP_BROWSER category'
 )
 
-// 验证原有的 news.aizeek.com/a/ autoVerify intent-filter 依然保留
+// 站内分享短链的 autoVerify intent-filter 依然保留
 assert.ok(
   manifestXml.includes('android:host="news.aizeek.com"') &&
   manifestXml.includes('android:pathPrefix="/a/"'),
-  '原有分享短链 autoVerify intent-filter 必须完好保留'
+  '分享短链 autoVerify intent-filter 必须完好保留'
+)
+
+// 自定义 scheme 深链（分享与登录回流）依然保留
+assert.ok(
+  manifestXml.includes('<data android:scheme="newsnook" android:host="a" />'),
+  'newsnook://a 分享深链必须保留'
+)
+assert.ok(
+  manifestXml.includes('<data android:scheme="newsnook" android:host="auth" />'),
+  'newsnook://auth 登录回流深链必须保留'
+)
+
+// 链接默认出口必须是系统浏览器：openContentLink 不得再交回内置浏览器
+const browserOpenSource = fs.readFileSync(
+  path.join(rootDir, 'src/features/browser/browserOpen.ts'),
+  'utf8',
+)
+assert.ok(
+  browserOpenSource.includes("await import('@capacitor/browser')") &&
+  browserOpenSource.includes('Browser.open({ url })'),
+  '链接默认出口必须改用系统浏览器（@capacitor/browser）'
+)
+assert.equal(
+  /export function openContentLink[\s\S]*?openBrowserWithUrl\(/.test(browserOpenSource),
+  false,
+  'openContentLink 不得再把链接交回内置浏览器',
 )
 
 // 2. 验证 openBrowserWithUrl 事件分发机制

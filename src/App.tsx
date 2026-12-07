@@ -8,7 +8,7 @@ import { SettingsEntranceShell } from './components/SettingsEntranceShell'
 import { StartupPending } from './components/StartupReadiness'
 import { useStartupBlocker, useStartupReady } from './hooks/useStartupReadiness'
 import { BrowserLauncher } from './features/browser/BrowserLauncher'
-import { openBrowserWithUrl } from './features/browser/browserOpen'
+import { openSystemBrowser } from './features/browser/browserOpen'
 import { DlnaCastBanner } from './components/DlnaCastBanner'
 import { OpenInAppBanner } from './components/OpenInAppBanner'
 import { DesktopSidebar } from './components/DesktopSidebar'
@@ -1148,7 +1148,8 @@ export default function App() {
    * App 唤起深链：Android 的 https App Links 与 `newsnook://` 自定义 scheme
    * 都经 Capacitor 的 launchUrl（冷启动）/ appUrlOpen（运行中）送进来，
    * 与 Web 冷启动共用同一套 token 解码，直接进阅读器。
-   * 同时支持被注册为系统浏览器后，外部应用唤起通用 http/https 链接直接进入内置浏览器。
+   * 通用 http/https 链接（外部应用唤起，或用户选择本 App 打开）交给系统默认浏览器，
+   * App 不再注册为系统浏览器，也不会再进入内置浏览器工作区。
    * 防抖：短时间（1500ms 内）相同的 URL 不重复响应，避免冷启动时 launchUrl 与 appUrlOpen 双重触发。
    */
   useEffect(() => {
@@ -1219,10 +1220,10 @@ export default function App() {
         return
       }
 
-      // 3. 作为 Android 系统浏览器唤起的外部通用网页链接
+      // 3. 外部应用唤起（或用户选择本 App 打开）的通用网页链接：交给系统默认浏览器
       if (/^https?:\/\//i.test(trimmed)) {
-        log.app.info('external web url opened in browser workspace', trimmed)
-        openBrowserWithUrl(trimmed)
+        log.app.info('external web url opened in system browser', trimmed)
+        openSystemBrowser(trimmed)
         return
       }
     }

@@ -46,7 +46,7 @@ Object.assign(globalThis, { __browserLauncherStartupTest: {
       <button onClick={onExit}>Exit browser</button>
     </section>,
 } })
-// Keep the real Suspense/recovery state machine; hold each child JS/CSS chunk independently.
+// Keep the real Suspense state machine; hold each child JS/CSS chunk independently.
 const hooks = registerHooks({
   load(url, context, nextLoad) {
     if (new URL(url).pathname.endsWith('/features/browser/BrowserWorkspace.tsx')) {
@@ -88,20 +88,21 @@ async function frame() {
 
 try {
   await act(async () => root.render(<Harness/>))
-  assert.equal(visibilityChanges.at(-1), false, 'startup reports that no browser overlay is selected yet')
-  assert.equal(recoveryReads, 1, 'StrictMode shares one native recovery read')
+  assert.equal(visibilityChanges.at(-1), false, 'startup keeps the browser overlay closed')
+  assert.equal(recoveryReads, 1, 'StrictMode consumes one native recovery session')
   assert.equal(browserRegistrations, 1, 'startup recovery registers one native browser plugin')
   await frame()
   await frame()
-  assert.equal(readyCalls, 0, 'unresolved native recovery cannot report the home feed as the initial ready surface')
-  assert.equal(frames.size, 0, 'a pending recovery waits for its result without polling animation frames')
+  assert.equal(readyCalls, 1, 'an unresolved recovery session no longer blocks the home feed')
+  assert.equal(document.querySelector('[aria-label="Browser content"]'), null,
+    'startup never opens the in-app browser for a recovered session')
 
   await act(async () => openBrowserWithUrl('https://example.test/explicit'))
-  assert.equal(visibilityChanges.at(-1), true, 'a selected browser overlay supersedes the background feed even while chunks load')
+  assert.equal(visibilityChanges.at(-1), true, 'an explicit open request still enters the fallback browser')
   assert.match(document.body.textContent ?? '', /正在打开浏览器/)
   await frame()
   await frame()
-  assert.equal(readyCalls, 0, 'an explicit browser entry still waits for its lazy workspace content')
+  assert.equal(readyCalls, 1, 'the workspace does not restart the already-completed startup readiness')
 
   await act(async () => {
     workspace.resolve()
@@ -110,7 +111,7 @@ try {
   assert.ok(!document.querySelector('[aria-label="Browser content"]'), 'loaded browser code must wait for its styles before mounting')
   await frame()
   await frame()
-  assert.equal(readyCalls, 0, 'loaded browser code with pending CSS is not a usable initial surface')
+  assert.equal(readyCalls, 1, 'loaded browser code with pending CSS is not a startup blocker')
   await act(async () => {
     browserCss.resolve()
     await import('../src/features/browser/browser.css')
@@ -118,15 +119,13 @@ try {
   await frame()
   await frame()
   assert.ok(!document.querySelector('[aria-label="Browser content"]'), 'agent chrome styles are required along with browser styles')
-  assert.equal(readyCalls, 0)
+  assert.equal(readyCalls, 1)
   await act(async () => {
     agentCss.resolve()
     await import('../src/features/browser/agent/agent.css')
   })
   assert.equal(document.querySelector('[aria-label="Browser content"]')?.getAttribute('data-url'), 'https://example.test/explicit')
-  assert.equal(readyCalls, 0)
   await frame()
-  assert.equal(readyCalls, 0, 'the workspace must reach its rendering frame before ready')
   await frame()
   assert.equal(readyCalls, 1)
 
@@ -135,13 +134,13 @@ try {
     tabs: [{ url: 'https://example.test/stale-recovery', title: 'Old page', desktop: false }],
   }))
   assert.equal(document.querySelector('[aria-label="Browser content"]')?.getAttribute('data-url'), 'https://example.test/explicit',
-    'the user-selected URL supersedes a late startup recovery')
+    'a late recovery result cannot replace the page the user explicitly opened')
   await frame()
   await frame()
-  assert.equal(readyCalls, 1, 'a late recovery result cannot send a second ready notification')
+  assert.equal(readyCalls, 1)
 
   await act(async () => document.querySelector('button')!.dispatchEvent(new window.Event('click', { bubbles: true })))
-  assert.equal(visibilityChanges.at(-1), false, 'exiting the browser makes the underlying initial surface relevant again')
+  assert.equal(visibilityChanges.at(-1), false, 'exiting the fallback browser returns to the underlying surface')
   assert.equal(document.querySelector('[aria-label="Browser content"]'), null)
   await act(async () => root.render(null))
   await act(async () => root.render(<Harness/>))
@@ -155,7 +154,7 @@ try {
   const native = await import('../src/features/browser/nativeBrowser')
   assert.equal(legacy.takeBrowserRecoverySession, native.takeBrowserRecoverySession, 'the legacy hook entry preserves the recovery API')
   assert.equal(browserRegistrations, 1, 'loading the full browser hook reuses the startup native plugin')
-  console.log('Browser launcher startup: pending recovery, JS/CSS readiness, explicit URL race, shared plugin and one-shot readiness passed')
+  console.log('Browser launcher startup: no auto-open, one-shot recovery consumption, lazy JS/CSS readiness and explicit open passed')
 } finally {
   workspace.resolve()
   browserCss.resolve()
