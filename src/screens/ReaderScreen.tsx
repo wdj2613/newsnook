@@ -38,7 +38,6 @@ import { revokeBlobUrl } from '../features/proxy/hydrateImages'
 import { deferMediaInHtml, DEFERRED_SRC_ATTR, type DeferredHostPhase } from '../lib/deferReaderMedia'
 import { stageYoutubeEmbedsInHtml } from '../lib/youtubeEmbeds'
 import { shouldAutoLoadMedia } from '../lib/mediaLoadPolicy'
-import { revealReader } from '../lib/motion'
 import { SCROLL_SURFACE_ATTR } from '../lib/gestureStyles'
 import {
   captureReadingPosition,
@@ -907,12 +906,11 @@ export function ReaderScreen({
     return () => controller.abort()
   }, [article, bodySource, connectionType, customSources, excerptSavedAt, html, loadState, onCacheChange, lastReconnectAt, retryToken])
 
-  useEffect(() => {
-    if (loadState === 'ready') {
-      revealReader(rootRef.current, reduced)
-    }
-  }, [article.id, loadState, reduced])
-
+  /**
+   * 正文加载完成后不再播入场位移：全文落位即静态呈现。
+   * 曾经的阅读页入场（前 8 块 `translateY(14→0)` + 错落淡入）会让用户在
+   * 全文出现时看到一次「小幅下拉」，与列表页已移除的入场动画同类，故删除。
+   */
   const displayedHtml = useMemo(() => {
     if (!showTranslation || !translated) return html
     if (activeDisplayMode === 'compare') {
