@@ -20,7 +20,6 @@ interface RowProps {
   translated?: { title: string; summary?: string }
   displayMode?: 'replace' | 'compare'
   onOpen: (article: Article) => void
-  onSourceClick?: (sourceId: string) => void
   /** 邻页预览等场景跳过入场透明，避免横滑露白 */
   revealed?: boolean
   /** 无缩略图或缩略图失败时，仍保留 4:3 编辑封面占位槽（如关注收件箱） */
@@ -54,7 +53,6 @@ export const ArticleRow = memo(function ArticleRow({
   translated,
   displayMode = 'replace',
   onOpen,
-  onSourceClick,
   revealed = false,
   fallbackCover = false,
   recoverMissingCover = false,
@@ -108,21 +106,7 @@ export const ArticleRow = memo(function ArticleRow({
     <span
       className={`editorial-article-meta flex min-w-0 items-center gap-1.5 text-label leading-none text-secondary ${extraClass}`}
     >
-      <span
-        role={onSourceClick ? 'button' : undefined}
-        tabIndex={onSourceClick ? 0 : undefined}
-        onClick={
-          onSourceClick
-            ? (e) => {
-                e.stopPropagation()
-                onSourceClick(article.sourceId)
-              }
-            : undefined
-        }
-        className={`min-w-0 truncate ${onSourceClick ? 'transition-colors hover:text-primary' : ''}`}
-      >
-        {article.sourceLabel}
-      </span>
+      <span className="min-w-0 truncate">{article.sourceLabel}</span>
       <span aria-hidden className="shrink-0 text-secondary/50">·</span>
       <span className="shrink-0 tabular-nums">
         <ArticleTime article={article} archivedAt={archivedAt} />

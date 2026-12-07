@@ -994,7 +994,6 @@ export const FeedScreen = memo(function FeedScreen({
                   translated={translations.get(article.id)}
                   displayMode={activeTranslationPrefs.displayMode}
                   onOpen={onOpen}
-                  onSourceClick={onSelectSource}
                   variant="compact-card"
                 />
               ))}
@@ -1012,7 +1011,6 @@ export const FeedScreen = memo(function FeedScreen({
                   translated={translations.get(article.id)}
                   displayMode={activeTranslationPrefs.displayMode}
                   onOpen={onOpen}
-                  onSourceClick={onSelectSource}
                   variant="row"
                 />
               ))}
@@ -1031,7 +1029,6 @@ export const FeedScreen = memo(function FeedScreen({
                     translated={translations.get(article.id)}
                     displayMode={activeTranslationPrefs.displayMode}
                     onOpen={onOpen}
-                    onSourceClick={onSelectSource}
                     variant="row"
                   />
                 ))}
@@ -1050,7 +1047,6 @@ export const FeedScreen = memo(function FeedScreen({
                   translated={translations.get(article.id)}
                   displayMode={activeTranslationPrefs.displayMode}
                   onOpen={onOpen}
-                  onSourceClick={onSelectSource}
                   variant="card"
                 />
               ))}
