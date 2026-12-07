@@ -4,6 +4,7 @@ import {
   CRAWLER_FALLBACK_UAS,
   aieraPostIdForTest,
   buildVideoBodyForTest,
+  hasExtractableBody,
   isBlockedPublisherHtml,
   isPartialFeedTeaser,
   isScrapeNoticeBody,
@@ -123,6 +124,56 @@ assert.equal(
 
 assert.equal(isSubstantialHtml(undefined), false)
 assert.equal(isSubstantialHtml(''), false)
+
+/** 微信「图片消息」实测正文：13 张图、0 字，旧规则只按字数会整类判失败 */
+const wechatImagePost = Array.from(
+  { length: 13 },
+  (_, index) =>
+    `<section><section><img src="/api/image?url=https%3A%2F%2Fmmbiz.qpic.cn%2Fmmbiz_jpg%2F${index}%2F640" data-ratio="1.5"></section></section>`,
+).join('')
+
+assert.equal(
+  hasExtractableBody(wechatImagePost),
+  true,
+  '图片消息（无文字但有正文图）应视为可用正文',
+)
+assert.equal(
+  hasExtractableBody(
+    `<p><img src="https://mmbiz.qpic.cn/mmbiz_jpg/only-one/640?wx_fmt=jpeg"></p>`,
+  ),
+  true,
+  '单张正文图的图片消息同样应放行',
+)
+assert.equal(
+  hasExtractableBody(''),
+  false,
+  '空正文仍应判失败',
+)
+assert.equal(
+  hasExtractableBody('<p>  </p><section></section>'),
+  false,
+  '只有空壳节点、没有文字和图片的页面不能放行',
+)
+assert.equal(
+  hasExtractableBody('<p><img src="/logo.png" data-reader-role="badge"></p>'),
+  false,
+  '徽章小图不能把空壳页伪装成正文',
+)
+assert.equal(
+  hasExtractableBody('<p><img></p>'),
+  false,
+  '没有 src 的懒加载占位图不算正文内容',
+)
+assert.equal(
+  hasExtractableBody(`<p>${'短图文只有一句话，远不够八十个字。'.repeat(3)}</p>`),
+  false,
+  '文字不足且无图的短页仍按原阈值拒绝',
+)
+assert.equal(
+  hasExtractableBody(`<p>${'这是一段足够长的正文内容。'.repeat(20)}</p>`),
+  true,
+  '长文字仍按原路径放行',
+)
 
 /** NYT 对爬虫 UA 返回 200，正文位置只有这段版权声明 */
 const nytScrapeNotice = `<div><p>Use of any device, tool, or process designed to data mine or scrape the content using automated means is prohibited without prior written permission from The New York Times Company. Prohibited uses include but are not limited to training machine learning models.</p><p>Contact Us for Content Packages and Rights Licensing for assistance.</p></div>`

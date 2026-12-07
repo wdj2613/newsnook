@@ -102,6 +102,27 @@ export function buildBlockedPublisherFallbackForTest(
   return buildBlockedPublisherFallback(article, resolvedOriginUrl)
 }
 
+/** 正文图片判定用的标签 / 属性正则；徽章头像类小图不算正文 */
+const IMG_TAG_RE = /<img\b[^>]*>/gi
+const IMG_SRC_RE = /\bsrc\s*=\s*["']?[^"'\s>]+/i
+const IMG_BADGE_RE = /\bdata-reader-role\s*=\s*["']?badge\b/i
+
+/**
+ * 原文页抽取结果是否可用：≥80 字文字、含 `<video>`，或含正文图片。
+ * 微信「图片消息」/ 图集类文章正文只有图、没有字，只按字数判定会把它们整类判失败；
+ * 徽章类小图由 normalizeImages 标 `data-reader-role="badge"`，不应据此放行空壳页。
+ */
+export function hasExtractableBody(html: string): boolean {
+  if (stripTags(html).length >= 80) return true
+  if (/<video\b/i.test(html)) return true
+  for (const tag of html.match(IMG_TAG_RE) ?? []) {
+    if (!IMG_SRC_RE.test(tag)) continue
+    if (IMG_BADGE_RE.test(tag)) continue
+    return true
+  }
+  return false
+}
+
 /** Feed 自带内容是否已足够作为站内全文 */
 export function isSubstantialHtml(html?: string): boolean {
   if (!html) return false

@@ -32,6 +32,7 @@ import { hasBrokenTextEncoding } from './textEncoding'
 import {
   CRAWLER_FALLBACK_UAS,
   buildBlockedPublisherFallback,
+  hasExtractableBody,
   isBlockedPublisherHtml,
   isInlineFlashBody,
   isScrapeNoticeBody,
@@ -68,6 +69,7 @@ export type { BodySource, MediaResolvedHandler, ResolvedBody } from './resolveBo
 export {
   CRAWLER_FALLBACK_UAS,
   buildBlockedPublisherFallbackForTest,
+  hasExtractableBody,
   isBlockedPublisherHtml,
   isInlineFlashBody,
   isPartialFeedTeaser,
@@ -536,7 +538,7 @@ export async function resolveArticleBody(
         }
       }
     }
-    if (stripTags(extracted.contentHtml).length < 80 && !/<video\b/i.test(extracted.contentHtml)) {
+    if (!hasExtractableBody(extracted.contentHtml)) {
       throw new Error('抽取正文过短')
     }
     if (isScrapeNoticeBody(extracted.contentHtml)) {
