@@ -150,12 +150,35 @@ export function brandLogo(): { path: string; fill: string } {
 const DARK_QUERY = '(prefers-color-scheme: dark)'
 const TRANSITION_CLASS = 'theme-switching'
 const TRANSITION_MS = 260
+/** 原生侧（Android uiMode）发现系统深浅色变化时派发的 DOM 事件 */
+const NATIVE_THEME_EVENT = 'newsnook:system-theme'
 
 export function isThemeMode(value: unknown): value is ThemeMode {
   return value === 'system' || value === 'light' || value === 'dark'
 }
 
+/**
+ * 原生侧的系统明暗（Android uiMode）。
+ *
+ * WebView 的 prefers-color-scheme 要 WebView 76+，且系统在后台/未收到 config change 时
+ * 可能漏掉 change 事件；App 内以原生值为准，Web 上没有该桥时回退媒体查询。
+ */
+function nativeSystemTheme(): ResolvedTheme | undefined {
+  if (typeof window === 'undefined') return undefined
+  try {
+    const bridge = (window as unknown as {
+      NewsNookNative?: { getSystemTheme?: () => unknown }
+    }).NewsNookNative
+    const value = bridge?.getSystemTheme?.()
+    return value === 'light' || value === 'dark' ? value : undefined
+  } catch {
+    return undefined
+  }
+}
+
 export function systemTheme(): ResolvedTheme {
+  const native = nativeSystemTheme()
+  if (native) return native
   return typeof window !== 'undefined' && window.matchMedia(DARK_QUERY).matches ? 'dark' : 'light'
 }
 
@@ -203,9 +226,23 @@ export function applyAccent(accent: AccentId, options?: { animate?: boolean }): 
   root.dataset.accent = accent
 }
 
-/** 仅在「跟随系统」时需要订阅；返回取消函数 */
+/**
+ * 仅在「跟随系统」时需要订阅；返回取消函数。
+ *
+ * 三个来源：Web 的媒体查询、原生 uiMode 变化事件（Android）、以及页面重新可见时补一次
+ * 同步（覆盖 App 在后台期间系统切换、WebView 漏掉 change 的情况）。
+ */
 export function watchSystemTheme(onChange: () => void): () => void {
   const media = window.matchMedia(DARK_QUERY)
+  const syncIfVisible = () => {
+    if (document.visibilityState === 'visible') onChange()
+  }
   media.addEventListener('change', onChange)
-  return () => media.removeEventListener('change', onChange)
+  window.addEventListener(NATIVE_THEME_EVENT, onChange)
+  document.addEventListener('visibilitychange', syncIfVisible)
+  return () => {
+    media.removeEventListener('change', onChange)
+    window.removeEventListener(NATIVE_THEME_EVENT, onChange)
+    document.removeEventListener('visibilitychange', syncIfVisible)
+  }
 }

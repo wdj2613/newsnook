@@ -293,15 +293,22 @@
         }
 
         var ACCENTS = { green: 1, blue: 1, vermilion: 1, purple: 1, orange: 1 }
+        // 原生侧（Android uiMode）比 WebView 的 prefers-color-scheme 可靠：后者要 WebView 76+，
+        // 且系统在后台切换时可能没送到页面。没有原生桥（Web）时仍走媒体查询。
+        function systemScheme() {
+          try {
+            var bridge = window.NewsNookNative
+            if (bridge && typeof bridge.getSystemTheme === 'function') {
+              var nativeScheme = bridge.getSystemTheme()
+              if (nativeScheme === 'dark' || nativeScheme === 'light') return nativeScheme
+            }
+          } catch (error) {}
+          return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
+        }
         try {
           var saved = JSON.parse(localStorage.getItem('newsnook:preferences') || '{}')
           var mode = saved && saved.theme
-          var resolved =
-            mode === 'light' || mode === 'dark'
-              ? mode
-              : window.matchMedia('(prefers-color-scheme: dark)').matches
-                ? 'dark'
-                : 'light'
+          var resolved = mode === 'light' || mode === 'dark' ? mode : systemScheme()
           document.documentElement.dataset.theme = resolved
           // 强调色白名单与 src/lib/theme.ts 的 AccentId 保持一致，非法值兜底绿色。
           // 旧数据只有 scheme：按 G-4 映射（墨问→朱红，群青→蓝，紫宸→紫，赤霞→橙，其余→绿）。

@@ -281,6 +281,8 @@ public class MainActivity extends BridgeActivity implements BrowserFullscreenHos
     private int nativeVideoBottomInsetDp = 0;
     private int nativeVideoLeftInsetDp = 0;
     private int nativeVideoRightInsetDp = 0;
+    /** 最近一次推送给网页的系统明暗，避免旋转等无关 config 变更重复注入脚本。 */
+    private String lastPublishedSystemTheme;
 
     private final Handler systemBarsHandler = new Handler(Looper.getMainLooper());
     private final Runnable reHideSystemBars = () -> {
@@ -366,6 +368,16 @@ public class MainActivity extends BridgeActivity implements BrowserFullscreenHos
             Log.i(STARTUP_TRACE, "js:" + stage + " web=" + webTimeMs + "ms elapsed=" + SystemClock.elapsedRealtime() + "ms");
         }
 
+        /**
+         * 系统明暗的权威来源：WebView 的 prefers-color-scheme 要 WebView 76+，
+         * 且系统在后台切换时可能漏掉 change 事件，所以首屏与「跟随系统」都以这里为准。
+         */
+        @androidx.annotation.Keep
+        @JavascriptInterface
+        public String getSystemTheme() {
+            return isSystemDark() ? "dark" : "light";
+        }
+
         @androidx.annotation.Keep
         @JavascriptInterface
         public void setSystemTheme(String theme) {
@@ -398,6 +410,33 @@ public class MainActivity extends BridgeActivity implements BrowserFullscreenHos
         if (controller != null) {
             controller.setAppearanceLightStatusBars(isLight);
             controller.setAppearanceLightNavigationBars(isLight);
+        }
+    }
+
+    /** 系统是否处于深色：uiMode 是 WebView prefers-color-scheme 的底层来源。 */
+    private boolean isSystemDark() {
+        return (getResources().getConfiguration().uiMode & android.content.res.Configuration.UI_MODE_NIGHT_MASK)
+            == android.content.res.Configuration.UI_MODE_NIGHT_YES;
+    }
+
+    /**
+     * 系统深浅色变化（或回到前台发现已变化）时通知网页。
+     * 仅在值变化时注入，旋转 / 键盘等无关 config 变更不重复打扰页面。
+     */
+    private void publishSystemThemeToWeb() {
+        String theme = isSystemDark() ? "dark" : "light";
+        if (theme.equals(lastPublishedSystemTheme)) return;
+        lastPublishedSystemTheme = theme;
+        if (mainWebViewRetired) return;
+        WebView webView = getCapacitorWebView();
+        if (webView == null) return;
+        try {
+            webView.evaluateJavascript(
+                "window.dispatchEvent(new Event('newsnook:system-theme'));",
+                null
+            );
+        } catch (RuntimeException ignored) {
+            // A retiring WebView must not break the activity lifecycle.
         }
     }
 
@@ -688,6 +727,8 @@ public class MainActivity extends BridgeActivity implements BrowserFullscreenHos
         webView.setBackgroundColor(0xFF0E0F12);
         webView.resumeTimers();
         injectNativeInsets();
+        // 后台期间系统可能已切换深浅色：回到前台补一次，避免 WebView 漏掉 change 事件。
+        publishSystemThemeToWeb();
         // Synthetic touch/resize retries are only needed for restoring an already
         // painted WebView. On a cold launch they run on an empty document and can
         // compete with the first layout/Chromium compositor initialization.
@@ -748,6 +789,8 @@ public class MainActivity extends BridgeActivity implements BrowserFullscreenHos
         super.onConfigurationChanged(newConfig);
         DisplayRefreshPolicy.configureWindow(this);
         DisplayRefreshPolicy.configureWebView(getCapacitorWebView());
+        // uiMode 变化即系统深浅色切换：把权威值推给页面，让它立刻跟随（不依赖 WebView 媒体查询）。
+        publishSystemThemeToWeb();
         // manifest 已声明 orientation 等 configChanges，Activity 不重建；
         // 但部分机型旋转后 insets controller 的隐藏状态会丢，视频全屏期间必须补隐藏
         if (videoFullscreenActive) {

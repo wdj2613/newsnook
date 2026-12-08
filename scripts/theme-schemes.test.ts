@@ -24,7 +24,9 @@ import {
   brandLogo,
   isAccentId,
   nearestAccent,
+  systemTheme,
   themeSurface,
+  watchSystemTheme,
   type ResolvedTheme,
 } from '../src/lib/theme'
 import {
@@ -294,7 +296,10 @@ interface BootResult {
   boot?: string
 }
 
-function runBoot(saved: unknown, options: { systemDark?: boolean; hash?: string } = {}): BootResult {
+function runBoot(
+  saved: unknown,
+  options: { systemDark?: boolean; hash?: string; nativeTheme?: string } = {},
+): BootResult {
   const dataset: Record<string, string> = {}
   const sandbox: Record<string, unknown> = {
     console: { info() {}, warn() {}, error() {} },
@@ -307,6 +312,7 @@ function runBoot(saved: unknown, options: { systemDark?: boolean; hash?: string 
     window: {
       location: { hash: options.hash ?? '' },
       matchMedia: () => ({ matches: options.systemDark === true }),
+      NewsNookNative: options.nativeTheme ? { getSystemTheme: () => options.nativeTheme } : undefined,
     },
   }
   sandbox.globalThis = sandbox
@@ -345,4 +351,77 @@ for (const result of [runBoot({}), runBoot({ scheme: 'pearl' }), runBoot({}, { h
   assert.equal(result.scheme, undefined, '首屏脚本不得写 data-scheme')
 }
 
-console.log('theme: 5 色注册表、明暗对比度、旧方案迁移与首屏防闪行为 OK')
+// 首屏优先用 Android 原生 uiMode：WebView 的 prefers-color-scheme 要 76+，老内核/漏事件时会错。
+assert.equal(runBoot({}, { systemDark: false, nativeTheme: 'dark' }).theme, 'dark', '首屏应优先使用原生系统明暗')
+assert.equal(runBoot({}, { systemDark: true, nativeTheme: 'light' }).theme, 'light')
+assert.equal(runBoot({ theme: 'dark' }, { systemDark: false, nativeTheme: 'light' }).theme, 'dark', '显式深色不受系统影响')
+assert.equal(runBoot({ theme: 'light' }, { systemDark: true, nativeTheme: 'dark' }).theme, 'light')
+assert.ok(bootScript!.includes('getSystemTheme'), '首屏脚本必须读取原生 getSystemTheme()')
+
+// —— 7. 系统明暗：Android 原生桥优先，并响应原生派发的事件 ——
+
+interface NativeBridgeWindow extends EventTarget {
+  matchMedia: (query: string) => {
+    matches: boolean
+    addEventListener: () => void
+    removeEventListener: () => void
+  }
+  NewsNookNative?: { getSystemTheme?: () => string }
+}
+
+const mediaQueries: string[] = []
+const nativeWindow = new EventTarget() as unknown as NativeBridgeWindow
+let nativeScheme = 'dark'
+nativeWindow.matchMedia = (query: string) => {
+  mediaQueries.push(query)
+  return { matches: false, addEventListener: () => {}, removeEventListener: () => {} }
+}
+nativeWindow.NewsNookNative = { getSystemTheme: () => nativeScheme }
+Object.defineProperty(globalThis, 'window', { value: nativeWindow, configurable: true })
+
+const nativeDocument = new EventTarget() as unknown as EventTarget & { visibilityState: string }
+nativeDocument.visibilityState = 'visible'
+Object.defineProperty(globalThis, 'document', { value: nativeDocument, configurable: true })
+
+assert.equal(systemTheme(), 'dark', 'Android 上应以原生 getSystemTheme() 为准')
+nativeScheme = 'light'
+assert.equal(systemTheme(), 'light', '原生值变化后解析应立刻跟随')
+nativeScheme = 'dark'
+
+let systemChanges = 0
+const stopWatching = watchSystemTheme(() => {
+  systemChanges += 1
+})
+assert.ok(mediaQueries.length > 0, 'Web 端仍保留 prefers-color-scheme 订阅')
+
+nativeScheme = 'light'
+nativeWindow.dispatchEvent(new Event('newsnook:system-theme'))
+assert.equal(systemChanges, 1, '原生系统主题事件应触发重新解析')
+assert.equal(systemTheme(), 'light', '事件后应解析出新的系统明暗')
+
+nativeDocument.dispatchEvent(new Event('visibilitychange'))
+assert.equal(systemChanges, 2, '页面回到可见时应补一次同步')
+nativeDocument.visibilityState = 'hidden'
+nativeDocument.dispatchEvent(new Event('visibilitychange'))
+assert.equal(systemChanges, 2, '页面隐藏时不重复同步')
+
+stopWatching()
+nativeScheme = 'dark'
+nativeWindow.dispatchEvent(new Event('newsnook:system-theme'))
+assert.equal(systemChanges, 2, '取消订阅后不再响应原生事件')
+
+// 原生侧契约：桥方法、事件名与 lifecycle 补同步都必须存在（无设备时靠源码门禁兜底）。
+const mainActivity = readFileSync(
+  resolve('android/app/src/main/java/com/yousuo/newsnook/MainActivity.java'),
+  'utf8',
+)
+assert.match(mainActivity, /public String getSystemTheme\(\)/, 'MainActivity 必须向网页暴露系统明暗')
+assert.match(mainActivity, /newsnook:system-theme/, 'MainActivity 必须在系统明暗变化时通知网页')
+assert.match(mainActivity, /publishSystemThemeToWeb\(\)/, 'MainActivity 必须补同步系统明暗')
+assert.match(
+  mainActivity,
+  /onResume\(\)[\s\S]*?publishSystemThemeToWeb\(\)[\s\S]*?\n    \}/,
+  'onResume 必须补同步系统明暗（覆盖后台切换后返回）',
+)
+
+console.log('theme: 5 色注册表、明暗对比度、旧方案迁移、首屏防闪与原生系统明暗同步 OK')
