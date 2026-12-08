@@ -50,7 +50,7 @@ for (const file of screens) {
 for (const file of [
   'CategorySettingsScreen.tsx',
   'CategorySourcesScreen.tsx',
-  'ReadingAppearanceScreen.tsx',
+  'ReadingSettingsScreen.tsx',
   'CustomSourcesScreen.tsx',
   'DataSyncScreen.tsx',
   'WebDavServerScreen.tsx',
@@ -64,6 +64,7 @@ for (const file of [
 // 4. 信息架构重组后的入口页必须使用公共行/卡片/分段控件，而不是自绘列表。
 for (const [file, token] of [
   ['MeScreen.tsx', 'ListRow'],
+  ['ReadingSettingsScreen.tsx', 'SegmentedControl'],
   ['ReadingAppearanceScreen.tsx', 'SegmentedControl'],
   ['TranslationWikiScreen.tsx', 'SegmentedControl'],
   ['AiSettingsScreen.tsx', 'ListRow'],

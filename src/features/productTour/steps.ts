@@ -103,7 +103,7 @@ export const PRODUCT_TOUR_STEPS: ProductTourStepDefinition[] = [
     selector: tourSelector('me-about'),
     title: '继续探索',
     description:
-      '「我的」里还有阅读与外观、翻译与百科、朗读、AI 服务、网络与代理，以及数据与同步。想重看引导或检查更新，打开这里的「关于」。',
+      '「我的」里还有阅读设置、外观、翻译与百科、朗读、AI 服务、网络与代理，以及数据与同步。想重看引导或检查更新，打开这里的「关于」。',
     side: 'top',
   },
 ]

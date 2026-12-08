@@ -36,6 +36,13 @@ export function setShowWatchTab(prefs: Preferences, enabled: boolean): Preferenc
   return prefs.showWatchTab === enabled ? prefs : { ...prefs, showWatchTab: enabled }
 }
 
+/** 首页滑出屏幕自动归档开关；关闭只停用自动归档，手动「忽略全部」仍可用。 */
+export function setAutoArchiveOnScroll(prefs: Preferences, enabled: boolean): Preferences {
+  return prefs.autoArchiveOnScroll === enabled
+    ? prefs
+    : { ...prefs, autoArchiveOnScroll: enabled }
+}
+
 export function setPrestoreEnabled(prefs: Preferences, enabled: boolean): Preferences {
   if (prefs.prestore.enabled === enabled) return prefs
   return { ...prefs, prestore: { ...prefs.prestore, enabled } }

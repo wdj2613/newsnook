@@ -44,8 +44,8 @@
 
 <p align="center">
   <img src="docs/screenshots/me.jpg" alt="我的" width="30%" />
-  <img src="docs/screenshots/reading-font.jpg" alt="阅读与外观 · 排版" width="30%" />
-  <img src="docs/screenshots/appearance.jpg" alt="阅读与外观 · 外观" width="30%" />
+  <img src="docs/screenshots/reading-font.jpg" alt="阅读设置 · 排版" width="30%" />
+  <img src="docs/screenshots/appearance.jpg" alt="外观" width="30%" />
 </p>
 
 ## 安装

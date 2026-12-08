@@ -22,7 +22,8 @@ const html = renderToStaticMarkup(createElement(MeScreen, {
   customSourcesSummary: '1 个自建订阅源',
   categoriesSummary: '6 个启用分类',
   watchSummary: '2 个信源 · 5 篇未读',
-  appearanceSummary: '标准字号 · 绿色 · 跟随系统·浅色 · 经典列表',
+  readingSettingsSummary: '自动归档已开',
+  appearanceSummary: '绿色 · 跟随系统·浅色 · 经典列表',
   translationSummary: 'DeepLX · 双语对照',
   readAloudSummary: '系统语音 · 1.00× · 单段',
   aiSummary: '2 个提供商 · 翻译 gpt-4o-mini · 速读 未选模型',
@@ -36,6 +37,7 @@ const html = renderToStaticMarkup(createElement(MeScreen, {
   onOpenSourceWatch: noop,
   onOpenCustomSources: noop,
   onOpenCategories: noop,
+  onOpenReadingSettings: noop,
   onOpenReadingAppearance: noop,
   onOpenTranslationWiki: noop,
   onOpenReadAloud: noop,
@@ -67,11 +69,11 @@ assert.deepEqual(shortcuts.map((node) => node.textContent?.replace(/\s+/g, '')),
   '收藏3篇', '稍后读暂无内容', '历史17篇',
 ])
 
-// 10 行设置入口，顺序固定
+// 11 行设置入口，顺序固定
 const rows = [...document.querySelectorAll('.ui-row')]
-assert.equal(rows.length, 10, '「我的」必须恰好 10 个设置行')
+assert.equal(rows.length, 11, '「我的」必须恰好 11 个设置行')
 assert.deepEqual(rows.map((row) => row.querySelector('.ui-row-title')?.textContent), [
-  '订阅源', '分组管理', '关注动态', '阅读与外观',
+  '阅读设置', '订阅源', '分组管理', '关注动态', '外观',
   '翻译与百科', '朗读', 'AI 服务', '网络与代理', '数据与同步', '关于',
 ])
 
@@ -82,12 +84,13 @@ assert.equal(document.querySelectorAll('.paper-settings-footer').length, 0, '页
 assert.equal(document.querySelectorAll('.paper-settings-group').length, 0, '不再使用旧分组容器')
 const values = rows.map((row) => row.querySelector('.ui-row-value')?.textContent)
 for (const [index, expected] of [
-  [0, '1 个自建订阅源'],
-  [1, '6 个启用分类'],
-  [2, '2 个信源 · 5 篇未读'],
-  [3, '标准字号 · 绿色 · 跟随系统·浅色 · 经典列表'],
-  [5, '系统语音 · 1.00× · 单段'],
-  [7, '直连关闭'],
+  [0, '自动归档已开'],
+  [1, '1 个自建订阅源'],
+  [2, '6 个启用分类'],
+  [3, '2 个信源 · 5 篇未读'],
+  [4, '绿色 · 跟随系统·浅色 · 经典列表'],
+  [6, '系统语音 · 1.00× · 单段'],
+  [8, '直连关闭'],
 ] as const) {
   assert.equal(values[index], expected, `第 ${index + 1} 行右侧状态小字不符`)
 }
@@ -100,7 +103,8 @@ for (const key of ['me-reading', 'me-custom-sources', 'me-translation', 'me-abou
 // 入口必须连接真实回调。
 for (const handler of [
   'onOpenFavorites', 'onOpenLater', 'onOpenHistory',
-  'onOpenCustomSources', 'onOpenCategories', 'onOpenSourceWatch', 'onOpenReadingAppearance',
+  'onOpenCustomSources', 'onOpenCategories', 'onOpenSourceWatch',
+  'onOpenReadingSettings', 'onOpenReadingAppearance',
   'onOpenTranslationWiki', 'onOpenReadAloud', 'onOpenAi', 'onOpenProxy', 'onOpenDataSync',
   'onOpenAbout',
 ]) {
@@ -118,4 +122,4 @@ assert.doesNotMatch(styles, /\.paper-settings-shell\s+button\s*\{[^}]*min-height
 assert.doesNotMatch(styles, /color-mix\(/, '避免旧版 WebView 构建错误转换含变量的 color-mix')
 assert.match(styles, /\.me-shortcut\s*\{[^}]*background:\s*var\(--surface-sunken\)/s)
 assert.match(styles, /\.me-shortcut-icon\s*\{[^}]*color:\s*var\(--accent\)/s)
-console.log('settings paper UI: 3 shortcuts, 10 rows, row-level status and one-screen IA OK')
+console.log('settings paper UI: 3 shortcuts, 11 rows, row-level status and one-screen IA OK')

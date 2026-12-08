@@ -91,6 +91,11 @@ interface Props {
   ignoredIds?: ReadonlySet<string>
   /** 把滚动离开上方且未读的条目归档进「历史」 */
   onIgnoreArticles?: (ids: readonly string[]) => void
+  /**
+   * 滑出屏幕的条目是否自动归档进「历史」；默认 true。
+   * 关闭只停用自动归档，末端「忽略全部」与已读归档照旧。
+   */
+  autoArchiveOnScroll?: boolean
   /** 历史频道成为邻页时提前补齐归档时间，保证预览与正式列表的排序一致（历史按归档时间倒序） */
   onPrepareHistory?: () => void
   /** 当前分类下选中的单个信源 ID（null 为全部） */
@@ -254,6 +259,7 @@ export const FeedScreen = memo(function FeedScreen({
   onMoveSourceToCategory,
   ignoredIds = EMPTY_ARTICLE_IDS,
   onIgnoreArticles,
+  autoArchiveOnScroll = true,
   onPrepareHistory,
   selectedSourceId,
   onSelectSource,
@@ -709,7 +715,7 @@ export const FeedScreen = memo(function FeedScreen({
 
   /** 滚动时只更新计时，不立刻提交；离开屏幕满 1 秒后才归档。 */
   const scheduleIgnoreScan = useCallback((scroller: HTMLElement | null) => {
-    if (!scroller || !onIgnoreArticles || ignoreDisabled) return
+    if (!scroller || !onIgnoreArticles || ignoreDisabled || !autoArchiveOnScroll) return
     // 横滑手势期间不归档：删行会让列表内容在手上变化，破坏「只做水平位移」。
     if (swipePhaseRef.current !== 'idle') return
     // 在顶部时不可能有「已滑出屏幕上方的条目」：省掉一次同步布局读取。
@@ -727,7 +733,7 @@ export const FeedScreen = memo(function FeedScreen({
     // 没有候选可归档时自己收表，不在静止的页面上常驻定时器。
     archiveTimerRef.current = window.setInterval(() => {
       const el = containerRef.current
-      if (!el || !onIgnoreArticles || ignoreDisabled) {
+      if (!el || !onIgnoreArticles || ignoreDisabled || !autoArchiveOnScroll) {
         window.clearInterval(archiveTimerRef.current)
         archiveTimerRef.current = 0
         return
@@ -742,7 +748,18 @@ export const FeedScreen = memo(function FeedScreen({
         archiveTimerRef.current = 0
       }
     }, ARCHIVE_RECHECK_MS)
-  }, [commitArchivable, containerRef, ignoreDisabled, measureList, onIgnoreArticles])
+  }, [autoArchiveOnScroll, commitArchivable, containerRef, ignoreDisabled, measureList, onIgnoreArticles])
+
+  // 关闭自动归档时立刻收表：已经滑出的候选不再计时，重新打开后要重新等满 1 秒。
+  // 定时器回调闭包里的是旧开关值，所以不能只靠它自己退出。
+  useEffect(() => {
+    if (autoArchiveOnScroll) return
+    if (archiveTimerRef.current) {
+      window.clearInterval(archiveTimerRef.current)
+      archiveTimerRef.current = 0
+    }
+    archiveOutSinceRef.current.clear()
+  }, [autoArchiveOnScroll])
 
   // 条目真正从列表移除（React 已提交）之后再补偿滚动，避免列表先跳一下。
   // 容器显式关闭了 overflow-anchor，所以必须自己把锚点行拉回原来的屏幕位置。

@@ -260,6 +260,9 @@ export function normalizePreferences(raw: unknown): Preferences {
       typeof input.wifiOnlyAutoLoadMedia === 'boolean' ? input.wifiOnlyAutoLoadMedia : false,
     // 底栏「动态」入口默认关闭：旧偏好、旧备份缺该键时按 false，不做迁移。
     showWatchTab: typeof input.showWatchTab === 'boolean' ? input.showWatchTab : false,
+    // 滑出屏幕自动归档默认开启：缺键时保持旧版本行为，不做迁移。
+    autoArchiveOnScroll:
+      typeof input.autoArchiveOnScroll === 'boolean' ? input.autoArchiveOnScroll : true,
     prestore: normalizePrestorePrefs(input.prestore),
     typography: {
       fontScale: clamp(typography.fontScale, DEFAULT_TYPOGRAPHY.fontScale, 0.8, 1.4),

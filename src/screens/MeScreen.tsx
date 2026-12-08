@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react'
 import {
   ArrowLeft,
   Bell,
+  BookOpen,
   Bookmark,
   BookmarkCheck,
   Bot,
@@ -32,7 +33,9 @@ interface Props {
   /** 「关注动态」行的真实状态（N 个信源 · M 篇未读），由 App 计算，本页不读存储 */
   watchSummary?: string
   categoriesSummary?: string
-  /** 阅读与外观合并后的当前值：主题 · 强调色 · 布局 */
+  /** 阅读设置：排版与阅读行为（自动归档） */
+  readingSettingsSummary: string
+  /** 外观合并后的当前值：主题 · 强调色 · 布局 */
   appearanceSummary: string
   translationSummary: string
   readAloudSummary: string
@@ -47,6 +50,7 @@ interface Props {
   onOpenSourceWatch: () => void
   onOpenCustomSources: () => void
   onOpenCategories: () => void
+  onOpenReadingSettings: () => void
   onOpenReadingAppearance: () => void
   onOpenTranslationWiki: () => void
   onOpenReadAloud: () => void
@@ -89,6 +93,7 @@ export function MeScreen({
   customSourcesSummary,
   watchSummary,
   categoriesSummary,
+  readingSettingsSummary,
   appearanceSummary,
   translationSummary,
   readAloudSummary,
@@ -103,6 +108,7 @@ export function MeScreen({
   onOpenSourceWatch,
   onOpenCustomSources,
   onOpenCategories,
+  onOpenReadingSettings,
   onOpenReadingAppearance,
   onOpenTranslationWiki,
   onOpenReadAloud,
@@ -164,6 +170,12 @@ export function MeScreen({
 
         <Card>
           <ListRow
+            icon={<BookOpen size={20} strokeWidth={1.7} />}
+            title="阅读设置"
+            value={readingSettingsSummary}
+            onClick={onOpenReadingSettings}
+          />
+          <ListRow
             dataTour="me-custom-sources"
             icon={<Rss size={20} strokeWidth={1.7} />}
             title="订阅源"
@@ -187,7 +199,7 @@ export function MeScreen({
         <Card>
           <ListRow
             icon={<SunMoon size={20} strokeWidth={1.7} />}
-            title="阅读与外观"
+            title="外观"
             value={appearanceSummary}
             onClick={onOpenReadingAppearance}
           />

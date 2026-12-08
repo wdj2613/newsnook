@@ -98,9 +98,9 @@ UI 不直接拼上游 URL；源 URL 与 kind 只来自 `sources/registry.ts`（�
 | 速闻 `FeedScreen` | 频道轨 + 多源混合时间线 + 下拉刷新 + 桌面信源筛选 |
 | 我的 `MeScreen` | 收藏、稍后读、阅读历史、设置入口（本地搜索入口在速闻频道面板） |
 | 阅读器 `ReaderScreen`（lazy） | 站内全文 / 视频 / 翻译 / 跟贴 / 分享 / 错误重试 |
-| 设置栈 | 我的（订阅源、分组管理、关注动态、阅读与外观、翻译与百科、朗读、AI 服务、网络与代理、数据与同步、关于）与三级子页；场景预设设置页已下线 |
+| 设置栈 | 我的（阅读设置、订阅源、分组管理、关注动态、外观、翻译与百科、朗读、AI 服务、网络与代理、数据与同步、关于）与三级子页；场景预设设置页已下线 |
 
-设置路由（`SettingsRoute`）包括：`source-watch`、`categories`、`category-sources`、`category-edit`、`custom-sources`、`feed-store`、`channels`、`reading-appearance`、`translation-wiki`、`translation-provider`、`read-aloud`、`ai`、`ai-editor`、`proxy`、`proxy-domains`、`data-sync`、`webdav-sync`、`webdav-server`、`offline-cache`、`later`、`favorites`、`history`、`local-search`、`about`、`changelog`、`licenses`；旧的 `presets` / `typography` / `appearance` / `storage` / `translation` / `wiki` 路由已删除。
+设置路由（`SettingsRoute`）包括：`source-watch`、`categories`、`category-sources`、`category-edit`、`custom-sources`、`feed-store`、`channels`、`reading-settings`、`reading-appearance`、`translation-wiki`、`translation-provider`、`read-aloud`、`ai`、`ai-editor`、`proxy`、`proxy-domains`、`data-sync`、`webdav-sync`、`webdav-server`、`offline-cache`、`later`、`favorites`、`history`、`local-search`、`about`、`changelog`、`licenses`；旧的 `presets` / `typography` / `appearance` / `storage` / `translation` / `wiki` 路由已删除。
 
 Android 物理返回键由 `@capacitor/app` 在 `App.tsx` 统一处理：阅读器 → 设置栈 → 单源焦点 → 退出确认。
 
@@ -125,7 +125,7 @@ Android 物理返回键由 `@capacitor/app` 在 `App.tsx` 统一处理：阅读�
 分类轨（`sources/categories.ts`）：
 
 - **综合**：跟随用户启用的全部源
-- **历史**（内部 id `ignored`，固定最左）：离开信息流条目的统一归档，内容 = 本机已读集合 `read` ∪ 滚动归档集合 `ignored`；普通分组只展示不在该并集里的条目。分组内按归档时间表 `history-at:v1` 倒序（新归档的在最前）；行内日期与普通分组一致显示原文发布时间，缺时间的旧数据在排序上回落发布时间。系统分组：不可改名/删除/排序、不接受逐分类信源编辑、默认焦点永不落在它上面。普通分组列表末端提供「忽略全部」：确认后把当前可见列表的 id 一次提交给同一条归档通道（写 `ignored` 集合 + 归档时间），历史分组不显示该入口。集合与时间表都不进 WebDAV 同步与备份；id 与存储键沿用 `ignored` 以免老数据迁移
+- **历史**（内部 id `ignored`，固定最左）：离开信息流条目的统一归档，内容 = 本机已读集合 `read` ∪ 滚动归档集合 `ignored`；普通分组只展示不在该并集里的条目。分组内按归档时间表 `history-at:v1` 倒序（新归档的在最前）；行内日期与普通分组一致显示原文发布时间，缺时间的旧数据在排序上回落发布时间。系统分组：不可改名/删除/排序、不接受逐分类信源编辑、默认焦点永不落在它上面。普通分组列表末端提供「忽略全部」：确认后把当前可见列表的 id 一次提交给同一条归档通道（写 `ignored` 集合 + 归档时间），历史分组不显示该入口。滚动自动归档受偏好 `autoArchiveOnScroll` 控制（默认开启，设置分区同步）；关闭只停自动归档，已读归档与「忽略全部」不受影响。集合与时间表都不进 WebDAV 同步与备份；id 与存储键沿用 `ignored` 以免老数据迁移
 - 其余分类：绑定默认 `sourceIds`，可由偏好覆盖；内置分类重命名只写当前预设的 `categoryNames` 显示覆盖，不改变稳定分类 id 与信源契约；主题栏按正文语言拆成中文栏与「·外刊」栏，内置预设默认隐藏「综合」
 
 场景预设引擎（`sources/presets.ts` + `hooks/usePresets.ts`）：快照分类顺序/显隐/显示名称、各类别选源与综合频道启用列表，仍被信息流读取以兼容旧数据。设置入口与预设切换 UI 已下线，不要恢复；用户改为在「分组管理 / 订阅源」直接调整。

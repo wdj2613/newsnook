@@ -13,6 +13,7 @@ export type SettingsRoute =
   | { name: 'custom-sources' }
   | { name: 'feed-store'; returnTo?: 'custom-sources' }
   | { name: 'channels'; returnTo?: CategoryReturnTo }
+  | { name: 'reading-settings' }
   | { name: 'reading-appearance' }
   | { name: 'translation-wiki' }
   | { name: 'translation-provider' }

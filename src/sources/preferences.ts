@@ -90,6 +90,7 @@ export {
   resetProxyPrefs,
   resetTypography,
   setAccent,
+  setAutoArchiveOnScroll,
   setHomeFeedLayout,
   setPrestoreEnabled,
   setPrestorePerSourceLimit,

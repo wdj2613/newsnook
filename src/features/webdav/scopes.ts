@@ -88,6 +88,7 @@ export const SETTINGS_PREF_KEYS = [
   'rsshubInstances',
   'wifiOnlyAutoLoadMedia',
   'showWatchTab',
+  'autoArchiveOnScroll',
   'prestore',
 ] as const
 

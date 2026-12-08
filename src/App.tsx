@@ -90,7 +90,6 @@ import {
 import {
   FOLLOWS_ENABLED_SOURCES,
   isAggregateCategoryId,
-  FONT_SCALE_OPTIONS,
   addCustomCategory,
   addCustomSource,
   addSourcesToCategory,
@@ -110,6 +109,7 @@ import {
   resetCategoryLayout,
   resetCategorySources,
   resetTypography,
+  setAutoArchiveOnScroll,
   setCategoryOrder,
   moveSourcesToCategory,
   setHomeFeedLayout,
@@ -171,6 +171,7 @@ const SourceWatchScreen = lazyScreen(() => Promise.all([
 const ReadAloudScreen = lazyScreen(() => import('./screens/settings/ReadAloudScreen').then(module => ({ default: module.ReadAloudScreen })))
 const AiSettingsScreen = lazyScreen(() => import('./screens/settings/AiSettingsScreen').then(module => ({ default: module.AiSettingsScreen })))
 const AiEditorScreen = lazyScreen(() => import('./screens/settings/AiEditorScreen').then(module => ({ default: module.AiEditorScreen })))
+const ReadingSettingsScreen = lazyScreen(() => import('./screens/settings/ReadingSettingsScreen').then(module => ({ default: module.ReadingSettingsScreen })))
 const ReadingAppearanceScreen = lazyScreen(() => import('./screens/settings/ReadingAppearanceScreen').then(module => ({ default: module.ReadingAppearanceScreen })))
 const TranslationWikiScreen = lazyScreen(() => import('./screens/settings/TranslationWikiScreen').then(module => ({ default: module.TranslationWikiScreen })))
 const TranslationProviderScreen = lazyScreen(() => import('./screens/settings/TranslationProviderScreen').then(module => ({ default: module.TranslationProviderScreen })))
@@ -220,7 +221,7 @@ const navigationScreens = [
   ReaderScreen, MeScreen,
   // 首页右上角提醒按钮与「我的 → 划词百科」是进 App 后最先能点到的两个设置入口。
   // 预热按顺序每次只取一个模块，排在尾部会晚于用户第一次点击，所以放在最前。
-  SourceWatchScreen, ReadingAppearanceScreen,
+  SourceWatchScreen, ReadingSettingsScreen, ReadingAppearanceScreen,
   CategorySettingsScreen, CustomSourcesScreen, LaterScreen, FavoritesScreen, HistoryScreen,
   LocalSearchScreen, CategorySourcesScreen, CategoryEditScreen,
   DataSyncScreen, TranslationWikiScreen, ReadAloudScreen,
@@ -1329,16 +1330,20 @@ export default function App() {
     return `${prestore.snapshot.stats.articleCount} 篇预存 · ${cacheSnapshot.bodies.count} 篇阅读缓存 · 占用 ${size}`
   }, [cacheSnapshot, prestore.snapshot.stats.articleCount, prestore.snapshot.stats.bytes, tab])
 
+  const readingSettingsSummary = useMemo(
+    () => (prefs.autoArchiveOnScroll ? '自动归档已开' : '自动归档已关'),
+    [prefs.autoArchiveOnScroll],
+  )
+
   const readingAppearanceSummary = useMemo(() => {
-    const scale = FONT_SCALE_OPTIONS.find((item) => item.value === prefs.typography.fontScale)
     const accent = ACCENTS.find((item) => item.id === prefs.accent)
     const theme =
       prefs.theme === 'system'
         ? `跟随系统·${resolvedTheme === 'dark' ? '深色' : '浅色'}`
         : THEME_MODES.find((item) => item.id === prefs.theme)?.label ?? '浅色'
     const layout = prefs.homeFeedLayout === 'cards' ? '双栏卡片' : '经典列表'
-    return `${scale?.label ?? '标准'}字号 · ${accent?.label ?? '绿'}色 · ${theme} · ${layout}`
-  }, [prefs.accent, prefs.homeFeedLayout, prefs.theme, prefs.typography.fontScale, resolvedTheme])
+    return `${accent?.label ?? '绿'}色 · ${theme} · ${layout}`
+  }, [prefs.accent, prefs.homeFeedLayout, prefs.theme, resolvedTheme])
 
   const translationSummary = useMemo(
     () =>
@@ -1371,16 +1376,26 @@ export default function App() {
   const renderSettings = () => {
     if (!settingsRoute) return null
 
+    if (settingsRoute.name === 'reading-settings') {
+      return (
+        <ReadingSettingsScreen
+          typography={prefs.typography}
+          autoArchiveOnScroll={prefs.autoArchiveOnScroll}
+          onTypographyChange={(patch) => update((prev) => updateTypography(prev, patch))}
+          onResetTypography={() => update(resetTypography)}
+          onAutoArchiveChange={(enabled) => update((prev) => setAutoArchiveOnScroll(prev, enabled))}
+          onBack={() => setSettingsRoute(null)}
+        />
+      )
+    }
+
     if (settingsRoute.name === 'reading-appearance') {
       return (
         <ReadingAppearanceScreen
-          typography={prefs.typography}
           theme={prefs.theme}
           resolved={resolvedTheme}
           accent={prefs.accent}
           homeFeedLayout={prefs.homeFeedLayout}
-          onTypographyChange={(patch) => update((prev) => updateTypography(prev, patch))}
-          onResetTypography={() => update(resetTypography)}
           onThemeChange={(theme) => update((prev) => setThemeMode(prev, theme))}
           onAccentChange={(accent) => update((prev) => setAccent(prev, accent))}
           onHomeFeedLayoutChange={(layout) => update((prev) => setHomeFeedLayout(prev, layout))}
@@ -1780,6 +1795,7 @@ export default function App() {
           historyCount={readingHistory.length}
           customSourcesSummary={customSourcesSummary}
           categoriesSummary={`${regularCategories.length} 个启用分类`}
+          readingSettingsSummary={readingSettingsSummary}
           appearanceSummary={readingAppearanceSummary}
           translationSummary={translationSummary}
           readAloudSummary={readAloudSummary}
@@ -1796,6 +1812,7 @@ export default function App() {
           onOpenSourceWatch={() => setSettingsRoute({ name: 'source-watch' })}
           onOpenCustomSources={() => setSettingsRoute({ name: 'custom-sources' })}
           onOpenCategories={() => setSettingsRoute({ name: 'categories', returnTo: 'me' })}
+          onOpenReadingSettings={() => setSettingsRoute({ name: 'reading-settings' })}
           onOpenReadingAppearance={() => setSettingsRoute({ name: 'reading-appearance' })}
           onOpenTranslationWiki={() => setSettingsRoute({ name: 'translation-wiki' })}
           onOpenReadAloud={() => setSettingsRoute({ name: 'read-aloud' })}
@@ -1879,6 +1896,7 @@ export default function App() {
         onCategoryChange={handleCategoryChange}
         ignoredIds={ignoredIds}
         onIgnoreArticles={ignoreArticles}
+        autoArchiveOnScroll={prefs.autoArchiveOnScroll}
         onPrepareHistory={ensureHistoryStamps}
         channels={channels}
         onToggleChannelHidden={handleToggleChannelHidden}

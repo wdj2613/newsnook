@@ -117,6 +117,12 @@ export interface Preferences {
   wifiOnlyAutoLoadMedia: boolean
   /** 底栏是否显示「动态」（关注动态）入口；默认 false，旧数据缺该键按 false */
   showWatchTab: boolean
+  /**
+   * 首页信息流：整条滑出屏幕上方并停留超过 1 秒后自动归入「历史」。
+   * 默认 true（与旧版本行为一致）；旧偏好、旧备份缺该键时按 true 处理，不做迁移。
+   * 关闭只停用自动归档，手动「忽略全部」不受影响。
+   */
+  autoArchiveOnScroll: boolean
   /** 当前预设的正文预存策略；关闭仅停止更新，不主动删除已预存正文 */
   prestore: PrestorePrefs
 }
@@ -158,6 +164,7 @@ export const DEFAULT_PREFERENCES: Preferences = {
   rsshubInstances: [...DEFAULT_RSSHUB_INSTANCES],
   wifiOnlyAutoLoadMedia: false,
   showWatchTab: false,
+  autoArchiveOnScroll: true,
   prestore: DEFAULT_PRESTORE_PREFS,
 }
 

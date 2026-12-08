@@ -181,11 +181,15 @@ await register('分类详情', () => import('../src/screens/settings/CategorySou
   categoryId: 'tech', prefs, onToggleSource: noop, onReset: noop, onBack: noop,
 }, { title: '全部', trailingAtMost: 0 })
 
-await register('阅读与外观', () => import('../src/screens/settings/ReadingAppearanceScreen'), 'ReadingAppearanceScreen', {
-  typography: prefs.typography, theme: 'system', resolved: 'light', accent: 'green',
-  homeFeedLayout: 'cards', onTypographyChange: noop, onResetTypography: noop,
+await register('阅读设置', () => import('../src/screens/settings/ReadingSettingsScreen'), 'ReadingSettingsScreen', {
+  typography: prefs.typography, autoArchiveOnScroll: true,
+  onTypographyChange: noop, onResetTypography: noop, onAutoArchiveChange: noop, onBack: noop,
+}, { title: '阅读设置', trailingAtMost: 0 })
+
+await register('外观', () => import('../src/screens/settings/ReadingAppearanceScreen'), 'ReadingAppearanceScreen', {
+  theme: 'system', resolved: 'light', accent: 'green', homeFeedLayout: 'cards',
   onThemeChange: noop, onAccentChange: noop, onHomeFeedLayoutChange: noop, onBack: noop,
-}, { title: '阅读与外观', trailingAtMost: 0 })
+}, { title: '外观', trailingAtMost: 0 })
 
 await register('翻译与百科', () => import('../src/screens/settings/TranslationWikiScreen'), 'TranslationWikiScreen', {
   prefs: prefs.translation, onChange: noop, onOpenProvider: noop, onOpenAi: noop, onBack: noop,

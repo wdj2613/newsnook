@@ -35,6 +35,7 @@ for (const [route, parent] of [
   [{ name: 'webdav-scope' }, { name: 'webdav-sync' }],
   [{ name: 'offline-cache' }, { name: 'data-sync' }],
   [{ name: 'data-sync' }, null],
+  [{ name: 'reading-settings' }, null],
   [{ name: 'reading-appearance' }, null],
   [{ name: 'translation-wiki' }, null],
   [{ name: 'read-aloud' }, null],
@@ -81,6 +82,7 @@ assert.match(backButtonBlock, /readerReturnArticle && settingsRoute\.name === 't
 
 // The merged information architecture must be the only route names left in App.
 for (const name of [
+  'reading-settings',
   'reading-appearance',
   'translation-wiki',
   'translation-provider',
@@ -104,6 +106,7 @@ for (const [handler, route] of [
   ['onOpenCustomSources', 'custom-sources'],
   ['onOpenCategories', 'categories'],
   ['onOpenSourceWatch', 'source-watch'],
+  ['onOpenReadingSettings', 'reading-settings'],
   ['onOpenReadingAppearance', 'reading-appearance'],
   ['onOpenTranslationWiki', 'translation-wiki'],
   ['onOpenReadAloud', 'read-aloud'],
