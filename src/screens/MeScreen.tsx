@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useLayoutEffect, useRef } from 'react'
 import {
   ArrowLeft,
   Bell,
@@ -83,6 +83,13 @@ function Shortcut({
 }
 
 /**
+ * 切 Tab 会卸载本页；记住滚动位置，回来时原位恢复。
+ * 目标尺寸（390×844 / 412×915）一屏放得下、本来就不会滚；小屏（360×640）
+ * 需要滚动时，切页不能跳回顶部——页面切换必须零位移。
+ */
+let rememberedScrollTop = 0
+
+/**
  * 「我的」：3 个阅读快捷入口 + 一屏放完的设置清单。
  * 分组靠卡片间距表达，不再有分组标题、副标题与页脚；状态小字只在行右侧。
  */
@@ -121,6 +128,14 @@ export function MeScreen({
   const reduced = useReducedMotion()
   const rootRef = useRef<HTMLDivElement>(null)
   useEffect(() => { revealItems(rootRef.current, reduced) }, [historyCount, later.length, favoriteCount, reduced])
+  useLayoutEffect(() => {
+    const scroller = rootRef.current
+    if (!scroller) return
+    scroller.scrollTop = rememberedScrollTop
+    return () => {
+      rememberedScrollTop = scroller.scrollTop
+    }
+  }, [])
 
   return <section className="paper-settings-root flex min-h-0 flex-1 flex-col">
     <header className="flex-none">

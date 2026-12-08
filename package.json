@@ -121,6 +121,7 @@
     "test:battery-status": "npx tsx scripts/battery-status.test.ts",
     "test:theme": "npx tsx scripts/theme-schemes.test.ts && npx tsx scripts/status-bar-surface.test.tsx",
     "test:settings-paper": "tsx scripts/settings-paper-ui.test.tsx && tsx scripts/settings-paper-toggle.test.ts",
+    "test:settings-switch-stability": "node scripts/settings-switch-stability.test.mjs",
     "test:reading-settings": "npx tsx scripts/reading-settings.test.ts",
     "test:title-bar": "npx tsx scripts/title-bar-standard.test.tsx",
     "test:settings-buttons": "tsx scripts/settings-button-standard.test.ts",

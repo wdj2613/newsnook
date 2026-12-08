@@ -17,7 +17,7 @@
 「我的」品牌行、读过的篇数行、分组标题与页脚都已移除；标题栏不再放搜索按钮，本地搜索入口在速闻频道面板右上角。
 状态小字（订阅数、分类数、关注未读数、当前主题、缓存占用、版本）一律显示在对应行右侧。
 
-一级页在 390×844 下约 700px（新增「阅读设置」后比原来多一行），基本一屏放完、可能只有几十像素滚动；360×640 最多滚动约三分之一屏。
+一级页在 390×844 与 412×915 下实测一屏放完（11 行，溢出 0px）；360×640 需要滚动约三分之一屏。切 Tab 或进出二级页后滚动位置原位恢复，**页面切换不得有任何位移**（回归：`npm run test:settings-switch-stability`）。
 
 设置页按用户任务合并，旧入口必须能在新结构里找到：
 
@@ -137,9 +137,10 @@ npm run lint
 npx tsc -b --pretty false
 npm run test:settings-pages && npm run test:settings-buttons
 npm run test:settings-paper && npm run test:settings-section-plain
+npm run test:settings-switch-stability
 npm run test:title-bar && npm run test:design-token
 npm run test:webview-css-compat
 npm run build
 ```
 
-浏览器实测（390×844）：设置首页无需滚动；任取二级页，按钮与行的可点区域不小于 44×44；标题栏高度、背景、字号与速闻、阅读页一致。
+浏览器实测（390×844）：设置首页无需滚动；切 Tab 或进出二级页后滚动位置与标题栏、底栏几何不变（零位移）；任取二级页，按钮与行的可点区域不小于 44×44；标题栏高度、背景、字号与速闻、阅读页一致。
